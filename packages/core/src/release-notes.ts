@@ -51,6 +51,32 @@ export type ReleaseNote = {
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
     version: "13.10.0",
+    date: "2026-12-01",
+    kind: "new",
+    title: "Drag calendar events by touch",
+    detail: "Press and hold an event to move or resize it, or hold empty time to create one. A quick swipe still scrolls.",
+    bindings: ["web-components"],
+  },
+  {
+    version: "13.10.0",
+    date: "2026-12-01",
+    kind: "new",
+    title: "<zen-recurrence-picker> and <zen-reminder-picker>",
+    detail:
+      "Form fields for how an event repeats and when to be reminded. A repeat rule the picker cannot show is kept as it is, never rewritten.",
+    bindings: ["web-components"],
+  },
+  {
+    version: "13.10.0",
+    date: "2026-12-01",
+    kind: "fixed",
+    title: "Radio groups show only the chosen option's dot",
+    detail:
+      "Without the optional preflight reset, every option in a radio group showed a dot. The chosen value was always right; now it also looks right.",
+    bindings: ["web-components"],
+  },
+  {
+    version: "13.10.0",
     date: "2026-11-30",
     kind: "new",
     title: "Drag calendar events by touch",

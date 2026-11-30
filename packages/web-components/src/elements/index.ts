@@ -50,6 +50,8 @@ import "./sortable-list";
 import "./upload-collection";
 import "./planning-calendar";
 import "./event-calendar";
+import "./recurrence-picker";
+import "./reminder-picker";
 import "./date-picker";
 import "./date-input";
 import "./date-range-picker";

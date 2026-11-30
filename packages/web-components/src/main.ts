@@ -124,6 +124,8 @@ import TimelineDemo from "./demos/timeline";
 import UploadCollectionDemo from "./demos/upload-collection";
 import PlanningCalendarDemo from "./demos/planning-calendar";
 import EventCalendarDemo from "./demos/event-calendar";
+import RecurrencePickerDemo from "./demos/recurrence-picker";
+import ReminderPickerDemo from "./demos/reminder-picker";
 import GanttDemo from "./demos/gantt";
 import ProductionScheduleDemo from "./demos/production-schedule";
 import StatePillDemo from "./demos/state-pill";
@@ -277,6 +279,8 @@ const ROUTES: Record<string, () => HTMLElement> = {
   "/upload-collection": UploadCollectionDemo,
   "/planning-calendar": PlanningCalendarDemo,
   "/event-calendar": EventCalendarDemo,
+  "/recurrence-picker": RecurrencePickerDemo,
+  "/reminder-picker": ReminderPickerDemo,
   "/gantt": GanttDemo,
   "/production-schedule": ProductionScheduleDemo,
   "/state-pill": StatePillDemo,

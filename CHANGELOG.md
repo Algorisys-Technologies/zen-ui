@@ -15,6 +15,18 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [web-components 13.10.0] - 2026-12-01
+
+**web-components** only. Notes: `release-notes/web-components/13.10.0.md`.
+
+### Added
+
+- `<zen-recurrence-picker>` (`start` attribute is an ISO string or a Date
+  property; `value` an RRULE string) and `<zen-reminder-picker>` (`value` a
+  JSON list), both firing `zen-change`; touch dragging and the vanilla 13.10.0
+  fixes (RadioGroup dots, month chip titles) come through vanilla.
+- `check:calendar-dom web-components` 105/105. The port queue is empty again.
+
 ## [vanilla 13.10.0] - 2026-11-30
 
 **vanilla** only. Notes: `release-notes/vanilla/13.10.0.md`. The port of solid
