@@ -333,7 +333,7 @@ export const CalendarTimeGrid = (props: { cal: CalendarContext }) => {
                   class={cn(
                     "zen-relative zen-border-s zen-border-zen-border",
                     nonWorkingDays().includes(column().day.getDay()) && "zen-bg-zen-muted",
-                    cal().selectable() && "zen-cursor-cell",
+                    cal().selectable() && "zen-cursor-cell zen-select-none",
                     cal().props.dayClassName?.(column().day),
                   )}
                 >

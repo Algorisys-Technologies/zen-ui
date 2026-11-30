@@ -15,6 +15,35 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 13.10.0] - 2026-11-30
+
+**solid** only. Notes: `release-notes/solid/13.10.0.md`.
+
+### Added
+
+- **Touch dragging** in core's gesture engine (`event-calendar-gesture.ts`), so
+  every binding gets it: a touch is armed by a 450 ms press with under 8 px of
+  drift; moving first gives the touch back to the browser to scroll. Once
+  armed, a non-passive capture `touchmove` listener blocks panning for that
+  gesture only, `contextmenu` is suppressed for the press, and the preview
+  appears at once. Editable events and selectable columns get
+  `user-select: none` / `-webkit-touch-callout: none`.
+- **`RecurrencePicker`** and **`ReminderPicker`**, over core's new
+  `recurrence-form.ts` (`recurrenceFormFromRule`, `ruleFromRecurrenceForm`,
+  `monthlyChoices`, `describeRecurrence`, `normalizeReminders`,
+  `reminderParts`, `describeReminder`, `REMINDER_PRESETS`). Representability
+  is decided by a round trip, so an unrepresentable rule is reported as custom
+  and kept rather than approximated. `check:recurrence-form` (69 assertions,
+  two zones) in `bun run check`.
+- `check:calendar-dom` gains touch (CDP touch events: long-press move, swipe
+  scrolls, tap opens, long-press create) and picker assertions: 104 for Solid.
+- Messages `recurrence.*`, `reminder.*`, `recurrencePicker.*`, `reminderPicker.*`.
+
+### Fixed
+
+- Month chips gave all their width to the time, so a narrow cell showed no
+  title; the title keeps 3ch and the time truncates first.
+
 ## [web-components 13.9.0] - 2026-11-30
 
 **web-components** only. Notes: `release-notes/web-components/13.9.0.md`. The

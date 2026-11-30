@@ -122,6 +122,79 @@ const drag = async (page, from, to, { escape = false } = {}) => {
   return await log(page);
 };
 
+/** Open a Select-like control inside `scope` and choose the option whose text is `text`. */
+async function choose(page, scope, triggerIndex, text) {
+  const trigger = page.locator(`${scope} [aria-haspopup="listbox"], ${scope} [role="combobox"]`).nth(triggerIndex);
+  await trigger.click();
+  await sleep(150);
+  await page.locator('[role="option"]').filter({ hasText: new RegExp(`^\\s*${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`) }).first().click();
+  await sleep(150);
+}
+
+async function checkPickers(id, origin) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(`${origin}recurrence-picker`);
+  await page.waitForTimeout(800);
+  if ((await page.locator('[data-testid="rec-basic"]').count()) === 0) {
+    notPorted.push(`${id} /recurrence-picker`);
+    console.log(`\n${id}: RecurrencePicker NOT PORTED`);
+  } else {
+    console.log(`\n${id} RecurrencePicker`);
+    const R = '[data-testid="rec-basic"]';
+    const value = () => page.locator(`${R} [data-testid="rec-value"]`).innerText();
+    const summary = () => page.locator(`${R} [data-recurrence-summary]`).innerText();
+    t(`starts from its value`, [await value(), await summary()], ["FREQ=WEEKLY;BYDAY=TU,TH", "Every week on Tuesday and Thursday"]);
+    await page.locator(`${R} button[aria-label="Monday"]`).click();
+    await sleep(100);
+    t(`pressing Monday adds it, in week order`, await value(), "FREQ=WEEKLY;BYDAY=MO,TU,TH");
+    for (const day of ["Tuesday", "Thursday", "Monday"]) await page.locator(`${R} button[aria-label="${day}"]`).click();
+    await sleep(100);
+    t(`the last pressed day cannot be unpressed`, [await value(), await page.locator(`${R} button[aria-label="Monday"]`).getAttribute("aria-pressed")], ["FREQ=WEEKLY;BYDAY=MO", "true"]);
+    await choose(page, R, 0, "Monthly");
+    t(`monthly from a third Tuesday starts on day 21`, [await value(), await summary()], ["FREQ=MONTHLY", "Every month on day 21"]);
+    await page.getByText("The third Tuesday", { exact: true }).first().click();
+    await sleep(100);
+    t(`'the third Tuesday' writes BYDAY=3TU`, await value(), "FREQ=MONTHLY;BYDAY=3TU");
+    await page.locator(R).getByText("After", { exact: true }).click();
+    await sleep(100);
+    t(`ending after a count writes COUNT`, [await value(), await summary()], ["FREQ=MONTHLY;COUNT=10;BYDAY=3TU", "Every month on the third Tuesday, 10 times"]);
+    await choose(page, R, 0, "Does not repeat");
+    t(`'does not repeat' is null`, await value(), "null");
+
+    const C = '[data-testid="rec-custom"]';
+    t(`a rule it cannot show is named, not rewritten`, await page.locator(`${C} [data-recurrence-summary]`).innerText(), "Custom rule");
+  }
+
+  await page.goto(`${origin}reminder-picker`);
+  await page.waitForTimeout(800);
+  if ((await page.locator('[data-testid="rem-basic"]').count()) === 0) {
+    notPorted.push(`${id} /reminder-picker`);
+    console.log(`\n${id}: ReminderPicker NOT PORTED`);
+  } else {
+    console.log(`\n${id} ReminderPicker`);
+    const M = '[data-testid="rem-basic"]';
+    const value = () => page.locator(`${M} [data-testid="rem-value"]`).innerText();
+    t(`starts from its value (${await page.locator(`${M} [data-reminder]`).count()} chips)`, await value(), "[10,1440]");
+    await page.locator(`${M} button[aria-label="Remove reminder: 10 minutes before"]`).click();
+    await sleep(150);
+    t(`removing one keeps the rest, and focus moves to the next remove button`, [await value(), await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))], ["[1440]", "Remove reminder: 1 day before"]);
+    await choose(page, M, 0, "1 hour before");
+    t(`adding a preset sorts it in`, await value(), "[60,1440]");
+    await choose(page, M, 0, "Custom…");
+    const amount = page.locator(`${M} input[aria-label="Amount"]`);
+    await amount.fill("3");
+    await amount.press("Tab");
+    await page.locator(M).getByRole("button", { name: "Add", exact: true }).click();
+    await sleep(150);
+    t(`a custom 3 hours is 180 minutes`, await value(), "[60,180,1440]");
+    t(`at the limit there is no Add control`, await page.locator('[data-testid="rem-max"] [aria-haspopup="listbox"], [data-testid="rem-max"] [role="combobox"]').count(), 0);
+  }
+  t(`${id} pickers: no runtime errors`, errors, []);
+  await page.close();
+}
+
 for (const id of wanted) {
   const binding = BINDINGS.find((b) => b.id === id);
   if (!existsSync(join(binding.dir, "dist-demo", "index.html"))) {
@@ -436,9 +509,63 @@ for (const id of wanted) {
     t(`with week not in views, it opens on the first view offered`, agenda.pressed, "Agenda");
     t(`agenda: days with events (${agenda.days}) and their events (${agenda.events})`, agenda.days >= 4 && agenda.events >= 10, true);
 
+    /* ---- touch ------------------------------------------------------- */
+    {
+      /* A page with a touchscreen, driven through real touch events (CDP), so
+         the browser makes the same scroll-or-drag decision a phone does. */
+      const tp = await browser.newPage({ viewport: { width: 1440, height: 1000 }, hasTouch: true });
+      await tp.goto(`${origin}event-calendar`);
+      await tp.waitForTimeout(800);
+      if (direction === "rtl") await tp.evaluate(() => (document.documentElement.dir = "rtl"));
+      const cdp = await tp.context().newCDPSession(tp);
+      const touch = async (points) => {
+        const [first, ...rest] = points;
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: first.x, y: first.y }] });
+        for (const p of rest) {
+          if (p.wait) {
+            await sleep(p.wait);
+            continue;
+          }
+          await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: p.x, y: p.y }] });
+          await sleep(16);
+        }
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await sleep(120);
+      };
+      const tlog = () => tp.locator(`${S1} [data-testid="cal-log"]`).innerText();
+      const hour = await tp.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().height / 24, col("2026-07-21"));
+
+      let a = await centre(tp, ev("e3"));
+      const steps = (from, to, n = 6) => Array.from({ length: n }, (_, i) => ({ x: from.x + ((to.x - from.x) * (i + 1)) / n, y: from.y + ((to.y - from.y) * (i + 1)) / n }));
+      await touch([a, { wait: 600 }, ...steps(a, { x: a.x, y: a.y + hour })]);
+      t(`touch: a long press then a drag proposes the move`, /Moved Supplier call: Tue 21, 12:00/.test(await tlog()), true);
+
+      a = await centre(tp, ev("e5"));
+      const before = await tlog();
+      await touch([a, ...steps(a, { x: a.x, y: a.y + hour * 2 }, 5)]);
+      t(`touch: a quick swipe is a scroll, not a move`, await tlog(), before);
+
+      // Let the swipe's momentum scroll settle first: a touch that stops a
+      // fling is not a tap, on a phone or here.
+      await sleep(1200);
+      a = await centre(tp, ev("e5"));
+      await touch([a]);
+      t(`touch: a tap still opens the event`, await tlog(), "Opened Release 13.9");
+
+      const wed = await box(tp, col("2026-07-22"));
+      const y = wed.top + 15 * hour + 4;
+      await tp.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: "nearest" }), col("2026-07-22"));
+      await touch([{ x: wed.x, y }, { wait: 600 }, ...steps({ x: wed.x, y }, { x: wed.x, y: y + hour - 8 })]);
+      t(`touch: a long press on empty time selects a slot`, /Created an event: Wed 22, 15:00 – Wed 22, 16:00/.test(await tlog()), true);
+      await tp.close();
+    }
+
     t(`page-level horizontal scroll after all that`, await page.evaluate(() => Math.round(document.documentElement.scrollWidth - document.documentElement.clientWidth)), 0);
     t(`no runtime errors`, errors, []);
     await page.close();
+
+    /* ---- the pickers (once per binding; they have no direction-specific logic) */
+    if (direction === DIRECTIONS[0]) await checkPickers(id, origin);
   }
   stop();
 }

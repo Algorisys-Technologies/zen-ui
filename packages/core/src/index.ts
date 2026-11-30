@@ -14,6 +14,7 @@ export * from "./virtual-window";
 export * from "./planning";
 export * from "./event-calendar";
 export * from "./event-calendar-gesture";
+export * from "./recurrence-form";
 export * from "./gantt";
 export * from "./production";
 export * from "./machine-state";
