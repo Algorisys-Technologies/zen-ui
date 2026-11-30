@@ -61,11 +61,12 @@ for (const other of BINDINGS) {
 step(`lint ${b.id}`, "bun", filter(b.pkg, "lint"));
 step(`demo build ${b.id}`, "bun", filter(b.pkg, "build"));
 if (SKIP_BROWSER) {
-  console.log("\n--skip-browser: visual-check, schedule-dom and table-dom NOT run — do not ship on this alone");
+  console.log("\n--skip-browser: visual-check, schedule-dom, table-dom and calendar-dom NOT run — do not ship on this alone");
 } else {
   step(`visual-check ${b.id}`, "node", ["scripts/visual-check.mjs", b.id]);
   step(`check:schedule-dom ${b.id}`, "node", ["scripts/check-schedule-dom.mjs", b.id]);
   step(`check:table-dom ${b.id}`, "node", ["scripts/check-table-dom.mjs", b.id]);
+  step(`check:calendar-dom ${b.id}`, "node", ["scripts/check-calendar-dom.mjs", b.id]);
 }
 
 // 4. The library last: build:lib and the demo build share no folder any more

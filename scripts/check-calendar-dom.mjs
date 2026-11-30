@@ -1,0 +1,421 @@
+/**
+ * Drives EventCalendar's demo in a real browser and asserts what the pure-logic
+ * check (check-event-calendar.ts) cannot see: that a drag proposes the span it
+ * shows, that a keyboard edit proposes the same thing and keeps focus, that
+ * overlapping blocks are actually drawn apart, that the month's weeks are the
+ * same height, that "now" is drawn in today's column, and that nothing widens
+ * the page.
+ *
+ *   node scripts/check-calendar-dom.mjs [react|solid|vanilla|web-components|all] [--ltr|--rtl]
+ *
+ * Needs a demo build of each binding (`bun run build:solid`, …). Same harness
+ * rules as check-schedule-dom.mjs: a binding without the route is NOT PORTED
+ * (neither a pass nor a failure), every geometric check reports how many
+ * things it examined, and a run that checked nothing exits non-zero.
+ *
+ * It reads the demo's own log line (`data-testid="cal-log"`), which the demo
+ * writes from the callbacks. So "Moved Supplier call: Tue 21, 12:00" is what
+ * the CALLER received, not what the component drew.
+ */
+import { chromium } from "playwright";
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { BINDINGS } from "./bindings.mjs";
+
+const PORTS = { react: 4350, solid: 4351, vanilla: 4352, "web-components": 4353 };
+
+const argv = process.argv.slice(2);
+const DIRECTIONS = argv.includes("--ltr") ? ["ltr"] : argv.includes("--rtl") ? ["rtl"] : ["ltr", "rtl"];
+const named = argv.filter((a) => !a.startsWith("--"));
+const wanted = named.length === 0 ? ["solid"] : named[0] === "all" ? BINDINGS.map((b) => b.id) : named;
+const unknown = wanted.filter((id) => !BINDINGS.some((b) => b.id === id));
+if (unknown.length > 0) {
+  console.error(`unknown binding(s): ${unknown.join(", ")}; known: ${BINDINGS.map((b) => b.id).join(", ")}, or "all"`);
+  process.exit(1);
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let failures = 0;
+let checks = 0;
+const t = (name, got, want) => {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  checks += 1;
+  if (!ok) failures += 1;
+  console.log(`  ${ok ? "ok  " : "FAIL"} ${name.padEnd(66)} ${ok ? "" : `got=${JSON.stringify(got)} want=${JSON.stringify(want)}`}`);
+};
+const notPorted = [];
+
+const serve = async (binding) => {
+  const port = PORTS[binding.id];
+  const server = spawn("npx", ["vite", "preview", "--config", "vite.config.demo.ts", "--port", String(port), "--strictPort"], {
+    cwd: binding.dir,
+    stdio: "ignore",
+    detached: true,
+  });
+  const stop = () => {
+    try {
+      process.kill(-server.pid, "SIGTERM");
+    } catch {
+      /* already gone */
+    }
+  };
+  const origin = `http://localhost:${port}${binding.base}/`;
+  for (let i = 0; i < 80; i++) {
+    try {
+      if ((await fetch(origin)).ok) return { origin, stop };
+    } catch {
+      /* not listening yet */
+    }
+    await sleep(300);
+  }
+  stop();
+  return { origin: null, stop };
+};
+
+const browser = await chromium.launch();
+
+/** Centre of an element, or null. Selectors are evaluated inside `scope`. */
+const centre = (page, selector) =>
+  page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return null;
+    el.scrollIntoView({ block: "center", inline: "center" });
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height };
+  }, selector);
+
+const box = (page, selector) =>
+  page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height };
+  }, selector);
+
+const S1 = '[data-testid="cal-editable"]';
+const ev = (id) => `${S1} [data-cal-event="${id}"] [data-cal-event-main]`;
+const col = (key) => `${S1} [data-cal-col="${key}"]`;
+const log = (page) => page.locator(`${S1} [data-testid="cal-log"]`).innerText();
+
+/** Drag with real pointer events, in steps, and wait for the log to change. */
+const drag = async (page, from, to, { escape = false } = {}) => {
+  const before = await log(page);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  const steps = 8;
+  for (let i = 1; i <= steps; i++) {
+    await page.mouse.move(from.x + ((to.x - from.x) * i) / steps, from.y + ((to.y - from.y) * i) / steps);
+    await sleep(16);
+  }
+  await sleep(60);
+  if (escape) {
+    await page.keyboard.press("Escape");
+    await sleep(30);
+  }
+  await page.mouse.up();
+  for (let i = 0; i < 20; i++) {
+    const now = await log(page);
+    if (now !== before) return now;
+    await sleep(25);
+  }
+  return await log(page);
+};
+
+for (const id of wanted) {
+  const binding = BINDINGS.find((b) => b.id === id);
+  if (!existsSync(join(binding.dir, "dist-demo", "index.html"))) {
+    console.error(`\n${id}: no demo build, run its build first`);
+    process.exit(1);
+  }
+  const { origin, stop } = await serve(binding);
+  if (!origin) {
+    console.error(`\n${id}: preview server never came up on ${PORTS[id]}`);
+    await browser.close();
+    process.exit(1);
+  }
+
+  for (const direction of DIRECTIONS) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const errors = [];
+    const sameOrigin = new URL(origin).origin;
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => {
+      if (m.type() !== "error") return;
+      const url = m.location()?.url ?? "";
+      // Third-party font failures are not ours; a same-origin 404 is.
+      if (url && !url.startsWith(sameOrigin)) return;
+      errors.push(m.text());
+    });
+    await page.goto(`${origin}event-calendar`);
+    await page.waitForTimeout(800);
+    if ((await page.locator(S1).count()) === 0) {
+      notPorted.push(`${id} /event-calendar`);
+      console.log(`\n${id} ${direction}: NOT PORTED`);
+      await page.close();
+      continue;
+    }
+    if (direction === "rtl") {
+      await page.evaluate(() => (document.documentElement.dir = "rtl"));
+      await page.waitForTimeout(200);
+    }
+    console.log(`\n${id} ${direction}`);
+
+    /* ---- geometry ---------------------------------------------------- */
+    const geo = await page.evaluate((s1) => {
+      const root = document.querySelector(s1);
+      const cols = [...root.querySelectorAll("[data-cal-col]")];
+      let pairs = 0;
+      let overlaps = 0;
+      let blocks = 0;
+      for (const c of cols) {
+        const rects = [...c.querySelectorAll(":scope > [data-cal-event]")].map((e) => e.getBoundingClientRect());
+        blocks += rects.length;
+        for (let i = 0; i < rects.length; i++)
+          for (let j = i + 1; j < rects.length; j++) {
+            pairs++;
+            const a = rects[i];
+            const b = rects[j];
+            const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (w > 1 && h > 1) overlaps++;
+          }
+      }
+      const now = [...root.querySelectorAll("[data-cal-now]")];
+      const nowCol = now[0]?.closest("[data-cal-col]")?.getAttribute("data-cal-col") ?? null;
+      return {
+        columns: cols.length,
+        blocks,
+        pairs,
+        overlaps,
+        nowLines: now.length,
+        nowCol,
+        cursors: root.querySelectorAll("[data-cal-cursor]").length,
+        cursorTabbable: [...root.querySelectorAll("[data-cal-cursor]")].filter((c) => c.tabIndex === 0).length,
+        pageOverflowX: Math.round(document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      };
+    }, S1);
+    t(`week view draws 7 columns`, geo.columns, 7);
+    t(`blocks examined (${geo.blocks}) > 0, overlapping pairs examined: ${geo.pairs}`, geo.blocks > 5 && geo.pairs > 0, true);
+    t(`no two blocks in a column are drawn on top of each other`, geo.overlaps, 0);
+    t(`exactly one now line, in today's column`, [geo.nowLines, geo.nowCol], [1, "2026-07-21"]);
+    t(`one slot cursor, one tab stop`, [geo.cursors, geo.cursorTabbable], [1, 1]);
+    t(`no page-level horizontal scroll at 1440px`, geo.pageOverflowX, 0);
+    await page.setViewportSize({ width: 700, height: 1000 });
+    await sleep(150);
+    t(`no page-level horizontal scroll at 700px`, await page.evaluate(() => Math.round(document.documentElement.scrollWidth - document.documentElement.clientWidth)), 0);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await sleep(150);
+
+    /* ---- pointer ----------------------------------------------------- */
+    const hourPx = await page.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().height / 24, col("2026-07-21"));
+    t(`an hour is 48px by default`, Math.round(hourPx), 48);
+
+    let a = await centre(page, ev("e3"));
+    let line = await drag(page, a, { x: a.x, y: a.y + hourPx });
+    t(`dragging Supplier call down an hour proposes 12:00`, /Moved Supplier call: Tue 21, 12:00/.test(line), true);
+
+    a = await centre(page, ev("e5"));
+    const fri = await box(page, col("2026-07-24"));
+    line = await drag(page, a, { x: fri.x, y: a.y });
+    t(`dragging Release onto Friday's column proposes Fri 24, 14:00`, /Moved Release 13\.9: Fri 24, 14:00/.test(line), true);
+
+    const handle = await page.evaluate((s1) => {
+      const h = document.querySelector(`${s1} [data-cal-event="e2"] [data-cal-resize]`);
+      if (!h) return null;
+      const r = h.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }, S1);
+    t(`an editable block has a resize handle`, handle !== null, true);
+    if (handle) {
+      line = await drag(page, handle, { x: handle.x, y: handle.y + hourPx / 2 });
+      t(`dragging its end down 30 minutes proposes 12:00`, /Resized Design review: Tue 21, 10:00 – Tue 21, 12:00/.test(line), true);
+    }
+
+    const mon = await box(page, col("2026-07-20"));
+    const top = mon.top; // the column's top is 00:00
+    line = await drag(page, { x: mon.x, y: top + 14 * hourPx + 4 }, { x: mon.x, y: top + 15.5 * hourPx - 4 });
+    t(`dragging across empty Monday 14:00–15:30 selects that slot`, /Created an event: Mon 20, 14:00 – Mon 20, 15:30/.test(line), true);
+
+    const wed = await box(page, col("2026-07-22"));
+    const before = await log(page);
+    await page.mouse.click(wed.x, wed.top + 16.2 * hourPx);
+    await sleep(100);
+    line = await log(page);
+    t(`a click on empty Wednesday 16:10 selects 16:00 for an hour`, line !== before && /Wed 22, 16:00 – Wed 22, 17:00/.test(line), true);
+
+    a = await centre(page, ev("e3"));
+    const unchanged = await log(page);
+    line = await drag(page, a, { x: a.x, y: a.y + 2 * hourPx }, { escape: true });
+    t(`Escape during a drag proposes nothing`, line, unchanged);
+
+    a = await centre(page, ev("e11"));
+    const ro = await page.evaluate((sel) => getComputedStyle(document.querySelector(sel)).cursor, ev("e11"));
+    t(`a readOnly event does not offer to move (cursor)`, ro === "grab", false);
+    await page.mouse.click(a.x, a.y);
+    await sleep(80);
+    t(`a click on an event opens it`, await log(page), "Opened 1:1 Arun");
+
+    /* ---- the review's findings -------------------------------------- */
+    {
+      // events change in the middle of a drag (here: a task ticked by script,
+      // standing in for a live feed). The drag must finish normally.
+      const src = await centre(page, ev("e9"));
+      await page.mouse.move(src.x, src.y);
+      await page.mouse.down();
+      for (let i = 1; i <= 6; i++) {
+        await page.mouse.move(src.x, src.y + i * 10);
+        await sleep(16);
+      }
+      await page.evaluate((s1) => document.querySelector(`${s1} [data-cal-event="e8"] [role="checkbox"]`).click(), S1);
+      await sleep(50);
+      await page.mouse.move(src.x, src.y + hourPx);
+      await sleep(60);
+      await page.mouse.up();
+      await sleep(80);
+      const said = await log(page);
+      t(`a drag survives events changing under it, and proposes (${said})`, /Moved Book flights: Mon 20, 10:00/.test(said), true);
+      t(`…leaving no ghost behind`, await page.locator(`${S1} [data-cal-ghost]`).count(), 0);
+      const escapeArrives = await page.evaluate(() => {
+        let seen = false;
+        const on = () => (seen = true);
+        document.addEventListener("keydown", on);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        document.removeEventListener("keydown", on);
+        return seen;
+      });
+      t(`…and no stale handler swallowing the page's Escape key`, escapeArrives, true);
+      // put the task back as it was
+      await page.evaluate((s1) => document.querySelector(`${s1} [data-cal-event="e8"] [role="checkbox"]`).click(), S1);
+      await sleep(50);
+    }
+    {
+      const src = await centre(page, ev("e2"));
+      const before = await log(page);
+      await page.mouse.move(src.x, src.y);
+      await page.mouse.down();
+      await page.mouse.move(src.x, src.y + 30, { steps: 4 });
+      await sleep(40);
+      await page.keyboard.press("Escape");
+      await page.mouse.up();
+      await sleep(80);
+      t(`Escape, then release over the event, neither moves nor opens it`, await log(page), before);
+    }
+    {
+      // A timed event of more than a day lives in the all-day strip; dragging
+      // it there must preview whole days, not a full-height time ghost.
+      const bar = await centre(page, `${S1} [data-cal-event="e12"] [data-cal-event-main]`);
+      // Grab it inside Saturday, not at its centre (the Sat/Sun boundary).
+      const sat = await box(page, `${S1} [data-cal-cell="2026-07-25"]`);
+      const src = { x: sat.x, y: bar.y };
+      const fri = await box(page, `${S1} [data-cal-cell="2026-07-24"]`);
+      await page.mouse.move(src.x, src.y);
+      await page.mouse.down();
+      await page.mouse.move(fri.x, src.y, { steps: 6 });
+      await sleep(80);
+      const mid = await page.evaluate((s1) => ({
+        ghosts: document.querySelectorAll(`${s1} [data-cal-ghost]`).length,
+        lit: [...document.querySelectorAll(`${s1} [data-cal-cell]`)].filter((c) => c.className.includes("zen-bg-zen-primary-soft")).map((c) => c.getAttribute("data-cal-cell")),
+      }), S1);
+      await page.keyboard.press("Escape");
+      await page.mouse.up();
+      await sleep(50);
+      const shiftDays = direction === "rtl" ? null : ["2026-07-24", "2026-07-25"];
+      t(`a multi-day timed drag in the strip previews days, not a time ghost`, [mid.ghosts, shiftDays ? mid.lit : mid.lit.length], [0, shiftDays ?? 2]);
+    }
+
+    /* ---- keyboard ---------------------------------------------------- */
+    await page.focus(ev("e4"));
+    await page.keyboard.press("Alt+ArrowDown");
+    await sleep(80);
+    t(`Alt+Down on Lunch proposes 12:45`, /Moved Lunch with Priya: Tue 21, 12:45/.test(await log(page)), true);
+    t(`focus stays on the event after it re-renders`, await page.evaluate(() => document.activeElement?.closest("[data-cal-event]")?.getAttribute("data-cal-event") ?? null), "e4");
+    await page.keyboard.press("Alt+ArrowRight");
+    await sleep(80);
+    const nextDay = direction === "rtl" ? "Mon 20" : "Wed 22";
+    t(`Alt+Right moves to the day drawn on the right (${nextDay})`, new RegExp(`Moved Lunch with Priya: ${nextDay}, 12:45`).test(await log(page)), true);
+    await page.keyboard.press("Alt+Shift+ArrowDown");
+    await sleep(80);
+    t(`Alt+Shift+Down moves the end 15 minutes later`, new RegExp(`Resized Lunch with Priya: ${nextDay}, 12:45 – ${nextDay}, 14:00`).test(await log(page)), true);
+
+    await page.focus(`${S1} [data-cal-cursor]`);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await sleep(80);
+    t(`slot cursor: Down then Enter creates 08:15`, /Created an event: Tue 21, 08:15 – Tue 21, 09:15/.test(await log(page)), true);
+    await page.keyboard.press("Shift+Enter");
+    await sleep(80);
+    t(`slot cursor: Shift+Enter creates an all-day event`, /Created an event: all day/.test(await log(page)), true);
+
+    /* ---- tasks ------------------------------------------------------- */
+    const task = `${S1} [data-cal-event="e8"] [role="checkbox"]`;
+    await page.locator(task).scrollIntoViewIfNeeded();
+    await page.focus(task);
+    await page.keyboard.press("Space");
+    await sleep(120);
+    t(`ticking a task reports it done and checks the box`, [await log(page), await page.locator(task).getAttribute("aria-checked")], ["Send invoices: done", "true"]);
+    t(`…and keyboard focus stays on that checkbox`, await page.evaluate(() => [document.activeElement?.getAttribute("role"), document.activeElement?.closest("[data-cal-event]")?.getAttribute("data-cal-event")]), ["checkbox", "e8"]);
+
+    /* ---- month ------------------------------------------------------- */
+    const month = await page.evaluate(() => {
+      const section = [...document.querySelectorAll(".demo-section")].find((s) => s.querySelector("h2")?.textContent?.startsWith("2."));
+      const cells = [...section.querySelectorAll("[data-cal-month-cell]")];
+      const heights = [...new Set(cells.map((c) => Math.round(c.getBoundingClientRect().height)))];
+      return {
+        cells: cells.length,
+        heights,
+        more: section.querySelectorAll("[data-cal-more]").length,
+        tabStops: [...section.querySelectorAll("[data-cal-daynum]")].filter((b) => b.tabIndex === 0).length,
+      };
+    });
+    t(`month: 42 cells, all the same height`, [month.cells, month.heights.length], [42, 1]);
+    t(`month: a busy day shows "+N more" (${month.more})`, month.more > 0, true);
+    t(`month: the day numbers are one tab stop`, month.tabStops, 1);
+    const more = page.locator('.demo-section:has(h2:text-is("2. The month page")) [data-cal-more]').first();
+    await more.click();
+    await sleep(200);
+    const listed = await page.evaluate(() => document.querySelectorAll('[role="dialog"] [data-cal-event]').length);
+    t(`"+N more" opens a list of that day's events (${listed})`, listed >= 6, true);
+    await page.keyboard.press("Escape");
+    await sleep(100);
+    const daynum = page.locator('.demo-section:has(h2:text-is("2. The month page")) [data-cal-daynum][tabindex="0"]');
+    const fromKey = await daynum.evaluate((b) => b.closest("[data-cal-cell]").getAttribute("data-cal-cell"));
+    await daynum.focus();
+    await page.keyboard.press("ArrowRight");
+    await sleep(80);
+    const toKey = await page.evaluate(() => document.activeElement?.closest("[data-cal-cell]")?.getAttribute("data-cal-cell"));
+    const shift = direction === "rtl" ? -1 : 1;
+    const [y, m, d] = fromKey.split("-").map(Number);
+    const expected = new Date(y, m - 1, d + shift);
+    const key = `${expected.getFullYear()}-${String(expected.getMonth() + 1).padStart(2, "0")}-${String(expected.getDate()).padStart(2, "0")}`;
+    t(`month: ArrowRight moves focus to the day drawn on the right`, toKey, key);
+
+    /* ---- agenda ------------------------------------------------------ */
+    const agenda = await page.evaluate(() => {
+      const section = [...document.querySelectorAll(".demo-section")].find((s) => s.querySelector("h2")?.textContent?.startsWith("5."));
+      return {
+        days: section.querySelectorAll("section[aria-label]").length,
+        events: section.querySelectorAll("[data-cal-event]").length,
+        pressed: section.querySelector('[aria-pressed="true"]')?.textContent?.trim() ?? null,
+      };
+    });
+    t(`with week not in views, it opens on the first view offered`, agenda.pressed, "Agenda");
+    t(`agenda: days with events (${agenda.days}) and their events (${agenda.events})`, agenda.days >= 4 && agenda.events >= 10, true);
+
+    t(`page-level horizontal scroll after all that`, await page.evaluate(() => Math.round(document.documentElement.scrollWidth - document.documentElement.clientWidth)), 0);
+    t(`no runtime errors`, errors, []);
+    await page.close();
+  }
+  stop();
+}
+
+await browser.close();
+if (notPorted.length > 0) console.log(`\nNOT PORTED (${notPorted.length}): ${notPorted.join(", ")}`);
+const summary =
+  checks === 0
+    ? `\nNOTHING WAS CHECKED: ${notPorted.length} binding run(s) not ported, 0 assertions\n`
+    : failures === 0
+      ? `\nall passed: ${checks} assertions over ${wanted.length} binding(s), ${DIRECTIONS.length} direction(s)\n`
+      : `\n${failures} of ${checks} FAILED\n`;
+console.log(summary);
+process.exit(failures === 0 && checks > 0 ? 0 : 1);

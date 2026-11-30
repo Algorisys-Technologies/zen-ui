@@ -15,6 +15,52 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 13.9.0] - 2026-11-30
+
+**solid** only. Notes: `release-notes/solid/13.9.0.md`. React, vanilla and
+web-components follow (`scripts/port-queue.mjs`).
+
+### Added
+
+- **`EventCalendar`** (`packages/solid/src/components/event-calendar/`): month
+  (6×7 page), week, workWeek, day and agenda views; side-by-side overlap
+  layout; all-day strip; "+N more" popover; tasks; reminder / repeat / location
+  marks; pointer move, resize and slot selection; keyboard move (Alt+arrows),
+  resize (Alt+Shift+Up/Down), slot cursor (arrows, Enter, Shift+Enter) and
+  month day navigation (arrows, Home/End, PageUp/PageDown); RTL; density;
+  `renderEvent`, `eventClassName`, `dayClassName`, `headerClassName`,
+  `toolbarActions`, `color`. Proposes through `onEventChange` / `onSlotSelect`,
+  never mutates.
+- **Core `event-calendar.ts`**: ranges, month grid, all-day date semantics,
+  spanning-bar segmentation over non-contiguous columns, transitive overlap
+  clusters with column expansion, wall-clock placement (one hour gutter for
+  23/25-hour days), `keyboardEditSpan`, `moveSlotCursor`, agenda grouping, Intl
+  labels, and an RRULE subset (`parseRRule`, `formatRRule`,
+  `expandRecurrence`, `RecurrenceError`) that throws on anything unsupported.
+  Helpers that step by calendar days rebuild from date parts so zones whose
+  clocks change at midnight (Santiago, Beirut) do not drift to 01:00.
+- **Core `event-calendar-gesture.ts`**: the DOM drag engine every binding will
+  share (threshold, snapping, auto-scroll, Escape, swallowing the click that
+  ends a drag, hit-testing through `data-cal-col` / `data-cal-cell` so RTL and
+  scrolling need no special cases).
+- `eventHourPx` / `eventRowPx` in `density.ts`; `repeat` and `map-pin` icons;
+  `eventCalendar.*` messages.
+- `check:event-calendar` (182 assertions, run in local time, Europe/London,
+  Asia/Beirut and America/Santiago) in `bun run check`; `check:calendar-dom`
+  (39 browser assertions per direction, LTR and RTL) in `ship:check`; a
+  measured `check:size` ceiling (70 kB, budget 74).
+- Fixed before release, from an independent review: a drag whose element was
+  re-rendered mid-gesture (the caller's `events` changed) never finished and
+  left a window Escape handler behind, so the gesture now listens on `window`;
+  views render events with `<Index>` so updates do not re-mount them (focus
+  stayed on `<body>` after a keyboard task toggle); the default view falls
+  back to the first offered view when `views` leaves out week; the all-day
+  strip previews a timed multi-day drag as days; Escape then release no longer
+  opens the event; all-day recurrences start at midnight after a day with no
+  midnight; `formatRRule` writes a date UNTIL back as a date; the now line
+  ticks; the resize grip is centred under RTL.
+- `docs/event-calendar-scope.md`.
+
 ## [vanilla 13.8.2] - 2026-11-27
 
 **vanilla** only. Notes: `release-notes/vanilla/13.8.2.md`. Vanilla joins npm

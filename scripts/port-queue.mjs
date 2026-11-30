@@ -32,7 +32,23 @@
  *
  * @type {Record<string, { lacking: string[]; from: string }>}
  */
-export const QUEUED_COMPONENTS = {};
+export const QUEUED_COMPONENTS = {
+  // EventCalendar and the recurrence helpers it is documented with.
+  CalendarEvent: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+  CalendarEventChange: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+  CalendarEventRenderContext: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+  CalendarEventState: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+  CalendarEventVariant: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+  CalendarSlot: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+  EventCalendar: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+  EventCalendarView: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+  Occurrence: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+  RecurrenceByDay: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+  RecurrenceError: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+  RecurrenceFrequency: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+  RecurrenceRule: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+  Weekday: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+};
 
 /**
  * Props (check-props): "Interface.member" -> the bindings that lack it.
