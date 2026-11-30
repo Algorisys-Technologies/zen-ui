@@ -256,6 +256,21 @@ for (const id of wanted) {
     await sleep(80);
     t(`a click on an event opens it`, await log(page), "Opened 1:1 Arun");
 
+    {
+      /* Opens on the working morning (scrollToHour 8 × 48px), in a calendar
+         that was built before it was in the page. The vanilla factory once
+         saved a detached scroller's 0 as the user's position and opened every
+         grid at midnight. Sections 3 and 6, which no other check scrolls; every
+         demo calendar is built before the page is attached. */
+      const tops = await page.evaluate(() =>
+        [...document.querySelectorAll(".demo-section")]
+          .filter((s) => /^(3|6)\./.test(s.querySelector("h2")?.textContent ?? ""))
+          .map((s) => Math.round(s.querySelector("[data-cal-scroller]")?.scrollTop ?? -1)),
+      );
+      // ±1px: the scroll position lands on a device pixel, not on our number.
+      t(`time grids open scrolled to 08:00 (${tops.join(", ")}px; ${tops.length} examined)`, tops.length === 2 && tops.every((top) => Math.abs(top - 384) <= 1), true);
+    }
+
     /* ---- the review's findings -------------------------------------- */
     {
       // events change in the middle of a drag (here: a task ticked by script,

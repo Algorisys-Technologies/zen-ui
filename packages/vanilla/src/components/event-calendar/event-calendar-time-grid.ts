@@ -329,14 +329,30 @@ export function timeGrid(cal: CalendarContext): CalendarViewHandle {
     applyPreview,
     mounted() {
       /* A re-render for new data keeps the user's scroll position; opening the
-         grid or switching views scrolls to the working morning. */
-      scroller.scrollTop =
+         grid or switching views scrolls to the working morning.
+
+         What is remembered is the position we MEANT, not the one read back:
+         a factory is usually built before it is in the page, and a detached
+         scroller ignores scrollTop and answers 0, which was then saved as the
+         user's choice and every later render opened at midnight. So the
+         target is applied again as soon as the scroller has a size. */
+      const target =
         memory.scrollView === cal.view && memory.scrollTop !== undefined ? memory.scrollTop : Math.max(0, scrollToHour * cal.hourPx);
       memory.scrollView = cal.view;
+      memory.scrollTop = target;
+      scroller.scrollTop = target;
+      if (scroller.clientHeight === 0 && typeof ResizeObserver !== "undefined") {
+        const observer = new ResizeObserver(() => {
+          if (scroller.clientHeight === 0) return;
+          scroller.scrollTop = memory.scrollTop ?? target;
+          observer.disconnect();
+        });
+        observer.observe(scroller);
+        scope.onRelease(() => observer.disconnect());
+      }
       scope.on(scroller, "scroll", () => {
-        memory.scrollTop = scroller.scrollTop;
+        if (scroller.clientHeight > 0) memory.scrollTop = scroller.scrollTop;
       });
-      memory.scrollTop = scroller.scrollTop;
     },
   };
 }

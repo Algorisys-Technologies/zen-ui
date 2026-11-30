@@ -50,6 +50,15 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "13.9.1",
+    date: "2026-11-30",
+    kind: "fixed",
+    title: "EventCalendar opens on the working morning again",
+    detail:
+      "A calendar built before it was added to the page opened its week and day views at midnight, and stayed there after every update. It opens at 08:00 (scrollToHour) now.",
+    bindings: ["vanilla"],
+  },
+  {
     version: "13.9.0",
     date: "2026-11-30",
     kind: "new",
