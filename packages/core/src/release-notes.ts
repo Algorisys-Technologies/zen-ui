@@ -50,6 +50,33 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "13.9.0",
+    date: "2026-11-30",
+    kind: "new",
+    title: "<zen-event-calendar>: month, week, day and agenda",
+    detail:
+      "A calendar for one person or one team. Drag to move or resize, drag across empty time to create, all from the keyboard too. It fires events with what changed and you decide whether to save it.",
+    bindings: ["web-components"],
+  },
+  {
+    version: "13.9.0",
+    date: "2026-11-30",
+    kind: "new",
+    title: "Recurring events with expandRecurrence",
+    detail:
+      "Store an iCalendar repeat rule such as every weekday, the second Tuesday or the last day of the month, and expand it for the dates on screen. Times stay put when the clocks change.",
+    bindings: ["web-components"],
+  },
+  {
+    version: "13.9.0",
+    date: "2026-11-30",
+    kind: "fixed",
+    title: "KaTeX 0.18.2 and later can be installed beside zen-ui",
+    detail:
+      "The maths rendering in RichText asked for KaTeX 0.16, whose versions before 0.18.2 have a prototype-pollution flaw. Any KaTeX from 0.16 to 0.19 is accepted now.",
+    bindings: ["web-components"],
+  },
+  {
     version: "13.9.1",
     date: "2026-11-30",
     kind: "fixed",

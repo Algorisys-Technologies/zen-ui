@@ -15,6 +15,40 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [web-components 13.9.0] - 2026-11-30
+
+**web-components** only. Notes: `release-notes/web-components/13.9.0.md`. The
+last port of `EventCalendar`; the port queue is empty again.
+
+### Added
+
+- **`<zen-event-calendar>`** (`packages/web-components/src/elements/event-calendar.ts`)
+  over vanilla's factory. `events` is a property or a JSON attribute whose ISO
+  strings are revived to Dates (as are `date`, `default-date`, `now`).
+  Callbacks become `zen-event-click`, `zen-slot-select`, `zen-event-change`,
+  `zen-task-toggle` (`[event, done]`), `zen-view-change`, `zen-date-change`;
+  as with every element, a callback reaches the factory only once someone
+  listens, so a calendar nobody edits draws no edit affordances.
+- EventCalendar, the recurrence helpers and their types re-exported from
+  vanilla. Includes the vanilla 13.9.1 scroll fix.
+- `check:calendar-dom web-components` 82/82; `check:calendar-dom all` passes
+  328 assertions over four bindings and both directions.
+
+### Changed (from vanilla 13.8.2 and solid 13.8.3)
+
+- `katex` peer range `>=0.16.0 <0.20.0`; `homepage` and the README point at the
+  live demo.
+
+- `check:size` weighs every chunk a case emits, not only `out.js`: the
+  web-components build split its entry into a 26-byte stub, which measured as a
+  pass. Single-chunk cases are unchanged. web-components gets its first case
+  (the package import, 1,425,219 B gzip, budget 1440 kB); without one,
+  `ship:check web-components` stopped at the size step with "no size cases".
+
+### Removed
+
+- The 14 EventCalendar entries in `scripts/port-queue.mjs`.
+
 ## [vanilla 13.9.1] - 2026-11-30
 
 **vanilla** only. Notes: `release-notes/vanilla/13.9.1.md`.

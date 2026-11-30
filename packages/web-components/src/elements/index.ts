@@ -49,6 +49,7 @@ import "./splitter";
 import "./sortable-list";
 import "./upload-collection";
 import "./planning-calendar";
+import "./event-calendar";
 import "./date-picker";
 import "./date-input";
 import "./date-range-picker";

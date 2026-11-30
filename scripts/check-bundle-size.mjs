@@ -28,7 +28,7 @@
  * Requires: bun run build:lib && bun run build:lib:solid
  */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { join, resolve } from "node:path";
 
@@ -234,6 +234,25 @@ document.getElementById("root").append(Button({ children: "Hi" }).el);`,
     code: `import { EventCalendar } from "@algorisys/zen-ui-vanilla";
 document.getElementById("root").append(EventCalendar({ events: [] }).el);`,
   },
+  /* web-components had no case at all, so `ship:check web-components` stopped
+   * at this step with "no size cases" (the zero-denominator refusal above). Its
+   * one entry registers every element as a side effect, by design: it is a
+   * declarative layer, and an element that is not registered does nothing. So
+   * the honest case is the whole package, and the budget guards it against
+   * growth nobody meant.
+   *
+   * Measured 2026-11-30 (web-components 13.9.0): 1,425,219 B gzip. That is
+   * every element AND the optional peers its elements import (charts, rich
+   * text, maps, code editor), because the package import reaches all of them.
+   * It is the cost today, recorded so it cannot grow unseen, not a number
+   * anyone chose. */
+  {
+    binding: "web-components",
+    name: "every element (the package import)",
+    budgetKB: 1440,
+    code: `import "@algorisys/zen-ui-web-components";
+document.getElementById("root").append(document.createElement("zen-event-calendar"));`,
+  },
 ];
 
 const EXTERNAL = {
@@ -244,6 +263,8 @@ const EXTERNAL = {
   // externalise. If this list ever grows, "zero runtime dependencies" has quietly
   // stopped being true and the number below stops meaning what it says.
   vanilla: [],
+  // The same, for the same reason: web components wrap vanilla and bring no runtime.
+  "web-components": [],
 };
 
 const PLUGIN = {
@@ -254,6 +275,7 @@ const PLUGIN = {
   // "ReferenceError: plugins is not defined" and reported it as "build failed",
   // which reads exactly like a size problem and is not one.
   vanilla: `const plugins = [];`,
+  "web-components": `const plugins = [];`,
 };
 
 // Every binding under test must have a built dist, named from the CASES rather
@@ -283,7 +305,7 @@ console.log("");
 for (const [i, c] of RUN.entries()) {
   // .jsx for the JSX bindings; the vanilla case is plain JS and esbuild would
   // still parse .jsx fine, but naming it honestly keeps the failure legible.
-  const entry = join(dir, `e${i}.${c.binding === "vanilla" ? "js" : "jsx"}`);
+  const entry = join(dir, `e${i}.${c.binding === "vanilla" || c.binding === "web-components" ? "js" : "jsx"}`);
   writeFileSync(entry, c.code);
   const out = join(dir, `o${i}`);
   const cfg = join(dir, `v${i}.mjs`);
@@ -324,9 +346,14 @@ export default defineConfig({
   }
 
   const js = join(out, "out.js");
+  /* EVERY emitted chunk, not just out.js. A build can split the entry into a
+     stub that only imports a chunk: web-components' did, and out.js weighed
+     26 bytes while the real 300 kB sat beside it, a pass that measured nothing.
+     A case that emits one file weighs exactly what it did before. */
+  const chunks = readdirSync(out).filter((name) => name.endsWith(".js")).sort();
   // Bytes as well as kB: a rounded figure once passed a ceiling of 85 at 85.04 kB,
   // which hid that the pair had no headroom left.
-  const bytes = gzipSync(readFileSync(js)).length;
+  const bytes = gzipSync(Buffer.concat(chunks.map((name) => readFileSync(join(out, name))))).length;
   const gz = Math.round(bytes / 1024);
   const ok = gz <= c.budgetKB;
   if (!ok) f++;
