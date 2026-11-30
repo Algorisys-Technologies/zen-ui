@@ -15,6 +15,29 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [vanilla 13.10.0] - 2026-11-30
+
+**vanilla** only. Notes: `release-notes/vanilla/13.10.0.md`. The port of solid
+13.10.0, plus a RadioGroup fix found while porting it.
+
+### Added
+
+- Touch dragging (core's engine; no-callout / no-select styles on editable
+  items and selectable columns), `RecurrencePicker` and `ReminderPicker`. The
+  recurrence picker keeps its controls while you type in them and rebuilds only
+  when the form's shape changes, restoring focus by `data-rp-focus` key; a
+  controlled caller's echo of its own value does not rebuild. Selects and the
+  custom amount are named with real `<label for>` elements.
+- `check:calendar-dom vanilla` 104/104, plus a per-radio-group "one choice
+  shown" assertion for every binding (verified to fail without the fix below).
+
+### Fixed
+
+- **RadioGroup drew every option's dot.** The indicator was `zen-flex`, which
+  beats the `hidden` attribute unless `/preflight` is loaded. Its class now
+  toggles between flex and `zen-hidden` (`radio-group.ts`).
+- Month chips kept their time and lost their title in a narrow cell.
+
 ## [solid 13.10.0] - 2026-11-30
 
 **solid** only. Notes: `release-notes/solid/13.10.0.md`.

@@ -76,6 +76,16 @@ export interface RadioGroupItemProps extends BaseProps {
  * RadioGroup finds it by scanning for `[role="radio"]` and drives its state, so
  * an item used outside a group simply renders unchecked and does nothing.
  */
+/**
+ * Show or hide an item's dot. The class carries it, not only the `hidden`
+ * attribute: the indicator is `display: flex`, which beats `hidden` unless the
+ * page loads the optional preflight, so every unchecked radio drew its dot.
+ */
+function showIndicator(indicator: HTMLElement, checked: boolean): void {
+  indicator.hidden = !checked;
+  indicator.className = checked ? "zen-flex zen-items-center zen-justify-center" : "zen-hidden";
+}
+
 export function RadioGroupItem(props: RadioGroupItemProps): ZenComponent<RadioGroupItemProps> {
   let current: RadioGroupItemProps = { ...props };
   const radio = document.createElement("button");
@@ -109,7 +119,7 @@ export function RadioGroupItem(props: RadioGroupItemProps): ZenComponent<RadioGr
     if (!radio.hasAttribute("data-state")) radio.setAttribute("data-state", "unchecked");
     if (!radio.hasAttribute("aria-checked")) radio.setAttribute("aria-checked", "false");
     radio.disabled = Boolean(disabled);
-    indicator.hidden = radio.getAttribute("data-state") !== "checked";
+    showIndicator(indicator, radio.getAttribute("data-state") === "checked");
     radio.replaceChildren(indicator);
     if (labelled) text.replaceChildren(...toNodes(label));
 
@@ -188,7 +198,7 @@ export function RadioGroup(props: RadioGroupProps): ZenComponent<RadioGroupProps
       item.setAttribute("data-state", checked ? "checked" : "unchecked");
       item.setAttribute("aria-checked", String(checked));
       const ind = item.querySelector<HTMLElement>("[data-zen-radio-indicator]");
-      if (ind) ind.hidden = !checked;
+      if (ind) showIndicator(ind, checked);
     }
     // The checked item is the group's single tab stop; with nothing chosen, the
     // first enabled item. Tab enters the group once and lands where selection is.

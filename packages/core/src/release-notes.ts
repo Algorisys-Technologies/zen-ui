@@ -56,6 +56,41 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     title: "Drag calendar events by touch",
     detail:
       "Press and hold an event to move or resize it, or hold empty time to create one. A quick swipe still scrolls.",
+    bindings: ["vanilla"],
+  },
+  {
+    version: "13.10.0",
+    date: "2026-11-30",
+    kind: "new",
+    title: "RecurrencePicker and ReminderPicker",
+    detail:
+      "Form fields for how an event repeats and when to be reminded. A repeat rule the picker cannot show is kept as it is, never rewritten.",
+    bindings: ["vanilla"],
+  },
+  {
+    version: "13.10.0",
+    date: "2026-11-30",
+    kind: "fixed",
+    title: "Month cells show an event's title again",
+    detail: "In a narrow month cell a timed event showed only its time. The time now gives way first.",
+    bindings: ["vanilla"],
+  },
+  {
+    version: "13.10.0",
+    date: "2026-11-30",
+    kind: "fixed",
+    title: "RadioGroup shows only the chosen option's dot",
+    detail:
+      "Without the optional preflight reset, every option in a radio group showed a dot. The chosen value was always right; now it also looks right.",
+    bindings: ["vanilla"],
+  },
+  {
+    version: "13.10.0",
+    date: "2026-11-30",
+    kind: "new",
+    title: "Drag calendar events by touch",
+    detail:
+      "Press and hold an event to move or resize it, or hold empty time to create one. A quick swipe still scrolls.",
     bindings: ["solid"],
   },
   {
