@@ -15,6 +15,26 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [vanilla 13.9.0] - 2026-11-30
+
+**vanilla** only. Notes: `release-notes/vanilla/13.9.0.md`. The port of
+`EventCalendar` (solid 13.9.0, react 13.9.0).
+
+### Added
+
+- **`EventCalendar`** (`packages/vanilla/src/components/event-calendar/`): the
+  same options as React's. The factory rebuilds its DOM only when the data or
+  the view changes; a drag preview, the slot cursor and the month's day focus
+  update elements in place. Across a rebuild it carries the grid's scroll
+  position, the cursor, the focused day, an open "+N more" panel and the
+  focused control (`data-cal-focus` keys), so a keyboard user paging or
+  creating events never lands on `<body>`. Every listener a render adds is
+  released before the next render and on `destroy()`.
+- Recurrence exports, icons, density and messages from core, as in React.
+- `check:size` case (52 kB, budget 55); `check:calendar-dom vanilla` 80/80.
+- `check:calendar-dom` gained a keyboard-paging focus assertion (Next, then
+  Previous, pressed twice each) for every binding.
+
 ## [react 13.9.0] - 2026-11-30
 
 **react** only. Notes: `release-notes/react/13.9.0.md`. The port of solid

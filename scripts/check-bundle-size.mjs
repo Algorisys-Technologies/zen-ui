@@ -225,6 +225,15 @@ render(() => <DataTable data={[]} columns={[]} />, document.body);`,
     code: `import { Button } from "@algorisys/zen-ui-vanilla";
 document.getElementById("root").append(Button({ children: "Hi" }).el);`,
   },
+  /* Measured 2026-11-30 (vanilla 13.9.0): 51,952 B gzip, 20 kB under the
+   * framework bindings: no framework runtime and no popover primitive library. */
+  {
+    binding: "vanilla",
+    name: "EventCalendar",
+    budgetKB: 55,
+    code: `import { EventCalendar } from "@algorisys/zen-ui-vanilla";
+document.getElementById("root").append(EventCalendar({ events: [] }).el);`,
+  },
 ];
 
 const EXTERNAL = {
