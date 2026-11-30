@@ -347,6 +347,25 @@ for (const id of wanted) {
     await sleep(80);
     t(`slot cursor: Shift+Enter creates an all-day event`, /Created an event: all day/.test(await log(page)), true);
 
+    {
+      // Paging from the keyboard must not drop focus, in a binding that
+      // rebuilds its DOM on a change as much as in one that patches it.
+      const next = page.locator(`${S1} [aria-label="Next"]`).first();
+      await next.focus();
+      await page.keyboard.press("Enter");
+      await sleep(60);
+      await page.keyboard.press("Enter");
+      await sleep(60);
+      const still = await page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.tagName);
+      const back = page.locator(`${S1} [aria-label="Previous"]`).first();
+      await back.focus();
+      await page.keyboard.press("Enter");
+      await sleep(60);
+      await page.keyboard.press("Enter");
+      await sleep(60);
+      t(`keyboard paging keeps focus on Next, then on Previous`, [still, await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))], ["Next", "Previous"]);
+    }
+
     /* ---- tasks ------------------------------------------------------- */
     const task = `${S1} [data-cal-event="e8"] [role="checkbox"]`;
     await page.locator(task).scrollIntoViewIfNeeded();

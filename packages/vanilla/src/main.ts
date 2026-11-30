@@ -123,6 +123,7 @@ import MicroChartDemo from "./demos/micro-chart";
 import TimelineDemo from "./demos/timeline";
 import UploadCollectionDemo from "./demos/upload-collection";
 import PlanningCalendarDemo from "./demos/planning-calendar";
+import EventCalendarDemo from "./demos/event-calendar";
 import GanttDemo from "./demos/gantt";
 import ProductionScheduleDemo from "./demos/production-schedule";
 import StatePillDemo from "./demos/state-pill";
@@ -275,6 +276,7 @@ const ROUTES: Record<string, () => HTMLElement> = {
   "/timeline": TimelineDemo,
   "/upload-collection": UploadCollectionDemo,
   "/planning-calendar": PlanningCalendarDemo,
+  "/event-calendar": EventCalendarDemo,
   "/gantt": GanttDemo,
   "/production-schedule": ProductionScheduleDemo,
   "/state-pill": StatePillDemo,
