@@ -8,6 +8,7 @@ import {
   type EventCalendarView,
 } from "@algorisys/zen-ui-core/event-calendar";
 import { eventHourPx, eventRowPx } from "@algorisys/zen-ui-core/density";
+import { refocusCalendarEvent as refocusEvent } from "@algorisys/zen-ui-core/event-calendar-gesture";
 import { cn } from "../../lib/cn";
 import { Button } from "../button/button";
 import { Icon } from "../icon/icon";
@@ -18,7 +19,6 @@ import {
   type CalendarEvent,
   type CalendarPreview,
   type EventCalendarProps,
-  refocusEvent,
 } from "./event-calendar-model";
 import { CalendarMonth } from "./event-calendar-month";
 import { CalendarTimeGrid } from "./event-calendar-time-grid";

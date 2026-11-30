@@ -114,6 +114,7 @@ import NewSortableListDemo from "./demos/sortable-list";
 import NewTimelineDemo from "./demos/timeline";
 import NewUploadCollectionDemo from "./demos/upload-collection";
 import NewPlanningCalendarDemo from "./demos/planning-calendar";
+import NewEventCalendarDemo from "./demos/event-calendar";
 import NewGanttDemo from "./demos/gantt";
 import NewProductionScheduleDemo from "./demos/production-schedule";
 import NewStatePillDemo from "./demos/state-pill";
@@ -433,6 +434,7 @@ const App: React.FC = () => {
             <Route path="/timeline" element={<NewTimelineDemo />} />
             <Route path="/upload-collection" element={<NewUploadCollectionDemo />} />
             <Route path="/planning-calendar" element={<NewPlanningCalendarDemo />} />
+            <Route path="/event-calendar" element={<NewEventCalendarDemo />} />
             <Route path="/gantt" element={<NewGanttDemo />} />
             <Route path="/production-schedule" element={<NewProductionScheduleDemo />} />
             <Route path="/state-pill" element={<NewStatePillDemo />} />

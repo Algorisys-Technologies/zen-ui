@@ -118,6 +118,17 @@ createRoot(document.body).render(<><Gantt tasks={[]} /><ProductionSchedule resou
    * Solid's does not. The rest is the same as Solid's: the component, tailwind-merge,
    * @tanstack/table-core, the message catalogue, @tanstack/virtual, Radix's menu
    * in place of Kobalte's. ~5 kB headroom; --report shows which chunk grew. */
+  /* Measured 2026-11-30 (react 13.9.0): 75,332 B gzip. Solid's is 71,867; the
+   * gap is Radix's popover against Kobalte's. Same shared tax as Solid's (the
+   * message catalogue and tailwind-merge). */
+  {
+    binding: "react",
+    name: "EventCalendar",
+    budgetKB: 78,
+    code: `import { EventCalendar } from "@algorisys/zen-ui-react";
+import { createRoot } from "react-dom/client";
+createRoot(document.body).render(<EventCalendar events={[]} />);`,
+  },
   {
     binding: "react",
     name: "DataTable",

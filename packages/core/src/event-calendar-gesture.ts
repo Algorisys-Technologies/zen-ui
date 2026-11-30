@@ -41,6 +41,12 @@ export type CalendarGestureSurface = "time" | "day";
 export interface CalendarGestureOptions {
   /** The pointerdown that starts it. Ignored unless it is the primary button. */
   event: PointerEvent;
+  /**
+   * The element that was pressed, which takes pointer capture. Default: the
+   * event's currentTarget. React must pass it: its synthetic event's native
+   * currentTarget is React's root, not the element.
+   */
+  target?: Element;
   /** Hit-testing is limited to this element, so two calendars on a page cannot steal each other's drags. */
   root: HTMLElement;
   kind: CalendarGestureKind;
@@ -123,7 +129,7 @@ export function startCalendarGesture(options: CalendarGestureOptions): boolean {
   const origin = hitTest(root, surface, event.clientX, event.clientY);
   if (!origin) return false;
 
-  const target = event.currentTarget instanceof Element ? event.currentTarget : (event.target as Element);
+  const target = options.target ?? (event.currentTarget instanceof Element ? event.currentTarget : (event.target as Element));
   const pointerId = event.pointerId;
   try {
     target.setPointerCapture(pointerId);
@@ -312,4 +318,38 @@ export function startCalendarGesture(options: CalendarGestureOptions): boolean {
   window.addEventListener("pointercancel", onCancel, true);
   window.addEventListener("keydown", onKey, true);
   return true;
+}
+
+/**
+ * Put focus back on an event after the caller re-rendered it. `part` is the
+ * control inside the event that had focus: its button, or a task's checkbox.
+ *
+ * It checks WHICH event holds focus, not just that something in the calendar
+ * does: list items update in place, so after a move the focused element can be
+ * showing a different event. It retries for a few frames because a caller may
+ * pass the new `events` back a little later than the same tick.
+ */
+export function refocusCalendarEvent(
+  root: HTMLElement | undefined,
+  id: string,
+  part: "main" | "checkbox" = "main",
+): void {
+  const selector = `[data-cal-event="${CSS.escape(id)}"] ${part === "main" ? "[data-cal-event-main]" : '[role="checkbox"]'}`;
+  let tries = 0;
+  const attempt = () => {
+    if (!root) return;
+    const active = root.ownerDocument.activeElement as HTMLElement | null;
+    const target = root.querySelector<HTMLElement>(selector);
+    if (target && active === target) return;
+    // Someone moved focus elsewhere on purpose (out of the calendar): leave it.
+    if (active && active !== root.ownerDocument.body && !root.contains(active)) return;
+    if (target) {
+      // A checkbox did not move, so scrolling to it would only yank the grid;
+      // a moved event may be off screen, so that one scrolls into view.
+      target.focus({ preventScroll: part === "checkbox" });
+      return;
+    }
+    if (++tries < 6) requestAnimationFrame(attempt);
+  };
+  requestAnimationFrame(attempt);
 }

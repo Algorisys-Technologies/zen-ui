@@ -19,11 +19,11 @@ SKILL.md.
 
 ### ReorderAction (type)
 
-- `type: "pickup" | "move" | "moveTo" | "drop" | "cancel"`
+- `type: "move" | "pickup" | "moveTo" | "drop" | "cancel"`
 
 ### ReorderIntent (type)
 
-- `type: "pickup" | "move" | "moveTo" | "drop" | "cancel"`
+- `type: "move" | "pickup" | "moveTo" | "drop" | "cancel"`
 
 ### ReorderResult (type)
 
