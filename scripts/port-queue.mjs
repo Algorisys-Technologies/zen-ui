@@ -34,9 +34,9 @@
  */
 export const QUEUED_COMPONENTS = {
   // The EventCalendar pickers.
-  REMINDER_PRESETS: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.10.0" },
-  RecurrencePicker: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.10.0" },
-  ReminderPicker: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.10.0" },
+  REMINDER_PRESETS: { lacking: ["vanilla", "web-components"], from: "solid 13.10.0" },
+  RecurrencePicker: { lacking: ["vanilla", "web-components"], from: "solid 13.10.0" },
+  ReminderPicker: { lacking: ["vanilla", "web-components"], from: "solid 13.10.0" },
 };
 
 /**

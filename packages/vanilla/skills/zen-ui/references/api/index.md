@@ -117,6 +117,9 @@ real props; guessing prop names is how agents invent APIs.
 - [planning-calendar.md](planning-calendar.md) — `PlanningCalendar`, `PlanningCalendarProps`, `PlanningRow`, `PlanningAppointment`, `PlanningAppointmentState`
 - [planning.md](planning.md) — `PlanningView`
 - [event-calendar-event-calendar.md](event-calendar-event-calendar.md) — `EventCalendar`, `CalendarEvent`, `CalendarEventChange`, `CalendarEventRenderContext`, `CalendarEventState`, `CalendarEventVariant`, `CalendarSlot`, `EventCalendarProps`
+- [recurrence-picker.md](recurrence-picker.md) — `RecurrencePicker`, `RecurrencePickerProps`
+- [reminder-picker.md](reminder-picker.md) — `ReminderPicker`, `ReminderPickerProps`
+- [recurrence-form.md](recurrence-form.md) — `describeRecurrence`, `describeReminder`, `REMINDER_PRESETS`
 - [zen-ui-core-event-calendar.md](zen-ui-core-event-calendar.md) — `expandRecurrence`, `parseRRule`, `formatRRule`, `RecurrenceError`, `eventCalendarRange`, `EventCalendarView`, `Weekday`, `RecurrenceRule`, `RecurrenceByDay`, `RecurrenceFrequency`, `Occurrence`
 - [gantt-gantt.md](gantt-gantt.md) — `Gantt`, `GanttProps`, `GanttTask`, `GanttAssignee`
 - [zen-ui-core-gantt.md](zen-ui-core-gantt.md) — `GanttAnchoredView`, `GanttBarAnchor`, `GanttCalendar`, `GanttCalendarException`, `GanttColumnUnit`, `GanttConnector`, `GanttDependency`, `GanttDependencyStyle`, `GanttDependencyType`, `GanttFitOptions`, `GanttFlattenOptions`, `GanttPaneColumn`, `GanttRow`, `GanttSegmentOptions`, `GanttSpan`, `GanttTaskNode`, `GanttTaskStatus`, `GanttView`, `GanttWorkingPeriod`, `GANTT_CALENDAR_24_7`, `GANTT_PANE_COLUMNS`, `ganttAddWorkingMs`, `ganttFitRange`, `ganttFitUnit`, `ganttIsWorking`, `ganttSubWorkingMs`, `ganttPaneColumns`, `ganttRangeColumns`, `ganttSpanLabel`, `ganttWorkingMs`, `ganttWorkingPeriodsOn`, `ganttWorkingSegments`

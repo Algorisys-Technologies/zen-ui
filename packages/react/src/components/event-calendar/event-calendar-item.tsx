@@ -13,6 +13,8 @@ import {
   STATE_CLASS,
 } from "./event-calendar-model";
 
+const NO_CALLOUT = { userSelect: "none", WebkitTouchCallout: "none" } as React.CSSProperties;
+
 export interface CalendarEventItemProps {
   cal: CalendarContext;
   event: CalendarEvent;
@@ -109,7 +111,14 @@ export function CalendarEventItem({
   );
 
   const title = (
-    <span className={cn("zen-truncate zen-font-medium", isTask && event.done && "zen-line-through zen-opacity-70")}>
+    <span
+      className={cn(
+        "zen-truncate zen-font-medium",
+        // In a narrow month cell the title keeps a few letters and the time gives way.
+        variant === "chip" && "zen-min-w-[3ch]",
+        isTask && event.done && "zen-line-through zen-opacity-70",
+      )}
+    >
       {event.title}
     </span>
   );
@@ -123,7 +132,9 @@ export function CalendarEventItem({
        accessible name. */
     content = (
       <>
-        <span className="zen-shrink-0 zen-tabular-nums zen-text-zen-muted-fg">{formatEventTime(event.start, loc.locale)}</span>
+        <span className="zen-min-w-0 zen-shrink-[3] zen-truncate zen-tabular-nums zen-text-zen-muted-fg">
+          {formatEventTime(event.start, loc.locale)}
+        </span>
         {title}
         {marks}
       </>
@@ -232,6 +243,9 @@ export function CalendarEventItem({
         onClick={() => cal.openEvent(event)}
         onPointerDown={(e) => begin(e, "move")}
         onKeyDown={onKeyDown}
+        /* A long press is how touch starts a drag, so it must not select text
+           or open the iOS callout over the event being dragged. */
+        style={editable ? NO_CALLOUT : undefined}
         className={cn(
           "zen-flex zen-min-w-0 zen-flex-1 zen-gap-1 zen-overflow-hidden zen-text-start",
           variant === "block" && !compact ? "zen-items-start zen-px-1.5 zen-py-0.5" : "zen-items-center zen-px-1.5",
@@ -248,6 +262,7 @@ export function CalendarEventItem({
           aria-hidden="true"
           data-cal-resize=""
           onPointerDown={(e) => begin(e, "resize")}
+          style={NO_CALLOUT}
           className={cn(
             "zen-absolute zen-opacity-0 group-hover:zen-opacity-100",
             surface === "time"
