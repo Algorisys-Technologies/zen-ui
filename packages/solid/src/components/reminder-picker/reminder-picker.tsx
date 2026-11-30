@@ -12,6 +12,11 @@ import { NumberField } from "../form/number-field/number-field";
 import { Select } from "../form/select/select";
 import { Icon } from "../icon/icon";
 import { useLocale, type MessageKey } from "../locale/locale";
+import { registerMessages } from "@algorisys/zen-ui-core/message-registry";
+import { CALENDAR_MESSAGES } from "@algorisys/zen-ui-core/messages-calendar";
+
+// This component's words live outside the base catalogue (see message-registry).
+registerMessages(CALENDAR_MESSAGES);
 
 /**
  * ReminderPicker — "10 minutes before, 1 day before".

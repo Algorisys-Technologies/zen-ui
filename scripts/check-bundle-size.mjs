@@ -105,15 +105,14 @@ createRoot(document.body).render(<Gantt tasks={[]} />);`,
 import { createRoot } from "react-dom/client";
 createRoot(document.body).render(<ProductionSchedule resources={[]} operations={[]} />);`,
   },
-  /* Raised 90 -> 92 on 2026-12-01, by the owner's decision, to ship react
-   * 13.10.0. Measured 92,854 B. No calendar or picker CODE is in this bundle;
-   * the monolithic message catalogue is, with the EventCalendar and picker
-   * strings every translated component paid for. The catalogue split that
-   * follows takes those strings back out; lower this again once it lands. */
+  /* Back to 90 after the catalogue split (2026-12-01): 91,884 B, down from
+   * 92,854 B. It was raised to 92 for react 13.10.0 because every translated
+   * component carried the calendar and picker strings; message-registry.ts now
+   * keeps those in a group only the calendar family loads. */
   {
     binding: "react",
     name: "both schedules (shared renderer)",
-    budgetKB: 92,
+    budgetKB: 90,
     code: `import { Gantt, ProductionSchedule } from "@algorisys/zen-ui-react";
 import { createRoot } from "react-dom/client";
 createRoot(document.body).render(<><Gantt tasks={[]} /><ProductionSchedule resources={[]} operations={[]} /></>);`,

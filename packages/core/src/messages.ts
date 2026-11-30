@@ -19,6 +19,8 @@
  *   "{count, plural, one {# result} other {# results}}"
  */
 
+import type { CALENDAR_MESSAGES } from "./messages-calendar";
+
 /** Fill a message: `{name}` is replaced, `{n, plural, one {…} other {…}}` chooses by the locale's plural rules (`#` is the number). */
 export function formatMessage(template: string, values: Record<string, string | number> = {}, locale?: string): string {
   let out = "";
@@ -92,7 +94,14 @@ function placeholder(body: string, values: Record<string, string | number>, loca
  * use `{placeholders}`. Translating means supplying any subset of these to
  * LocaleProvider `messages`: what is left out stays English.
  */
-export const DEFAULT_MESSAGES = {
+/**
+ * The base catalogue: every string except the groups that load with their own
+ * components (see message-registry.ts). It used to hold every string, so a
+ * Button carried EventCalendar's and the pickers' words too, and a release that
+ * added a calendar pushed the schedule bundles over their size budget without
+ * touching a line of schedule code.
+ */
+export const BASE_MESSAGES = {
   // Shared
   "common.close": "Close",
   "common.open": "Open",
@@ -1069,94 +1078,8 @@ export const DEFAULT_MESSAGES = {
   "analyticChart.value": "Value",
   "analyticChart.max": "Maximum",
   "analyticChart.target": "Target",
-  "eventCalendar.calendar": "Calendar",
-  "eventCalendar.previous": "Previous",
-  "eventCalendar.today": "Today",
-  "eventCalendar.next": "Next",
-  "eventCalendar.view": "View",
-  "eventCalendar.views.month": "Month",
-  "eventCalendar.views.week": "Week",
-  "eventCalendar.views.workWeek": "Work week",
-  "eventCalendar.views.day": "Day",
-  "eventCalendar.views.agenda": "Agenda",
-  "eventCalendar.allDay": "All day",
-  "eventCalendar.more": "+{count} more",
-  "eventCalendar.moreLabel": "{date}: {count, plural, one {# more event} other {# more events}}",
-  "eventCalendar.noEvents": "Nothing scheduled",
-  "eventCalendar.goToDay": "Go to {date}",
-  "eventCalendar.eventsOn": "Events on {date}",
-  "eventCalendar.repeats": "Repeats",
-  "eventCalendar.reminders": "{count, plural, one {# reminder} other {# reminders}}",
-  "eventCalendar.task": "Task",
-  "eventCalendar.done": "Done",
-  "eventCalendar.markDone": "Mark {title} done",
-  "eventCalendar.markNotDone": "Mark {title} not done",
-  "eventCalendar.continues": "continues",
-  "eventCalendar.details": ", {details}",
-  "eventCalendar.slot": "{date}, {time}",
-  "eventCalendar.newEvent": "New event: {time}",
-  "eventCalendar.proposed": "{title}: {time}",
-  "eventCalendar.editHint": "Alt+arrow keys move, Alt+Shift+Up and Down change the end",
-  "eventCalendar.slotHint": "Arrow keys move, Shift+Up and Down change the length, Enter creates, Shift+Enter creates an all-day event",
-  "eventCalendar.timeGrid": "Time grid",
-  "eventCalendar.allDayEvents": "All-day events",
-  "recurrence.none": "Does not repeat",
-  "recurrence.custom": "Custom rule",
-  "recurrence.everyDays": "{n, plural, one {Every day} other {Every # days}}",
-  "recurrence.everyWeeks": "{n, plural, one {Every week} other {Every # weeks}}",
-  "recurrence.everyMonths": "{n, plural, one {Every month} other {Every # months}}",
-  "recurrence.everyYears": "{n, plural, one {Every year} other {Every # years}}",
-  "recurrence.on": "{every} on {when}",
-  "recurrence.onDay": "{every} on day {day}",
-  "recurrence.onNth": "{every} on the {nth} {weekday}",
-  "recurrence.onLastDay": "{every} on the last day",
-  "recurrence.nth1": "first",
-  "recurrence.nth2": "second",
-  "recurrence.nth3": "third",
-  "recurrence.nth4": "fourth",
-  "recurrence.nthLast": "last",
-  "recurrence.times": "{rule}, {count, plural, one {once} other {# times}}",
-  "recurrence.until": "{rule}, until {date}",
-  "reminder.atStart": "At the start",
-  "reminder.minutes": "{n, plural, one {# minute before} other {# minutes before}}",
-  "reminder.hours": "{n, plural, one {# hour before} other {# hours before}}",
-  "reminder.days": "{n, plural, one {# day before} other {# days before}}",
-  "reminder.weeks": "{n, plural, one {# week before} other {# weeks before}}",
-  "recurrencePicker.repeat": "Repeat",
-  "recurrencePicker.every": "Every",
-  "recurrencePicker.unit.days": "{n, plural, one {day} other {days}}",
-  "recurrencePicker.unit.weeks": "{n, plural, one {week} other {weeks}}",
-  "recurrencePicker.unit.months": "{n, plural, one {month} other {months}}",
-  "recurrencePicker.unit.years": "{n, plural, one {year} other {years}}",
-  "recurrencePicker.daily": "Daily",
-  "recurrencePicker.weekly": "Weekly",
-  "recurrencePicker.monthly": "Monthly",
-  "recurrencePicker.yearly": "Yearly",
-  "recurrencePicker.onDays": "On",
-  "recurrencePicker.monthlyOn": "On",
-  "recurrencePicker.monthlyDay": "Day {day}",
-  "recurrencePicker.monthlyNth": "The {nth} {weekday}",
-  "recurrencePicker.monthlyLastDay": "The last day",
-  "recurrencePicker.ends": "Ends",
-  "recurrencePicker.never": "Never",
-  "recurrencePicker.after": "After",
-  "recurrencePicker.occurrences": "{n, plural, one {occurrence} other {occurrences}}",
-  "recurrencePicker.onDate": "On",
-  "recurrencePicker.endDate": "End date",
-  "recurrencePicker.replaceCustom": "This rule was set elsewhere and is kept as it is. Choose a repeat above to replace it.",
-  "reminderPicker.reminders": "Reminders",
-  "reminderPicker.add": "Add reminder",
-  "reminderPicker.custom": "Custom…",
-  "reminderPicker.remove": "Remove reminder: {label}",
-  "reminderPicker.amount": "Amount",
-  "reminderPicker.unit": "Unit",
-  "reminderPicker.addCustom": "Add",
-  "reminderPicker.none": "No reminders",
-  "reminderPicker.unit.minutes": "minutes before",
-  "reminderPicker.unit.hours": "hours before",
-  "reminderPicker.unit.days": "days before",
-  "reminderPicker.unit.weeks": "weeks before",
 } as const satisfies Record<string, string>;
 
-export type MessageKey = keyof typeof DEFAULT_MESSAGES;
+/** Every key: the base catalogue's and every group's (see messages-all.ts for the full list as data). */
+export type MessageKey = keyof typeof BASE_MESSAGES | keyof typeof CALENDAR_MESSAGES;
 export type ZenMessages = { [K in MessageKey]: string };

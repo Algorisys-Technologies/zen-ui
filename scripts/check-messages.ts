@@ -9,7 +9,8 @@
  * well formed (balanced braces, known plural categories), because a broken
  * translation shows its braces to a user.
  */
-import { DEFAULT_MESSAGES, formatMessage, type MessageKey } from "../packages/core/src/messages";
+import { formatMessage, type MessageKey } from "../packages/core/src/messages";
+import { DEFAULT_MESSAGES } from "../packages/core/src/messages-all";
 import { encodeBarcode, encodeQr } from "../packages/core/src/barcode";
 import { describeFilter, operatorLabel, operatorsFor, type FilterField, type FilterNode, type FilterFieldType } from "../packages/core/src/filter";
 import { DATE_RANGE_OPERATORS, formatDateRangeValue, type DateRangeValue } from "../packages/core/src/date-range";
@@ -136,6 +137,41 @@ for (const [key, value] of Object.entries(DEFAULT_MESSAGES)) {
   eq(`${key}: not empty`, value.trim().length > 0, true);
 }
 eq("catalogue size", Object.keys(DEFAULT_MESSAGES).length > 100, true);
+
+// The split catalogue (message-registry.ts). The point of the split is that a
+// component outside the calendar family does not carry the calendar's words;
+// these hold the line that keeps it true.
+{
+  const { BASE_MESSAGES } = await import("../packages/core/src/messages");
+  const { CALENDAR_MESSAGES } = await import("../packages/core/src/messages-calendar");
+  const { readFileSync } = await import("node:fs");
+  const base = Object.keys(BASE_MESSAGES);
+  const cal = Object.keys(CALENDAR_MESSAGES);
+  const GROUP = /^(eventCalendar|recurrence|reminder|recurrencePicker|reminderPicker)\./;
+  eq("base and calendar groups do not overlap", cal.filter((k) => base.includes(k)), []);
+  eq("calendar words live only in their group", base.filter((k) => GROUP.test(k)), []);
+  eq("the calendar group holds only calendar words", cal.filter((k) => !GROUP.test(k)), []);
+  eq("DEFAULT_MESSAGES is the two together", Object.keys(DEFAULT_MESSAGES).length, base.length + cal.length);
+  // Every module that shows these words registers them itself, with a call.
+  const registering = [
+    "packages/core/src/recurrence-form.ts",
+    ...["solid", "react"].flatMap((b) => [
+      `packages/${b}/src/components/event-calendar/event-calendar.tsx`,
+      `packages/${b}/src/components/recurrence-picker/recurrence-picker.tsx`,
+      `packages/${b}/src/components/reminder-picker/reminder-picker.tsx`,
+    ]),
+    "packages/vanilla/src/components/event-calendar/event-calendar.ts",
+    "packages/vanilla/src/components/recurrence-picker/recurrence-picker.ts",
+    "packages/vanilla/src/components/reminder-picker/reminder-picker.ts",
+  ];
+  eq(
+    `every calendar-family module registers its words (${registering.length} examined)`,
+    registering.filter((f) => !/^registerMessages\(CALENDAR_MESSAGES\);$/m.test(readFileSync(f, "utf8"))),
+    [],
+  );
+  // And the base catalogue must not import the group back in.
+  eq("messages.ts does not import the calendar group's values", /^import \{[^}]*CALENDAR_MESSAGES/m.test(readFileSync("packages/core/src/messages.ts", "utf8")), false);
+}
 
 console.log(failed ? `${failed} of ${checked} FAILED` : `all passed (${checked} assertions, ${Object.keys(DEFAULT_MESSAGES).length} messages)`);
 process.exit(failed ? 1 : 0);

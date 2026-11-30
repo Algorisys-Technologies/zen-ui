@@ -1,5 +1,6 @@
 import { type JSX, createContext, useContext } from "solid-js";
-import { DEFAULT_MESSAGES, formatMessage, type MessageKey, type ZenMessages } from "@algorisys/zen-ui-core/messages";
+import { formatMessage, type MessageKey, type ZenMessages } from "@algorisys/zen-ui-core/messages";
+import { defaultMessage } from "@algorisys/zen-ui-core/message-registry";
 
 export type { MessageKey, ZenMessages };
 
@@ -45,7 +46,7 @@ export const LocaleProvider = (props: LocaleProviderProps) => {
     t: (key, values) => {
       const own = props.messages?.[key];
       if (own === undefined && outer) return outer.t(key, values);
-      return formatMessage(own ?? DEFAULT_MESSAGES[key], values, props.locale ?? outer?.locale());
+      return formatMessage(own ?? defaultMessage(key), values, props.locale ?? outer?.locale());
     },
   };
   return <LocaleContext.Provider value={value}>{props.children}</LocaleContext.Provider>;
@@ -54,7 +55,7 @@ export const LocaleProvider = (props: LocaleProviderProps) => {
 const NONE: LocaleContextValue = {
   locale: () => undefined,
   currency: () => undefined,
-  t: (key, values) => formatMessage(DEFAULT_MESSAGES[key], values),
+  t: (key, values) => formatMessage(defaultMessage(key), values),
 };
 
 /** The nearest provider's locale, currency and words (the defaults without one). */

@@ -17,6 +17,11 @@ import { NumberField } from "../form/number-field/number-field";
 import { RadioGroup, RadioGroupItem } from "../form/radio/radio-group";
 import { Select } from "../form/select/select";
 import { useLocale, type MessageKey } from "../locale/locale";
+import { registerMessages } from "@algorisys/zen-ui-core/message-registry";
+import { CALENDAR_MESSAGES } from "@algorisys/zen-ui-core/messages-calendar";
+
+// This component's words live outside the base catalogue (see message-registry).
+registerMessages(CALENDAR_MESSAGES);
 
 /**
  * RecurrencePicker — "Every 2 weeks on Monday and Wednesday, until 31 August".

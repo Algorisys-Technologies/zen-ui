@@ -18,6 +18,12 @@ import {
   type Weekday,
 } from "./event-calendar";
 import type { MessageKey } from "./messages";
+import { registerMessages } from "./message-registry";
+import { CALENDAR_MESSAGES } from "./messages-calendar";
+
+// describeRecurrence and describeReminder are public on their own, so the words
+// they ask for are registered here too, not only by the pickers.
+registerMessages(CALENDAR_MESSAGES);
 
 export type RecurrenceFrequencyChoice = "none" | "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
 export type MonthlyMode = "day" | "nth" | "lastWeekday" | "lastDay";

@@ -20,7 +20,7 @@ import {
   type AnalyticChartSpec,
   type ChartContext,
 } from "../packages/core/src/analytic-chart";
-import { DEFAULT_MESSAGES } from "../packages/core/src/messages";
+import { DEFAULT_MESSAGES } from "../packages/core/src/messages-all";
 
 let f = 0;
 let n = 0;
