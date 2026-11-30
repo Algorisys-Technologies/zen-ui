@@ -32,23 +32,7 @@
  *
  * @type {Record<string, { lacking: string[]; from: string }>}
  */
-export const QUEUED_COMPONENTS = {
-  // EventCalendar and the recurrence helpers it is documented with.
-  CalendarEvent: { lacking: ["web-components"], from: "solid 13.9.0" },
-  CalendarEventChange: { lacking: ["web-components"], from: "solid 13.9.0" },
-  CalendarEventRenderContext: { lacking: ["web-components"], from: "solid 13.9.0" },
-  CalendarEventState: { lacking: ["web-components"], from: "solid 13.9.0" },
-  CalendarEventVariant: { lacking: ["web-components"], from: "solid 13.9.0" },
-  CalendarSlot: { lacking: ["web-components"], from: "solid 13.9.0" },
-  EventCalendar: { lacking: ["web-components"], from: "solid 13.9.0" },
-  EventCalendarView: { lacking: ["web-components"], from: "solid 13.9.0" },
-  Occurrence: { lacking: ["web-components"], from: "solid 13.9.0" },
-  RecurrenceByDay: { lacking: ["web-components"], from: "solid 13.9.0" },
-  RecurrenceError: { lacking: ["web-components"], from: "solid 13.9.0" },
-  RecurrenceFrequency: { lacking: ["web-components"], from: "solid 13.9.0" },
-  RecurrenceRule: { lacking: ["web-components"], from: "solid 13.9.0" },
-  Weekday: { lacking: ["web-components"], from: "solid 13.9.0" },
-};
+export const QUEUED_COMPONENTS = {};
 
 /**
  * Props (check-props): "Interface.member" -> the bindings that lack it.

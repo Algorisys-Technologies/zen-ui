@@ -241,7 +241,7 @@
     },
     "packages/web-components": {
       "name": "@algorisys/zen-ui-web-components",
-      "version": "13.8.1",
+      "version": "13.9.0",
       "dependencies": {
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
