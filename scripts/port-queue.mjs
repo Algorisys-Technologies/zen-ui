@@ -34,20 +34,20 @@
  */
 export const QUEUED_COMPONENTS = {
   // EventCalendar and the recurrence helpers it is documented with.
-  CalendarEvent: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
-  CalendarEventChange: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
-  CalendarEventRenderContext: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
-  CalendarEventState: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
-  CalendarEventVariant: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
-  CalendarSlot: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
-  EventCalendar: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
-  EventCalendarView: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
-  Occurrence: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
-  RecurrenceByDay: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
-  RecurrenceError: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
-  RecurrenceFrequency: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
-  RecurrenceRule: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
-  Weekday: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
+  CalendarEvent: { lacking: ["vanilla", "web-components"], from: "solid 13.9.0" },
+  CalendarEventChange: { lacking: ["vanilla", "web-components"], from: "solid 13.9.0" },
+  CalendarEventRenderContext: { lacking: ["vanilla", "web-components"], from: "solid 13.9.0" },
+  CalendarEventState: { lacking: ["vanilla", "web-components"], from: "solid 13.9.0" },
+  CalendarEventVariant: { lacking: ["vanilla", "web-components"], from: "solid 13.9.0" },
+  CalendarSlot: { lacking: ["vanilla", "web-components"], from: "solid 13.9.0" },
+  EventCalendar: { lacking: ["vanilla", "web-components"], from: "solid 13.9.0" },
+  EventCalendarView: { lacking: ["vanilla", "web-components"], from: "solid 13.9.0" },
+  Occurrence: { lacking: ["vanilla", "web-components"], from: "solid 13.9.0" },
+  RecurrenceByDay: { lacking: ["vanilla", "web-components"], from: "solid 13.9.0" },
+  RecurrenceError: { lacking: ["vanilla", "web-components"], from: "solid 13.9.0" },
+  RecurrenceFrequency: { lacking: ["vanilla", "web-components"], from: "solid 13.9.0" },
+  RecurrenceRule: { lacking: ["vanilla", "web-components"], from: "solid 13.9.0" },
+  Weekday: { lacking: ["vanilla", "web-components"], from: "solid 13.9.0" },
 };
 
 /**

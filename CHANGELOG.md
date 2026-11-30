@@ -15,6 +15,33 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [react 13.9.0] - 2026-11-30
+
+**react** only. Notes: `release-notes/react/13.9.0.md`. The port of solid
+13.9.0's `EventCalendar`.
+
+### Added
+
+- **`EventCalendar`** (`packages/react/src/components/event-calendar/`), the
+  same props as Solid's with React's names (`className`, `ReactNode` slots).
+  Events are keyed by id, so an update to `events` keeps their elements (the
+  focus and in-progress-drag fixes Solid needed `<Index>` for).
+- `expandRecurrence`, `parseRRule`, `formatRRule`, `RecurrenceError`,
+  `eventCalendarRange` and the recurrence types re-exported, as in Solid.
+- Core, which reaches React for the first time here: `event-calendar.ts`,
+  `event-calendar-gesture.ts`, the `repeat` and `map-pin` icons,
+  `eventHourPx`/`eventRowPx`, the `eventCalendar.*` messages (all from solid
+  13.9.0).
+- `check:size` case (75 kB, budget 78); `check:calendar-dom react` passes the
+  same 78 assertions as Solid.
+
+### Changed
+
+- Core: `refocusCalendarEvent` moved from Solid's component into
+  `event-calendar-gesture.ts` so every binding shares it, and the gesture
+  takes an optional `target` (React's synthetic event reports React's root as
+  `currentTarget`). Solid's behaviour is unchanged.
+
 ## [solid 13.9.0] - 2026-11-30
 
 **solid** only. Notes: `release-notes/solid/13.9.0.md`. React, vanilla and

@@ -838,6 +838,31 @@ export { TreeTable } from "./components/tree-table/tree-table";
 export { PlanningCalendar } from "./components/planning-calendar/planning-calendar";
 export type { PlanningView } from "@algorisys/zen-ui-core/planning";
 export type { PlanningCalendarProps, PlanningRow, PlanningAppointment, PlanningAppointmentState } from "./components/planning-calendar/planning-calendar";
+export { EventCalendar } from "./components/event-calendar/event-calendar";
+export type {
+  CalendarEvent,
+  CalendarEventChange,
+  CalendarEventRenderContext,
+  CalendarEventState,
+  CalendarEventVariant,
+  CalendarSlot,
+  EventCalendarProps,
+} from "./components/event-calendar/event-calendar";
+export {
+  expandRecurrence,
+  parseRRule,
+  formatRRule,
+  RecurrenceError,
+  eventCalendarRange,
+} from "@algorisys/zen-ui-core/event-calendar";
+export type {
+  EventCalendarView,
+  Weekday,
+  RecurrenceRule,
+  RecurrenceByDay,
+  RecurrenceFrequency,
+  Occurrence,
+} from "@algorisys/zen-ui-core/event-calendar";
 export { Gantt } from "./components/gantt/gantt";
 export type { GanttProps, GanttTask, GanttAssignee } from "./components/gantt/gantt";
 export type {

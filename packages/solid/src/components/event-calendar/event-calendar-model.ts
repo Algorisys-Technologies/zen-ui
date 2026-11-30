@@ -200,37 +200,3 @@ export function customColorStyle(color: string | undefined, variant: CalendarEve
 
 export const isRtl = (el: Element | null | undefined): boolean =>
   !!el && getComputedStyle(el).direction === "rtl";
-
-/**
- * Put focus back on an event after the caller re-rendered it. `part` is the
- * control inside the event that had focus: its button, or a task's checkbox.
- *
- * It checks WHICH event holds focus, not just that something in the calendar
- * does: list items update in place, so after a move the focused element can be
- * showing a different event. It retries for a few frames because a caller may
- * pass the new `events` back a little later than the same tick.
- */
-export function refocusEvent(
-  root: HTMLElement | undefined,
-  id: string,
-  part: "main" | "checkbox" = "main",
-): void {
-  const selector = `[data-cal-event="${CSS.escape(id)}"] ${part === "main" ? "[data-cal-event-main]" : '[role="checkbox"]'}`;
-  let tries = 0;
-  const attempt = () => {
-    if (!root) return;
-    const active = root.ownerDocument.activeElement as HTMLElement | null;
-    const target = root.querySelector<HTMLElement>(selector);
-    if (target && active === target) return;
-    // Someone moved focus elsewhere on purpose (out of the calendar): leave it.
-    if (active && active !== root.ownerDocument.body && !root.contains(active)) return;
-    if (target) {
-      // A checkbox did not move, so scrolling to it would only yank the grid;
-      // a moved event may be off screen, so that one scrolls into view.
-      target.focus({ preventScroll: part === "checkbox" });
-      return;
-    }
-    if (++tries < 6) requestAnimationFrame(attempt);
-  };
-  requestAnimationFrame(attempt);
-}

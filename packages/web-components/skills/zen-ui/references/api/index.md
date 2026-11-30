@@ -116,6 +116,8 @@ real props; guessing prop names is how agents invent APIs.
 - [tree-table.md](tree-table.md) — `TreeTable`, `TreeTableProps`
 - [planning-calendar.md](planning-calendar.md) — `PlanningCalendar`, `PlanningCalendarProps`, `PlanningRow`, `PlanningAppointment`, `PlanningAppointmentState`
 - [planning.md](planning.md) — `PlanningView`
+- [event-calendar-event-calendar.md](event-calendar-event-calendar.md) — `EventCalendar`, `CalendarEvent`, `CalendarEventChange`, `CalendarEventRenderContext`, `CalendarEventState`, `CalendarEventVariant`, `CalendarSlot`, `EventCalendarProps`
+- [zen-ui-core-event-calendar.md](zen-ui-core-event-calendar.md) — `expandRecurrence`, `parseRRule`, `formatRRule`, `RecurrenceError`, `eventCalendarRange`, `EventCalendarView`, `Weekday`, `RecurrenceRule`, `RecurrenceByDay`, `RecurrenceFrequency`, `Occurrence`
 - [gantt-gantt.md](gantt-gantt.md) — `Gantt`, `GanttProps`, `GanttTask`, `GanttAssignee`
 - [zen-ui-core-gantt.md](zen-ui-core-gantt.md) — `GanttAnchoredView`, `GanttBarAnchor`, `GanttCalendar`, `GanttCalendarException`, `GanttColumnUnit`, `GanttConnector`, `GanttDependency`, `GanttDependencyStyle`, `GanttDependencyType`, `GanttFitOptions`, `GanttFlattenOptions`, `GanttPaneColumn`, `GanttRow`, `GanttSegmentOptions`, `GanttSpan`, `GanttTaskNode`, `GanttTaskStatus`, `GanttView`, `GanttWorkingPeriod`, `GANTT_CALENDAR_24_7`, `GANTT_PANE_COLUMNS`, `ganttAddWorkingMs`, `ganttFitRange`, `ganttFitUnit`, `ganttIsWorking`, `ganttSubWorkingMs`, `ganttPaneColumns`, `ganttRangeColumns`, `ganttSpanLabel`, `ganttWorkingMs`, `ganttWorkingPeriodsOn`, `ganttWorkingSegments`
 - [production-schedule.md](production-schedule.md) — `ProductionSchedule`, `ProductionScheduleProps`, `ProductionResource`, `ProductionOperation`, `ProductionPaneColumn`
