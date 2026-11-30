@@ -50,6 +50,32 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "13.10.0",
+    date: "2026-11-30",
+    kind: "new",
+    title: "Drag calendar events by touch",
+    detail:
+      "Press and hold an event to move or resize it, or hold empty time to create one. A quick swipe still scrolls.",
+    bindings: ["solid"],
+  },
+  {
+    version: "13.10.0",
+    date: "2026-11-30",
+    kind: "new",
+    title: "RecurrencePicker and ReminderPicker",
+    detail:
+      "Form fields for how an event repeats and when to be reminded. A repeat rule the picker cannot show is kept as it is, never rewritten.",
+    bindings: ["solid"],
+  },
+  {
+    version: "13.10.0",
+    date: "2026-11-30",
+    kind: "fixed",
+    title: "Month cells show an event's title again",
+    detail: "In a narrow month cell a timed event showed only its time. The time now gives way first.",
+    bindings: ["solid"],
+  },
+  {
     version: "13.9.0",
     date: "2026-11-30",
     kind: "new",

@@ -106,7 +106,14 @@ export const CalendarEventItem = (props: CalendarEventItemProps) => {
       });
     }
     const title = (
-      <span class={cn("zen-truncate zen-font-medium", isTask() && props.event.done && "zen-line-through zen-opacity-70")}>
+      <span
+        class={cn(
+          "zen-truncate zen-font-medium",
+          // In a narrow month cell the title keeps a few letters and the time gives way.
+          props.variant === "chip" && "zen-min-w-[3ch]",
+          isTask() && props.event.done && "zen-line-through zen-opacity-70",
+        )}
+      >
         {props.event.title}
       </span>
     );
@@ -116,7 +123,7 @@ export const CalendarEventItem = (props: CalendarEventItemProps) => {
          accessible name. */
       return (
         <>
-          <span class="zen-shrink-0 zen-tabular-nums zen-text-zen-muted-fg">
+          <span class="zen-min-w-0 zen-shrink-[3] zen-truncate zen-tabular-nums zen-text-zen-muted-fg">
             {formatEventTime(props.event.start, loc().locale())}
           </span>
           {title}
@@ -229,6 +236,9 @@ export const CalendarEventItem = (props: CalendarEventItemProps) => {
         onClick={() => props.cal.openEvent(props.event)}
         onPointerDown={(e) => begin(e, "move")}
         onKeyDown={onKeyDown}
+        /* A long press is how touch starts a drag, so it must not select text
+           or open the iOS callout over the event being dragged. */
+        style={editable() ? { "user-select": "none", "-webkit-touch-callout": "none" } : undefined}
         class={cn(
           "zen-flex zen-min-w-0 zen-flex-1 zen-gap-1 zen-overflow-hidden zen-text-start",
           props.variant === "block" && !props.compact ? "zen-items-start zen-px-1.5 zen-py-0.5" : "zen-items-center zen-px-1.5",
@@ -249,6 +259,7 @@ export const CalendarEventItem = (props: CalendarEventItemProps) => {
           aria-hidden="true"
           data-cal-resize=""
           onPointerDown={(e) => begin(e, "resize")}
+          style={{ "user-select": "none", "-webkit-touch-callout": "none" }}
           class={cn(
             "zen-absolute zen-opacity-0 group-hover:zen-opacity-100",
             props.surface === "time"

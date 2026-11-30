@@ -32,7 +32,12 @@
  *
  * @type {Record<string, { lacking: string[]; from: string }>}
  */
-export const QUEUED_COMPONENTS = {};
+export const QUEUED_COMPONENTS = {
+  // The EventCalendar pickers.
+  REMINDER_PRESETS: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.10.0" },
+  RecurrencePicker: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.10.0" },
+  ReminderPicker: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.10.0" },
+};
 
 /**
  * Props (check-props): "Interface.member" -> the bindings that lack it.

@@ -18,8 +18,11 @@
  * The binding must keep its preview ghost `pointer-events: none`, or the ghost
  * becomes the element under the pointer.
  *
- * Touch pans the page: a touch drag fires pointercancel and nothing is
- * proposed. A tap still selects a slot or opens an event.
+ * TOUCH starts on a long press: hold still for LONG_PRESS_MS and the gesture
+ * begins; move first and it is a scroll, which is what a finger on a calendar
+ * usually means. Once it has begun, a non-passive touchmove listener stops the
+ * page from panning for that gesture only, and the long-press context menu is
+ * suppressed. A tap is unchanged: it selects a slot or opens an event.
  */
 import {
   calendarDayDiff,
@@ -68,6 +71,10 @@ export interface CalendarGestureOptions {
 
 /** Below this a press is a click. Without it every click proposes a one-minute move. */
 const DRAG_THRESHOLD_PX = 3;
+/** How long a finger must rest before a touch becomes a drag. */
+export const LONG_PRESS_MS = 450;
+/** How far a finger may drift during the press and still be "resting". */
+const TOUCH_SLOP_PX = 8;
 /** Distance from the scroller's edge at which auto-scroll starts, and its top speed. */
 const EDGE_PX = 40;
 const MAX_SCROLL_PX = 14;
@@ -242,10 +249,36 @@ export function startCalendarGesture(options: CalendarGestureOptions): boolean {
      arriving as a click that opens the event the user just backed out of. */
   let cancelled = false;
 
+  /* Touch: armed by a long press. Until then the browser owns the touch and
+     may scroll; a move past the slop gives it up for good. */
+  const touch = event.pointerType === "touch";
+  let armed = !touch;
+  let pressTimer = 0;
+  const blockScroll = (e: TouchEvent) => {
+    if (e.cancelable) e.preventDefault();
+  };
+  const blockMenu = (e: Event) => e.preventDefault();
+  if (touch) {
+    window.addEventListener("contextmenu", blockMenu, true);
+    pressTimer = window.setTimeout(() => {
+      pressTimer = 0;
+      armed = true;
+      moved = true;
+      window.addEventListener("touchmove", blockScroll, { capture: true, passive: false });
+      // The preview appears at once, so the finger knows the hold registered.
+      refresh();
+    }, LONG_PRESS_MS);
+  }
+
   const onMove = (e: PointerEvent) => {
     if (e.pointerId !== pointerId || cancelled) return;
     lastX = e.clientX;
     lastY = e.clientY;
+    if (!armed) {
+      // Moved before the long press: a scroll. Let the browser have it.
+      if (Math.hypot(lastX - originX, lastY - originY) > TOUCH_SLOP_PX) finish(false);
+      return;
+    }
     if (!moved && Math.hypot(lastX - originX, lastY - originY) > DRAG_THRESHOLD_PX) moved = true;
     if (moved) schedule();
   };
@@ -263,6 +296,10 @@ export function startCalendarGesture(options: CalendarGestureOptions): boolean {
   };
 
   const finish = (commit: boolean) => {
+    if (pressTimer) window.clearTimeout(pressTimer);
+    pressTimer = 0;
+    window.removeEventListener("touchmove", blockScroll, true);
+    window.removeEventListener("contextmenu", blockMenu, true);
     window.removeEventListener("pointermove", onMove, true);
     window.removeEventListener("pointerup", onUp, true);
     window.removeEventListener("pointercancel", onCancel, true);

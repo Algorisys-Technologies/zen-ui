@@ -81,6 +81,8 @@ import NewSortableListDemo from "./demos/sortable-list";
 import NewUploadCollectionDemo from "./demos/upload-collection";
 import NewPlanningCalendarDemo from "./demos/planning-calendar";
 import NewEventCalendarDemo from "./demos/event-calendar";
+import NewRecurrencePickerDemo from "./demos/recurrence-picker";
+import NewReminderPickerDemo from "./demos/reminder-picker";
 import NewGanttDemo from "./demos/gantt";
 import NewProductionScheduleDemo from "./demos/production-schedule";
 import NewStatePillDemo from "./demos/state-pill";
@@ -248,6 +250,8 @@ render(
       <Route path="/upload-collection" component={NewUploadCollectionDemo} />
       <Route path="/planning-calendar" component={NewPlanningCalendarDemo} />
       <Route path="/event-calendar" component={NewEventCalendarDemo} />
+      <Route path="/recurrence-picker" component={NewRecurrencePickerDemo} />
+      <Route path="/reminder-picker" component={NewReminderPickerDemo} />
       <Route path="/gantt" component={NewGanttDemo} />
       <Route path="/production-schedule" component={NewProductionScheduleDemo} />
       <Route path="/state-pill" component={NewStatePillDemo} />
