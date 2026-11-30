@@ -22,6 +22,8 @@
     "./pivot": "./src/pivot.ts",
     "./virtual-window": "./src/virtual-window.ts",
     "./planning": "./src/planning.ts",
+    "./event-calendar": "./src/event-calendar.ts",
+    "./event-calendar-gesture": "./src/event-calendar-gesture.ts",
     "./gantt": "./src/gantt.ts",
     "./production": "./src/production.ts",
     "./machine-state": "./src/machine-state.ts",

@@ -24,6 +24,11 @@ const GANTT_BAR: Record<Density, number> = { compact: 14, comfortable: 18, touch
 const LANE_BAR: Record<Density, number> = { compact: 12, comfortable: 16, touch: 32 };
 // A calendar block is its lane less 6px: touch's 54 makes a 48px block.
 const CALENDAR_LANE: Record<Density, number> = { compact: 24, comfortable: 30, touch: 54 };
+// EventCalendar: one hour of the time grid, and one row of a month cell or the
+// all-day strip. Touch's row is 44, the smallest target WCAG's AAA level allows,
+// rather than 48: a month cell must still fit several of them.
+const EVENT_HOUR: Record<Density, number> = { compact: 36, comfortable: 48, touch: 64 };
+const EVENT_ROW: Record<Density, number> = { compact: 20, comfortable: 24, touch: 44 };
 
 /** A Gantt row, or ProductionSchedule's least row height. */
 export const scheduleRowPx = (density: Density = "comfortable", explicit?: number): number =>
@@ -35,3 +40,8 @@ export const laneBarPx = (density: Density = "comfortable"): number => LANE_BAR[
 /** A PlanningCalendar lane. */
 export const calendarLanePx = (density: Density = "comfortable", explicit?: number): number =>
   explicit ?? CALENDAR_LANE[density];
+/** One hour of EventCalendar's time grid. */
+export const eventHourPx = (density: Density = "comfortable", explicit?: number): number =>
+  explicit ?? EVENT_HOUR[density];
+/** One event row in an EventCalendar month cell or all-day strip. */
+export const eventRowPx = (density: Density = "comfortable"): number => EVENT_ROW[density];

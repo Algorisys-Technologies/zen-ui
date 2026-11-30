@@ -174,6 +174,18 @@ render(() => <ProductionSchedule resources={[]} operations={[]} />, document.bod
 import { render } from "solid-js/web";
 render(() => <><Gantt tasks={[]} /><ProductionSchedule resources={[]} operations={[]} /></>, document.body);`,
   },
+  /* Measured 2026-11-30 (solid 13.9.0): 71,867 B gzip. By minified size, the
+   * message catalogue (41K) and tailwind-merge (28K) are the shared tax every
+   * translated component pays; the calendar's own views, item and core maths
+   * are ~35K, the icon table 8K, Kobalte's popover the rest. */
+  {
+    binding: "solid",
+    name: "EventCalendar",
+    budgetKB: 74,
+    code: `import { EventCalendar } from "@algorisys/zen-ui-solid";
+import { render } from "solid-js/web";
+render(() => <EventCalendar events={[]} />, document.body);`,
+  },
   {
     binding: "solid",
     name: "DataTable",

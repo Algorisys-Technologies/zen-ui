@@ -50,6 +50,24 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "13.9.0",
+    date: "2026-11-30",
+    kind: "new",
+    title: "EventCalendar: month, week, day and agenda",
+    detail:
+      "A calendar for one person or one team. Drag to move or resize, drag across empty time to create, all from the keyboard too. It tells you what changed and you decide whether to save it.",
+    bindings: ["solid"],
+  },
+  {
+    version: "13.9.0",
+    date: "2026-11-30",
+    kind: "new",
+    title: "Recurring events with expandRecurrence",
+    detail:
+      "Store an iCalendar repeat rule such as every weekday, the second Tuesday or the last day of the month, and expand it for the dates on screen. Times stay put when the clocks change.",
+    bindings: ["solid"],
+  },
+  {
     version: "13.8.2",
     date: "2026-11-27",
     kind: "new",

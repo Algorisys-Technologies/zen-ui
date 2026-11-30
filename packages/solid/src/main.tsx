@@ -80,6 +80,7 @@ import NewSplitterDemo from "./demos/splitter";
 import NewSortableListDemo from "./demos/sortable-list";
 import NewUploadCollectionDemo from "./demos/upload-collection";
 import NewPlanningCalendarDemo from "./demos/planning-calendar";
+import NewEventCalendarDemo from "./demos/event-calendar";
 import NewGanttDemo from "./demos/gantt";
 import NewProductionScheduleDemo from "./demos/production-schedule";
 import NewStatePillDemo from "./demos/state-pill";
@@ -246,6 +247,7 @@ render(
       <Route path="/sortable-list" component={NewSortableListDemo} />
       <Route path="/upload-collection" component={NewUploadCollectionDemo} />
       <Route path="/planning-calendar" component={NewPlanningCalendarDemo} />
+      <Route path="/event-calendar" component={NewEventCalendarDemo} />
       <Route path="/gantt" component={NewGanttDemo} />
       <Route path="/production-schedule" component={NewProductionScheduleDemo} />
       <Route path="/state-pill" component={NewStatePillDemo} />

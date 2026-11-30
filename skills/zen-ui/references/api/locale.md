@@ -967,6 +967,37 @@ SKILL.md.
 - `analyticChart.value: string`
 - `analyticChart.max: string`
 - `analyticChart.target: string`
+- `eventCalendar.calendar: string`
+- `eventCalendar.previous: string`
+- `eventCalendar.today: string`
+- `eventCalendar.next: string`
+- `eventCalendar.view: string`
+- `eventCalendar.views.month: string`
+- `eventCalendar.views.week: string`
+- `eventCalendar.views.workWeek: string`
+- `eventCalendar.views.day: string`
+- `eventCalendar.views.agenda: string`
+- `eventCalendar.allDay: string`
+- `eventCalendar.more: string`
+- `eventCalendar.moreLabel: string`
+- `eventCalendar.noEvents: string`
+- `eventCalendar.goToDay: string`
+- `eventCalendar.eventsOn: string`
+- `eventCalendar.repeats: string`
+- `eventCalendar.reminders: string`
+- `eventCalendar.task: string`
+- `eventCalendar.done: string`
+- `eventCalendar.markDone: string`
+- `eventCalendar.markNotDone: string`
+- `eventCalendar.continues: string`
+- `eventCalendar.details: string`
+- `eventCalendar.slot: string`
+- `eventCalendar.newEvent: string`
+- `eventCalendar.proposed: string`
+- `eventCalendar.editHint: string`
+- `eventCalendar.slotHint: string`
+- `eventCalendar.timeGrid: string`
+- `eventCalendar.allDayEvents: string`
 
 ### Other exports
 

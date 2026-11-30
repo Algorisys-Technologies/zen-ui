@@ -14,7 +14,7 @@
  *
  * An explicit size (rowHeight, laneHeight) wins over density.
  */
-import { calendarLanePx, DENSITIES, ganttBarPx, laneBarPx, scheduleRowPx } from "../packages/core/src/density";
+import { calendarLanePx, DENSITIES, eventHourPx, eventRowPx, ganttBarPx, laneBarPx, scheduleRowPx } from "../packages/core/src/density";
 
 let f = 0;
 let n = 0;
@@ -43,6 +43,10 @@ t(calendarLanePx("compact") - 6 >= 14, true, "a compact calendar block keeps a l
 console.log("\nan explicit size wins");
 t(scheduleRowPx("touch", 40), 40, "rowHeight over density");
 t(calendarLanePx("compact", 44), 44, "laneHeight over density");
+t([eventHourPx(), eventRowPx()], [48, 24], "EventCalendar: 48px hours and 24px rows by default");
+t(eventRowPx("touch") >= 44 && eventHourPx("touch") >= 48, true, "EventCalendar touch: 44px rows, an hour tall enough for a 45-minute target");
+t(eventHourPx("compact") < 48 && eventRowPx("compact") >= 18, true, "EventCalendar compact: shorter, still a line of text per row");
+t(eventHourPx("touch", 30), 30, "hourHeight over density");
 t([...DENSITIES], ["compact", "comfortable", "touch"], "the three densities, in order");
 
 console.log(f ? `\n${f} of ${n} FAILED` : `\nall ${n} passed`);
