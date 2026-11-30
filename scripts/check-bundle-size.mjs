@@ -105,10 +105,15 @@ createRoot(document.body).render(<Gantt tasks={[]} />);`,
 import { createRoot } from "react-dom/client";
 createRoot(document.body).render(<ProductionSchedule resources={[]} operations={[]} />);`,
   },
+  /* Raised 90 -> 92 on 2026-12-01, by the owner's decision, to ship react
+   * 13.10.0. Measured 92,854 B. No calendar or picker CODE is in this bundle;
+   * the monolithic message catalogue is, with the EventCalendar and picker
+   * strings every translated component paid for. The catalogue split that
+   * follows takes those strings back out; lower this again once it lands. */
   {
     binding: "react",
     name: "both schedules (shared renderer)",
-    budgetKB: 90,
+    budgetKB: 92,
     code: `import { Gantt, ProductionSchedule } from "@algorisys/zen-ui-react";
 import { createRoot } from "react-dom/client";
 createRoot(document.body).render(<><Gantt tasks={[]} /><ProductionSchedule resources={[]} operations={[]} /></>);`,

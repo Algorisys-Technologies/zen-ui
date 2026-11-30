@@ -15,6 +15,20 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [react 13.10.0] - 2026-12-01
+
+**react** only. Notes: `release-notes/react/13.10.0.md`. The port of solid
+13.10.0: touch dragging (core's engine; the item and selectable columns get
+the same no-callout / no-select styles), `RecurrencePicker` and
+`ReminderPicker` with React's names (`className`), and the month-chip title
+fix. `check:calendar-dom react` 105/105.
+
+### Changed
+
+- `check:size`: React "both schedules" ceiling 90 -> 92 kB (owner's decision).
+  The growth is the shared message catalogue, not schedule or calendar code;
+  the catalogue split that follows is meant to bring it back down.
+
 ## [web-components 13.10.0] - 2026-12-01
 
 **web-components** only. Notes: `release-notes/web-components/13.10.0.md`.
