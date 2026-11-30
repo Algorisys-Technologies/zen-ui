@@ -22,6 +22,11 @@ import {
 } from "./event-calendar-model";
 import { CalendarMonth } from "./event-calendar-month";
 import { CalendarTimeGrid } from "./event-calendar-time-grid";
+import { registerMessages } from "@algorisys/zen-ui-core/message-registry";
+import { CALENDAR_MESSAGES } from "@algorisys/zen-ui-core/messages-calendar";
+
+// This component's words live outside the base catalogue (see message-registry).
+registerMessages(CALENDAR_MESSAGES);
 
 export type {
   CalendarEvent,

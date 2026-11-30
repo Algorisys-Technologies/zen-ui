@@ -10,7 +10,8 @@
  * 2026-07-21 is a Tuesday, the third of its month; 2026-07-28 the last Tuesday;
  * 2026-07-31 the last day.
  */
-import { formatMessage, DEFAULT_MESSAGES, type MessageKey } from "../packages/core/src/messages";
+import { formatMessage, type MessageKey } from "../packages/core/src/messages";
+import { DEFAULT_MESSAGES } from "../packages/core/src/messages-all";
 import {
   defaultRecurrenceForm,
   describeRecurrence,

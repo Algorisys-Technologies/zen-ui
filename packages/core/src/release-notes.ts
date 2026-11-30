@@ -50,6 +50,38 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "13.10.1",
+    date: "2026-12-01",
+    kind: "improved",
+    title: "Smaller bundles without the calendar",
+    detail: "The calendar's and the pickers' words now load only with those components, instead of with every component that shows text.",
+    bindings: ["solid"],
+  },
+  {
+    version: "13.10.1",
+    date: "2026-12-01",
+    kind: "improved",
+    title: "Smaller bundles without the calendar",
+    detail: "The calendar's and the pickers' words now load only with those components, instead of with every component that shows text.",
+    bindings: ["react"],
+  },
+  {
+    version: "13.10.1",
+    date: "2026-12-01",
+    kind: "improved",
+    title: "Smaller bundles without the calendar",
+    detail: "The calendar's and the pickers' words now load only with those components, instead of with every component that shows text.",
+    bindings: ["vanilla"],
+  },
+  {
+    version: "13.10.1",
+    date: "2026-12-01",
+    kind: "improved",
+    title: "Smaller bundles without the calendar",
+    detail: "The calendar's and the pickers' words now load only with those components, instead of with every component that shows text.",
+    bindings: ["web-components"],
+  },
+  {
     version: "13.10.0",
     date: "2026-12-01",
     kind: "new",

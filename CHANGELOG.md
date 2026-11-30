@@ -15,6 +15,28 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 13.10.1] [react 13.10.1] [vanilla 13.10.1] [web-components 13.10.1] - 2026-12-01
+
+All four bindings, one change. Notes: `release-notes/<binding>/13.10.1.md`.
+
+### Changed
+
+- **The message catalogue is split.** `messages.ts` holds `BASE_MESSAGES`;
+  the EventCalendar / RecurrencePicker / ReminderPicker words move to
+  `messages-calendar.ts` (`CALENDAR_MESSAGES`), and `message-registry.ts`
+  answers each binding's `t()` defaults from the base plus registered groups.
+  The calendar root, both pickers (every binding) and core's
+  `recurrence-form.ts` call `registerMessages(CALENDAR_MESSAGES)` at load: an
+  explicit call, because a bare side-effect import may be dropped under
+  `sideEffects: false`. `messages-all.ts` keeps the full `DEFAULT_MESSAGES` for
+  the checks. `MessageKey` / `ZenMessages` still cover every key, so overrides
+  are unchanged. Verified by running a consumer bundle built from `dist` in a
+  browser (real words, not keys) and by `check:calendar-dom all` (420).
+- `check:messages` guards the split: disjoint groups, calendar words only in
+  their group, every calendar-family module registers.
+- `check:size`: React "both schedules" 92,854 -> 91,884 B, so its ceiling goes
+  back to 90 kB; ProductionSchedule gains ~1 kB of headroom.
+
 ## [react 13.10.0] - 2026-12-01
 
 **react** only. Notes: `release-notes/react/13.10.0.md`. The port of solid

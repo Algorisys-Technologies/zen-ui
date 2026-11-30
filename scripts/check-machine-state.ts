@@ -25,7 +25,7 @@ import {
   isMachineState,
   machineStateMessageKey,
 } from "../packages/core/src/machine-state";
-import { DEFAULT_MESSAGES } from "../packages/core/src/messages";
+import { DEFAULT_MESSAGES } from "../packages/core/src/messages-all";
 
 let f = 0;
 const t = (got: unknown, want: unknown, name: string) => {

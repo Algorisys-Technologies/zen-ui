@@ -1,4 +1,5 @@
-import { DEFAULT_MESSAGES, formatMessage, type MessageKey, type ZenMessages } from "@algorisys/zen-ui-core/messages";
+import { formatMessage, type MessageKey, type ZenMessages } from "@algorisys/zen-ui-core/messages";
+import { defaultMessage } from "@algorisys/zen-ui-core/message-registry";
 import { applyProps, Disposer, setChildren, type BaseProps, type Child, type ZenComponent } from "../../lib/component";
 
 export type { MessageKey, ZenMessages };
@@ -54,7 +55,7 @@ export interface LocaleProviderProps extends Omit<BaseProps, "children">, Locale
 const NONE: LocaleContextValue = {
   locale: undefined,
   currency: undefined,
-  t: (key, values) => formatMessage(DEFAULT_MESSAGES[key], values),
+  t: (key, values) => formatMessage(defaultMessage(key), values),
 };
 
 /** The provider whose `children` function is running now, if any. */
@@ -106,7 +107,7 @@ const localeValue = (settings: LocaleSettings, outer: LocaleContextValue | undef
     t: (key, values) => {
       const own = messages?.[key];
       if (own === undefined && outer) return outer.t(key, values);
-      return formatMessage(own ?? DEFAULT_MESSAGES[key], values, effective);
+      return formatMessage(own ?? defaultMessage(key), values, effective);
     },
   };
 };

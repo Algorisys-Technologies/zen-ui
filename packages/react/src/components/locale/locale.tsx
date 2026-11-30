@@ -1,5 +1,6 @@
 import * as React from "react";
-import { DEFAULT_MESSAGES, formatMessage, type MessageKey, type ZenMessages } from "@algorisys/zen-ui-core/messages";
+import { formatMessage, type MessageKey, type ZenMessages } from "@algorisys/zen-ui-core/messages";
+import { defaultMessage } from "@algorisys/zen-ui-core/message-registry";
 
 export type { MessageKey, ZenMessages };
 
@@ -47,7 +48,7 @@ export const LocaleProvider = ({ locale, currency, messages, children }: LocaleP
       t: (key, values) => {
         const own = messages?.[key];
         if (own === undefined && outer) return outer.t(key, values);
-        return formatMessage(own ?? DEFAULT_MESSAGES[key], values, effective);
+        return formatMessage(own ?? defaultMessage(key), values, effective);
       },
     };
   }, [locale, currency, messages, outer]);
@@ -57,7 +58,7 @@ export const LocaleProvider = ({ locale, currency, messages, children }: LocaleP
 const NONE: LocaleContextValue = {
   locale: undefined,
   currency: undefined,
-  t: (key, values) => formatMessage(DEFAULT_MESSAGES[key], values),
+  t: (key, values) => formatMessage(defaultMessage(key), values),
 };
 
 /** The nearest provider's locale, currency and words (the defaults without one). */
