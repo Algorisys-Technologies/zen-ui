@@ -119,6 +119,9 @@ export function EventCalendar(props: EventCalendarProps): ZenComponent<EventCale
       node.addEventListener(type, listener as EventListener);
       cleanups.push(() => node.removeEventListener(type, listener as EventListener));
     },
+    onRelease(cleanup) {
+      cleanups.push(cleanup);
+    },
   };
   const release = () => {
     for (const comp of owned) comp.destroy();

@@ -15,6 +15,23 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [vanilla 13.9.1] - 2026-11-30
+
+**vanilla** only. Notes: `release-notes/vanilla/13.9.1.md`.
+
+### Fixed
+
+- **EventCalendar's time grid opened at midnight** when the factory was built
+  before being attached (the normal pattern). `mounted()` set `scrollTop` on a
+  detached scroller, which ignores it and reads back 0, and then saved that 0 as
+  the user's position, so every later render restored midnight. It now
+  remembers the intended position, re-applies it through a `ResizeObserver`
+  once the scroller has a size (released with the render), and only records a
+  scroll the user made on a laid-out scroller. Found by the web-components
+  port's visual check, which builds its calendars detached.
+- `check:calendar-dom` asserts the opening scroll position (sections 3 and 6,
+  ±1px) in every binding.
+
 ## [vanilla 13.9.0] - 2026-11-30
 
 **vanilla** only. Notes: `release-notes/vanilla/13.9.0.md`. The port of

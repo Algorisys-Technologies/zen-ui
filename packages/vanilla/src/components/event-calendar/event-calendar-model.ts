@@ -146,6 +146,8 @@ export interface RenderScope {
     type: K,
     listener: (event: HTMLElementEventMap[K]) => void,
   ): void;
+  /** Run when this render is released (an observer to disconnect, say). */
+  onRelease(cleanup: () => void): void;
 }
 
 /**
