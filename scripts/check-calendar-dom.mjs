@@ -160,6 +160,21 @@ async function checkPickers(id, origin) {
     await page.locator(R).getByText("After", { exact: true }).click();
     await sleep(100);
     t(`ending after a count writes COUNT`, [await value(), await summary()], ["FREQ=MONTHLY;COUNT=10;BYDAY=3TU", "Every month on the third Tuesday, 10 times"]);
+    {
+      // Each radio group shows exactly one dot. Vanilla's indicator once stayed
+      // display:flex under the hidden attribute, so every option looked chosen.
+      const groups = await page.evaluate((r) => {
+        const visible = (n) => !!n && n.getBoundingClientRect().width > 0 && getComputedStyle(n).display !== "none";
+        return [...document.querySelectorAll(`${r} [role="radiogroup"]`)].map((g) => {
+          const radios = [...g.querySelectorAll('[role="radio"], input[type="radio"]')];
+          return radios.filter((x) => {
+            const ind = x.querySelector?.("[data-zen-radio-indicator]");
+            return ind ? visible(ind) : x.getAttribute("aria-checked") === "true" || x.checked === true;
+          }).length;
+        });
+      }, R);
+      t(`each radio group shows one choice (${groups.length} groups examined)`, groups.length >= 2 && groups.every((n) => n === 1), true);
+    }
     await choose(page, R, 0, "Does not repeat");
     t(`'does not repeat' is null`, await value(), "null");
 
@@ -183,7 +198,7 @@ async function checkPickers(id, origin) {
     await choose(page, M, 0, "1 hour before");
     t(`adding a preset sorts it in`, await value(), "[60,1440]");
     await choose(page, M, 0, "Custom…");
-    const amount = page.locator(`${M} input[aria-label="Amount"]`);
+    const amount = page.locator(M).getByLabel("Amount", { exact: true });
     await amount.fill("3");
     await amount.press("Tab");
     await page.locator(M).getByRole("button", { name: "Add", exact: true }).click();

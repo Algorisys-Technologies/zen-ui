@@ -839,6 +839,11 @@ export { PlanningCalendar } from "./components/planning-calendar/planning-calend
 export type { PlanningView } from "@algorisys/zen-ui-core/planning";
 export type { PlanningCalendarProps, PlanningRow, PlanningAppointment, PlanningAppointmentState } from "./components/planning-calendar/planning-calendar";
 export { EventCalendar } from "./components/event-calendar/event-calendar";
+export { RecurrencePicker } from "./components/recurrence-picker/recurrence-picker";
+export type { RecurrencePickerProps } from "./components/recurrence-picker/recurrence-picker";
+export { ReminderPicker } from "./components/reminder-picker/reminder-picker";
+export type { ReminderPickerProps } from "./components/reminder-picker/reminder-picker";
+export { describeRecurrence, describeReminder, REMINDER_PRESETS } from "@algorisys/zen-ui-core/recurrence-form";
 export type {
   CalendarEvent,
   CalendarEventChange,

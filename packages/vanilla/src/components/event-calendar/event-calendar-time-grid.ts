@@ -243,7 +243,7 @@ export function timeGrid(cal: CalendarContext): CalendarViewHandle {
       cn(
         "zen-relative zen-border-s zen-border-zen-border",
         nonWorkingDays.includes(day.getDay()) && "zen-bg-zen-muted",
-        cal.selectable && "zen-cursor-cell",
+        cal.selectable && "zen-cursor-cell zen-select-none",
         props.dayClassName?.(day),
       ),
     );

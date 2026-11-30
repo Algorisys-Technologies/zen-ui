@@ -120,7 +120,17 @@ export function eventItem(cal: CalendarContext, event: CalendarEvent, opts: Even
     }
     return out;
   };
-  const title = () => el("span", cn("zen-truncate zen-font-medium", isTask && event.done && "zen-line-through zen-opacity-70"), event.title);
+  const title = () =>
+    el(
+      "span",
+      cn(
+        "zen-truncate zen-font-medium",
+        // In a narrow month cell the title keeps a few letters and the time gives way.
+        variant === "chip" && "zen-min-w-[3ch]",
+        isTask && event.done && "zen-line-through zen-opacity-70",
+      ),
+      event.title,
+    );
   const place = (className: string) => {
     const row = el("span", className);
     row.append(scope.keep(Icon({ name: "map-pin", size: 11, class: "zen-shrink-0" })).el, el("span", "zen-truncate", event.location));
@@ -132,7 +142,7 @@ export function eventItem(cal: CalendarContext, event: CalendarEvent, opts: Even
   } else if (variant === "chip") {
     // The start only: a month cell is too narrow for a range, and the title is
     // what someone scanning a month reads. The range is in the accessible name.
-    main.append(el("span", "zen-shrink-0 zen-tabular-nums zen-text-zen-muted-fg", formatEventTime(event.start, loc.locale)), title(), ...marks());
+    main.append(el("span", "zen-min-w-0 zen-shrink-[3] zen-truncate zen-tabular-nums zen-text-zen-muted-fg", formatEventTime(event.start, loc.locale)), title(), ...marks());
   } else if (variant === "bar" || variant === "row" || compact) {
     main.append(title());
     if (variant === "block") main.append(el("span", "zen-min-w-0 zen-shrink-[4] zen-truncate zen-tabular-nums zen-opacity-80", timeLabel));
@@ -181,6 +191,9 @@ export function eventItem(cal: CalendarContext, event: CalendarEvent, opts: Even
   };
 
   if (editable && surface) {
+    // A long press is how touch starts a drag: no text selection, no iOS callout.
+    main.style.userSelect = "none";
+    main.style.setProperty("-webkit-touch-callout", "none");
     scope.on(main, "pointerdown", (e) => begin(e, "move", main));
     scope.on(main, "keydown", (e) => {
       if (!e.altKey) return;
@@ -209,6 +222,8 @@ export function eventItem(cal: CalendarContext, event: CalendarEvent, opts: Even
     );
     handle.setAttribute("aria-hidden", "true");
     handle.setAttribute("data-cal-resize", "");
+    handle.style.userSelect = "none";
+    handle.style.setProperty("-webkit-touch-callout", "none");
     // Centred with auto margins, not a 50% offset and a translate: the
     // translate is physical and pushed the grip off-centre under RTL.
     handle.append(

@@ -105,6 +105,8 @@ description, then import the name from your binding's package.
 - **SortableList** — Reorder a list by dragging or entirely by keyboard; the app owns the order
 - **Timeline** — Ordered list of events with a rail, markers, timestamps and date groups
 - **UploadCollection** — The list of uploaded files — progress, rename, delete, retry; the result FileUpload has no view for
+- **RecurrencePicker** — Edit how an event repeats — daily, weekly on chosen days, monthly on a day or the third Tuesday, yearly; every N; ends never, after N or on a date; as an iCalendar RRULE, with a readable summary, never rewriting a rule it cannot show
+- **ReminderPicker** — Edit an event's reminders as minutes before the start — presets and a custom amount, sorted and never duplicated; it edits them, it does not send them
 - **EventCalendar** — A person's or a team's calendar — month page, week and day time grids, agenda; drag to move and resize, drag across empty time to create, tasks, reminder and repeat marks, RRULE expansion; it proposes, you apply
 - **PlanningCalendar** — Resource-by-time grid — rows of people or rooms, appointments as blocks, day / week / month views
 - **Gantt** — Project schedule — a collapsing task tree beside bars on a shared clock, with percent-complete fills, slip chips, dependency arrows, milestone diamonds and planned-vs-actual bars; opens on a fit axis taken from the data, one tab stop with arrow-key grid navigation
