@@ -128,8 +128,8 @@ issue / PR when its turn comes.
 ## Calendars: propeak-omniflow forked PlanningCalendar (2026-12-01)
 
 Full review in [docs/propeak-calendar-gaps.md](docs/propeak-calendar-gaps.md).
-All additive; Solid first. (2026-12-01: all five done in Solid, owner approved
-the editing contract; ports queued in scripts/port-queue.mjs.)
+All additive; Solid first. (2026-12-01: all five shipped in solid 13.11.0 and
+ported to React; vanilla and web components queued in scripts/port-queue.mjs.)
 
 - [x] PlanningCalendar editing contract: `onAppointmentChange` proposing
       `{ appointment, row, start, end, toRow }`, `canEditAppointment`, drop on the

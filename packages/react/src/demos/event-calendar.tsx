@@ -349,6 +349,30 @@ const occurrences = useMemo(() => expandRecurrence(
         </div>
       </CodeExample>
     </section>
+
+    <section className="demo-section">
+      <h2>11. Events that are links</h2>
+      <CodeExample
+        title="href"
+        description="Give an event an href and it renders as a link, so middle-click, Ctrl+click and 'open in new tab' work, which a button with onEventClick and navigate() cannot do. onEventClick still fires on a plain click. Dragging still moves it, and the release after a drag does not follow the link."
+        code={`const events = meetings.map((m) => ({ id: m.id, title: m.title, start: m.start, end: m.end, href: \`/meetings/\${m.id}\` }));
+
+<EventCalendar events={events} defaultView="month" />`}
+      >
+        <div className="zen-w-full" data-testid="cal-links">
+          <EventCalendar
+            events={[
+              { id: "l1", title: "Design review", start: at(21, 14), end: at(21, 15), href: "#meeting-l1" },
+              { id: "l2", title: "Customer call", start: at(23, 11), end: at(23, 11, 30), href: "#meeting-l2", state: "info" },
+            ]}
+            now={NOW}
+            defaultDate={NOW}
+            defaultView="month"
+            views={["month", "week"]}
+          />
+        </div>
+      </CodeExample>
+    </section>
   </div>
 );
 

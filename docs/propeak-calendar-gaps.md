@@ -82,9 +82,9 @@ The only real gap is links.
 
 ## What zen-ui should change
 
-**Status 2026-12-01: items 1–5 are done in Solid** (unreleased; next Solid
-release). React, vanilla and web components are queued in
-`scripts/port-queue.mjs`.
+**Status 2026-12-01: items 1–5 shipped in solid 13.11.0 and are ported to
+React (unreleased; React's next release is 14.0.0).** Vanilla and web
+components are queued in `scripts/port-queue.mjs`.
 
 All of these are additive: new optional props, so a minor bump. Build Solid
 first, then React, vanilla and web components, with the gaps listed in

@@ -57,7 +57,8 @@ export function CalendarEventItem({
   const isTask = event.kind === "task";
   const timeLabel = cal.timeLabel(event);
   const moving = cal.preview !== null && cal.preview.eventId === event.id;
-  const mainRef = React.useRef<HTMLButtonElement>(null);
+  const mainRef = React.useRef<HTMLElement>(null);
+  const MainTag = (event.href ? "a" : "button") as React.ElementType;
 
   const begin = (e: React.PointerEvent<HTMLElement>, kind: "move" | "resize") => {
     const root = cal.root();
@@ -235,13 +236,20 @@ export function CalendarEventItem({
         />
       )}
 
-      <button
+      {/* A link when the event has an `href`, so middle-click, Ctrl+click and
+          "open in new tab" work: a button with onClick + navigate loses all
+          three. Not draggable natively (the gesture owns the drag), and the
+          click that ends a drag is swallowed, so a move does not navigate.
+          Same as the Solid binding. */}
+      <MainTag
         ref={mainRef}
-        type="button"
+        type={event.href ? undefined : "button"}
+        href={event.href}
+        draggable={event.href ? false : undefined}
         data-cal-event-main=""
         aria-describedby={editable ? cal.hintId : undefined}
         onClick={() => cal.openEvent(event)}
-        onPointerDown={(e) => begin(e, "move")}
+        onPointerDown={(e: React.PointerEvent<HTMLElement>) => begin(e, "move")}
         onKeyDown={onKeyDown}
         /* A long press is how touch starts a drag, so it must not select text
            or open the iOS callout over the event being dragged. */
@@ -255,7 +263,7 @@ export function CalendarEventItem({
       >
         {content}
         {srExtra && <span className="zen-sr-only">{srExtra}</span>}
-      </button>
+      </MainTag>
 
       {resizable && editable && (
         <div

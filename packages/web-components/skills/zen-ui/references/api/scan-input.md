@@ -25,7 +25,7 @@ SKILL.md.
 
 ### Other exports
 
-- `ScanSource` = `"scanner" | "keyboard"`
+- `ScanSource` = `"keyboard" | "scanner"`
 
 ### Types
 
