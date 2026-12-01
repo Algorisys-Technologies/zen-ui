@@ -125,6 +125,91 @@ issue / PR when its turn comes.
       (2026-12-01, owner: no PRO. React now drives the free `jodit` like Solid,
       KaTeX externalised; React's next release is a major — see CHANGELOG.)
 
+## Roadmap: the go-to UI library for every kind of app (owner, 2026-12-01)
+
+Goal: an app of any kind — SaaS dashboard, CRM/ERP, e-commerce, content site,
+mobile web, developer tool, chat — finds what it needs here, so nobody forks or
+reaches for a second library. Measured against the 147 entries in Solid's
+`nav.ts` and `packages/solid/src/index.ts` on 2026-12-01; everything below was
+grepped and is genuinely absent (aliases already covered are listed at the end).
+
+**Non-negotiable for every item (no breaking changes):**
+- Additive only: a new component or an opt-in prop; existing defaults, output
+  and APIs do not move. Minor bumps. (Memory: additive-only plans.)
+- Built Solid → React → vanilla → web-components, demo + `nav.ts` `since`,
+  port queue until all four have it, AGENTS.md regenerated.
+- **Accessibility by design:** name the WAI-ARIA APG pattern it follows before
+  building; full keyboard map; focus management (return focus on close, roving
+  tabindex in composites); visible focus; screen-reader names/states/live
+  announcements; RTL; `prefers-reduced-motion`; 24px minimum targets; contrast
+  on all five themes. Driven in a browser with the keyboard, not just rendered.
+- **Performance by design:** tree-shakeable (own module, no barrel cost — check
+  with `check:size`, add a budget per heavy component); heavy third-party code
+  is a lazily imported **optional peer, declared** (`check:package` now fails
+  otherwise); lists past ~200 items virtualize (`virtual-window`); no layout
+  reads in render loops; pure maths in core with a `check:*` contract.
+
+**Tier A — primitives every app expects (shadcn / Radix / MUI parity)**
+- [ ] HoverCard — preview on hover/focus (APG: tooltip-like, but interactive content).
+- [ ] Toggle and ToggleGroup — pressed buttons; ToggleGroup is single/multi select.
+- [ ] SegmentedControl — ToggleGroup's radio-group look for view switches.
+- [ ] Menubar — desktop-app menus (APG menubar).
+- [ ] NavigationMenu — site header with flyout panels (APG disclosure navigation).
+- [ ] CommandDialog — ⌘K palette: `Command` in a Dialog with a global shortcut.
+- [ ] AspectRatio — media boxes that keep shape without layout shift.
+- [ ] CopyButton — copy to clipboard with an announced "Copied".
+- [ ] DescriptionList — label/value pairs for detail pages (`<dl>`), responsive columns.
+- [ ] Popconfirm — confirm a small destructive action in place (APG alertdialog, non-modal).
+- [ ] InlineEdit — click-to-edit text with Enter/Escape and validation.
+
+**Tier B — data and content apps**
+- [ ] InfiniteList — load-more on scroll with `aria-busy` and a keyboard "load more" fallback; virtualized.
+- [ ] TransferList — move items between two lists (keyboard and multi-select).
+- [ ] Cascader — hierarchical picker (country → state → city), lazy children.
+- [ ] Image + Lightbox/Gallery — responsive image with placeholder, lazy load, zoom; gallery with keyboard paging.
+- [ ] Masonry — variable-height grid, virtualized.
+- [ ] MarkdownView and MarkdownEditor — safe render (sanitised), editor with preview.
+- [ ] JsonViewer — collapsible tree, copy path, search; virtualized for large payloads.
+- [ ] LogViewer — streaming, virtualized, filter/search, follow-tail.
+- [ ] Kanban board — lanes and cards with keyboard moves (the CRM hand-built two; proposes, you apply).
+- [ ] TableOfContents / Anchor — scroll-spy for long pages.
+- [ ] AnalyticChart kinds: sankey, sunburst, radar, boxplot, candlestick (have: area, bar, funnel, gauge, heatmap, line, pie, scatter, treemap).
+- [ ] CalendarHeatmap — contribution-style year grid.
+- [ ] OrgChart — hierarchy chart (reuse GenealogyGraph layout where possible).
+- [ ] QuickView — Fiori's hover/click business card (open item in docs/fiori-gap-analysis.md).
+
+**Tier C — collaboration, media and input**
+- [ ] Chat: MessageList (virtualized, grouped by day, live region) + Composer (attachments, mentions).
+- [ ] CommentThread — threaded replies, resolve, mentions.
+- [ ] Mention — @-autocomplete inside Textarea/RichText.
+- [ ] EmojiPicker — searchable, keyboard grid, lazily loaded data.
+- [ ] VideoPlayer / AudioPlayer — accessible controls, captions, keyboard; native media underneath.
+- [ ] ImageCropper — crop/rotate with keyboard nudging.
+- [ ] SignaturePad — pointer + typed fallback (a drawn signature is not keyboard-reachable).
+- [ ] TimezonePicker; MonthPicker / YearPicker / QuarterPicker / WeekPicker.
+
+**Tier D — app shell, onboarding and mobile**
+- [ ] Tour / Onboarding — step-through highlights, Escape to leave, never traps focus.
+- [ ] DashboardGrid — draggable, resizable widget layout with keyboard moves; layout is data.
+- [ ] BottomNavigation and BottomSheet — mobile shells (Sheet covers the side drawer).
+- [ ] SwipeActions and PullToRefresh — touch gestures with button equivalents.
+- [ ] Affix / BackToTop — sticky helpers.
+- [ ] FileManager — folder tree + grid/list of files (composes Tree, DataTable, UploadCollection).
+- [ ] Terminal — xterm-style output as a lazily imported optional peer.
+
+**Tier E — marketing and content blocks** (only if wanted: apps/landing is unprefixed on purpose)
+- [ ] Hero, FeatureGrid, Pricing table, Testimonial, Footer — as composed recipes in the docs rather than components, unless a consumer needs them shipped.
+
+**Already covered under another name — do not rebuild:** Drawer = Sheet;
+Resizable = Splitter; Sparkline = Micro charts; Countdown = TimerBadge;
+Statistic/KPI = StatCard; Steps/Wizard = Stepper; Spinner = Loading;
+Dropzone / image upload = FileUpload + UploadCollection; Speed dial = FAB;
+Chip/Pill = Badge, StatePill, TagInput; Funnel / Treemap / Heatmap / Gauge =
+AnalyticChart; Command menu (inline) = Command; Kbd exists.
+
+**Before starting any of these:** pick by consumer demand (propeak, one-erp),
+write the API in Solid first, and reconcile with React before the React port.
+
 ## Calendars: propeak-omniflow forked PlanningCalendar (2026-12-01)
 
 Full review in [docs/propeak-calendar-gaps.md](docs/propeak-calendar-gaps.md).
