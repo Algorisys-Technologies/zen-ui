@@ -56,7 +56,8 @@
     "pdfjs-dist": "^5.0.0 || ^6.0.0",
     "@monaco-editor/loader": "^1.7.0",
     "echarts": "^6.0.0",
-    "katex": ">=0.16.0 <0.20.0"
+    "katex": ">=0.16.0 <0.20.0",
+    "jodit": "^4.0.0"
   },
   "dependencies": {
     "@kobalte/core": "^0.13.7",
@@ -105,6 +106,9 @@
       "optional": true
     },
     "katex": {
+      "optional": true
+    },
+    "jodit": {
       "optional": true
     }
   }

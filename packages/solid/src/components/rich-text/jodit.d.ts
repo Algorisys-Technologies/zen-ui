@@ -3,9 +3,8 @@
 /**
  * Minimal ambient types for `jodit`, an OPTIONAL peer dependency.
  *
- * The React binding uses `jodit-pro-react`; Jodit's own package is vanilla JS
- * and framework-agnostic, so the Solid binding drives it directly and the
- * `config` prop keeps meaning the same thing in both bindings.
+ * Jodit's own package is vanilla JS and framework-agnostic, so every binding
+ * drives it directly and the `config` prop means the same thing in all of them.
  *
  * Declared here rather than depended on: nothing should force consumers who
  * never render <RichText> to install an editor. Build-time only — tsc does not

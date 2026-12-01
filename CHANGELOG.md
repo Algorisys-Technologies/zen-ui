@@ -15,6 +15,35 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed — BREAKING (react)
+
+- **react — RichText runs on the free, MIT-licensed `jodit`, not Jodit PRO.**
+  The optional peer dependency is now `jodit ^4.0.0`; `jodit-pro-react`
+  (commercial) is gone from the package, its devDependencies and the lockfile,
+  and the published React demo no longer ships PRO code (grepped: no
+  `jodit-pro` in `dist-demo`, `dist` or the tarball). React drives Jodit from a
+  ref with every plugin loaded, a port of Solid's RichText: same props, same
+  42-button toolbar as Solid (PRO had about 20 more), and the same plain
+  contentEditable fallback with an install hint when `jodit` is missing, where
+  React used to show only a notice. Upgrade: `npm uninstall jodit-pro-react &&
+  npm install jodit`, and import `jodit/es2021/jodit.min.css` once.
+- **react — `katex` is no longer bundled into the library.** It was missing
+  from the lib build's `external` list, so React shipped KaTeX inside its dist
+  while every other binding takes it as the optional peer it was already
+  declared as. Apps using `RichText math` or `renderMath` install `katex`.
+- **solid — `jodit` is declared as an optional peer dependency.** Solid's
+  RichText always imported it, but package.json never said so.
+- Comments in Solid's and vanilla's RichText no longer describe React as
+  Jodit PRO. Agent guides and skill API references regenerated.
+
+Verified: React and Solid RichText demos driven in a browser, 17/17 checks each
+(toolbar size and styling, onChange on blur, caret after a controlled round
+trip, KaTeX preview, a pasted image reaching `onImageUpload` and embedded as a
+URL, no console errors, and the fallback with Jodit's chunk blocked);
+`check`, `check:dist`, lint for react/solid/vanilla; the React tarball installed
+with npm into a strict consumer (`skipLibCheck: false`): 0 errors under
+`@algorisys/**`.
+
 ### Fixed
 
 - **react, vanilla, web-components — DataTable's Columns menu stays open while

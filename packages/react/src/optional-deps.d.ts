@@ -10,7 +10,6 @@
  * without the libraries present (the imports resolve to `any`).
  */
 declare module "recharts";
-declare module "jodit-pro-react";
 declare module "leaflet";
 declare module "react-leaflet";
 declare module "react-webcam";

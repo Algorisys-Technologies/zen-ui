@@ -117,11 +117,13 @@ issue / PR when its turn comes.
       and Solid; should be `zen-ms-auto`.
 - [ ] React-only demo routes: none left. `/bound-fields` is React and Solid only
       by design (react-hook-form / modular-forms adapters).
-- [ ] React RichText is Jodit PRO (`jodit-pro-react`, commercial) with 20 more
+- [x] React RichText is Jodit PRO (`jodit-pro-react`, commercial) with 20 more
       toolbar buttons than the free `jodit` the other bindings use; React's lib
       bundles KaTeX while the others take it as an optional peer. Both are
       packaging choices with licence and breaking-change weight; decide
       deliberately.
+      (2026-12-01, owner: no PRO. React now drives the free `jodit` like Solid,
+      KaTeX externalised; React's next release is a major — see CHANGELOG.)
 
 ## Prop divergences found by check:props (2026-11-05)
 
