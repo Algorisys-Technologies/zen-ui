@@ -15,7 +15,20 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added (react) — the port of solid 13.11.0
+### Fixed (vanilla, web-components; ships with their next release)
+
+- **DataTable's Columns menu stays open inside a column's submenu.** With
+  `enableColumnPinning`, "Show column" and the pin choice closed the menu
+  (the menu engine's default); both stay open now, matching Solid and React.
+  Driven from the keyboard in both built demos: 10/10 each. (Shipped for
+  React in 14.0.0.)
+
+## [react 14.0.0] - 2026-12-01
+
+Notes: `release-notes/react/14.0.0.md`. **Major**: RichText's peer dependency
+changes from `jodit-pro-react` to `jodit`, and `katex` is no longer bundled.
+
+### Added — the port of solid 13.11.0
 
 - **PlanningCalendar reschedules: it proposes, you apply** — the same API as
   solid 13.11.0: `onAppointmentChange` (drag along a row, long press on touch,
@@ -38,7 +51,7 @@ for all four. `check:size`: React "both schedules" 91,884 -> 92,013 B
 catalogue. Under budget; splitting the planning strings out the way the
 calendar's were (13.10.1) would win it back.
 
-### Changed — BREAKING (react)
+### Changed — BREAKING
 
 - **react — RichText runs on the free, MIT-licensed `jodit`, not Jodit PRO.**
   The optional peer dependency is now `jodit ^4.0.0`; `jodit-pro-react`
@@ -67,16 +80,16 @@ with npm into a strict consumer (`skipLibCheck: false`): 0 errors under
 
 ### Fixed
 
-- **react, vanilla, web-components — DataTable's Columns menu stays open while
-  you use it.** React's plain column checkboxes closed the menu on Space or
-  Enter (Radix's CheckboxItem default), so hiding three columns meant opening
-  the menu three times; they now stay open, as Solid's always did (owner's
-  decision, 2026-11-18). With `enableColumnPinning`, the pin choice closed the
-  menu in React and both "Show column" and the pin choice closed it in vanilla;
-  all of them stay open now, matching Solid. Driven from the keyboard in all
-  four built demos (Space toggles several columns in one visit; ArrowRight into
-  a column's submenu, Space on Show column, Enter on Pin to right): 10/10 checks
-  each. Built with the React fix removed, the same check failed 2 of 10.
+- **DataTable's Columns menu stays open while toggling and pinning** (react).
+  Radix closed it on Space/Enter on a plain column checkbox, and the pin choice
+  closed it too; both stay open now, matching Solid (owner's decision,
+  2026-11-18). Driven from the keyboard: 10/10; 2/10 fail with the fix removed.
+
+### Also in this release
+
+- The core changes that shipped with solid 13.11.0 (`planning-gesture.ts`,
+  PlanningCalendar move maths, `weekStartsOn` in planning, five
+  `planningCalendar.*` messages) reach React here.
 
 ## [solid 13.11.0] - 2026-12-01
 
