@@ -93,10 +93,9 @@ When a keyboard move goes past the edge of the view, the view follows the item
 changing in the next `rows` or `events`. It goes to where the item actually is,
 even if you adjusted the time. If you refuse the move, or the user cancels your
 dialog, the view stays where it was. If the user navigates first, the pending
-follow is dropped, so an old move never pulls the view away later. (Fixed in
-the release after solid 13.11.2, react 14.0.1, vanilla 13.11.1 and
-web-components 13.12.1. Before it, the view moved as soon as the move was
-proposed.)
+follow is dropped, so an old move never pulls the view away later. (From solid
+13.11.3, react 14.0.2, vanilla 13.11.2 and web-components 13.12.2. Before
+those, the view moved as soon as the move was proposed.)
 
 ## Items stored as dates, not times
 

@@ -50,6 +50,38 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "13.11.3",
+    date: "2026-12-01",
+    kind: "fixed",
+    title: "Calendars follow a keyboard move only once applied",
+    detail: "A refused or cancelled Alt+arrow move at the edge of the week no longer moves the view; an applied one still follows.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.0.2",
+    date: "2026-12-01",
+    kind: "fixed",
+    title: "Calendars follow a keyboard move only once applied",
+    detail: "A refused or cancelled Alt+arrow move at the edge of the week no longer moves the view; an applied one still follows.",
+    bindings: ["react"],
+  },
+  {
+    version: "13.11.2",
+    date: "2026-12-01",
+    kind: "fixed",
+    title: "Calendars follow a keyboard move only once applied",
+    detail: "A refused or cancelled Alt+arrow move at the edge of the week no longer moves the view; an applied one still follows.",
+    bindings: ["vanilla"],
+  },
+  {
+    version: "13.12.2",
+    date: "2026-12-01",
+    kind: "fixed",
+    title: "Calendars follow a keyboard move only once applied",
+    detail: "A refused or cancelled Alt+arrow move at the edge of the week no longer moves the view; an applied one still follows.",
+    bindings: ["web-components"],
+  },
+  {
     version: "13.11.2",
     date: "2026-12-01",
     kind: "fixed",

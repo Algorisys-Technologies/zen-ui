@@ -323,13 +323,19 @@ export const PlanningCalendar = (props: PlanningCalendarProps) => {
     if (source === "keyboard") refocus(appointment.id);
   };
 
+  /* Every item's id and start, read property by property, so the follow also
+     sees a move applied IN PLACE: a store (createStore) keeps the same `rows`
+     object, and watching only that reference never fired for one. */
+  const starts = createMemo(() =>
+    (props.rows ?? []).flatMap((r) => r.appointments.map((a) => ({ id: a.id, start: a.start }))),
+  );
   createEffect(
     on(
-      () => props.rows,
-      (rows) => {
+      starts,
+      (items) => {
         if (!pending) return;
         const id = pending.id;
-        const decision = calendarFollow(pending, (rows ?? []).flatMap((r) => r.appointments), axis());
+        const decision = calendarFollow(pending, items, axis());
         if (!decision.done) return;
         pending = null;
         if (decision.date) {

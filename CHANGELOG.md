@@ -15,7 +15,11 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Fixed (all four bindings)
+## [solid 13.11.3] [react 14.0.2] [vanilla 13.11.2] [web-components 13.12.2] - 2026-12-01
+
+Notes: `release-notes/<binding>/<version>.md`.
+
+### Fixed
 
 - **A refused keyboard move no longer moves the calendar's view.** Alt+arrow
   on an item at the edge of the view proposes a time outside it, and
@@ -31,6 +35,11 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   before the change callback runs: a caller that applies synchronously hands
   back new data inside it, and the first version, which recorded it after,
   missed those and never followed.
+- Solid watches every item's id and start, not the `rows` / `events`
+  reference: an app that applies moves to a store (`createStore`) in place
+  keeps the same object, and watching the reference never fired for it.
+  Measured with a fresh consumer app on stores, built from the packed
+  library: the view followed 4/4 with this, 0/4 without it.
 - PlanningCalendar demo section 8 gains "Refuse moves", which turns every
   proposal down, in all four bindings.
 

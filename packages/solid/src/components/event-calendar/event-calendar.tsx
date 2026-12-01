@@ -128,9 +128,13 @@ export const EventCalendar = (props: EventCalendarProps) => {
     moveTo(next);
   };
 
+  /* Every event's id and start, read property by property, so the follow also
+     sees a move applied IN PLACE: a store (createStore) keeps the same `events`
+     object, and watching only that reference never fired for one. */
+  const starts = createMemo(() => (props.events ?? []).map((e) => ({ id: e.id, start: e.start })));
   createEffect(
     on(
-      () => props.events,
+      starts,
       (events) => {
         if (!pending) return;
         const id = pending.id;
