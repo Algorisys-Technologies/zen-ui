@@ -15,6 +15,29 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed (solid)
+
+- **A Solid app that did not install `leaflet` could not build, whatever it
+  imported.** Solid's Map lazy-loads `leaflet`, but `package.json` never
+  declared it. Vite stubs a missing OPTIONAL peer (it throws only if that code
+  runs), but an undeclared import fails the build, and the root barrel puts
+  every module in the graph before tree-shaking. Measured outside the
+  workspace: a fresh Vite + Solid app importing only `PlanningCalendar` failed
+  with `Rolldown failed to resolve import "leaflet"`. Built fine once `leaflet`
+  was declared, with none of leaflet, jodit, katex or echarts installed and no
+  `external` setting. React, vanilla and web-components already declared it.
+  This is also why consumers (propeak-omniflow) carried
+  `external: ["jodit", "katex"]`: they were on versions from before Solid
+  declared those two.
+
+### Added (checks)
+
+- `check:package` now scans each binding's built `dist` for lazy
+  `import("<package>")` calls and fails on any package not declared as a
+  dependency or peer (React 6, Solid 4, vanilla 4, web-components 4 found).
+  It failed on Solid's `leaflet` before the fix. Nothing inside the monorepo
+  could see this bug, because the workspace has every optional peer installed.
+
 ## [vanilla 13.11.0] [web-components 13.12.0] - 2026-12-01
 
 Notes: `release-notes/vanilla/13.11.0.md`, `release-notes/web-components/13.12.0.md`.
