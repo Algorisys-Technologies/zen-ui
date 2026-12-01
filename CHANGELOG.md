@@ -15,7 +15,11 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Fixed (solid)
+## [solid 13.11.1] - 2026-12-01
+
+Notes: `release-notes/solid/13.11.1.md`.
+
+### Fixed
 
 - **A Solid app that did not install `leaflet` could not build, whatever it
   imported.** Solid's Map lazy-loads `leaflet`, but `package.json` never
