@@ -215,7 +215,7 @@ export const NAV: NavGroup[] = [
     items: [
       { to: "/chart", label: "Chart (recharts)", description: "Lazy-loaded line / bar / area / pie / donut; recharts is an optional peer dep", source: "packages/react/src/demos/chart.tsx" },
       { to: "/analytic-chart", label: "AnalyticChart", description: "Interactive business charts: bar, line, area, combo with two axes, pie, donut, waterfall, funnel, gauge, heatmap, scatter, treemap, and your own types; click to drill down or filter, a table view, PNG and CSV download", source: "packages/react/src/demos/analytic-chart.tsx", since: "12.4.0", updated: "12.9.0" },
-      { to: "/rich-text", label: "RichText (jodit)", description: "Lazy-loaded WYSIWYG editor; jodit-pro-react is an optional peer dep", source: "packages/react/src/demos/rich-text.tsx", updated: "13.3.0" },
+      { to: "/rich-text", label: "RichText (jodit)", description: "Lazy-loaded WYSIWYG editor; jodit is an optional peer dep", source: "packages/react/src/demos/rich-text.tsx", updated: "13.3.0" },
       { to: "/map", label: "Map (leaflet)", description: "Lazy-loaded map with markers; leaflet + react-leaflet are optional peer deps", source: "packages/react/src/demos/map.tsx" },
       { to: "/camera", label: "Camera (webcam)", description: "Lazy-loaded camera capture; react-webcam is an optional peer dep", source: "packages/react/src/demos/camera.tsx" },
     ],

@@ -1607,16 +1607,24 @@ export function DataTable<TData>(
         type: "sub",
         label,
         items: [
-          { type: "checkbox", label: loc.t("dataTable.showColumn"), checked: visible, onCheckedChange: toggle },
+          /* Both stay open, as in React and Solid: the pin can be set in the
+             same visit, and a pin is a setting to flip and look at. */
+          {
+            type: "checkbox",
+            label: loc.t("dataTable.showColumn"),
+            checked: visible,
+            closeOnSelect: false,
+            onCheckedChange: toggle,
+          },
           { type: "separator" },
           {
             type: "radio",
             value: side,
             onValueChange: pinTo,
             options: [
-              { value: "none", label: loc.t("dataTable.pinNone") },
-              { value: "left", label: loc.t("dataTable.pinTo", { side: loc.t("dataTable.sideLeft") }) },
-              { value: "right", label: loc.t("dataTable.pinTo", { side: loc.t("dataTable.sideRight") }) },
+              { value: "none", label: loc.t("dataTable.pinNone"), closeOnSelect: false },
+              { value: "left", label: loc.t("dataTable.pinTo", { side: loc.t("dataTable.sideLeft") }), closeOnSelect: false },
+              { value: "right", label: loc.t("dataTable.pinTo", { side: loc.t("dataTable.sideRight") }), closeOnSelect: false },
             ],
           },
         ],

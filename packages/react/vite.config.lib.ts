@@ -41,7 +41,13 @@ export default defineConfig({
         // Optional peer deps — lazy-loaded by Chart/RichText/Map/Camera. Never
         // bundled; consumers install them only if they use those components.
         "recharts",
-        "jodit-pro-react",
+        "jodit",
+        /^jodit\//,
+        // RichText's maths: an optional peer like the rest, loaded only with
+        // `math`. It used to be missing here, so the lib bundled all of KaTeX
+        // while every other binding took it as a peer.
+        "katex",
+        /^katex\//,
         "leaflet",
         "react-leaflet",
         "react-webcam",

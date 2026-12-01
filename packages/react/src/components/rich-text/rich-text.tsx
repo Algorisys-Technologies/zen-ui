@@ -1,16 +1,25 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as React from "react";
+import * as ReactDOM from "react-dom";
+import { cn } from "../../lib/cn";
 import { useLocale } from "../locale/locale";
 
 /**
- * RichText — WYSIWYG editor wrapping `jodit-pro-react` (an OPTIONAL peer
- * dependency). Lazy-loaded so it never weighs on consumers who don't edit rich
- * text. Install `jodit-pro-react` to use it.
+ * RichText — WYSIWYG editor wrapping `jodit` (an OPTIONAL peer dependency,
+ * MIT). Lazy-loaded so it never weighs on consumers who don't edit rich text.
+ * Install `jodit` to use it, and import its CSS once in your app:
+ * `import "jodit/es2021/jodit.min.css"`.
  *
  *   <RichText value={html} onChange={setHtml} placeholder="Write…" />
  *
- * `onChange` fires on blur (Jodit's recommended commit point — its per-keystroke
- * event is noisy and can fight controlled state).
+ * `onChange` fires on blur (Jodit's recommended commit point — its
+ * per-keystroke event is noisy and can fight controlled state).
+ *
+ * Jodit is plain JS, so this drives it directly from a ref, as the Solid and
+ * vanilla bindings do; there is no wrapper package. (Until 14.0.0 this wrapped
+ * `jodit-pro-react`, Jodit's commercial edition.) If Jodit is absent, the
+ * import failure is caught and this degrades to a plain contentEditable
+ * surface — same props, no toolbar — with a hint naming the package to install.
  */
 
 export interface RichTextProps {
@@ -36,7 +45,8 @@ export interface RichTextProps {
    * app with no equations never downloads it. Rendering happens on the OUTPUT
    * (see `renderMath`) rather than inside the editor: the author writes and
    * edits the TeX source, which is the only form that survives a round trip
-   * through storage.
+   * through storage. Import KaTeX's stylesheet once in your app
+   * (`import "katex/dist/katex.min.css"`) or the rendered maths is unstyled.
    */
   math?: boolean;
   className?: string;
@@ -89,41 +99,6 @@ const uploadAnswer = (urls: string[], error?: string) => ({
   },
 });
 
-const JoditEditor = React.lazy(() => import("jodit-pro-react"));
-
-/**
- * `jodit-pro-react` is an OPTIONAL peer dep, so `import()` rejects whenever a
- * consumer renders RichText without installing it. Suspense does NOT catch a
- * rejected lazy import — only an error boundary does — so without this the whole
- * React tree unmounts with a module-resolution stack trace, and the one thing it
- * never says is "install jodit-pro-react". The Solid binding degrades rather
- * than crashing; this brings React level.
- *
- * Deliberately narrow: anything that is not the missing dependency is re-thrown,
- * so real editor bugs still surface instead of hiding behind an install hint.
- */
-class RichTextBoundary extends React.Component<
-  { children: React.ReactNode; fallback: React.ReactNode },
-  { error: Error | null }
-> {
-  state: { error: Error | null } = { error: null };
-
-  static getDerivedStateFromError(error: Error) {
-    return { error };
-  }
-
-  render() {
-    const { error } = this.state;
-    if (!error) return this.props.children;
-    // Vite, webpack and Node each phrase a missing module differently; match on
-    // the package name, which all of them include.
-    if (!/jodit-pro-react|Failed to fetch dynamically imported module/i.test(error.message)) {
-      throw error;
-    }
-    return this.props.fallback;
-  }
-}
-
 export const RichText = ({
   value = "",
   onChange,
@@ -134,40 +109,61 @@ export const RichText = ({
   className,
 }: RichTextProps) => {
   const loc = useLocale();
-  const uploadRef = React.useRef(onImageUpload);
-  uploadRef.current = onImageUpload;
-  /* Only WHETHER there is a handler shapes the config; which one is read
-     through the ref at upload time. Keying the memo on the function itself
-     rebuilt the config — and so the editor — on every parent render that
-     passed an inline handler. */
+  const [status, setStatus] = React.useState<"loading" | "jodit" | "fallback">("loading");
+  const mountRef = React.useRef<HTMLDivElement>(null);
+  const fallbackRef = React.useRef<HTMLDivElement>(null);
+  const editorRef = React.useRef<any>(null);
+
+  /* Read through refs at fire time, so a parent passing inline handlers never
+     rebuilds the editor (Jodit reads its config once, at construction). */
+  const latest = React.useRef({ value, onChange, onImageUpload, placeholder, config });
+  latest.current = { value, onChange, onImageUpload, placeholder, config };
+  /* Only WHETHER there is a handler shapes the config. */
   const hasUpload = !!onImageUpload;
 
-  const editorConfig = React.useMemo(
-    () => ({
-      readonly: false,
-      placeholder: placeholder ?? "",
-      /* Inline code and a code block, which a question bank needs and Jodit
-         does not enable by default. */
-      controls: {},
-      /*
-       * Jodit inlines a dropped or pasted image as base64 unless told
-       * otherwise. That silently multiplies the stored HTML by the size of
-       * every image, and the bill arrives later as a slow list page. With a
-       * handler, the file goes wherever the caller sends it and only the URL is
-       * embedded.
-       *
-       * `customUploadFunction` is Jodit's hook for replacing the transport: it
-       * is handed the FormData Jodit built and answers in Jodit's
-       * upload-response shape, so Jodit's own success handler inserts the
-       * `<img>`. `url` must be non-empty or Jodit never binds drop/paste to the
-       * uploader; it is never requested, because the custom function replaces
-       * the request. (This used to pass `customUploader` and `url: ""` — an
-       * option Jodit does not have, and a url that left drop and paste unbound,
-       * so the handler was never called.) Same as the Solid binding.
-       */
-      ...(hasUpload
-        ? {
-            uploader: {
+  React.useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      let mod: any;
+      try {
+        mod = await import("jodit");
+        /* The bare entry registers only 22 of Jodit's 68 plugins: no paste,
+           clipboard, source, fullsize, justify, indent, search… Without
+           `paste`, a pasted image never reaches onImageUpload and falls
+           through to the browser's own base64 insert. Same as Solid. */
+        await import("jodit/esm/plugins/all.js");
+      } catch {
+        // Optional dep missing — degrade instead of throwing past the caller.
+        if (!cancelled) setStatus("fallback");
+        return;
+      }
+      if (cancelled) return;
+      const Jodit = mod?.Jodit ?? mod?.default?.Jodit;
+      const mount = mountRef.current;
+      if (!mount || typeof Jodit?.make !== "function") {
+        setStatus("fallback");
+        return;
+      }
+      const { placeholder: ph, config: cfg } = latest.current;
+      const editorConfig = {
+        readonly: false,
+        placeholder: ph ?? "",
+        /*
+         * Jodit inlines a dropped or pasted image as base64 unless told
+         * otherwise. That silently multiplies the stored HTML by the size of
+         * every image, and the bill arrives later as a slow list page. With a
+         * handler, the file goes wherever the caller sends it and only the URL
+         * is embedded.
+         *
+         * `customUploadFunction` is Jodit's hook for replacing the transport:
+         * it is handed the FormData Jodit built and answers in Jodit's
+         * upload-response shape, so Jodit's own success handler inserts the
+         * `<img>`. `url` must be non-empty or Jodit never binds drop/paste to
+         * the uploader; it is never requested, because the custom function
+         * replaces the request. Same as the Solid binding.
+         */
+        uploader: hasUpload
+          ? {
               insertImageAsBase64URI: false,
               url: "onImageUpload",
               customUploadFunction: async (request: FormData) => {
@@ -178,7 +174,7 @@ export const RichText = ({
                 try {
                   for (const file of files) {
                     // Read at call time, so a replaced handler is the one used.
-                    const url = await uploadRef.current?.(file);
+                    const url = await latest.current.onImageUpload?.(file);
                     if (url) urls.push(url);
                   }
                 } catch (e) {
@@ -189,21 +185,49 @@ export const RichText = ({
                 }
                 return uploadAnswer(urls);
               },
-            },
-          }
-        : { uploader: { insertImageAsBase64URI: true } }),
-    // Jodit's beforeInitHook fetches `<basePath>config.js` when
-    // loadExternalConfig is on (its default), so every RichText mount fired a
-    // request for a file zen-ui does not ship and never will — a guaranteed 404
-    // in the console of any app using it. Nothing reads the response; turning it
-    // off removes a failed request per mount and nothing else. A caller who DOES
-    // host a jodit config can turn it back on through `config`, since theirs is
-    // spread after this.
-    loadExternalConfig: false,
-      ...config,
-    }),
-    [placeholder, config, hasUpload],
-  );
+            }
+          : { insertImageAsBase64URI: true },
+        // Jodit's beforeInitHook fetches `<basePath>config.js` when
+        // loadExternalConfig is on (its default): a guaranteed 404 per mount
+        // for a file zen-ui does not ship. A caller who DOES host one can turn
+        // it back on through `config`, since theirs is spread after this.
+        loadExternalConfig: false,
+        ...cfg,
+      };
+      /* Reveal the mount BEFORE Jodit.make. Jodit sizes its toolbar from the
+         container's width when it is made: made while hidden, it measures 0px,
+         builds its narrow-screen button set and never rebuilds it (measured in
+         Solid). flushSync commits the reveal before make() reads the width. */
+      ReactDOM.flushSync(() => setStatus("jodit"));
+      let editor: any;
+      try {
+        editor = Jodit.make(mount, editorConfig);
+      } catch {
+        setStatus("fallback");
+        return;
+      }
+      editorRef.current = editor;
+      editor.value = latest.current.value;
+      editor.events.on("blur", () => latest.current.onChange?.(editor.value));
+    })();
+    return () => {
+      cancelled = true;
+      editorRef.current?.destruct?.();
+      editorRef.current = null;
+    };
+    // Jodit reads config at construction; rebuilding on every change would
+    // blow away the editor's state. Only gaining or losing an upload handler
+    // rebuilds it, since that changes how drop and paste are bound.
+  }, [hasUpload]);
+
+  // Controlled-value sync. Only push when the value genuinely differs, or every
+  // change round-trips through the editor and the caret jumps to the end.
+  React.useEffect(() => {
+    const editor = editorRef.current;
+    if (editor && editor.value !== value) editor.value = value;
+    const fallback = fallbackRef.current;
+    if (fallback && fallback.innerHTML !== value) fallback.innerHTML = value;
+  }, [value, status]);
 
   /*
    * The editor holds TeX SOURCE — `$x^2$` — because that is the only form that
@@ -225,28 +249,48 @@ export const RichText = ({
 
   return (
     <div className={className}>
-      <RichTextBoundary
-        fallback={
-          /* i18n-ignore-start: a developer install notice (add the peer dependency), not a word for end users */
-          <div className="zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-muted zen-p-4 zen-text-sm zen-text-zen-muted-fg">
-            <strong className="zen-font-medium zen-text-zen-foreground">
-              RichText needs an optional peer dependency.
-            </strong>{" "}
-            Install <code>jodit-pro-react</code> to use this component.
-          </div>
-          /* i18n-ignore-end */
-        }
-      >
-        <React.Suspense
-          fallback={<div className="zen-text-sm zen-text-zen-muted-fg">{loc.t("richText.loadingEditor")}</div>}
+      {status === "fallback" ? (
+        <div
+          className="zen-mb-2 zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-muted zen-px-3 zen-py-2 zen-text-xs zen-text-zen-muted-fg"
+          role="status"
         >
-        <JoditEditor
-          value={value}
-          config={editorConfig}
-          onBlur={(html: string) => onChange?.(html)}
+          {/* i18n-ignore-next-line (a developer notice: install instructions) */}
+          Rich-text toolbar unavailable — run <code>npm install jodit</code> and import{" "}
+          <code>jodit/es2021/jodit.min.css</code>. Editing still works below as plain text.
+        </div>
+      ) : null}
+
+      {status === "loading" ? (
+        <div className="zen-text-sm zen-text-zen-muted-fg">{loc.t("richText.loadingEditor")}</div>
+      ) : null}
+
+      {/*
+        Two nodes on purpose. Jodit takes ownership of the inner div and
+        replaces what is inside it; React must never reconcile that subtree, so
+        the inner div has no children and visibility is toggled on the outer
+        wrapper. The inner node must exist when the mount effect runs.
+      */}
+      <div style={{ display: status === "jodit" ? undefined : "none" }}>
+        <div ref={mountRef} />
+      </div>
+
+      {status === "fallback" ? (
+        <div
+          ref={fallbackRef}
+          contentEditable
+          suppressContentEditableWarning
+          role="textbox"
+          aria-multiline="true"
+          aria-label={placeholder}
+          data-placeholder={placeholder}
+          className={cn(
+            "zen-min-h-32 zen-w-full zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-p-3 zen-text-sm zen-text-zen-foreground",
+            "focus:zen-outline-none focus:zen-ring-2 focus:zen-ring-zen-ring focus:zen-ring-offset-2",
+            "empty:before:zen-text-zen-muted-fg empty:before:zen-content-[attr(data-placeholder)]",
+          )}
+          onBlur={(e) => onChange?.(e.currentTarget.innerHTML)}
         />
-        </React.Suspense>
-      </RichTextBoundary>
+      ) : null}
 
       {math ? (
         <figure className="zen-mt-2 zen-m-0 zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-muted zen-p-3">

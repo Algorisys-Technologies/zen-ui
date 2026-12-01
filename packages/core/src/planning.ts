@@ -19,6 +19,8 @@
  * anything looking broken. If your data is UTC, convert before you pass it.
  */
 
+import { calendarDayDiff, sameTimeDaysLater, type Weekday } from "./event-calendar";
+
 export type PlanningView = "day" | "week" | "month";
 
 export interface PlanningColumn {
@@ -77,19 +79,20 @@ const pad2 = (n: number): string => String(n).padStart(2, "0");
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 /**
- * Monday, not Sunday.
+ * Monday by default, not Sunday.
  *
  * A week view whose first column is Sunday puts the weekend at both ends and
  * splits the working week in two, which is the one thing the view exists to show
- * whole. This is a fixed choice rather than a locale lookup: the alternative is
- * a calendar whose columns move when the browser language changes, and a caller
- * who wants Sunday-first can pass the Sunday as `start` — the range functions
- * honour the date they are given for `day`, and only `week` normalises.
+ * whole. It is an explicit option (`weekStartsOn`, 0 = Sunday) rather than a
+ * locale lookup: the alternative is a calendar whose columns move when the
+ * browser language changes. Same option, same default, as EventCalendar.
+ *
+ * `(getDay() - weekStartsOn + 7) % 7` days back: the tempting
+ * `d - getDay() + weekStartsOn` sends a Sunday FORWARD into next week whenever
+ * the week starts on Monday, because Sunday is 0.
  */
-export function startOfWeek(d: Date): Date {
-  const day = d.getDay();
-  const backToMonday = day === 0 ? 6 : day - 1;
-  return addDays(d, -backToMonday);
+export function startOfWeek(d: Date, weekStartsOn: Weekday = 1): Date {
+  return addDays(d, -((d.getDay() - weekStartsOn + 7) % 7));
 }
 
 export function startOfMonth(d: Date): Date {
@@ -103,13 +106,13 @@ export function startOfMonth(d: Date): Date {
  * 23:59:59.999 arithmetic, where an appointment ending exactly at midnight
  * belongs to two days and gets drawn twice.
  */
-export function planningRange(view: PlanningView, anchor: Date): PlanningRange {
+export function planningRange(view: PlanningView, anchor: Date, weekStartsOn: Weekday = 1): PlanningRange {
   if (view === "day") {
     const start = startOfDay(anchor);
     return { start, end: addDays(start, 1) };
   }
   if (view === "week") {
-    const start = startOfWeek(anchor);
+    const start = startOfWeek(anchor, weekStartsOn);
     return { start, end: addDays(start, 7) };
   }
   const start = startOfMonth(anchor);
@@ -117,9 +120,14 @@ export function planningRange(view: PlanningView, anchor: Date): PlanningRange {
 }
 
 /** Move the anchor one view forward or back. `delta` is in views, not days. */
-export function shiftPlanningAnchor(view: PlanningView, anchor: Date, delta: number): Date {
+export function shiftPlanningAnchor(
+  view: PlanningView,
+  anchor: Date,
+  delta: number,
+  weekStartsOn: Weekday = 1,
+): Date {
   if (view === "day") return addDays(anchor, delta);
-  if (view === "week") return addDays(startOfWeek(anchor), delta * 7);
+  if (view === "week") return addDays(startOfWeek(anchor, weekStartsOn), delta * 7);
   const m = startOfMonth(anchor);
   // Month arithmetic through the Date constructor: month 12 rolls the year, and
   // day 1 cannot overflow the way "31 January + 1 month" does.
@@ -137,6 +145,8 @@ export interface PlanningColumnOptions {
   workingHours?: [number, number];
   /** Day indexes (0 = Sunday) that count as non-working. Default Sat + Sun. */
   nonWorkingDays?: number[];
+  /** First day of a week view (0 = Sunday). Default 1, Monday. */
+  weekStartsOn?: Weekday;
   /** What counts as "today". Defaults to the real clock. */
   now?: Date;
 }
@@ -192,7 +202,7 @@ export function planningColumns(
     return columns;
   }
 
-  const { start, end } = planningRange(view, anchor);
+  const { start, end } = planningRange(view, anchor, options.weekStartsOn);
   for (let d = start; d.getTime() < end.getTime(); d = addDays(d, 1)) {
     const next = addDays(d, 1);
     columns.push({
@@ -208,8 +218,8 @@ export function planningColumns(
 }
 
 /** A heading for the whole range — what the toolbar shows between the arrows. */
-export function planningRangeLabel(view: PlanningView, anchor: Date): string {
-  const { start, end } = planningRange(view, anchor);
+export function planningRangeLabel(view: PlanningView, anchor: Date, weekStartsOn: Weekday = 1): string {
+  const { start, end } = planningRange(view, anchor, weekStartsOn);
   const month = (d: Date) => d.toLocaleString(undefined, { month: "long" });
   if (view === "day") {
     return `${WEEKDAYS[start.getDay()]} ${start.getDate()} ${month(start)} ${start.getFullYear()}`;
@@ -332,4 +342,114 @@ export function formatTimeRange(start: Date, end: Date): string {
   return sameDay(start, end)
     ? `${t(start)} – ${t(end)}`
     : `${start.getDate()} ${WEEKDAYS[start.getDay()]} ${t(start)} – ${end.getDate()} ${WEEKDAYS[end.getDay()]} ${t(end)}`;
+}
+
+/**
+ * The span the time axis actually draws: the first column's start to the last
+ * column's end.
+ *
+ * Not `planningRange`. A day view trimmed to 08:00–20:00 draws twelve columns,
+ * and placing blocks against the whole 24-hour range would put 09:00 a third of
+ * the way across a grid whose left edge says 08:00. For a week or a month the
+ * two are the same. Falls back to the view's range when there are no columns
+ * (a day view whose start hour is not before its end hour).
+ */
+export function planningAxis(columns: PlanningColumn[], fallback: PlanningRange): PlanningRange {
+  if (columns.length === 0) return fallback;
+  return { start: columns[0].start, end: columns[columns.length - 1].end };
+}
+
+/* ------------------------------------------------------------------------ *
+ * Moves. These return where an appointment WOULD go; nothing here applies
+ * anything. PlanningCalendar proposes and the caller decides, the same rule as
+ * EventCalendar and reschedule.ts: a conflict policy, an undo and a permission
+ * model belong to the caller's domain.
+ * ------------------------------------------------------------------------ */
+
+export interface PlanningMoveOptions {
+  view: PlanningView;
+  /** Minutes a move snaps to in the day view. Default 15. Week and month move whole days. */
+  snapMinutes?: number;
+}
+
+/**
+ * The same appointment `days` calendar days later (or earlier), keeping its
+ * wall-clock start and end.
+ *
+ * Calendar days, not 24-hour steps: a 10:00 meeting moved across a clock change
+ * is still at 10:00, and an all-day project ending at 23:59 still ends at 23:59.
+ */
+export function moveAppointmentByDays(appointment: PlanningAppointmentInput, days: number): PlanningAppointmentInput {
+  return { start: sameTimeDaysLater(appointment.start, days), end: sameTimeDaysLater(appointment.end, days) };
+}
+
+/**
+ * Move by `deltaMs` of elapsed time and snap the START to the wall-clock grid
+ * of `snap` minutes, keeping the duration.
+ *
+ * Snapping the start rather than the delta is what lands a dragged 10:07
+ * meeting on 10:15 instead of on 10:22.
+ */
+export function moveAppointmentInDay(
+  appointment: PlanningAppointmentInput,
+  deltaMs: number,
+  snap: number,
+): PlanningAppointmentInput {
+  const duration = Math.max(0, appointment.end.getTime() - appointment.start.getTime());
+  const raw = new Date(appointment.start.getTime() + deltaMs);
+  const step = snap > 0 ? snap : 1;
+  const minutes = raw.getHours() * 60 + raw.getMinutes() + raw.getSeconds() / 60;
+  const snapped = Math.round(minutes / step) * step;
+  const start = new Date(raw.getFullYear(), raw.getMonth(), raw.getDate(), 0, snapped, 0, 0);
+  return { start, end: new Date(start.getTime() + duration) };
+}
+
+/**
+ * Where a pointer drag proposes the appointment goes: grabbed at `from`,
+ * released over `to` (both instants on the axis).
+ *
+ * Week and month move by whole calendar days between the two, so a project
+ * dragged from Monday to Thursday keeps its times. The day view moves by the
+ * elapsed time and snaps.
+ */
+export function planningPointerMove(
+  appointment: PlanningAppointmentInput,
+  from: Date,
+  to: Date,
+  options: PlanningMoveOptions,
+): PlanningAppointmentInput {
+  if (options.view === "day") {
+    return moveAppointmentInDay(appointment, to.getTime() - from.getTime(), options.snapMinutes ?? 15);
+  }
+  return moveAppointmentByDays(appointment, calendarDayDiff(from, to));
+}
+
+/**
+ * What Alt+ArrowLeft / Alt+ArrowRight propose for a focused appointment: one
+ * day in a week or month, `snapMinutes` in a day. Left and Right swap under RTL,
+ * where the later time is drawn on the left. Anything else returns null; rows
+ * (Up / Down) are the component's business, since only it knows the row order.
+ */
+export function planningKeyboardMove(
+  appointment: PlanningAppointmentInput,
+  key: string,
+  options: PlanningMoveOptions & { rtl: boolean },
+): PlanningAppointmentInput | null {
+  if (key !== "ArrowLeft" && key !== "ArrowRight") return null;
+  const sign = (key === "ArrowRight") !== options.rtl ? 1 : -1;
+  if (options.view === "day") {
+    const snap = options.snapMinutes ?? 15;
+    return moveAppointmentInDay(appointment, sign * snap * MS_MIN, snap);
+  }
+  return moveAppointmentByDays(appointment, sign);
+}
+
+/**
+ * The instant under a pointer at `fraction` (0–1) across the axis, measured
+ * from its START edge: the caller flips it under RTL. Clamped to the axis, so a
+ * drag past either end lands on the edge instead of in a week nobody sees.
+ */
+export function planningTimeAt(axis: PlanningRange, fraction: number): Date {
+  const f = Math.min(1, Math.max(0, fraction));
+  return new Date(axis.start.getTime() + f * (axis.end.getTime() - axis.start.getTime()));
 }

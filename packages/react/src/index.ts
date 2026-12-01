@@ -1324,7 +1324,7 @@ export type {
 export type { Slice } from "@algorisys/zen-ui-core/chart";
 export { CHART_PALETTE } from "@algorisys/zen-ui-core/chart";
 
-// UI Components - RichText (lazy jodit-pro-react wrapper; optional peer dep)
+// UI Components - RichText (lazy jodit wrapper; optional peer dep)
 export { renderMath } from "./components/rich-text/rich-text";
 export { RichText } from "./components/rich-text/rich-text";
 export type { RichTextProps } from "./components/rich-text/rich-text";

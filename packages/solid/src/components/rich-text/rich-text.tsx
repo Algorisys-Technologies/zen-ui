@@ -14,11 +14,11 @@ import { useLocale } from "../locale/locale";
  * `onChange` fires on blur (Jodit's recommended commit point — its
  * per-keystroke event is noisy and can fight controlled state).
  *
- * The React binding reaches for `jodit-pro-react`; Jodit's own package is
- * vanilla JS, so Solid drives it directly and `config` keeps the same meaning.
+ * Jodit's own package is vanilla JS, so Solid drives it directly (as React and
+ * vanilla do) and `config` keeps the same meaning in every binding.
  * If Jodit is absent, the import failure is caught and this degrades to a plain
  * contentEditable surface — same props, no toolbar — with a hint naming the
- * package to install. React crashes the tree in that case; this does not.
+ * package to install.
  */
 
 export interface RichTextProps {
@@ -163,8 +163,8 @@ export const RichText = (props: RichTextProps) => {
     try {
       mod = await import("jodit");
       /* The bare entry registers only 22 of Jodit's 68 plugins: no paste,
-         clipboard, source, fullsize, justify, indent, search… React's
-         jodit-pro build has all of them, so this loads the rest. Without
+         clipboard, source, fullsize, justify, indent, search… so this loads
+         the rest. Without
          `paste`, a pasted image never reached onImageUpload and fell through
          to the browser's own base64 insert. */
       await import("jodit/esm/plugins/all.js");
@@ -215,8 +215,7 @@ export const RichText = (props: RichTextProps) => {
   );
 
   // Jodit reads config at construction; rebuilding on every config change would
-  // blow away editor state, so later changes are ignored — same as React, where
-  // `config` is passed once per mount by JoditEditor.
+  // blow away editor state, so later changes are ignored — same as React.
 
   /*
    * The editor holds TeX SOURCE — `$x^2$` — because that is the only form that

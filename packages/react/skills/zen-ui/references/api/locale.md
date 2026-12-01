@@ -369,6 +369,11 @@ SKILL.md.
 - `planningCalendar.next: string`
 - `planningCalendar.noResources: string`
 - `planningCalendar.resource: string`
+- `planningCalendar.editHint: string`
+- `planningCalendar.editHintRows: string`
+- `planningCalendar.proposed: string`
+- `planningCalendar.proposedRow: string`
+- `planningCalendar.busy: string`
 - `proctor.noVideo: string`
 - `proctor.nobodyIsConnected: string`
 - `productionSchedule.loadingProductionSchedule: string`

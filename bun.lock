@@ -104,7 +104,7 @@
         "eslint-plugin-react-refresh": "^0.4.22",
         "gh-pages": "^6.3.0",
         "globals": "^16.4.0",
-        "jodit-pro-react": "^5.2.44",
+        "jodit": "^4.13.3",
         "katex": "^0.19.1",
         "leaflet": "^1.9.4",
         "pdfjs-dist": "^6.2.108",
@@ -121,7 +121,7 @@
       "peerDependencies": {
         "@monaco-editor/react": "^4.0.0",
         "echarts": "^6.0.0",
-        "jodit-pro-react": "*",
+        "jodit": "^4.0.0",
         "katex": ">=0.16.0 <0.20.0",
         "leaflet": "^1.9.0",
         "pdfjs-dist": "^5.0.0 || ^6.0.0",
@@ -134,7 +134,7 @@
       "optionalPeers": [
         "@monaco-editor/react",
         "echarts",
-        "jodit-pro-react",
+        "jodit",
         "katex",
         "leaflet",
         "pdfjs-dist",
@@ -145,7 +145,7 @@
     },
     "packages/solid": {
       "name": "@algorisys/zen-ui-solid",
-      "version": "13.10.1",
+      "version": "13.11.0",
       "dependencies": {
         "@kobalte/core": "^0.13.7",
         "@modular-forms/solid": "^0.25.0",
@@ -185,6 +185,7 @@
       "peerDependencies": {
         "@monaco-editor/loader": "^1.7.0",
         "echarts": "^6.0.0",
+        "jodit": "^4.0.0",
         "katex": ">=0.16.0 <0.20.0",
         "pdfjs-dist": "^5.0.0 || ^6.0.0",
         "solid-js": "^1.9.0",
@@ -192,6 +193,7 @@
       "optionalPeers": [
         "@monaco-editor/loader",
         "echarts",
+        "jodit",
         "katex",
         "pdfjs-dist",
       ],
@@ -1105,8 +1107,6 @@
     "jiti": ["jiti@2.7.0", "", { "bin": { "jiti": "lib/jiti-cli.mjs" } }, "sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ=="],
 
     "jodit": ["jodit@4.13.16", "", {}, "sha512-6FrgYid0UdIXtWpq0aG1i4a9qBPFovKcDeL6KEL9pj8xeYtPpPDEuiyj0/Ggd0Nkxjw/UmW2L1yoyawh8C1N/A=="],
-
-    "jodit-pro-react": ["jodit-pro-react@5.5.77", "", { "peerDependencies": { "react": "~0.14 || ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0", "react-dom": "~0.14 || ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0" } }, "sha512-GHiViOQkmNmiCQdIOJqCj0LyW4jmtjYghwlu+LMpHAcVoSGSo3LWnSvX6S2OdH3SMbgFO+h0hWVao64IDfk0iQ=="],
 
     "js-tokens": ["js-tokens@4.0.0", "", {}, "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ=="],
 

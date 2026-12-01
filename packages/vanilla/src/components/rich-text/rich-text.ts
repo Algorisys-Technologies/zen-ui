@@ -15,16 +15,14 @@ import { useLocale } from "../locale/locale";
  * `onChange` fires on blur (Jodit's recommended commit point — its per-keystroke
  * event is noisy and can fight controlled state).
  *
- * The React binding reaches for `jodit-pro-react`; Jodit's own package is plain
- * vanilla JS (it IS a framework-agnostic editor), so this binding drives it
- * directly and `config` keeps the same meaning. Public API matches React:
+ * Jodit's own package is plain vanilla JS (it IS a framework-agnostic editor),
+ * so this binding drives it directly, as React and Solid do, and `config` keeps the same meaning. Public API matches React:
  * `value` / `onChange` / `placeholder` / `config` / `onImageUpload` / `math` /
  * `class`.
  *
- * If Jodit is absent the dynamic import rejects — React catches that in an error
- * boundary and renders an install hint; there is no boundary here and a rejected
- * `import()` would otherwise escape past the caller, so it is caught and the same
- * hint is rendered. jodit is NOT bundled: the `import("jodit")` is a real dynamic
+ * If Jodit is absent the dynamic import rejects; a rejected `import()` would
+ * otherwise escape past the caller, so it is caught and an install hint is
+ * rendered, as in React and Solid. jodit is NOT bundled: the `import("jodit")` is a real dynamic
  * import so a consumer who never renders RichText never pays for it.
  */
 export interface RichTextProps {
@@ -205,8 +203,8 @@ export function RichText(props: RichTextProps = {}): ZenComponent<RichTextProps>
     try {
       mod = await import("jodit");
       /* The bare entry registers only 22 of Jodit's 68 plugins: no paste,
-         clipboard, source, fullsize, justify, indent, search… React's
-         jodit-pro build has all of them, so this loads the rest. Without
+         clipboard, source, fullsize, justify, indent, search… so this loads
+         the rest. Without
          `paste`, a pasted image never reached onImageUpload and fell through
          to the browser's own base64 insert. */
       await import("jodit/esm/plugins/all.js");

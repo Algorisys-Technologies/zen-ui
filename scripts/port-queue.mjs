@@ -32,7 +32,11 @@
  *
  * @type {Record<string, { lacking: string[]; from: string }>}
  */
-export const QUEUED_COMPONENTS = {};
+export const QUEUED_COMPONENTS = {
+  // PlanningCalendar editing (docs/propeak-calendar-gaps.md): the change and render-context types.
+  PlanningAppointmentChange: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.11.0" },
+  PlanningAppointmentRenderContext: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.11.0" },
+};
 
 /**
  * Props (check-props): "Interface.member" -> the bindings that lack it.
@@ -41,4 +45,21 @@ export const QUEUED_COMPONENTS = {};
  *
  * @type {Record<string, { lacking: string[]; from: string }>}
  */
-export const QUEUED_PROPS = {};
+export const QUEUED_PROPS = {
+  // PlanningCalendar editing, toolbar slot, custom content and hours
+  // (docs/propeak-calendar-gaps.md). Not seen by this check but part of the
+  // same port: PlanningAppointment.busy and EventCalendar's CalendarEvent.href.
+  "PlanningCalendarProps.allowRowChange": { lacking: ["react", "vanilla"], from: "solid 13.11.0" },
+  "PlanningCalendarProps.appointmentClass": { lacking: ["react", "vanilla"], from: "solid 13.11.0" },
+  "PlanningCalendarProps.canEditAppointment": { lacking: ["react", "vanilla"], from: "solid 13.11.0" },
+  "PlanningCalendarProps.dayEndHour": { lacking: ["react", "vanilla"], from: "solid 13.11.0" },
+  "PlanningCalendarProps.dayStartHour": { lacking: ["react", "vanilla"], from: "solid 13.11.0" },
+  "PlanningCalendarProps.hourStep": { lacking: ["react", "vanilla"], from: "solid 13.11.0" },
+  "PlanningCalendarProps.nonWorkingDays": { lacking: ["react", "vanilla"], from: "solid 13.11.0" },
+  "PlanningCalendarProps.onAppointmentChange": { lacking: ["react", "vanilla"], from: "solid 13.11.0" },
+  "PlanningCalendarProps.renderAppointment": { lacking: ["react", "vanilla"], from: "solid 13.11.0" },
+  "PlanningCalendarProps.snapMinutes": { lacking: ["react", "vanilla"], from: "solid 13.11.0" },
+  "PlanningCalendarProps.toolbarActions": { lacking: ["react", "vanilla"], from: "solid 13.11.0" },
+  "PlanningCalendarProps.weekStartsOn": { lacking: ["react", "vanilla"], from: "solid 13.11.0" },
+  "PlanningCalendarProps.workingHours": { lacking: ["react", "vanilla"], from: "solid 13.11.0" },
+};
