@@ -15,6 +15,25 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 13.11.2] [react 14.0.1] [vanilla 13.11.1] [web-components 13.12.1] - 2026-12-01
+
+Notes: `release-notes/<binding>/<version>.md`.
+
+### Fixed
+
+- **PlanningCalendar hid the caller's own controls when it had no rows.** The
+  toolbar is dropped for an empty calendar (Previous / Today / Next cannot
+  change an empty list), and `toolbarActions` went with it. A control that
+  decides the rows (a Group by switch, a filter) could empty the calendar and
+  remove itself, leaving the user stuck. Found migrating propeak-omniflow:
+  "Group by: Assignee" on a month with no projects removed the switch and the
+  month navigation. The toolbar now stays when `toolbarActions` is passed. A
+  calendar without it is unchanged (section 5 of every demo still draws no
+  toolbar). New demo section 10 in all four bindings. Browser-checked in all
+  four built demos: 5/5 (empty with actions keeps the toolbar, the caller's
+  control brings the rows back and can empty them again, empty without actions
+  still has none) and the PlanningCalendar script 34/34 each.
+
 ## [solid 13.11.1] - 2026-12-01
 
 Notes: `release-notes/solid/13.11.1.md`.

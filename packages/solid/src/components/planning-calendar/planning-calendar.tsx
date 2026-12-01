@@ -135,7 +135,11 @@ export interface PlanningCalendarProps {
   hideToolbar?: boolean;
   /** Message when there are no resources. */
   emptyMessage?: JSX.Element;
-  /** Your own controls, at the end of the toolbar: a group-by switch, a count. */
+  /**
+   * Your own controls, at the end of the toolbar: a group-by switch, a count.
+   * With them, the toolbar stays when there are no rows, so a control that
+   * emptied the calendar can also bring the rows back.
+   */
   toolbarActions?: JSX.Element;
   /**
    * Propose a move. With it, appointments can be dragged (touch: long press)
@@ -383,11 +387,16 @@ export const PlanningCalendar = (props: PlanningCalendarProps) => {
        caller cannot fix it from outside without knowing the internals. */
     <div ref={root} class={cn("zen-flex zen-w-full zen-flex-col zen-gap-3", props.class)}>
       {/* The toolbar is gated on there being rows, not only on `hideToolbar`.
-          With no resources, Previous / Today / Next and the view switcher are
-          controls that cannot change anything the user can see — every view of
-          an empty resource list is the same empty list. Drawing them would be
-          the dead-control anti-pattern with extra steps. */}
-      <Show when={!props.hideToolbar && laidOut().length > 0}>
+          With no resources and nothing of the caller's in it, Previous / Today
+          / Next and the view switcher cannot change anything the user can see —
+          every view of an empty resource list is the same empty list. Drawing
+          them would be the dead-control anti-pattern with extra steps.
+          With `toolbarActions` it stays: those are the caller's controls, and
+          they usually decide the rows (a group-by switch, a filter). Hiding them
+          with the rows left the user stuck on an empty calendar with no way to
+          switch back (measured in a CRM: Group by: Assignee on an empty month
+          removed the switch itself). */}
+      <Show when={!props.hideToolbar && (laidOut().length > 0 || !!props.toolbarActions)}>
         <div class="zen-flex zen-flex-wrap zen-items-center zen-gap-2">
           <Button
             variant="outline"

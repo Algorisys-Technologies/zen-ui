@@ -196,6 +196,25 @@ function reschedule(): HTMLElement {
   return wrap;
 }
 
+/** Section 10: a filter that can empty the calendar keeps its toolbar. */
+function emptyWithActions(): HTMLElement {
+  let hideAll = true;
+  const toggle = document.createElement("zen-button");
+  toggle.setAttribute("variant", "outline");
+  toggle.setAttribute("size", "sm");
+  toggle.setAttribute("aria-pressed", "true");
+  toggle.textContent = "Show everyone";
+  const cal = pc([], { "empty-message": "Everyone is filtered out" });
+  cal.toolbarActions = toggle;
+  toggle.addEventListener("click", () => {
+    hideAll = !hideAll;
+    toggle.setAttribute("aria-pressed", String(hideAll));
+    toggle.textContent = hideAll ? "Show everyone" : "Hide everyone";
+    cal.rows = hideAll ? [] : TEAM;
+  });
+  return tagged("empty-with-actions", cal);
+}
+
 /** Section 4: a live listener, so the section is not a dead control. */
 function clickable(): HTMLElement {
   const wrap = document.createElement("div");
@@ -336,6 +355,16 @@ el.addEventListener("zen-appointment-change", (e) => {
           );
           return box;
         },
+      },
+      {
+        title: "10. Empty, with your own controls",
+        codeTitle: "toolbarActions keeps the toolbar when there are no rows",
+        codeDescription:
+          "Without toolbarActions an empty calendar draws no toolbar (section 5): every view of an empty list is the same empty list. With them, the toolbar stays, because your controls usually decide the rows — here, a filter that can empty the calendar has to be able to fill it again. Previous, Today and Next stay too, for data loaded per range.",
+        code: `el.rows = [];
+el.toolbarActions = onlyBusyButton;   // stays visible with no rows
+onlyBusyButton.onclick = () => (el.rows = nextRows());`,
+        render: () => emptyWithActions(),
       },
     ],
   });

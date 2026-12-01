@@ -136,6 +136,26 @@ const Reschedule = () => {
   );
 };
 
+/** Section 10: a filter that can empty the calendar keeps its toolbar. */
+const EmptyWithActions = () => {
+  const [hideAll, setHideAll] = React.useState(true);
+  return (
+    <div data-testid="empty-with-actions" className="zen-w-full">
+      <PlanningCalendar
+        rows={hideAll ? [] : TEAM}
+        now={NOW}
+        defaultDate={NOW}
+        emptyMessage="Everyone is filtered out"
+        toolbarActions={
+          <Button variant="outline" size="sm" aria-pressed={hideAll} onClick={() => setHideAll(!hideAll)}>
+            {hideAll ? "Show everyone" : "Hide everyone"}
+          </Button>
+        }
+      />
+    </div>
+  );
+};
+
 /** Section 4: a live click handler, so the section is not a dead control. */
 const Clickable = () => {
   const [picked, setPicked] = React.useState("Nothing picked yet");
@@ -314,6 +334,20 @@ const NewPlanningCalendarDemo = () => (
             <PlanningCalendar rows={TEAM} now={NOW} defaultDate={NOW} weekStartsOn={0} nonWorkingDays={[5, 6]} />
           </div>
         </div>
+      </CodeExample>
+    </section>
+
+    <section className="demo-section">
+      <h2>10. Empty, with your own controls</h2>
+      <CodeExample
+        title="toolbarActions keeps the toolbar when there are no rows"
+        description="Without toolbarActions an empty calendar draws no toolbar (section 5): every view of an empty list is the same empty list. With them, the toolbar stays, because your controls usually decide the rows — here, a filter that can empty the calendar has to be able to fill it again. Previous, Today and Next stay too, for data loaded per range."
+        code={`<PlanningCalendar
+  rows={onlyBusy ? rows.filter((r) => r.appointments.length > 0) : rows}
+  toolbarActions={<Button onClick={() => setOnlyBusy(!onlyBusy)}>Only busy people</Button>}
+/>`}
+      >
+        <EmptyWithActions />
       </CodeExample>
     </section>
   </div>

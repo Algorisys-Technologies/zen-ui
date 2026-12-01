@@ -50,6 +50,38 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "13.11.2",
+    date: "2026-12-01",
+    kind: "fixed",
+    title: "PlanningCalendar keeps your controls when empty",
+    detail: "With toolbarActions, the toolbar stays when there are no rows, so a Group by switch that emptied the calendar can bring the rows back.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.0.1",
+    date: "2026-12-01",
+    kind: "fixed",
+    title: "PlanningCalendar keeps your controls when empty",
+    detail: "With toolbarActions, the toolbar stays when there are no rows, so a Group by switch that emptied the calendar can bring the rows back.",
+    bindings: ["react"],
+  },
+  {
+    version: "13.11.1",
+    date: "2026-12-01",
+    kind: "fixed",
+    title: "PlanningCalendar keeps your controls when empty",
+    detail: "With toolbarActions, the toolbar stays when there are no rows, so a Group by switch that emptied the calendar can bring the rows back.",
+    bindings: ["vanilla"],
+  },
+  {
+    version: "13.12.1",
+    date: "2026-12-01",
+    kind: "fixed",
+    title: "PlanningCalendar keeps your controls when empty",
+    detail: "With toolbarActions, the toolbar stays when there are no rows, so a Group by switch that emptied the calendar can bring the rows back.",
+    bindings: ["web-components"],
+  },
+  {
     version: "13.11.1",
     date: "2026-12-01",
     kind: "fixed",
