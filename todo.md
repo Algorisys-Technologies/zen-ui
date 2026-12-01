@@ -125,6 +125,22 @@ issue / PR when its turn comes.
       (2026-12-01, owner: no PRO. React now drives the free `jodit` like Solid,
       KaTeX externalised; React's next release is a major — see CHANGELOG.)
 
+## Calendars: propeak-omniflow forked PlanningCalendar (2026-12-01)
+
+Full review in [docs/propeak-calendar-gaps.md](docs/propeak-calendar-gaps.md).
+All additive; Solid first.
+
+- [ ] PlanningCalendar editing contract: `onAppointmentChange` proposing
+      `{ appointment, row, start, end, toRow }`, `canEditAppointment`, drop on the
+      lane, duration kept, pointer + touch + keyboard. **Reverses the
+      component's "does not edit" decision: owner's call first.**
+- [ ] PlanningCalendar `toolbarActions` (EventCalendar's name).
+- [ ] PlanningCalendar `renderAppointment`, `appointmentClassName`, and a
+      `busy` appointment flag for optimistic saves.
+- [ ] PlanningCalendar `dayStartHour` / `dayEndHour` / `workingHours` /
+      `hourStep` / `nonWorkingDays` passed through; `weekStartsOn` in core planning.
+- [ ] EventCalendar `href` on an event, so it renders as a link.
+
 ## Prop divergences found by check:props (2026-11-05)
 
 `scripts/check-props.ts` KNOWN lists them; each closed one is a deleted line.
