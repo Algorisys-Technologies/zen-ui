@@ -148,6 +148,25 @@ function reschedule(): HTMLElement {
   return wrap;
 }
 
+/** Section 10: a filter that can empty the calendar keeps its toolbar. */
+function emptyWithActions(): HTMLElement {
+  let hideAll = true;
+  const toggle = Button({ variant: "outline", size: "sm", "aria-pressed": "true", children: "Show everyone" });
+  const cal = PlanningCalendar({
+    rows: [],
+    now: NOW,
+    defaultDate: NOW,
+    emptyMessage: "Everyone is filtered out",
+    toolbarActions: toggle.el,
+  });
+  toggle.el.addEventListener("click", () => {
+    hideAll = !hideAll;
+    toggle.update({ "aria-pressed": String(hideAll), children: hideAll ? "Show everyone" : "Hide everyone" });
+    cal.update({ rows: hideAll ? [] : TEAM });
+  });
+  return tagged("empty-with-actions", cal.el);
+}
+
 /** Section 4: a live click handler, so the section is not a dead control. */
 function clickable(): HTMLElement {
   const wrap = document.createElement("div");
@@ -288,6 +307,18 @@ PlanningCalendar({ rows, weekStartsOn: 0, nonWorkingDays: [5, 6] })`,
           );
           return box;
         },
+      },
+      {
+        title: "10. Empty, with your own controls",
+        codeTitle: "toolbarActions keeps the toolbar when there are no rows",
+        codeDescription:
+          "Without toolbarActions an empty calendar draws no toolbar (section 5): every view of an empty list is the same empty list. With them, the toolbar stays, because your controls usually decide the rows — here, a filter that can empty the calendar has to be able to fill it again. Previous, Today and Next stay too, for data loaded per range.",
+        code: `const cal = PlanningCalendar({
+  rows: [],
+  toolbarActions: onlyBusyButton.el,
+});
+onlyBusyButton.el.onclick = () => cal.update({ rows: nextRows() });`,
+        render: () => emptyWithActions(),
       },
     ],
   });

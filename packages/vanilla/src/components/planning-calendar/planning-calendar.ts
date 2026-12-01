@@ -126,7 +126,11 @@ export interface PlanningCalendarProps extends BaseProps {
   now?: Date;
   hideToolbar?: boolean;
   emptyMessage?: Child;
-  /** Your own controls, at the end of the toolbar: a group-by switch, a count. */
+  /**
+   * Your own controls, at the end of the toolbar: a group-by switch, a count.
+   * With them, the toolbar stays when there are no rows, so a control that
+   * emptied the calendar can also bring the rows back.
+   */
   toolbarActions?: Child;
   /**
    * Propose a move. With it, appointments can be dragged (touch: long press)
@@ -494,9 +498,12 @@ export function PlanningCalendar(
     });
 
     /* The toolbar is gated on there being rows, not only on `hideToolbar`. With
-       no resources, Previous / Today / Next and the view switcher cannot change
-       anything the user can see. */
-    if (!current.hideToolbar && laidOut.length > 0) {
+       no resources and nothing of the caller's in it, Previous / Today / Next
+       and the view switcher cannot change anything the user can see. With
+       `toolbarActions` it stays: those controls usually decide the rows, and
+       hiding them with the rows left the user stuck on an empty calendar.
+       Same as Solid and React. */
+    if (!current.hideToolbar && (laidOut.length > 0 || current.toolbarActions != null)) {
       body.append(toolbar(view, anchor, now));
     }
 

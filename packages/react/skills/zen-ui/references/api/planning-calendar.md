@@ -25,7 +25,7 @@ SKILL.md.
 - `now?: Date | undefined` — Reference "now" for the marker and today highlight. Injectable for tests.
 - `hideToolbar?: boolean | undefined` — Hide the toolbar when your page already has one.
 - `emptyMessage?: React.ReactNode` — Message when there are no resources.
-- `toolbarActions?: React.ReactNode` — Your own controls, at the end of the toolbar: a group-by switch, a count.
+- `toolbarActions?: React.ReactNode` — Your own controls, at the end of the toolbar: a group-by switch, a count. With them, the toolbar stays when there are no rows, so a control that emptied the calendar can also bring the rows back.
 - `onAppointmentChange?: ((change: PlanningAppointmentChange) => void) | undefined` — Propose a move. With it, appointments can be dragged (touch: long press) and moved with Alt+arrow keys; without it, nothing moves. You apply it: update `rows`, or don't.
 - `canEditAppointment?: ((appointment: PlanningAppointment, row: PlanningRow) => boolean) | undefined` — Per-appointment gate. A blocked one is not draggable at all, rather than refused on drop. Default: all.
 - `allowRowChange?: boolean | undefined` — Let a move land in another row (re-assign, re-status). Default false: moves stay in their row.
