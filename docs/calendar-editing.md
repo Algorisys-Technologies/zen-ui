@@ -83,10 +83,10 @@ proposes at once. Pressing it five times gives five proposals. If you confirm
 each change with a dialog, that is five dialogs. Choose one of these:
 
 - Keep the dialog for every proposal. It is simple and explicit.
-- Apply keyboard moves without a dialog and keep the dialog for drags.
-  `PlanningCalendar`'s change tells you which it is:
-  `source: "keyboard" | "pointer"`. `EventCalendar`'s change does not say yet.
-  It has `kind: "move" | "resize"`, but no `source`.
+- Apply keyboard moves without a dialog and keep the dialog for drags. Both
+  calendars' changes tell you which it is: `source: "keyboard" | "pointer"`
+  (EventCalendar from solid 13.12.0, react 14.1.0, vanilla 13.12.0 and
+  web-components 13.13.0).
 
 When a keyboard move goes past the edge of the view, the view follows the item
 **only once you apply the move**, which the calendar sees as the item's start

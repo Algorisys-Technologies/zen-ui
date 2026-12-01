@@ -205,7 +205,14 @@ export const EventCalendar = (props: EventCalendarProps) => {
          the callback: a caller that applies synchronously hands back new
          `events` inside it, and a pending set afterwards would miss them. */
       pending = fromKeyboard ? { id: event.id, from: event.start.getTime() } : null;
-      props.onEventChange?.({ event, start: span.start, end: span.end, allDay: span.allDay, kind });
+      props.onEventChange?.({
+        event,
+        start: span.start,
+        end: span.end,
+        allDay: span.allDay,
+        kind,
+        source: fromKeyboard ? "keyboard" : "pointer",
+      });
       announce(loc.t("eventCalendar.proposed", { title: event.title, time: timeLabel(span) }));
       if (fromKeyboard) refocusEvent(rootEl(), event.id);
     },

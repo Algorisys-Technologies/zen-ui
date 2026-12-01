@@ -55,6 +55,12 @@ export interface CalendarEventChange {
   end: Date;
   allDay: boolean;
   kind: "move" | "resize";
+  /**
+   * How it was proposed: a drag (or a long press on touch), or Alt+arrow keys.
+   * A keyboard move fires once per key press, so an app that confirms each
+   * change may want to skip the dialog for "keyboard". Same as PlanningCalendar.
+   */
+  source: "pointer" | "keyboard";
 }
 
 export type CalendarEventVariant = "block" | "bar" | "chip" | "row";

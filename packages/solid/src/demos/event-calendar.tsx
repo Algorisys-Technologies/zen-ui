@@ -39,7 +39,7 @@ const Editable = () => {
 
   const change = (c: CalendarEventChange) => {
     setEvents((list) => list.map((e) => (e.id === c.event.id ? { ...e, start: c.start, end: c.end, allDay: c.allDay } : e)));
-    setLog(`${c.kind === "move" ? "Moved" : "Resized"} ${c.event.title}: ${fmt(c.start)} – ${fmt(c.end)}`);
+    setLog(`${c.kind === "move" ? "Moved" : "Resized"} ${c.event.title}: ${fmt(c.start)} – ${fmt(c.end)} (${c.source})`);
   };
   const create = (slot: CalendarSlot) => {
     const id = `new-${next++}`;
@@ -194,7 +194,7 @@ const NewEventCalendarDemo = () => (
   events={events()}
   onEventClick={(event) => openEditor(event)}
   onSlotSelect={(slot) => openCreateDialog(slot)}         // { start, end, allDay }
-  onEventChange={(change) =>                               // { event, start, end, allDay, kind }
+  onEventChange={(change) =>                               // { event, start, end, allDay, kind, source }
     setEvents((list) => list.map((e) =>
       e.id === change.event.id ? { ...e, start: change.start, end: change.end, allDay: change.allDay } : e))}
   onTaskToggle={(event, done) => saveTask(event.id, done)}

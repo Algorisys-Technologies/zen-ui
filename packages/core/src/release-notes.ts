@@ -50,6 +50,38 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "13.12.0",
+    date: "2026-12-02",
+    kind: "new",
+    title: "EventCalendar changes say how they were made",
+    detail: "Each change carries source: \"pointer\" for a drag, \"keyboard\" for Alt+arrows, so you can confirm one and not the other.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.1.0",
+    date: "2026-12-02",
+    kind: "new",
+    title: "EventCalendar changes say how they were made",
+    detail: "Each change carries source: \"pointer\" for a drag, \"keyboard\" for Alt+arrows, so you can confirm one and not the other.",
+    bindings: ["react"],
+  },
+  {
+    version: "13.12.0",
+    date: "2026-12-02",
+    kind: "new",
+    title: "EventCalendar changes say how they were made",
+    detail: "Each change carries source: \"pointer\" for a drag, \"keyboard\" for Alt+arrows, so you can confirm one and not the other.",
+    bindings: ["vanilla"],
+  },
+  {
+    version: "13.13.0",
+    date: "2026-12-02",
+    kind: "new",
+    title: "EventCalendar changes say how they were made",
+    detail: "Each change carries source: \"pointer\" for a drag, \"keyboard\" for Alt+arrows, so you can confirm one and not the other.",
+    bindings: ["web-components"],
+  },
+  {
     version: "13.11.3",
     date: "2026-12-01",
     kind: "fixed",
