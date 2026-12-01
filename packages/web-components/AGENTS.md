@@ -4,15 +4,16 @@
 
 # @algorisys/zen-ui-web-components — for AI coding agents
 
-The **Web Components** binding of zen-ui. Native custom elements over the vanilla factories. Importing the package registers every <zen-*> element as a side effect; it also re-exports the vanilla factories, so either style works.
+The **Web Components** binding of zen-ui. Native custom elements over the vanilla factories. Importing the package registers every <zen-*> element as a side effect (about 1.4 MB gzip) and re-exports the vanilla factories; importing `@algorisys/zen-ui-web-components/elements/<name>` registers just that element (a button is about 34 kB). Prefer the per-element import in an app that uses a few elements.
 
 zen-ui ships four bindings that share one API and one design core; this file is
 for agents targeting **Web Components**. The other bindings —
 `@algorisys/zen-ui-react`, `@algorisys/zen-ui-solid`, `@algorisys/zen-ui-vanilla` — expose the same catalogue with their own idiom.
 
 ```tsx
-import "@algorisys/zen-ui-web-components";        // registers every <zen-*> element
+import "@algorisys/zen-ui-web-components/elements/button";  // registers <zen-button> only
 import "@algorisys/zen-ui-web-components/styles";
+// or: import "@algorisys/zen-ui-web-components";             // registers every <zen-*> element
 
 <zen-button variant="solid" color="primary">Save</zen-button>
 ```
@@ -20,6 +21,57 @@ import "@algorisys/zen-ui-web-components/styles";
 > This package also ships the same guidance as a Claude Code **skill** that
 > loads itself whenever an agent builds UI here. Install it once per project:
 > `cp -r node_modules/@algorisys/zen-ui-web-components/skills/zen-ui .claude/skills/`
+
+## Importing one element
+
+`import "@algorisys/zen-ui-web-components/elements/<module>"` registers only
+the elements that module defines, so a page pays for what it uses rather than
+the whole package. The module is named after the tag without `zen-`
+(`<zen-event-calendar>` -> `elements/event-calendar`), and a family's parts
+come with the family (`<zen-alert-title>` -> `elements/alert`). These are
+the exceptions:
+
+| Tag | Module |
+|---|---|
+| `<zen-quantity-field>` | `elements/amount-field` |
+| `<zen-qr-code>` | `elements/barcode` |
+| `<zen-bound-input>` | `elements/bound-fields` |
+| `<zen-bound-textarea>` | `elements/bound-fields` |
+| `<zen-bound-select>` | `elements/bound-fields` |
+| `<zen-bound-checkbox>` | `elements/bound-fields` |
+| `<zen-bound-switch>` | `elements/bound-fields` |
+| `<zen-bound-radio-group>` | `elements/bound-fields` |
+| `<zen-bound-slider>` | `elements/bound-fields` |
+| `<zen-toggle-button>` | `elements/button-family` |
+| `<zen-segmented-button>` | `elements/button-family` |
+| `<zen-split-button>` | `elements/button-family` |
+| `<zen-selectable-card-group>` | `elements/card` |
+| `<zen-ide-window>` | `elements/code-editor` |
+| `<zen-color-palette>` | `elements/color-picker` |
+| `<zen-timer-badge>` | `elements/countdown` |
+| `<zen-test-countdown-bar>` | `elements/countdown` |
+| `<zen-calendar>` | `elements/date-picker` |
+| `<zen-architecture-draw>` | `elements/diagram-canvas` |
+| `<zen-separator>` | `elements/divider` |
+| `<zen-micro-line-chart>` | `elements/micro-chart` |
+| `<zen-micro-bar-chart>` | `elements/micro-chart` |
+| `<zen-micro-bullet-chart>` | `elements/micro-chart` |
+| `<zen-micro-delta-chart>` | `elements/micro-chart` |
+| `<zen-micro-radial-chart>` | `elements/micro-chart` |
+| `<zen-input-otp>` | `elements/otp` |
+| `<zen-bar>` | `elements/page` |
+| `<zen-scroll-bar>` | `elements/scroll-area` |
+| `<zen-shell-bar>` | `elements/shellbar` |
+| `<zen-kbd>` | `elements/shortcuts` |
+| `<zen-shortcut>` | `elements/shortcuts` |
+| `<zen-shortcut-help>` | `elements/shortcuts` |
+| `<zen-sheet-calculator>` | `elements/spreadsheet-grid` |
+| `<zen-toaster>` | `elements/toast` |
+
+Import `@algorisys/zen-ui-web-components/styles` once either way. With
+`<zen-locale-provider>`, import `elements/locale-provider` first, so the
+provider is defined before the elements inside it are built. Importing the
+package root still registers every element, as before.
 
 ## Licence — check this before adding a zen-ui dependency
 

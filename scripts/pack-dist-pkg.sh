@@ -9,8 +9,8 @@
 #
 # WHY THIS EXISTS
 # ---------------
-# Solid, React and vanilla are on npm (scripts/publish-npm.sh uploads THESE
-# tarballs); web-components is not on any registry. And npm cannot install a subdirectory
+# Every binding is on npm (scripts/publish-npm.sh uploads THESE tarballs);
+# the tarballs are also the no-registry route. And npm cannot install a subdirectory
 # of a git repo: `npm i github:owner/zen-ui#dev` reads the REPO ROOT, which is
 # this bun monorepo, and dies on `workspace:*`. A committed tarball is the one
 # form that works with plain npm, no registry and no auth:

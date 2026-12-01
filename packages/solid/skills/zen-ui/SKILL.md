@@ -46,7 +46,7 @@ noncommercial condition disqualifies it regardless of the source being public.
    | `@algorisys/zen-ui-react` | React | JSX components (Radix-backed). The reference API. |
    | `@algorisys/zen-ui-solid` | Solid | JSX components (Kobalte-backed). Mirrors the React API. |
    | `@algorisys/zen-ui-vanilla` | Vanilla | Factories: props object in, handle out; `handle.el` is the DOM node. |
-   | `@algorisys/zen-ui-web-components` | Web Components | `<zen-*>` custom elements; importing the package registers all of them. |
+   | `@algorisys/zen-ui-web-components` | Web Components | `<zen-*>` custom elements; importing the package registers all of them, `/elements/<name>` registers one. |
 
 2. **Check the catalogue before building anything by hand.** Read
    [references/catalogue.md](references/catalogue.md) and match the task to a

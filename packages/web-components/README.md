@@ -19,24 +19,40 @@ one design core and one API.
 
 ## Install
 
-Not on npm yet (Solid and React are). Install the prebuilt tarball:
-
 ```bash
-npm i https://raw.githubusercontent.com/Algorisys-Technologies/zen-ui/refs/heads/dev/dist-pkg/zen-ui-web-components.tgz
+npm i @algorisys/zen-ui-web-components
 ```
 
-`refs/heads/dev` follows the latest build; replace it with a commit hash to stay
-on one release.
+Pin an exact version while zen-ui is in beta. The same build is also available
+as a tarball, if you cannot reach the npm registry:
+`npm i https://raw.githubusercontent.com/Algorisys-Technologies/zen-ui/refs/heads/dev/dist-pkg/zen-ui-web-components.tgz`
 
 ## Use
 
+Import only the elements a page uses. Each one registers its own tag:
+
 ```html
 <script type="module">
-  import "@algorisys/zen-ui-web-components";        // registers every <zen-*> element
+  import "@algorisys/zen-ui-web-components/elements/button";          // <zen-button>
+  import "@algorisys/zen-ui-web-components/elements/event-calendar";  // <zen-event-calendar>
   import "@algorisys/zen-ui-web-components/styles";
 </script>
 
 <zen-button variant="solid" color="primary">Save</zen-button>
+```
+
+`<zen-button>` alone is about 34 kB gzip. The module is named after the tag
+without `zen-`, and a family's parts come with the family (`<zen-alert-title>`
+is in `elements/alert`). `AGENTS.md` in this package lists the few tags that
+live elsewhere, such as `<zen-qr-code>` in `elements/barcode`.
+
+Or import the package root, which registers every element and re-exports the
+vanilla factories. That is about 1.4 MB gzip, so keep it for pages that use most
+of the catalogue:
+
+```js
+import "@algorisys/zen-ui-web-components";          // registers every <zen-*> element
+import "@algorisys/zen-ui-web-components/styles";
 ```
 
 The catalogue, props and theming are in the [repository README](https://github.com/Algorisys-Technologies/zen-ui#readme).

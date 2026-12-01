@@ -15,6 +15,37 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [web-components 13.11.0] - 2026-12-01
+
+Notes: `release-notes/web-components/13.11.0.md`.
+
+### Added
+
+- **`./elements/*` subpath export** (`types` + `import` + `default`). Each
+  element module was already its own file in `dist/elements/` and already
+  marked side-effectful, so this only makes it importable: one element weighs
+  35,175 B gzip (`zen-button`) instead of 1,432,961 B for the package root.
+  Verified from the packed tarball in a clean npm project: a page importing
+  `elements/button` defines `zen-button` and nothing else; `elements/event-calendar`
+  shows real words (the `registerMessages` call survives); a
+  `<zen-locale-provider>` override applies in either import order; strict tsc
+  resolves the subpath to `dist/elements/*.d.ts` with 0 `@algorisys` errors.
+- **web-components on npm**: `npm: true` in `scripts/bindings.mjs`,
+  `publishConfig` -> registry.npmjs.org, `prepublishOnly` points at
+  publish-npm.sh. READMEs, landing, CLAUDE.md and pack-dist-pkg.sh updated.
+- The WC `AGENTS.md` / skill gain "Importing one element", with the 34 tags
+  whose module is not named after them, generated from `src/elements/` so
+  `check:agent-guide` fails when it goes stale.
+
+### Changed
+
+- `check:package` understands subpath patterns: each condition of a `*` export
+  must match at least one file and all conditions must match the same names
+  (146 for `./elements/*`). Proven by removing `button.d.ts`: 2 failures.
+- `check:size`: two cases, `one element (zen-button)` 36 kB and
+  `one element (zen-event-calendar)` 58 kB, so an element that starts pulling
+  in the barrel shows up as a jump.
+
 ## [solid 13.10.1] [react 13.10.1] [vanilla 13.10.1] [web-components 13.10.1] - 2026-12-01
 
 All four bindings, one change. Notes: `release-notes/<binding>/13.10.1.md`.

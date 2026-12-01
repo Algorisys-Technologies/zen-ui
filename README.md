@@ -12,7 +12,7 @@ language, one API shape; pick the binding that fits your stack.
 | `@algorisys/zen-ui-solid` | SolidJS apps (Kobalte-backed) — the lead binding | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-solid)](https://www.npmjs.com/package/@algorisys/zen-ui-solid) |
 | `@algorisys/zen-ui-react` | React apps (Radix-backed) | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-react)](https://www.npmjs.com/package/@algorisys/zen-ui-react) |
 | `@algorisys/zen-ui-vanilla` | No framework — data-driven factories into the light DOM | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-vanilla)](https://www.npmjs.com/package/@algorisys/zen-ui-vanilla) |
-| `@algorisys/zen-ui-web-components` | Native custom elements (`<zen-button>`, …) usable anywhere | not yet — [tarball](dist-pkg/) |
+| `@algorisys/zen-ui-web-components` | Native custom elements (`<zen-button>`, …) usable anywhere | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-web-components)](https://www.npmjs.com/package/@algorisys/zen-ui-web-components) |
 
 > **Beta — in active development and internal testing.** zen-ui is used in
 > production in our own applications, but it is not yet a stable public release.
@@ -28,10 +28,10 @@ language, one API shape; pick the binding that fits your stack.
 > component in the Solid release notes may not be in your binding yet — check the
 > version you installed.
 
-> **Solid, React and vanilla are on npm**: `npm i @algorisys/zen-ui-solid`,
-> `npm i @algorisys/zen-ui-react` or `npm i @algorisys/zen-ui-vanilla`. **Web
-> Components is not yet** — install it from a [prebuilt tarball](#distribution--sharing-this-library-with-other-projects),
-> which needs no registry at all.
+> **Every binding is on npm**: `npm i @algorisys/zen-ui-solid`,
+> `npm i @algorisys/zen-ui-react`, `npm i @algorisys/zen-ui-vanilla` or
+> `npm i @algorisys/zen-ui-web-components`. A [prebuilt tarball](#distribution--sharing-this-library-with-other-projects)
+> of each also works with no registry at all.
 
 > **Source-available, free for noncommercial use.** zen-ui is licensed under
 > the [PolyForm Noncommercial License 1.0.0](LICENSE) — free for personal
@@ -403,20 +403,26 @@ an `items` array instead of compound children).
 
 ## Distribution — sharing this library with other projects
 
-**Solid, React or vanilla: npm.** All three are on the public npm registry
-under `@algorisys`, no auth needed:
+**npm.** All four bindings are on the public npm registry under `@algorisys`,
+no auth needed:
 
 ```bash
-npm i @algorisys/zen-ui-solid       # + solid-js
-npm i @algorisys/zen-ui-react       # + react react-dom
-npm i @algorisys/zen-ui-vanilla     # no framework
+npm i @algorisys/zen-ui-solid           # + solid-js
+npm i @algorisys/zen-ui-react           # + react react-dom
+npm i @algorisys/zen-ui-vanilla         # no framework
+npm i @algorisys/zen-ui-web-components  # custom elements, no framework
 ```
 
-**Web Components: a prebuilt tarball.** Every binding is packed and
-committed on `dev` under [`dist-pkg/`](dist-pkg/), so a project installs it
-straight from GitHub — no registry, no auth, no build. The Solid, React and
-vanilla tarballs are the very files published to npm, so they work as a
-fallback too:
+Web components can be loaded one element at a time:
+`import "@algorisys/zen-ui-web-components/elements/button"` registers
+`<zen-button>` alone (about 34 kB gzip), where the package root registers all
+of them (about 1.4 MB). The package's `AGENTS.md` lists the few tags whose
+module is not named after them.
+
+**No registry: a prebuilt tarball.** Every binding is packed and committed on
+`dev` under [`dist-pkg/`](dist-pkg/), so a project can install it straight from
+GitHub — no registry, no auth, no build. They are the very files published to
+npm:
 
 ```bash
 npm i https://raw.githubusercontent.com/Algorisys-Technologies/zen-ui/refs/heads/dev/dist-pkg/zen-ui-web-components.tgz
@@ -430,7 +436,7 @@ For anything else, pick the channel that matches the stage of adoption:
 
 | You want to…                                  | Use                                |
 | --------------------------------------------- | ---------------------------------- |
-| Install Solid or React in any project         | [npm](#3-public-npm)               |
+| Install any binding in any project            | [npm](#3-public-npm)               |
 | Hand a tarball to one team for a quick spike  | [`npm pack`](#1-tarball)           |
 | Two repos open side-by-side, live reload      | [`npm link`](#4-local-dev-cross-project) |
 | A submodule or sibling checkout, no install   | [bundler alias](#5-bundler-alias--submodule-or-sibling-checkout) |
@@ -438,10 +444,9 @@ For anything else, pick the channel that matches the stage of adoption:
 Every binding publishes the same way. The steps below use the React
 package as the example — for the others, swap in the package you want
 (`packages/solid`, `packages/vanilla`, `packages/web-components`) and its
-`build:lib:*` script. Solid, React and vanilla publish to public npm under the
+`build:lib:*` script. All four publish to public npm under the
 `@algorisys` scope (`packages/<binding>/package.json` → `publishConfig`, and
-`npm: true` in `scripts/bindings.mjs`); web-components is not
-published anywhere yet. `files` is
+`npm: true` in `scripts/bindings.mjs`). `files` is
 `["LICENSE", "COMMERCIAL.md", "dist", "AGENTS.md", "skills"]` — the built
 output plus the licence and the agent guide, never source.
 
@@ -501,26 +506,27 @@ import "@algorisys/zen-ui-react/styles";
 ```
 
 Trade-off: no auto-updates — every new version is a fresh tarball.
-Best for short-lived spikes; for Solid, React or vanilla, use npm once a team commits
+Best for short-lived spikes; use npm once a team commits
 to the library.
 
 ### 2. GitHub Packages (retired)
 
 Every binding used to be configured for the GitHub Packages registry, which
 needed a personal access token on every consuming machine and in CI. That
-configuration is gone: Solid, React and vanilla are on public npm (below), which
-needs no auth, and web-components uses the tarball route until it joins them.
+configuration is gone: every binding is on public npm (below), which needs no
+auth.
 
 ### 3. Public npm
 
-`@algorisys/zen-ui-solid`, `@algorisys/zen-ui-react` and
-`@algorisys/zen-ui-vanilla` are on the public registry. Anyone can install them
-with no auth:
+`@algorisys/zen-ui-solid`, `@algorisys/zen-ui-react`,
+`@algorisys/zen-ui-vanilla` and `@algorisys/zen-ui-web-components` are on the
+public registry. Anyone can install them with no auth:
 
 ```bash
 npm i @algorisys/zen-ui-solid
 npm i @algorisys/zen-ui-react
 npm i @algorisys/zen-ui-vanilla
+npm i @algorisys/zen-ui-web-components
 ```
 
 **Every released version stays on npm**, so a project can pin one and upgrade
@@ -537,13 +543,14 @@ npm i @algorisys/zen-ui-solid@13.8.1 --save-exact  # pin one
 it reviewed each package's first upload ("temporary package placeholder for
 staged publishing"). It contains no code; never install it.
 
-The bindings are versioned independently and Solid usually leads, so Solid's
-React's and vanilla's numbers can differ. What changed in each version is in
+The bindings are versioned independently and Solid usually leads, so their
+numbers can differ. What changed in each version is in
 [`release-notes/<binding>/`](release-notes/) (versions up to 13.8.0, released
 for every binding at once, are in [`release-notes/`](release-notes/)), and on
 the package pages: [zen-ui-solid](https://www.npmjs.com/package/@algorisys/zen-ui-solid) ·
 [zen-ui-react](https://www.npmjs.com/package/@algorisys/zen-ui-react) ·
-[zen-ui-vanilla](https://www.npmjs.com/package/@algorisys/zen-ui-vanilla).
+[zen-ui-vanilla](https://www.npmjs.com/package/@algorisys/zen-ui-vanilla) ·
+[zen-ui-web-components](https://www.npmjs.com/package/@algorisys/zen-ui-web-components).
 
 **Publishing (maintainer side)** — never `npm publish` from a package directory;
 a `prepublishOnly` guard refuses it. Publish the checked tarball instead:
