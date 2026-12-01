@@ -71,7 +71,7 @@ function editable(): HTMLElement {
   cal.addEventListener("zen-event-change", (e) => {
     const c = (e as CustomEvent<CalendarEventChange>).detail;
     cal.events = cal.events.map((x) => (x.id === c.event.id ? { ...x, start: c.start, end: c.end, allDay: c.allDay } : x));
-    log.textContent = `${c.kind === "move" ? "Moved" : "Resized"} ${c.event.title}: ${fmt(c.start)} – ${fmt(c.end)}`;
+    log.textContent = `${c.kind === "move" ? "Moved" : "Resized"} ${c.event.title}: ${fmt(c.start)} – ${fmt(c.end)} (${c.source})`;
   });
   cal.addEventListener("zen-task-toggle", (e) => {
     const [event, done] = (e as CustomEvent<[CalendarEvent, boolean]>).detail;
@@ -215,7 +215,7 @@ export default function EventCalendarDemo(): HTMLElement {
   cal.events = initial;                                   // Dates, as a property
   cal.addEventListener("zen-event-click", (e) => openEditor(e.detail));
   cal.addEventListener("zen-slot-select", (e) => openCreateDialog(e.detail));   // { start, end, allDay }
-  cal.addEventListener("zen-event-change", (e) => {       // { event, start, end, allDay, kind }
+  cal.addEventListener("zen-event-change", (e) => {       // { event, start, end, allDay, kind, source }
     const c = e.detail;
     cal.events = cal.events.map((x) => x.id === c.event.id
       ? { ...x, start: c.start, end: c.end, allDay: c.allDay } : x);

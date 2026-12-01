@@ -15,6 +15,21 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 13.12.0] [react 14.1.0] [vanilla 13.12.0] [web-components 13.13.0] - 2026-12-02
+
+Notes: `release-notes/<binding>/<version>.md`.
+
+### Added
+
+- **EventCalendar's change carries `source: "pointer" | "keyboard"`**, as
+  PlanningCalendar's has since it gained editing. A keyboard move proposes once
+  per key press, so an app that confirms changes can now treat the two
+  differently. Additive: existing handlers ignore it. Web components: on
+  `zen-event-change`'s detail. Demo section 1's log shows it in all four
+  bindings. Browser-checked in all four built demos: a drag reports
+  "pointer", Alt+Right reports "keyboard" (2/2 each), and the keyboard-follow
+  check (10/10) and `check:calendar-dom` (105/105) still pass.
+
 ## [solid 13.11.3] [react 14.0.2] [vanilla 13.11.2] [web-components 13.12.2] - 2026-12-01
 
 Notes: `release-notes/<binding>/<version>.md`.

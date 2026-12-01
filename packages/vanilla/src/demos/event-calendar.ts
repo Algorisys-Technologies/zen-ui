@@ -60,7 +60,7 @@ function editable(): HTMLElement {
     onEventChange: (c: CalendarEventChange) => {
       events = events.map((e) => (e.id === c.event.id ? { ...e, start: c.start, end: c.end, allDay: c.allDay } : e));
       cal.update({ events });
-      log.textContent = `${c.kind === "move" ? "Moved" : "Resized"} ${c.event.title}: ${fmt(c.start)} – ${fmt(c.end)}`;
+      log.textContent = `${c.kind === "move" ? "Moved" : "Resized"} ${c.event.title}: ${fmt(c.start)} – ${fmt(c.end)} (${c.source})`;
     },
     onTaskToggle: (e, done) => {
       events = events.map((x) => (x.id === e.id ? { ...x, done } : x));
@@ -216,7 +216,7 @@ const cal = EventCalendar({
   events,
   onEventClick: (event) => openEditor(event),
   onSlotSelect: (slot) => openCreateDialog(slot),       // { start, end, allDay }
-  onEventChange: (change) => {                           // { event, start, end, allDay, kind }
+  onEventChange: (change) => {                           // { event, start, end, allDay, kind, source }
     events = events.map((e) => e.id === change.event.id
       ? { ...e, start: change.start, end: change.end, allDay: change.allDay } : e);
     cal.update({ events });

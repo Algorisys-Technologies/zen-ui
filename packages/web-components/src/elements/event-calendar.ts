@@ -16,7 +16,7 @@ import { defineZenElement } from "../lib/define";
  *
  *   zen-event-click   detail: the event
  *   zen-slot-select   detail: { start, end, allDay }
- *   zen-event-change  detail: { event, start, end, allDay, kind }
+ *   zen-event-change  detail: { event, start, end, allDay, kind, source }
  *   zen-task-toggle   detail: [event, done]   (two arguments, so a pair)
  *   zen-view-change   detail: the view
  *   zen-date-change   detail: the anchor date

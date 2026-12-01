@@ -193,7 +193,14 @@ export function EventCalendar(props: EventCalendarProps) {
          the callback: a caller that applies synchronously hands back new
          `events` inside it. Same as Solid. */
       pending.current = fromKeyboard ? { id: event.id, from: event.start.getTime() } : null;
-      props.onEventChange?.({ event, start: span.start, end: span.end, allDay: span.allDay, kind });
+      props.onEventChange?.({
+        event,
+        start: span.start,
+        end: span.end,
+        allDay: span.allDay,
+        kind,
+        source: fromKeyboard ? "keyboard" : "pointer",
+      });
       announce(loc.t("eventCalendar.proposed", { title: event.title, time: timeLabel(span) }));
       if (fromKeyboard) refocusCalendarEvent(rootRef.current ?? undefined, event.id);
     },

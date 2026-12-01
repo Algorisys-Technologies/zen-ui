@@ -260,7 +260,14 @@ export function EventCalendar(props: EventCalendarProps): ZenComponent<EventCale
            Recorded BEFORE the callback: a caller that applies synchronously
            calls update() inside it. Same as Solid and React. */
         pending = fromKeyboard ? { id: event.id, from: event.start.getTime() } : null;
-        current.onEventChange?.({ event, start: span.start, end: span.end, allDay: span.allDay, kind });
+        current.onEventChange?.({
+          event,
+          start: span.start,
+          end: span.end,
+          allDay: span.allDay,
+          kind,
+          source: fromKeyboard ? "keyboard" : "pointer",
+        });
         announce(loc.t("eventCalendar.proposed", { title: event.title, time: timeLabel(span) }));
         if (fromKeyboard) restoreFocus();
       },
