@@ -352,6 +352,28 @@ cal.toolbarActions = legend;`,
           return wrap;
         },
       },
+      {
+        title: "11. Events that are links",
+        codeTitle: "href",
+        codeDescription:
+          "Give an event an href and it renders as a link, so middle-click, Ctrl+click and 'open in new tab' work, which a button with a zen-event-click listener and a navigate call cannot do. zen-event-click still fires on a plain click. Dragging still moves it, and the release after a drag does not follow the link.",
+        code: `<zen-event-calendar default-view="month" events='[
+  { "id": "l1", "title": "Design review", "start": "2026-07-21T14:00", "end": "2026-07-21T15:00",
+    "href": "/meetings/l1" }
+]'></zen-event-calendar>`,
+        render: () => {
+          const cal = ec(
+            [
+              { id: "l1", title: "Design review", start: at(21, 14), end: at(21, 15), href: "#meeting-l1" },
+              { id: "l2", title: "Customer call", start: at(23, 11), end: at(23, 11, 30), href: "#meeting-l2", state: "info" },
+            ],
+            { "default-view": "month", views: '["month", "week"]' },
+          );
+          const wrap = box("zen-w-full", cal);
+          wrap.setAttribute("data-testid", "cal-links");
+          return wrap;
+        },
+      },
     ],
   });
 }

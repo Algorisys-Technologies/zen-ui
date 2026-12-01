@@ -39,17 +39,31 @@ const asDate = (value: string | Date): Date => (value instanceof Date ? value : 
 const reviveEvents = (events: RawEvent[] | undefined): CalendarEvent[] =>
   (events ?? []).map((event) => ({ ...event, start: asDate(event.start), end: asDate(event.end) }));
 
+/** Every prop that can arrive as a string from an attribute, turned back into Dates. */
+const revive = (props: EventCalendarProps): EventCalendarProps => ({
+  ...props,
+  events: reviveEvents(props.events as unknown as RawEvent[]),
+  // Same treatment, same reason: an attribute can only hand over a string.
+  date: props.date ? asDate(props.date as unknown as string | Date) : undefined,
+  defaultDate: props.defaultDate ? asDate(props.defaultDate as unknown as string | Date) : undefined,
+  now: props.now ? asDate(props.now as unknown as string | Date) : undefined,
+});
+
 defineZenElement<EventCalendarProps>({
   tag: "zen-event-calendar",
-  factory: (props) =>
-    EventCalendar({
-      ...props,
-      events: reviveEvents(props.events as unknown as RawEvent[]),
-      // Same treatment, same reason: an attribute can only hand over a string.
-      date: props.date ? asDate(props.date as unknown as string | Date) : undefined,
-      defaultDate: props.defaultDate ? asDate(props.defaultDate as unknown as string | Date) : undefined,
-      now: props.now ? asDate(props.now as unknown as string | Date) : undefined,
-    }),
+  factory: (props) => {
+    const comp = EventCalendar(revive(props));
+    /* The element calls update() with the RAW props on every change — an
+       attribute, a property, and the first listener for an event (which is how
+       editing switches on). Reviving only at creation handed json `events` to
+       the first update as ISO strings, and it threw (`end.getTime is not a
+       function`) the moment someone listened for zen-event-change. */
+    return {
+      el: comp.el,
+      update: (next) => comp.update(revive({ ...next } as EventCalendarProps)),
+      destroy: () => comp.destroy(),
+    };
+  },
   attrs: {
     events: "json",
     view: "string",

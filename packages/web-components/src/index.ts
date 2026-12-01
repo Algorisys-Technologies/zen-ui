@@ -154,7 +154,7 @@ export type {
   MicroBulletChartProps, MicroDeltaChartProps, MicroRadialChartProps,
   TimelineProps, TimelineItem, TimelineState,
   UploadCollectionProps, UploadItem, UploadStatus,
-  PlanningCalendarProps, PlanningRow, PlanningAppointment, PlanningAppointmentState, PlanningView,
+  PlanningCalendarProps, PlanningRow, PlanningAppointment, PlanningAppointmentState, PlanningAppointmentChange, PlanningAppointmentRenderContext, PlanningView,
   RecurrencePickerProps, ReminderPickerProps,
   EventCalendarProps, CalendarEvent, CalendarEventChange, CalendarEventRenderContext, CalendarEventState,
   CalendarEventVariant, CalendarSlot, EventCalendarView, Weekday, RecurrenceRule, RecurrenceByDay,

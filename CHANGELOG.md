@@ -15,7 +15,51 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Fixed (vanilla, web-components; ships with their next release)
+## [vanilla 13.11.0] [web-components 13.12.0] - 2026-12-01
+
+Notes: `release-notes/vanilla/13.11.0.md`, `release-notes/web-components/13.12.0.md`.
+The core changes that shipped with solid 13.11.0 reach both here.
+
+### Added (vanilla, web-components) — the port of solid 13.11.0 / react 14.0.0
+
+- **PlanningCalendar reschedules: it proposes, you apply**, with the same API:
+  `onAppointmentChange`, `allowRowChange`, `canEditAppointment`, `busy`,
+  `snapMinutes`, `toolbarActions`, `renderAppointment`, `appointmentClass`
+  (vanilla's name, as `class` elsewhere), and the day-view hours,
+  `nonWorkingDays` and `weekStartsOn`. Vanilla re-renders its whole DOM on
+  every update, so the drag ghost and the dimmed block are drawn directly
+  rather than by a re-render per pointermove, the hint and live region sit
+  outside the rebuilt subtree, and focus is put back on the same appointment
+  after every render.
+- Web components: `<zen-planning-calendar>` gains `zen-appointment-change`
+  (listening is what switches editing on), the attributes `allow-row-change`,
+  `snap-minutes`, `week-starts-on`, `day-start-hour`, `day-end-hour`,
+  `hour-step`, `working-hours`, `non-working-days`, and the properties
+  `renderAppointment`, `appointmentClass`, `canEditAppointment`,
+  `toolbarActions`.
+- **EventCalendar `href`** renders an event as a link, in both.
+
+### Fixed (web-components)
+
+- **`<zen-event-calendar>` threw when you started listening for changes on
+  events given as a JSON attribute.** The element revived ISO dates only when
+  it was created; the first `zen-event-change` listener re-renders with the raw
+  props, and the calendar threw `end.getTime is not a function`. Dates are now
+  revived on every update, as `<zen-gantt>` and `<zen-production-schedule>`
+  already did. `<zen-planning-calendar>` had the same gap and gets the same fix.
+
+### Fixed (vanilla)
+
+- PlanningCalendar no longer writes `laneheight` and `density` onto its root
+  element as stray attributes.
+
+Verified on the built vanilla and web-components demos: the shared
+PlanningCalendar script 34/34 plus RTL 3/3 each; json rows / events surviving
+the first change listener (failed before the fix for EventCalendar);
+`check:calendar-dom` 105/105 each; `visual-check` on both routes; check
+(port queue now empty), check:dist, lint and `tsc -b` for all four.
+
+### Fixed (vanilla, web-components)
 
 - **DataTable's Columns menu stays open inside a column's submenu.** With
   `enableColumnPinning`, "Show column" and the pin choice closed the menu

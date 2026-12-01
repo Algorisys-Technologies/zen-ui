@@ -314,7 +314,7 @@ export {
 } from "./components/micro-chart/micro-chart";
 export { PlanningCalendar } from "./components/planning-calendar/planning-calendar";
 export type { PlanningView } from "@algorisys/zen-ui-core/planning";
-export type { PlanningCalendarProps, PlanningRow, PlanningAppointment, PlanningAppointmentState } from "./components/planning-calendar/planning-calendar";
+export type { PlanningCalendarProps, PlanningRow, PlanningAppointment, PlanningAppointmentState, PlanningAppointmentChange, PlanningAppointmentRenderContext } from "./components/planning-calendar/planning-calendar";
 export { EventCalendar } from "./components/event-calendar/event-calendar";
 export { RecurrencePicker } from "./components/recurrence-picker/recurrence-picker";
 export type { RecurrencePickerProps } from "./components/recurrence-picker/recurrence-picker";

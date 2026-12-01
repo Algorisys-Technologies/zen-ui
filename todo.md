@@ -129,7 +129,7 @@ issue / PR when its turn comes.
 
 Full review in [docs/propeak-calendar-gaps.md](docs/propeak-calendar-gaps.md).
 All additive; Solid first. (2026-12-01: all five shipped in solid 13.11.0 and
-ported to React; vanilla and web components queued in scripts/port-queue.mjs.)
+react 14.0.0; ported to vanilla and web components, unreleased.)
 
 - [x] PlanningCalendar editing contract: `onAppointmentChange` proposing
       `{ appointment, row, start, end, toRow }`, `canEditAppointment`, drop on the

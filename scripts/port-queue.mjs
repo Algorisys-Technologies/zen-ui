@@ -32,11 +32,7 @@
  *
  * @type {Record<string, { lacking: string[]; from: string }>}
  */
-export const QUEUED_COMPONENTS = {
-  // PlanningCalendar editing (docs/propeak-calendar-gaps.md): the change and render-context types.
-  PlanningAppointmentChange: { lacking: ["vanilla", "web-components"], from: "solid 13.11.0" },
-  PlanningAppointmentRenderContext: { lacking: ["vanilla", "web-components"], from: "solid 13.11.0" },
-};
+export const QUEUED_COMPONENTS = {};
 
 /**
  * Props (check-props): "Interface.member" -> the bindings that lack it.
@@ -45,21 +41,4 @@ export const QUEUED_COMPONENTS = {
  *
  * @type {Record<string, { lacking: string[]; from: string }>}
  */
-export const QUEUED_PROPS = {
-  // PlanningCalendar editing, toolbar slot, custom content and hours
-  // (docs/propeak-calendar-gaps.md). Not seen by this check but part of the
-  // same port: PlanningAppointment.busy and EventCalendar's CalendarEvent.href.
-  "PlanningCalendarProps.allowRowChange": { lacking: ["vanilla"], from: "solid 13.11.0" },
-  "PlanningCalendarProps.appointmentClass": { lacking: ["vanilla"], from: "solid 13.11.0" },
-  "PlanningCalendarProps.canEditAppointment": { lacking: ["vanilla"], from: "solid 13.11.0" },
-  "PlanningCalendarProps.dayEndHour": { lacking: ["vanilla"], from: "solid 13.11.0" },
-  "PlanningCalendarProps.dayStartHour": { lacking: ["vanilla"], from: "solid 13.11.0" },
-  "PlanningCalendarProps.hourStep": { lacking: ["vanilla"], from: "solid 13.11.0" },
-  "PlanningCalendarProps.nonWorkingDays": { lacking: ["vanilla"], from: "solid 13.11.0" },
-  "PlanningCalendarProps.onAppointmentChange": { lacking: ["vanilla"], from: "solid 13.11.0" },
-  "PlanningCalendarProps.renderAppointment": { lacking: ["vanilla"], from: "solid 13.11.0" },
-  "PlanningCalendarProps.snapMinutes": { lacking: ["vanilla"], from: "solid 13.11.0" },
-  "PlanningCalendarProps.toolbarActions": { lacking: ["vanilla"], from: "solid 13.11.0" },
-  "PlanningCalendarProps.weekStartsOn": { lacking: ["vanilla"], from: "solid 13.11.0" },
-  "PlanningCalendarProps.workingHours": { lacking: ["vanilla"], from: "solid 13.11.0" },
-};
+export const QUEUED_PROPS = {};
