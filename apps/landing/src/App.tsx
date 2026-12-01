@@ -145,7 +145,7 @@ const BINDINGS: Binding[] = [
       "Zero runtime dependencies",
       "Factory API: Button({…}).el",
       "Behaviour written by hand: focus trap, dismiss, roving focus",
-      "npm i @algorisys/zen-ui-vanilla",
+      "Same tokens and themes as every binding",
     ],
     demoHref: demo("builder-vanilla"),
     repoHref: "https://github.com/Algorisys-Technologies/zen-ui/tree/main/packages/vanilla",
@@ -163,7 +163,7 @@ const BINDINGS: Binding[] = [
       "Light DOM — the shared zen-* stylesheet just works",
       "Attributes, JS properties, and JSON attrs for data",
       "Handle methods + CustomEvents: open(), zen-value-change",
-      "npm i @algorisys/zen-ui-web-components",
+      "Import one element: /elements/button",
     ],
     demoHref: demo("builder-wc"),
     repoHref: "https://github.com/Algorisys-Technologies/zen-ui/tree/main/packages/web-components",
@@ -259,7 +259,10 @@ const Card = (props: { binding: Binding }) => {
 
       <header class="mb-3">
         <h3 class="text-xl font-semibold m-0">{b().name}</h3>
-        <code class="block mt-1 text-xs text-zen-muted-fg">{b().package}</code>
+        <code class="block mt-1 text-xs text-zen-muted-fg">
+          {b().package}
+          <Show when={__ZEN_VERSIONS__[b().package]}>{(v) => <span>{` · v${v()}`}</span>}</Show>
+        </code>
       </header>
 
       <Show when={b().demoHref}>
@@ -302,36 +305,27 @@ const Card = (props: { binding: Binding }) => {
         </For>
       </ul>
 
-      {/* How to actually get it, and it has to be TRUE. These cards used to print
-          `npm install @algorisys/zen-ui-<binding>` for three of the four bindings.
-          That command cannot work: nothing is on the public registry (all five
-          404), and until the manifests were fixed the tarball carried a
-          `workspace:*` dependency that no installer can resolve either. Shown for
-          every binding now, because none of them is registry-installable and
-          pretending one is was the whole bug. */}
-      {/* Gated on repoHref, which only the four bindings that EXIST have. Without
-          it the planned Vue and Svelte cards render `cd packages/vue && bun run
-          build:lib` for a directory that is not there — a new false instruction in
-          the middle of removing one. */}
+      {/* How to actually get it, and it has to be TRUE. These cards once printed
+          `npm install` while nothing was on the registry, then a tarball recipe
+          that said "not on a public registry". Since 2026-12-01 every binding is
+          on npm, so the command is the real one. Gated on repoHref, which only
+          the four bindings that EXIST have, so the planned Vue and Svelte cards
+          show no install line for a package that is not there. */}
       <Show when={b().repoHref}>
         <pre class="m-0 mb-2 px-3 py-2 text-xs bg-zen-muted/60 rounded-zen-sm overflow-x-auto">
-          <code>
-            $ cd packages/{b().package.replace("@algorisys/zen-ui-", "")} && bun run build:lib && npm pack{"\n"}
-            $ npm install /path/to/{b().package.replace("@algorisys/", "algorisys-")}-&lt;version&gt;.tgz
-          </code>
+          <code>$ npm i {b().package}</code>
         </pre>
         <p class="m-0 mb-4 text-xs text-zen-muted-fg">
-          Not on a public registry — install the tarball as above, or point your
-          bundler straight at{" "}
-          <code>packages/{b().package.replace("@algorisys/zen-ui-", "")}/dist</code>.{" "}
+          On npm. Prebuilt tarballs and bundler setups are in the{" "}
           <a
             class="underline hover:text-zen-fg"
             href="https://github.com/Algorisys-Technologies/zen-ui#distribution--sharing-this-library-with-other-projects"
             target="_blank"
             rel="noreferrer noopener"
           >
-            Setup guide
+            setup guide
           </a>
+          .
         </p>
       </Show>
 

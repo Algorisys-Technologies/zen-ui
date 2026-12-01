@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import solid from "vite-plugin-solid";
 import UnoCSS from "unocss/vite";
-import { LEAD } from "../../scripts/bindings.mjs";
+import { BINDINGS, LEAD } from "../../scripts/bindings.mjs";
 
 // The version the footer shows: the LEAD binding's (scripts/bindings.mjs), since
 // each binding is versioned independently from 13.8.0 and core is frozen there.
@@ -20,12 +20,23 @@ import { LEAD } from "../../scripts/bindings.mjs";
 const leadPkg = fileURLToPath(new URL(`../../${LEAD.dir}/package.json`, import.meta.url));
 const version = JSON.parse(readFileSync(leadPkg, "utf8")).version;
 
+// Every binding's own version, keyed by package name, for the binding cards.
+// Same reasoning as the footer: read at build time, never typed into the page.
+// Since 13.8.0 the bindings differ (solid 13.10.1, web-components 13.11.0), so a
+// single number on every card would be wrong for most of them.
+const versions = Object.fromEntries(
+  BINDINGS.map((b) => [
+    b.pkg,
+    JSON.parse(readFileSync(fileURLToPath(new URL(`../../${b.dir}/package.json`, import.meta.url)), "utf8")).version,
+  ]),
+);
+
 // Landing app — served at the repo root path. When deployed to GH-Pages
 // alongside the per-binding demos, this is the entry point at `/zen-ui/`,
 // with `/zen-ui/builder/` and `/zen-ui/builder-solid/` linked from cards.
 export default defineConfig({
   base: "/",
-  define: { __ZEN_VERSION__: JSON.stringify(version) },
+  define: { __ZEN_VERSION__: JSON.stringify(version), __ZEN_VERSIONS__: JSON.stringify(versions) },
   plugins: [solid(), UnoCSS()],
   build: {
     copyPublicDir: true,
