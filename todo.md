@@ -125,6 +125,15 @@ issue / PR when its turn comes.
       (2026-12-01, owner: no PRO. React now drives the free `jodit` like Solid,
       KaTeX externalised; React's next release is a major — see CHANGELOG.)
 
+## Found migrating propeak-omniflow's calendars (2026-12-01)
+
+- [ ] **PlanningCalendar (and EventCalendar) follow a keyboard proposal past the
+      view's edge at once**, before the caller decides. With a confirm dialog that
+      the user cancels, the view is left a week away from the item, which is still
+      where it was. Follow only once the move is applied: e.g. remember the
+      pending id and move the view when new `rows` / `events` put it out of view.
+      All four bindings; additive (no API change).
+
 ## Roadmap: the go-to UI library for every kind of app (owner, 2026-12-01)
 
 Goal: an app of any kind — SaaS dashboard, CRM/ERP, e-commerce, content site,
