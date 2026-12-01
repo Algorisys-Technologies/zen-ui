@@ -2521,6 +2521,9 @@ function ColumnsMenu<TData>({
                 aria-keyshortcuts={enableColumnOrdering ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
                 checked={column.getIsVisible()}
                 onCheckedChange={(v) => column.toggleVisibility(v === true)}
+                // Stays open, so several columns can be toggled in one visit
+                // (Radix closes on select by default; Solid and vanilla do not).
+                onSelect={(e) => e.preventDefault()}
                 onKeyDown={(e) => onItemKeyDown(e, column.id)}
               >
                 {label}
@@ -2546,15 +2549,17 @@ function ColumnsMenu<TData>({
                   {loc.t("dataTable.showColumn")}
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuSeparator />
+                {/* Stays open too, as in Solid and vanilla: a pin is a setting to
+                    flip and look at, not a command. */}
                 <DropdownMenuRadioGroup
                   value={column.getIsPinned() || "none"}
                   onValueChange={(v) => column.pin(v === "left" || v === "right" ? v : false)}
                 >
-                  <DropdownMenuRadioItem value="none">{loc.t("dataTable.pinNone")}</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="left">
+                  <DropdownMenuRadioItem value="none" closeOnSelect={false}>{loc.t("dataTable.pinNone")}</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="left" closeOnSelect={false}>
                     {loc.t("dataTable.pinTo", { side: loc.t("dataTable.sideLeft") })}
                   </DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="right">
+                  <DropdownMenuRadioItem value="right" closeOnSelect={false}>
                     {loc.t("dataTable.pinTo", { side: loc.t("dataTable.sideRight") })}
                   </DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>

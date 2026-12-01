@@ -77,16 +77,18 @@ issue / PR when its turn comes.
 - [ ] **ContextMenu from the keyboard (Solid)**: same Kobalte menu code as the
       DropdownMenu that froze. Untested; drive the menu key / Shift+F10 and
       arrow through it.
-- [ ] **Columns menu with `enableColumnPinning` is not keyboard-operable**
+- [x] **Columns menu with `enableColumnPinning` is not keyboard-operable**
       (React, Solid): its rows are a Checkbox and pin buttons inside the menu,
       and a menu moves focus between items only, so Tab reaches the first and
       last focusable and nothing between. Needs items, not buttons (as the
-      Alt+↑/↓ reorder did).
-- [ ] **React closes the Columns menu on Space** (Radix CheckboxItem's default);
+      Alt+↑/↓ reorder did). (2026-12-01: already a submenu per column in React
+      and Solid; verified from the keyboard in all four bindings.)
+- [x] **React closes the Columns menu on Space** (Radix CheckboxItem's default);
       Solid keeps it open to toggle several. Parity: decide which, then match.
       **Decided (owner, 2026-11-18): stay open.** Toggling several columns at
       once is why the menu is opened. React changes to match Solid and vanilla
       (prevent the CheckboxItem's close on select); nothing else moves.
+      (2026-12-01: done, and the pin choice + vanilla's submenu items too.)
 - [x] **CLAUDE.md "Ship it" says `git merge --ff-only dev`**, which cannot work:
       `main` has carried "Merge dev into main" commits since ~12.1.0. Releases
       12.4–12.6 used `--no-ff`. Update the procedure. Also: SSH pushes failed
@@ -159,10 +161,13 @@ issue / PR when its turn comes.
 - [ ] **Pinning in the older div-grid body (`enableVirtualization`)**: React
       and Solid have it; vanilla's port did not reach it. Same for live width
       feedback while dragging a resize handle there (applies on release).
-- [ ] **Converge the Columns menu's pinning UI**: vanilla's submenu per column
+- [x] **Converge the Columns menu's pinning UI**: vanilla's submenu per column
       (Show column; Not pinned / Pin to left / Pin to right) is keyboard-
       reachable; React's and Solid's in-row pin buttons are not (see the
-      12.4–12.6 section). Bring React and Solid to the submenu.
+      12.4–12.6 section). Bring React and Solid to the submenu. (Done before
+      2026-12-01; still open: Alt+↑/↓ reorder is not wired on the submenu
+      trigger, so with pinning AND ordering there is no keyboard reorder in the
+      menu, in any binding.)
 
 ## Message catalogue: split per namespace (owner, 2026-11-05)
 

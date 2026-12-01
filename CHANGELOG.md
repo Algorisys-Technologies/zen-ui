@@ -15,6 +15,19 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **react, vanilla, web-components — DataTable's Columns menu stays open while
+  you use it.** React's plain column checkboxes closed the menu on Space or
+  Enter (Radix's CheckboxItem default), so hiding three columns meant opening
+  the menu three times; they now stay open, as Solid's always did (owner's
+  decision, 2026-11-18). With `enableColumnPinning`, the pin choice closed the
+  menu in React and both "Show column" and the pin choice closed it in vanilla;
+  all of them stay open now, matching Solid. Driven from the keyboard in all
+  four built demos (Space toggles several columns in one visit; ArrowRight into
+  a column's submenu, Space on Show column, Enter on Pin to right): 10/10 checks
+  each. Built with the React fix removed, the same check failed 2 of 10.
+
 ## [web-components 13.11.0] - 2026-12-01
 
 Notes: `release-notes/web-components/13.11.0.md`.
