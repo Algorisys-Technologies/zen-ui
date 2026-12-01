@@ -103,6 +103,48 @@ for (const { id: pkg, dir: base } of targets) {
   );
   const vite = readFileSync(`${base}/vite.config.lib.ts`, "utf8");
   t(/preserveModules:\s*true/.test(vite), "vite emits one file per module", "preserveModules is not true");
+
+  /* Every package dist imports lazily — import("leaflet"), import("jodit") — must
+     be declared: a dependency, or a peer. Vite stubs an unresolvable import of a
+     declared OPTIONAL peer (it throws only if that code runs), but an UNDECLARED
+     one fails the consumer's build outright, even an app that never renders the
+     component: the root barrel puts every module in the graph and the bundler
+     resolves before it tree-shakes. Solid 13.11.0 shipped exactly that with
+     leaflet: a fresh app importing only PlanningCalendar failed with "Rolldown
+     failed to resolve import "leaflet"". Nothing inside the monorepo could see
+     it, because the workspace has leaflet installed. Pinned by scanning the
+     built files, which is what a consumer's bundler reads. */
+  console.log(`${pkg}: every lazily imported package is declared`);
+  const declared = new Set([
+    ...Object.keys(json.dependencies ?? {}),
+    ...Object.keys(json.peerDependencies ?? {}),
+  ]);
+  const jsFiles = [];
+  const walkJs = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const x = join(dir, e.name);
+      if (e.isDirectory()) walkJs(x);
+      else if (e.name.endsWith(".js")) jsFiles.push(x);
+    }
+  };
+  walkJs(join(base, "dist"));
+  const lazy = new Set();
+  for (const file of jsFiles) {
+    for (const m of readFileSync(file, "utf8").matchAll(/import\(\s*["']([^"'.\/$][^"']*)["']\s*\)/g)) {
+      const spec = m[1];
+      lazy.add(spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]);
+    }
+  }
+  // A zero denominator is not a pass: every binding lazy-loads something.
+  t(lazy.size > 0, `found ${lazy.size} lazily imported package(s) in ${jsFiles.length} dist files`, "scanned nothing");
+  for (const name of [...lazy].sort()) {
+    const optional = json.peerDependenciesMeta?.[name]?.optional;
+    t(
+      declared.has(name),
+      `${name} is declared${!declared.has(name) ? "" : json.peerDependencies?.[name] ? (optional ? " (optional peer)" : " (peer)") : " (dependency)"}`,
+      "undeclared: a consumer without it cannot build — add it as an optional peer",
+    );
+  }
 }
 
 console.log(f ? `\n${f} FAILED\n` : "\nall passed\n");

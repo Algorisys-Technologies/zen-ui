@@ -50,6 +50,14 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "13.11.1",
+    date: "2026-12-01",
+    kind: "fixed",
+    title: "Apps build without leaflet installed",
+    detail: "leaflet is declared as an optional peer, so a Vite app that never uses Map no longer fails to build; remove any external workaround.",
+    bindings: ["solid"],
+  },
+  {
     version: "13.11.0",
     date: "2026-12-01",
     kind: "new",

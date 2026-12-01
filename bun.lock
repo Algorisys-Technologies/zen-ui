@@ -145,7 +145,7 @@
     },
     "packages/solid": {
       "name": "@algorisys/zen-ui-solid",
-      "version": "13.11.0",
+      "version": "13.11.1",
       "dependencies": {
         "@kobalte/core": "^0.13.7",
         "@modular-forms/solid": "^0.25.0",
@@ -187,6 +187,7 @@
         "echarts": "^6.0.0",
         "jodit": "^4.0.0",
         "katex": ">=0.16.0 <0.20.0",
+        "leaflet": "^1.9.0",
         "pdfjs-dist": "^5.0.0 || ^6.0.0",
         "solid-js": "^1.9.0",
       },
@@ -195,6 +196,7 @@
         "echarts",
         "jodit",
         "katex",
+        "leaflet",
         "pdfjs-dist",
       ],
     },

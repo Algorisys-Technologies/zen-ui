@@ -1,6 +1,6 @@
 {
   "name": "@algorisys/zen-ui-solid",
-  "version": "13.11.0",
+  "version": "13.11.1",
   "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "sideEffects": [
@@ -57,7 +57,8 @@
     "@monaco-editor/loader": "^1.7.0",
     "echarts": "^6.0.0",
     "katex": ">=0.16.0 <0.20.0",
-    "jodit": "^4.0.0"
+    "jodit": "^4.0.0",
+    "leaflet": "^1.9.0"
   },
   "dependencies": {
     "@kobalte/core": "^0.13.7",
@@ -109,6 +110,9 @@
       "optional": true
     },
     "jodit": {
+      "optional": true
+    },
+    "leaflet": {
       "optional": true
     }
   }
