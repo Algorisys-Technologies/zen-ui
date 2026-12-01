@@ -15,7 +15,51 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added (solid; queued for react, vanilla, web-components)
+### Changed — BREAKING (react)
+
+- **react — RichText runs on the free, MIT-licensed `jodit`, not Jodit PRO.**
+  The optional peer dependency is now `jodit ^4.0.0`; `jodit-pro-react`
+  (commercial) is gone from the package, its devDependencies and the lockfile,
+  and the published React demo no longer ships PRO code (grepped: no
+  `jodit-pro` in `dist-demo`, `dist` or the tarball). React drives Jodit from a
+  ref with every plugin loaded, a port of Solid's RichText: same props, same
+  42-button toolbar as Solid (PRO had about 20 more), and the same plain
+  contentEditable fallback with an install hint when `jodit` is missing, where
+  React used to show only a notice. Upgrade: `npm uninstall jodit-pro-react &&
+  npm install jodit`, and import `jodit/es2021/jodit.min.css` once.
+- **react — `katex` is no longer bundled into the library.** It was missing
+  from the lib build's `external` list, so React shipped KaTeX inside its dist
+  while every other binding takes it as the optional peer it was already
+  declared as. Apps using `RichText math` or `renderMath` install `katex`.
+- Comments in Solid's and vanilla's RichText no longer describe React as
+  Jodit PRO. Agent guides and skill API references regenerated.
+
+Verified: React and Solid RichText demos driven in a browser, 17/17 checks each
+(toolbar size and styling, onChange on blur, caret after a controlled round
+trip, KaTeX preview, a pasted image reaching `onImageUpload` and embedded as a
+URL, no console errors, and the fallback with Jodit's chunk blocked);
+`check`, `check:dist`, lint for react/solid/vanilla; the React tarball installed
+with npm into a strict consumer (`skipLibCheck: false`): 0 errors under
+`@algorisys/**`.
+
+### Fixed
+
+- **react, vanilla, web-components — DataTable's Columns menu stays open while
+  you use it.** React's plain column checkboxes closed the menu on Space or
+  Enter (Radix's CheckboxItem default), so hiding three columns meant opening
+  the menu three times; they now stay open, as Solid's always did (owner's
+  decision, 2026-11-18). With `enableColumnPinning`, the pin choice closed the
+  menu in React and both "Show column" and the pin choice closed it in vanilla;
+  all of them stay open now, matching Solid. Driven from the keyboard in all
+  four built demos (Space toggles several columns in one visit; ArrowRight into
+  a column's submenu, Space on Show column, Enter on Pin to right): 10/10 checks
+  each. Built with the React fix removed, the same check failed 2 of 10.
+
+## [solid 13.11.0] - 2026-12-01
+
+Notes: `release-notes/solid/13.11.0.md`.
+
+### Added (queued for react, vanilla, web-components)
 
 - **PlanningCalendar can reschedule: it proposes, you apply.** Pass
   `onAppointmentChange` and an appointment can be dragged along its row (a long
@@ -42,7 +86,7 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and "open in new tab" work. `onEventClick` still fires; a drag does not
   navigate.
 
-### Fixed (solid)
+### Fixed
 
 - **PlanningCalendar kept keyboard focus only until the next `rows` update.**
   Rows and blocks were keyed by the laid-out objects, which are rebuilt on every
@@ -57,47 +101,11 @@ links) plus RTL 3/3 (drawn from the right, dragging left is later, Alt+Left is
 later, focus survives another block's save). Touch long-press is the shared
 pattern from EventCalendar and was not driven here.
 
-### Changed — BREAKING (react)
+### Changed
 
-- **react — RichText runs on the free, MIT-licensed `jodit`, not Jodit PRO.**
-  The optional peer dependency is now `jodit ^4.0.0`; `jodit-pro-react`
-  (commercial) is gone from the package, its devDependencies and the lockfile,
-  and the published React demo no longer ships PRO code (grepped: no
-  `jodit-pro` in `dist-demo`, `dist` or the tarball). React drives Jodit from a
-  ref with every plugin loaded, a port of Solid's RichText: same props, same
-  42-button toolbar as Solid (PRO had about 20 more), and the same plain
-  contentEditable fallback with an install hint when `jodit` is missing, where
-  React used to show only a notice. Upgrade: `npm uninstall jodit-pro-react &&
-  npm install jodit`, and import `jodit/es2021/jodit.min.css` once.
-- **react — `katex` is no longer bundled into the library.** It was missing
-  from the lib build's `external` list, so React shipped KaTeX inside its dist
-  while every other binding takes it as the optional peer it was already
-  declared as. Apps using `RichText math` or `renderMath` install `katex`.
-- **solid — `jodit` is declared as an optional peer dependency.** Solid's
-  RichText always imported it, but package.json never said so.
-- Comments in Solid's and vanilla's RichText no longer describe React as
-  Jodit PRO. Agent guides and skill API references regenerated.
+- `jodit` is declared as an optional peer dependency (RichText always imported
+  it). Comments in Solid's RichText no longer describe React as Jodit PRO.
 
-Verified: React and Solid RichText demos driven in a browser, 17/17 checks each
-(toolbar size and styling, onChange on blur, caret after a controlled round
-trip, KaTeX preview, a pasted image reaching `onImageUpload` and embedded as a
-URL, no console errors, and the fallback with Jodit's chunk blocked);
-`check`, `check:dist`, lint for react/solid/vanilla; the React tarball installed
-with npm into a strict consumer (`skipLibCheck: false`): 0 errors under
-`@algorisys/**`.
-
-### Fixed
-
-- **react, vanilla, web-components — DataTable's Columns menu stays open while
-  you use it.** React's plain column checkboxes closed the menu on Space or
-  Enter (Radix's CheckboxItem default), so hiding three columns meant opening
-  the menu three times; they now stay open, as Solid's always did (owner's
-  decision, 2026-11-18). With `enableColumnPinning`, the pin choice closed the
-  menu in React and both "Show column" and the pin choice closed it in vanilla;
-  all of them stay open now, matching Solid. Driven from the keyboard in all
-  four built demos (Space toggles several columns in one visit; ArrowRight into
-  a column's submenu, Space on Show column, Enter on Pin to right): 10/10 checks
-  each. Built with the React fix removed, the same check failed 2 of 10.
 
 ## [web-components 13.11.0] - 2026-12-01
 
