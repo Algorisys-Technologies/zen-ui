@@ -1,4 +1,4 @@
-import { type JSX, createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
+import { type JSX, createEffect, createMemo, createSignal, createUniqueId, For, on, Show } from "solid-js";
 import type { IconName } from "@algorisys/zen-ui-core/icons";
 import {
   formatTimeRange,
@@ -12,6 +12,8 @@ import {
   planningRangeLabel,
   shiftPlanningAnchor,
   startPlanningGesture,
+  calendarFollow,
+  type PendingFollow,
   type PlanningPlacement,
   type PlanningProposedMove,
   type PlanningView,
@@ -291,6 +293,9 @@ export const PlanningCalendar = (props: PlanningCalendarProps) => {
 
   const rowById = (id: string) => (props.rows ?? []).find((r) => r.id === id);
 
+  /** A keyboard move proposed and not yet seen applied (core's calendarFollow decides). */
+  let pending: PendingFollow | null = null;
+
   const propose = (
     appointment: PlanningAppointment,
     row: PlanningRow,
@@ -298,6 +303,14 @@ export const PlanningCalendar = (props: PlanningCalendarProps) => {
     source: "pointer" | "keyboard",
   ) => {
     const toRow = rowById(move.rowId) ?? row;
+    /* A keyboard move past the edge of the view should take the view with it,
+       or the item vanishes and focus with it. But only once the caller has
+       APPLIED it: following the proposal at once left a refused move (a
+       cancelled confirm) showing a week the item never went to. Decided by
+       core's calendarFollow when the next rows arrive. Recorded BEFORE the
+       callback: a caller that applies synchronously hands back new rows inside
+       it, and a pending set afterwards would miss them. */
+    pending = source === "keyboard" ? { id: appointment.id, from: appointment.start.getTime() } : null;
     props.onAppointmentChange?.({ appointment, row, toRow, start: move.start, end: move.end, source });
     const time = formatTimeRange(move.start, move.end);
     // Re-read so a quick second change re-announces even with identical text.
@@ -307,13 +320,37 @@ export const PlanningCalendar = (props: PlanningCalendarProps) => {
         ? loc.t("planningCalendar.proposed", { title: appointment.title, time })
         : loc.t("planningCalendar.proposedRow", { title: appointment.title, row: toRow.title, time }),
     );
-    if (source === "keyboard") {
-      /* A keyboard move past the edge of the view follows the appointment, as a
-         drag would have had to: otherwise it vanishes, and focus with it. */
-      const a = axis();
-      if (move.start < a.start || move.start >= a.end) setDate(move.start);
-      refocus(appointment.id);
-    }
+    if (source === "keyboard") refocus(appointment.id);
+  };
+
+  /* Every item's id and start, read property by property, so the follow also
+     sees a move applied IN PLACE: a store (createStore) keeps the same `rows`
+     object, and watching only that reference never fired for one. */
+  const starts = createMemo(() =>
+    (props.rows ?? []).flatMap((r) => r.appointments.map((a) => ({ id: a.id, start: a.start }))),
+  );
+  createEffect(
+    on(
+      starts,
+      (items) => {
+        if (!pending) return;
+        const id = pending.id;
+        const decision = calendarFollow(pending, items, axis());
+        if (!decision.done) return;
+        pending = null;
+        if (decision.date) {
+          setDate(decision.date);
+          refocus(id);
+        }
+      },
+      { defer: true },
+    ),
+  );
+  /* The user navigating is a decision too: an old keyboard move must not pull
+     the view away later. */
+  const navigate = (next: Date) => {
+    pending = null;
+    setDate(next);
   };
 
   /* After the caller applies a change the block may re-render (or move to
@@ -402,20 +439,20 @@ export const PlanningCalendar = (props: PlanningCalendarProps) => {
             variant="outline"
             size="sm"
             aria-label={loc.t("planningCalendar.previous")}
-            onClick={() => setDate(shiftPlanningAnchor(view(), anchor(), -1, weekStartsOn()))}
+            onClick={() => navigate(shiftPlanningAnchor(view(), anchor(), -1, weekStartsOn()))}
           >
             {/* Logical, not physical: under RTL the axis runs the other way, so a
                 left-pointing chevron would send you forward. */}
             <Icon name="chevron-left" size={14} class="rtl:zen-rotate-180" />
           </Button>
-          <Button variant="outline" size="sm" onClick={() => setDate(now())}>
+          <Button variant="outline" size="sm" onClick={() => navigate(now())}>
             {loc.t("planningCalendar.today")}
           </Button>
           <Button
             variant="outline"
             size="sm"
             aria-label={loc.t("planningCalendar.next")}
-            onClick={() => setDate(shiftPlanningAnchor(view(), anchor(), 1, weekStartsOn()))}
+            onClick={() => navigate(shiftPlanningAnchor(view(), anchor(), 1, weekStartsOn()))}
           >
             <Icon name="chevron-right" size={14} class="rtl:zen-rotate-180" />
           </Button>
@@ -431,7 +468,10 @@ export const PlanningCalendar = (props: PlanningCalendarProps) => {
                   variant={view() === v ? "solid" : "outline"}
                   size="sm"
                   aria-pressed={view() === v}
-                  onClick={() => setView(v)}
+                  onClick={() => {
+                    pending = null;
+                    setView(v);
+                  }}
                 >
                   {loc.t(VIEW_LABEL[v])}
                 </Button>

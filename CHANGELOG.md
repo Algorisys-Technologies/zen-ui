@@ -15,6 +15,39 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 13.11.3] [react 14.0.2] [vanilla 13.11.2] [web-components 13.12.2] - 2026-12-01
+
+Notes: `release-notes/<binding>/<version>.md`.
+
+### Fixed
+
+- **A refused keyboard move no longer moves the calendar's view.** Alt+arrow
+  on an item at the edge of the view proposes a time outside it, and
+  PlanningCalendar and EventCalendar moved the view there at once, before the
+  caller decided. A caller that asked first (a confirm dialog the user
+  cancelled) left the user looking at a week the item never went to. Found
+  migrating propeak-omniflow. The view now follows only once the move is
+  applied, which the calendar sees as the item's start changing in the next
+  `rows` / `events`, and it follows to where the item actually is. Navigating
+  first (Previous, Next, Today, a view switch) drops the pending follow. The
+  decision is core's new `calendarFollow` (calendar-follow.ts), pinned in
+  check:planning (+6 assertions per time zone). The pending follow is recorded
+  before the change callback runs: a caller that applies synchronously hands
+  back new data inside it, and the first version, which recorded it after,
+  missed those and never followed.
+- Solid watches every item's id and start, not the `rows` / `events`
+  reference: an app that applies moves to a store (`createStore`) in place
+  keeps the same object, and watching the reference never fired for it.
+  Measured with a fresh consumer app on stores, built from the packed
+  library: the view followed 4/4 with this, 0/4 without it.
+- PlanningCalendar demo section 8 gains "Refuse moves", which turns every
+  proposal down, in all four bindings.
+
+Browser-checked in all four built demos: 10/10 each (a refused move leaves the
+view, an applied one follows with focus on the item, in PlanningCalendar and
+in EventCalendar), plus PlanningCalendar 34/34, empty toolbar 5/5 and
+`check:calendar-dom` 105/105 each.
+
 ## [solid 13.11.2] [react 14.0.1] [vanilla 13.11.1] [web-components 13.12.1] - 2026-12-01
 
 Notes: `release-notes/<binding>/<version>.md`.

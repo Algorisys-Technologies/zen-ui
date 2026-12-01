@@ -11,6 +11,8 @@ import {
   planningRangeLabel,
   shiftPlanningAnchor,
   startPlanningGesture,
+  calendarFollow,
+  type PendingFollow,
   type PlanningPlacement,
   type PlanningProposedMove,
   type PlanningRange,
@@ -271,14 +273,24 @@ export function PlanningCalendar(
   const weekStart = (): Weekday => current.weekStartsOn ?? 1;
   const snap = () => Math.max(1, current.snapMinutes ?? 15);
 
+  /** A keyboard move proposed and not yet seen applied (core's calendarFollow decides, in update()). */
+  let pending: PendingFollow | null = null;
+
+  // The user navigating is a decision too: an old keyboard move must not pull
+  // the view away later. The follow itself uses moveTo, which leaves it alone.
   const setView = (next: PlanningView) => {
+    pending = null;
     if (current.view === undefined) innerView = next;
     current.onViewChange?.(next);
     render();
   };
-  const setDate = (next: Date) => {
+  const moveTo = (next: Date) => {
     if (current.date === undefined) innerDate = next;
     current.onDateChange?.(next);
+  };
+  const setDate = (next: Date) => {
+    pending = null;
+    moveTo(next);
     render();
   };
 
@@ -344,6 +356,14 @@ export function PlanningCalendar(
   ) => {
     const toRow = (current.rows ?? []).find((r) => r.id === move.rowId) ?? row;
     if (source === "keyboard") pendingFocus = { id: appointment.id, until: Date.now() + 2000 };
+    /* A keyboard move past the edge of the view should take the view with it,
+       or the item vanishes and focus with it. But only once the caller has
+       APPLIED it: following the proposal at once left a refused move (a
+       cancelled confirm) showing a week the item never went to. Decided by
+       core's calendarFollow when update({ rows }) arrives. Recorded BEFORE the
+       callback: a caller that applies synchronously calls update() inside it.
+       Same as Solid and React. */
+    pending = source === "keyboard" ? { id: appointment.id, from: appointment.start.getTime() } : null;
     current.onAppointmentChange?.({ appointment, row, toRow, start: move.start, end: move.end, source });
     const time = formatTimeRange(move.start, move.end);
     live.textContent = "";
@@ -351,11 +371,6 @@ export function PlanningCalendar(
       toRow.id === row.id
         ? loc.t("planningCalendar.proposed", { title: appointment.title, time })
         : loc.t("planningCalendar.proposedRow", { title: appointment.title, row: toRow.title, time });
-    if (source === "keyboard" && (move.start < axis.start || move.start >= axis.end)) {
-      /* A keyboard move past the edge of the view follows the appointment, as a
-         drag would have had to: otherwise it vanishes, and focus with it. */
-      setDate(move.start);
-    }
   };
 
   function toolbar(view: PlanningView, anchor: Date, now: Date): HTMLElement {
@@ -738,6 +753,15 @@ export function PlanningCalendar(
     el: root,
     update(next) {
       current = { ...current, ...next };
+      if (pending && next.rows) {
+        // Judged against the axis the last render drew: the view has not moved.
+        const decision = calendarFollow(pending, next.rows.flatMap((r) => r.appointments), axis);
+        if (decision.done) {
+          pending = null;
+          if (decision.date) moveTo(decision.date);
+        }
+      }
+      // render() puts focus back on the moved block (pendingFocus), in view or not.
       render();
     },
     destroy() {

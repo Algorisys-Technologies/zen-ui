@@ -23,6 +23,7 @@
     "./virtual-window": "./src/virtual-window.ts",
     "./planning": "./src/planning.ts",
     "./planning-gesture": "./src/planning-gesture.ts",
+    "./calendar-follow": "./src/calendar-follow.ts",
     "./event-calendar": "./src/event-calendar.ts",
     "./event-calendar-gesture": "./src/event-calendar-gesture.ts",
     "./recurrence-form": "./src/recurrence-form.ts",

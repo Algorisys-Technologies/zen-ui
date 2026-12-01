@@ -11,6 +11,7 @@
  * what the module reads, and a Date built from an ISO string with a Z would test
  * a different calendar than the one users see.
  */
+import { calendarFollow } from "../packages/core/src/calendar-follow";
 import {
   formatTimeRange,
   layoutLanes,
@@ -267,6 +268,22 @@ console.log("\nmoves propose; they keep the duration");
   t(k("ArrowLeft", true) && iso(k("ArrowLeft", true)!.start), "2026-07-22 10:00", "RTL: Left is later");
   t(k("ArrowRight", false, "day") && iso(k("ArrowRight", false, "day")!.start), "2026-07-21 10:15", "day view: one snap step");
   t(k("ArrowUp"), null, "Up is the component's (rows), not a time move");
+}
+
+console.log("\na keyboard move takes the view with it only once applied");
+{
+  const week = { start: at(2026, 7, 20), end: at(2026, 7, 27) };
+  const pending = { id: "a", from: at(2026, 7, 26, 9).getTime() };
+  const items = (start: Date) => [{ id: "b", start: at(2026, 7, 21) }, { id: "a", start }];
+  const f = (start: Date) => calendarFollow(pending, items(start), week);
+  t(f(at(2026, 7, 26, 9)), { done: false, date: null }, "not applied yet (a confirm is open): stay, keep waiting");
+  t(f(at(2026, 7, 25, 9)), { done: true, date: null }, "applied inside the view: stay, done");
+  const out = f(at(2026, 7, 27, 9));
+  t([out.done, out.date && iso(out.date)], [true, "2026-07-27 09:00"], "applied past the edge: follow to where it IS");
+  const adjusted = f(at(2026, 7, 28, 0));
+  t(adjusted.date && iso(adjusted.date), "2026-07-28 00:00", "the caller adjusted it: follow the actual start, not the proposal");
+  t(calendarFollow(pending, [{ id: "b", start: at(2026, 7, 21) }], week), { done: true, date: null }, "gone: nothing to follow, forget it");
+  t(f(at(2026, 7, 20, 0)).date, null, "the range start is inside the view");
 }
 
 console.log(f === 0 ? "\nall passed\n" : `\n${f} FAILED\n`);

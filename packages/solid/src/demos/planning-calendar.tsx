@@ -71,6 +71,7 @@ const ONE_DAY: PlanningRow[] = [
 const Reschedule = () => {
   const [rows, setRows] = createSignal<PlanningRow[]>(structuredClone(TEAM));
   const [crossRows, setCrossRows] = createSignal(false);
+  const [refuse, setRefuse] = createSignal(false);
   const [log, setLog] = createSignal<string[]>([]);
   const fmt = (d: Date) =>
     `${d.getDate()} Jul ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
@@ -85,6 +86,11 @@ const Reschedule = () => {
     });
 
   const onChange = (change: PlanningAppointmentChange) => {
+    // "Refuse moves": the proposal arrives and is turned down, so nothing moves.
+    if (refuse()) {
+      setLog((l) => [`${change.appointment.title}: refused (${change.source})`, ...l].slice(0, 4));
+      return;
+    }
     // Optimistic: show it moved and busy at once, clear busy when the "server" answers.
     apply(change, true);
     setLog((l) => [
@@ -113,14 +119,24 @@ const Reschedule = () => {
           </>
         )}
         toolbarActions={
-          <Button
-            variant={crossRows() ? "solid" : "outline"}
-            size="sm"
-            aria-pressed={crossRows()}
-            onClick={() => setCrossRows(!crossRows())}
-          >
-            Move between people
-          </Button>
+          <>
+            <Button
+              variant={crossRows() ? "solid" : "outline"}
+              size="sm"
+              aria-pressed={crossRows()}
+              onClick={() => setCrossRows(!crossRows())}
+            >
+              Move between people
+            </Button>
+            <Button
+              variant={refuse() ? "solid" : "outline"}
+              size="sm"
+              aria-pressed={refuse()}
+              onClick={() => setRefuse(!refuse())}
+            >
+              Refuse moves
+            </Button>
+          </>
         }
       />
       <ul class="zen-m-0 zen-list-none zen-p-0 zen-text-sm zen-text-zen-muted-fg" data-testid="reschedule-log">
@@ -277,7 +293,7 @@ const NewPlanningCalendarDemo = () => (
     <DemoSection
       title="8. Rescheduling: it proposes, you apply"
       codeTitle="onAppointmentChange, canEditAppointment, allowRowChange"
-      codeDescription="With onAppointmentChange, a block can be dragged along its row (a long press starts it on touch), or focused and moved with Alt+Left and Alt+Right. A week or month moves whole days and keeps the times; a day view snaps to snapMinutes. Nothing moves until you change rows: confirm, save, roll back or refuse a clash, then pass the new rows back. Set busy on an appointment while its save is in flight; it dims, is announced as busy and cannot be moved again. allowRowChange lets a move land in another row, with Alt+Up and Alt+Down from the keyboard. canEditAppointment blocks some (here, the red maintenance window). renderAppointment replaces the content and toolbarActions adds your own controls."
+      codeDescription="With onAppointmentChange, a block can be dragged along its row (a long press starts it on touch), or focused and moved with Alt+Left and Alt+Right. A week or month moves whole days and keeps the times; a day view snaps to snapMinutes. Nothing moves until you change rows: confirm, save, roll back or refuse a clash, then pass the new rows back. Set busy on an appointment while its save is in flight; it dims, is announced as busy and cannot be moved again. allowRowChange lets a move land in another row, with Alt+Up and Alt+Down from the keyboard. canEditAppointment blocks some (here, the red maintenance window). renderAppointment replaces the content and toolbarActions adds your own controls. Turn on Refuse moves to see a proposal turned down: nothing moves, and a keyboard move at the edge of the week does not take the view with it — the view follows only a move you apply."
       code={`<PlanningCalendar
   rows={rows()}
   onAppointmentChange={({ appointment, toRow, start, end }) => {

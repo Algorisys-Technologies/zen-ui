@@ -677,6 +677,16 @@ next major safely.
 
 ---
 
+## Guides
+
+- **`docs/calendar-editing.md`** — editing in `PlanningCalendar` and
+  `EventCalendar`: the components propose, your app and server apply. Which
+  endpoints you need, permissions, the save / busy / undo loop, keyboard
+  moves and confirm dialogs, date-only items, moving between rows, clashes.
+- **`docs/css-interop.md`** — using zen-ui next to your own CSS: the
+  stylesheet contract, overriding a component's classes, theming with
+  `--zen-*` tokens.
+
 ## Architecture references
 
 - **`docs/rp-review-1.md`** — initial library review (pre-refactor).

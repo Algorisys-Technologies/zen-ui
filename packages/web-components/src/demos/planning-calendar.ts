@@ -123,6 +123,7 @@ function pc(rows: Row[], attrs: Record<string, string> = {}): CalendarEl {
 function reschedule(): HTMLElement {
   let rows: Row[] = structuredClone(TEAM);
   let crossRows = false;
+  let refuse = false;
   const lines: string[] = [];
   const wrap = document.createElement("div");
   wrap.className = "zen-flex zen-flex-col zen-gap-2";
@@ -147,6 +148,14 @@ function reschedule(): HTMLElement {
   toggle.setAttribute("size", "sm");
   toggle.setAttribute("aria-pressed", "false");
   toggle.textContent = "Move between people";
+  const refuseToggle = document.createElement("zen-button");
+  refuseToggle.setAttribute("variant", "outline");
+  refuseToggle.setAttribute("size", "sm");
+  refuseToggle.setAttribute("aria-pressed", "false");
+  refuseToggle.textContent = "Refuse moves";
+  const actions = document.createElement("div");
+  actions.className = "zen-flex zen-gap-2";
+  actions.append(toggle, refuseToggle);
 
   const cal = pc(rows);
   cal.canEditAppointment = (a) => a.state !== "error";
@@ -160,7 +169,7 @@ function reschedule(): HTMLElement {
     title.textContent = a.title;
     return [dot, title];
   };
-  cal.toolbarActions = toggle;
+  cal.toolbarActions = actions;
 
   const apply = (change: Change, busy: boolean) => {
     const moved = { ...change.appointment, start: change.start, end: change.end, busy };
@@ -174,6 +183,13 @@ function reschedule(): HTMLElement {
   // Listening is what switches editing on.
   cal.addEventListener("zen-appointment-change", (e) => {
     const change = (e as CustomEvent<Change>).detail;
+    // "Refuse moves": the proposal arrives and is turned down, so nothing moves.
+    if (refuse) {
+      lines.unshift(`${change.appointment.title}: refused (${change.source})`);
+      lines.length = Math.min(lines.length, 4);
+      paintLog();
+      return;
+    }
     // Optimistic: show it moved and busy at once, clear busy when the "server" answers.
     apply(change, true);
     lines.unshift(
@@ -184,6 +200,11 @@ function reschedule(): HTMLElement {
     setTimeout(() => apply(change, false), 600);
   });
 
+  refuseToggle.addEventListener("click", () => {
+    refuse = !refuse;
+    refuseToggle.setAttribute("variant", refuse ? "solid" : "outline");
+    refuseToggle.setAttribute("aria-pressed", String(refuse));
+  });
   toggle.addEventListener("click", () => {
     crossRows = !crossRows;
     toggle.setAttribute("variant", crossRows ? "solid" : "outline");
@@ -326,7 +347,7 @@ export default function PlanningCalendarDemo(): HTMLElement {
         title: "8. Rescheduling: it proposes, you apply",
         codeTitle: "zen-appointment-change, canEditAppointment, allow-row-change",
         codeDescription:
-          "Listen for zen-appointment-change and a block can be dragged along its row (a long press starts it on touch), or focused and moved with Alt+Left and Alt+Right. A week or month moves whole days and keeps the times; a day view snaps to snap-minutes. Nothing moves until you set rows again: confirm, save, roll back or refuse a clash, then hand the new rows back. Set busy on an appointment while its save is in flight; it dims, is announced as busy and cannot be moved again. allow-row-change lets a move land in another row, with Alt+Up and Alt+Down from the keyboard. canEditAppointment blocks some (here, the red maintenance window). renderAppointment replaces the content and toolbarActions adds your own controls; both are properties.",
+          "Listen for zen-appointment-change and a block can be dragged along its row (a long press starts it on touch), or focused and moved with Alt+Left and Alt+Right. A week or month moves whole days and keeps the times; a day view snaps to snap-minutes. Nothing moves until you set rows again: confirm, save, roll back or refuse a clash, then hand the new rows back. Set busy on an appointment while its save is in flight; it dims, is announced as busy and cannot be moved again. allow-row-change lets a move land in another row, with Alt+Up and Alt+Down from the keyboard. canEditAppointment blocks some (here, the red maintenance window). renderAppointment replaces the content and toolbarActions adds your own controls; both are properties. Turn on Refuse moves to see a proposal turned down: nothing moves, and a keyboard move at the edge of the week does not take the view with it — the view follows only a move you apply.",
         code: `el.canEditAppointment = (a) => a.state !== "error";
 el.toolbarActions = toggleButton;
 el.addEventListener("zen-appointment-change", (e) => {
