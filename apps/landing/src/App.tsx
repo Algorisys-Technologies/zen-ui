@@ -163,6 +163,7 @@ const BINDINGS: Binding[] = [
       "Light DOM — the shared zen-* stylesheet just works",
       "Attributes, JS properties, and JSON attrs for data",
       "Handle methods + CustomEvents: open(), zen-value-change",
+      "npm i @algorisys/zen-ui-web-components",
     ],
     demoHref: demo("builder-wc"),
     repoHref: "https://github.com/Algorisys-Technologies/zen-ui/tree/main/packages/web-components",

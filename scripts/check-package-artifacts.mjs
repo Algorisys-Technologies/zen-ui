@@ -13,9 +13,9 @@
  *
  * Run AFTER build:lib and build:lib:solid, against a clean dist.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { BINDINGS } from "./bindings.mjs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 let f = 0;
 const t = (ok, name, detail = "") => {
@@ -51,7 +51,36 @@ for (const { id: pkg, dir: base } of targets) {
     if (rel) t(existsSync(join(base, rel)), `${field} -> ${rel}`, "file does not exist");
   }
   for (const rel of new Set(paths(json.exports))) {
-    t(existsSync(join(base, rel)), `exports -> ${rel}`, "file does not exist");
+    if (!rel.includes("*")) t(existsSync(join(base, rel)), `exports -> ${rel}`, "file does not exist");
+  }
+  /* A subpath PATTERN ("./elements/*") names no file, so existsSync cannot check
+     it. What can go wrong is the same outage at a different grain: a pattern
+     that matches nothing, or one whose `import` matches a module that has no
+     `types` beside it (an import that works with no TypeScript). So: expand each
+     condition's pattern, require at least one match, and require every
+     condition of one subpath to match the same names. The count is printed —
+     a pattern check with a zero denominator is not a pass. */
+  const expand = (rel) => {
+    const [pre, post] = rel.split("*");
+    if (post.includes("/")) return []; // only a file-name wildcard is used here
+    const dir = join(base, dirname(pre + "x"));
+    const stem = pre.slice(pre.lastIndexOf("/") + 1);
+    if (!existsSync(dir)) return [];
+    return readdirSync(dir)
+      .filter((n) => n.startsWith(stem) && n.endsWith(post))
+      .map((n) => n.slice(stem.length, n.length - post.length))
+      .sort();
+  };
+  for (const [key, node] of Object.entries(json.exports ?? {})) {
+    if (!key.includes("*")) continue;
+    const conds = typeof node === "string" ? { default: node } : node;
+    const sets = Object.entries(conds).map(([c, rel]) => [c, rel, expand(rel)]);
+    for (const [c, rel, names] of sets) t(names.length > 0, `exports ${key} (${c}) -> ${names.length} files`, `${rel} matches nothing`);
+    const [, , first] = sets[0];
+    for (const [c, , names] of sets.slice(1)) {
+      const missing = first.filter((n) => !names.includes(n)).concat(names.filter((n) => !first.includes(n)));
+      t(missing.length === 0, `exports ${key}: ${sets[0][0]} and ${c} agree`, `differ on ${missing.slice(0, 5).join(", ")}`);
+    }
   }
 
   console.log(`${pkg}: the entry declaration is real`);

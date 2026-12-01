@@ -50,6 +50,22 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "13.11.0",
+    date: "2026-12-01",
+    kind: "new",
+    title: "Import one element at a time",
+    detail: "import \"@algorisys/zen-ui-web-components/elements/button\" registers <zen-button> alone, about 34 kB instead of 1.4 MB for every element.",
+    bindings: ["web-components"],
+  },
+  {
+    version: "13.11.0",
+    date: "2026-12-01",
+    kind: "new",
+    title: "Web components on npm",
+    detail: "npm i @algorisys/zen-ui-web-components, like the other three bindings.",
+    bindings: ["web-components"],
+  },
+  {
     version: "13.10.1",
     date: "2026-12-01",
     kind: "improved",

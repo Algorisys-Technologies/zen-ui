@@ -117,9 +117,8 @@ export const BINDINGS = [
     /**
      * Published to the public npm registry as `pkg`, by scripts/publish-npm.sh,
      * which refuses any binding without this flag. React and Solid since
-     * 2026-11-26, vanilla since 13.8.2 (2026-11-27); web-components is
-     * tarball-only (dist-pkg/) until the owner turns it on. A version on npm can
-     * never be republished.
+     * 2026-11-26, vanilla since 13.8.2 (2026-11-27), web-components since
+     * 13.11.0 (2026-12-01). A version on npm can never be republished.
      */
     npm: true,
     router: "packages/solid/src/main.tsx",
@@ -177,6 +176,8 @@ export const BINDINGS = [
     pkg: "@algorisys/zen-ui-web-components",
     dir: "packages/web-components",
     base: "/builder-wc",
+    /** Published to npm (see `npm` on the solid entry). Since 13.11.0. */
+    npm: true,
     // A declarative custom-element layer OVER the vanilla factories: each <zen-*>
     // element wraps the matching factory and renders it in the light DOM. It
     // re-exports vanilla's entire public surface verbatim, so its export names —

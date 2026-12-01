@@ -39,7 +39,7 @@
  * diffs against disk, so a component added to nav.ts without regenerating this
  * fails the same gate as any other drift — that is the "kept updated" contract.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { NAV, type NavGroup } from "../packages/react/src/nav.ts";
@@ -78,9 +78,10 @@ document.body.append(btn.el);`,
   },
   "web-components": {
     renderer:
-      "Native custom elements over the vanilla factories. Importing the package registers every <zen-*> element as a side effect; it also re-exports the vanilla factories, so either style works.",
-    example: `import "@algorisys/zen-ui-web-components";        // registers every <zen-*> element
+      "Native custom elements over the vanilla factories. Importing the package registers every <zen-*> element as a side effect (about 1.4 MB gzip) and re-exports the vanilla factories; importing `@algorisys/zen-ui-web-components/elements/<name>` registers just that element (a button is about 34 kB). Prefer the per-element import in an app that uses a few elements.",
+    example: `import "@algorisys/zen-ui-web-components/elements/button";  // registers <zen-button> only
 import "@algorisys/zen-ui-web-components/styles";
+// or: import "@algorisys/zen-ui-web-components";             // registers every <zen-*> element
 
 <zen-button variant="solid" color="primary">Save</zen-button>`,
   },
@@ -234,7 +235,7 @@ ${LICENSING}
    | \`@algorisys/zen-ui-react\` | React | JSX components (Radix-backed). The reference API. |
    | \`@algorisys/zen-ui-solid\` | Solid | JSX components (Kobalte-backed). Mirrors the React API. |
    | \`@algorisys/zen-ui-vanilla\` | Vanilla | Factories: props object in, handle out; \`handle.el\` is the DOM node. |
-   | \`@algorisys/zen-ui-web-components\` | Web Components | \`<zen-*>\` custom elements; importing the package registers all of them. |
+   | \`@algorisys/zen-ui-web-components\` | Web Components | \`<zen-*>\` custom elements; importing the package registers all of them, \`/elements/<name>\` registers one. |
 
 2. **Check the catalogue before building anything by hand.** Read
    [references/catalogue.md](references/catalogue.md) and match the task to a
@@ -448,6 +449,46 @@ ${examples}
 ${body()}`;
 };
 
+/**
+ * Web components only: which `elements/<module>` registers a tag, for the tags
+ * whose module is not named after them. Read from the element sources at
+ * generation time, so check:agent-guide fails when an element moves and this
+ * table does not. A tag in a module named after it (`zen-button` ->
+ * `elements/button`) or after its family (`zen-alert-title` -> `elements/alert`)
+ * is left out: that rule is stated, and listing 200 obvious rows would bury the
+ * 34 that are not.
+ */
+const wcElementModules = (): string => {
+  const dir = resolve(root, "packages/web-components/src/elements");
+  const rows: string[] = [];
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".ts") && f !== "index.ts").sort()) {
+    const mod = file.slice(0, -3);
+    const src = readFileSync(resolve(dir, file), "utf8");
+    for (const [, tag] of src.matchAll(/tag:\s*"zen-([a-z0-9-]+)"/g)) {
+      if (tag === mod || tag.startsWith(`${mod}-`)) continue;
+      rows.push(`| \`<zen-${tag}>\` | \`elements/${mod}\` |`);
+    }
+  }
+  return `## Importing one element
+
+\`import "@algorisys/zen-ui-web-components/elements/<module>"\` registers only
+the elements that module defines, so a page pays for what it uses rather than
+the whole package. The module is named after the tag without \`zen-\`
+(\`<zen-event-calendar>\` -> \`elements/event-calendar\`), and a family's parts
+come with the family (\`<zen-alert-title>\` -> \`elements/alert\`). These are
+the exceptions:
+
+| Tag | Module |
+|---|---|
+${rows.join("\n")}
+
+Import \`@algorisys/zen-ui-web-components/styles\` once either way. With
+\`<zen-locale-provider>\`, import \`elements/locale-provider\` first, so the
+provider is defined before the elements inside it are built. Importing the
+package root still registers every element, as before.
+`;
+};
+
 /** A per-binding copy: that binding's idiom on top, then the shared body. */
 const bindingDoc = (b: (typeof BINDINGS)[number]): string => {
   const idiom = IDIOM[b.id];
@@ -472,7 +513,7 @@ ${idiom?.example ?? ""}
 > loads itself whenever an agent builds UI here. Install it once per project:
 > \`cp -r node_modules/${b.pkg}/skills/zen-ui .claude/skills/\`
 
-${body()}`;
+${b.id === "web-components" ? `${wcElementModules()}\n` : ""}${body()}`;
 };
 
 /** Every file this generator owns: path on disk -> desired contents. */

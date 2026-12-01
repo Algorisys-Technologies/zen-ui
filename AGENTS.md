@@ -16,7 +16,7 @@ component from the catalogue below.
 | **React** | `@algorisys/zen-ui-react` | JSX components (Radix-backed). This is the reference API. |
 | **Solid** | `@algorisys/zen-ui-solid` | JSX components (Kobalte-backed). Mirrors the React API. |
 | **Vanilla** | `@algorisys/zen-ui-vanilla` | Framework-free factories. Each factory takes a props object and returns a handle whose `.el` is the DOM node. No JSX, no compound child components — a family is one data-driven factory. |
-| **Web Components** | `@algorisys/zen-ui-web-components` | Native custom elements over the vanilla factories. Importing the package registers every <zen-*> element as a side effect; it also re-exports the vanilla factories, so either style works. |
+| **Web Components** | `@algorisys/zen-ui-web-components` | Native custom elements over the vanilla factories. Importing the package registers every <zen-*> element as a side effect (about 1.4 MB gzip) and re-exports the vanilla factories; importing `@algorisys/zen-ui-web-components/elements/<name>` registers just that element (a button is about 34 kB). Prefer the per-element import in an app that uses a few elements. |
 
 **React**
 
@@ -49,8 +49,9 @@ document.body.append(btn.el);
 **Web Components**
 
 ```tsx
-import "@algorisys/zen-ui-web-components";        // registers every <zen-*> element
+import "@algorisys/zen-ui-web-components/elements/button";  // registers <zen-button> only
 import "@algorisys/zen-ui-web-components/styles";
+// or: import "@algorisys/zen-ui-web-components";             // registers every <zen-*> element
 
 <zen-button variant="solid" color="primary">Save</zen-button>
 ```

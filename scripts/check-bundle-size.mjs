@@ -257,6 +257,29 @@ document.getElementById("root").append(EventCalendar({ events: [] }).el);`,
     code: `import "@algorisys/zen-ui-web-components";
 document.getElementById("root").append(document.createElement("zen-event-calendar"));`,
   },
+  /* The answer to the case above (web-components 13.11.0): one element's own
+   * module, through the `./elements/*` subpath, registers that element and
+   * nothing else. These two guard that it STAYS one element — an element file
+   * that starts importing the barrel, or a shared module that grows a side
+   * effect pulling in the rest, shows up here as a jump to ~1.4 MB.
+   *
+   * Measured 2026-12-01: zen-button 35,175 B (vanilla's one Button is 19 kB;
+   * the rest is the element layer: define, coerce, children), zen-event-calendar
+   * 56,551 B (vanilla's EventCalendar is 53 kB). Budgets are those plus ~2 kB. */
+  {
+    binding: "web-components",
+    name: "one element (zen-button)",
+    budgetKB: 36,
+    code: `import "@algorisys/zen-ui-web-components/elements/button";
+document.getElementById("root").append(document.createElement("zen-button"));`,
+  },
+  {
+    binding: "web-components",
+    name: "one element (zen-event-calendar)",
+    budgetKB: 58,
+    code: `import "@algorisys/zen-ui-web-components/elements/event-calendar";
+document.getElementById("root").append(document.createElement("zen-event-calendar"));`,
+  },
 ];
 
 const EXTERNAL = {
