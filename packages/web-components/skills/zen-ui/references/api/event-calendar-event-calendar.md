@@ -63,6 +63,7 @@ SKILL.md.
 - `kind?: "event" | "task" | undefined` — "task" draws a checkbox; `done` strikes it through.
 - `done?: boolean | undefined`
 - `readOnly?: boolean | undefined` — Never offered for moving or resizing, whatever `canEditEvent` says.
+- `href?: string | undefined` — Render the event as a link to this URL, so middle-click and "open in new tab" work. `onEventClick` still fires on a plain click; the browser then follows the link (a client-side router intercepts it as usual).
 
 ### CalendarEventChange (type)
 

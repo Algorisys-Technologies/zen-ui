@@ -114,7 +114,7 @@ real props; guessing prop names is how agents invent APIs.
 - [data-table.md](data-table.md) — `DataTable`, `DataTableProps`, `DataTableManualPagination`, `DataTableMenuTarget`
 - [url-data-table.md](url-data-table.md) — `UrlDataTable`, `parseSortParam`, `serializeSortParam`, `parseFilterParam`, `serializeFilterParam`, `UrlDataTableProps`, `UrlDataTableColumn`, `UrlDataTableFilter`, `UrlDataTableFilterOption`, `UrlDataTableParamNames`
 - [tree-table.md](tree-table.md) — `TreeTable`, `TreeTableProps`
-- [planning-calendar.md](planning-calendar.md) — `PlanningCalendar`, `PlanningCalendarProps`, `PlanningRow`, `PlanningAppointment`, `PlanningAppointmentState`
+- [planning-calendar.md](planning-calendar.md) — `PlanningCalendar`, `PlanningCalendarProps`, `PlanningRow`, `PlanningAppointment`, `PlanningAppointmentState`, `PlanningAppointmentChange`, `PlanningAppointmentRenderContext`
 - [planning.md](planning.md) — `PlanningView`
 - [event-calendar-event-calendar.md](event-calendar-event-calendar.md) — `EventCalendar`, `CalendarEvent`, `CalendarEventChange`, `CalendarEventRenderContext`, `CalendarEventState`, `CalendarEventVariant`, `CalendarSlot`, `EventCalendarProps`
 - [recurrence-picker.md](recurrence-picker.md) — `RecurrencePicker`, `RecurrencePickerProps`

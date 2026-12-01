@@ -15,6 +15,29 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added (react) — the port of solid 13.11.0
+
+- **PlanningCalendar reschedules: it proposes, you apply** — the same API as
+  solid 13.11.0: `onAppointmentChange` (drag along a row, long press on touch,
+  Alt+Left/Right), `allowRowChange` (Alt+Up/Down), `canEditAppointment`,
+  `busy` appointments, `snapMinutes`, `toolbarActions`, `renderAppointment`,
+  `appointmentClassName`, `dayStartHour` / `dayEndHour` / `hourStep` /
+  `workingHours` / `nonWorkingDays` / `weekStartsOn`. Same core gesture and
+  move maths; the gesture gets React's native event and pressed element.
+  React already keyed rows and blocks by id, so Solid's focus bug never
+  existed here.
+- **EventCalendar `href`** renders an event as a link (`<a>`), as in Solid.
+- Demo sections 8 and 9 (PlanningCalendar) and 11 (EventCalendar), section 4's
+  text, and the nav description match Solid's.
+
+Verified on the built React demo: the same 34/34 PlanningCalendar script as
+Solid plus RTL 3/3; `check:calendar-dom` react and solid 105/105 each;
+`visual-check react` on both routes; check, check:dist, lint and `tsc -b`
+for all four. `check:size`: React "both schedules" 91,884 -> 92,013 B
+(budget 92,160): the five new `planningCalendar.*` strings in the shared
+catalogue. Under budget; splitting the planning strings out the way the
+calendar's were (13.10.1) would win it back.
+
 ### Changed — BREAKING (react)
 
 - **react — RichText runs on the free, MIT-licensed `jodit`, not Jodit PRO.**

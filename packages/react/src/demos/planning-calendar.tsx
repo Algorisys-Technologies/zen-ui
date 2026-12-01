@@ -1,5 +1,10 @@
 import * as React from "react";
-import { PlanningCalendar, type PlanningRow } from "../components/planning-calendar/planning-calendar";
+import {
+  PlanningCalendar,
+  type PlanningAppointmentChange,
+  type PlanningRow,
+} from "../components/planning-calendar/planning-calendar";
+import { Button } from "../components/button/button";
 import { CodeExample } from "./demo-helpers";
 
 /* A fixed reference day, so the demo reads the same on any date and the probe
@@ -61,6 +66,75 @@ const ONE_DAY: PlanningRow[] = [
     ],
   },
 ];
+
+/** Section 8: moves are proposed; this demo "saves" them after a short delay. */
+const Reschedule = () => {
+  const [rows, setRows] = React.useState<PlanningRow[]>(() => structuredClone(TEAM));
+  const [crossRows, setCrossRows] = React.useState(false);
+  const [log, setLog] = React.useState<string[]>([]);
+  const fmt = (d: Date) =>
+    `${d.getDate()} Jul ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+
+  const apply = (change: PlanningAppointmentChange, busy: boolean) =>
+    setRows((current) => {
+      const moved = { ...change.appointment, start: change.start, end: change.end, busy };
+      return current.map((row) => {
+        const rest = row.appointments.filter((a) => a.id !== moved.id);
+        return row.id === change.toRow.id ? { ...row, appointments: [...rest, moved] } : { ...row, appointments: rest };
+      });
+    });
+
+  const onChange = (change: PlanningAppointmentChange) => {
+    // Optimistic: show it moved and busy at once, clear busy when the "server" answers.
+    apply(change, true);
+    setLog((l) =>
+      [
+        `${change.appointment.title}: ${change.toRow.id === change.row.id ? "" : `${change.toRow.title}, `}${fmt(change.start)} → ${fmt(change.end)} (${change.source})`,
+        ...l,
+      ].slice(0, 4),
+    );
+    setTimeout(() => apply(change, false), 600);
+  };
+
+  return (
+    <div className="zen-flex zen-flex-col zen-gap-2">
+      <PlanningCalendar
+        rows={rows}
+        now={NOW}
+        defaultDate={NOW}
+        onAppointmentChange={onChange}
+        allowRowChange={crossRows}
+        canEditAppointment={(a) => a.state !== "error"}
+        renderAppointment={(a, ctx) => (
+          <>
+            <span
+              aria-hidden="true"
+              className="zen-h-2 zen-w-2 zen-shrink-0 zen-rounded-zen-full zen-bg-current zen-opacity-70"
+            />
+            {ctx.compact ? null : <span className="zen-truncate zen-font-medium">{a.title}</span>}
+          </>
+        )}
+        toolbarActions={
+          <Button
+            variant={crossRows ? "solid" : "outline"}
+            size="sm"
+            aria-pressed={crossRows}
+            onClick={() => setCrossRows(!crossRows)}
+          >
+            Move between people
+          </Button>
+        }
+      />
+      <ul className="zen-m-0 zen-list-none zen-p-0 zen-text-sm zen-text-zen-muted-fg" data-testid="reschedule-log">
+        {log.length === 0 ? (
+          <li>Drag a block, or focus one and press Alt+Right.</li>
+        ) : (
+          log.map((line, i) => <li key={i}>{line}</li>)
+        )}
+      </ul>
+    </div>
+  );
+};
 
 /** Section 4: a live click handler, so the section is not a dead control. */
 const Clickable = () => {
@@ -141,8 +215,8 @@ const NewPlanningCalendarDemo = () => (
     <section className="demo-section">
       <h2>4. Clicking an appointment</h2>
       <CodeExample
-        title="It renders the plan; it does not edit it"
-        description="There is no drag-to-move, no drag-to-create and no resize handle. Those need a conflict policy, an undo story and a permission model that belong to your domain, and a component that half-implements them is worse than one that clearly does not. onAppointmentClick hands you the appointment and its row, and you open your own editor. Every block is a real button whether or not you pass a handler, because they are the only things in the grid worth reaching by keyboard."
+        title="Clicking opens your editor"
+        description="onAppointmentClick hands you the appointment and its row, and you open your own editor. Without onAppointmentChange nothing can be dragged, so this is the whole interaction; moving appointments is opt-in, in section 8. Every block is a real button whether or not you pass a handler, because they are the only things in the grid worth reaching by keyboard."
         code={`<PlanningCalendar
   rows={rows}
   onAppointmentClick={(appointment, row) => openEditor(appointment, row)}
@@ -190,6 +264,54 @@ const NewPlanningCalendarDemo = () => (
           </div>
           <div data-testid="lanes-touch" className="zen-w-full">
             <PlanningCalendar rows={TEAM} now={NOW} defaultDate={NOW} density="touch" />
+          </div>
+        </div>
+      </CodeExample>
+    </section>
+
+    <section className="demo-section">
+      <h2>8. Rescheduling: it proposes, you apply</h2>
+      <CodeExample
+        title="onAppointmentChange, canEditAppointment, allowRowChange"
+        description="With onAppointmentChange, a block can be dragged along its row (a long press starts it on touch), or focused and moved with Alt+Left and Alt+Right. A week or month moves whole days and keeps the times; a day view snaps to snapMinutes. Nothing moves until you change rows: confirm, save, roll back or refuse a clash, then pass the new rows back. Set busy on an appointment while its save is in flight; it dims, is announced as busy and cannot be moved again. allowRowChange lets a move land in another row, with Alt+Up and Alt+Down from the keyboard. canEditAppointment blocks some (here, the red maintenance window). renderAppointment replaces the content and toolbarActions adds your own controls."
+        code={`<PlanningCalendar
+  rows={rows}
+  onAppointmentChange={({ appointment, toRow, start, end }) => {
+    setRows(moveIn(rows, appointment.id, toRow.id, start, end, { busy: true }));
+    save(appointment.id, start, end).then(clearBusy, rollBack);
+  }}
+  allowRowChange={crossRows}
+  canEditAppointment={(a) => a.state !== "error"}
+  renderAppointment={(a, { compact }) => <><Dot />{compact ? null : a.title}</>}
+  toolbarActions={<Button onClick={toggle}>Move between people</Button>}
+/>`}
+      >
+        <Reschedule />
+      </CodeExample>
+    </section>
+
+    <section className="demo-section">
+      <h2>9. Working hours and the first day of the week</h2>
+      <CodeExample
+        title="dayStartHour, dayEndHour, workingHours, weekStartsOn"
+        description="The day view draws 00:00 to 24:00 unless told otherwise; trim it to the hours you plan in, and appointments are placed against the trimmed axis. workingHours shades the rest, nonWorkingDays the weekend, and weekStartsOn (0 = Sunday) moves the first column of a week. The defaults are what the component always did."
+        code={`<PlanningCalendar rows={rows} defaultView="day" dayStartHour={8} dayEndHour={20} workingHours={[9, 17]} />
+<PlanningCalendar rows={rows} weekStartsOn={0} nonWorkingDays={[5, 6]} />`}
+      >
+        <div className="zen-flex zen-w-full zen-flex-col zen-gap-4">
+          <div data-testid="hours-trimmed" className="zen-w-full">
+            <PlanningCalendar
+              rows={ONE_DAY}
+              now={NOW}
+              defaultDate={NOW}
+              defaultView="day"
+              dayStartHour={8}
+              dayEndHour={20}
+              workingHours={[9, 17]}
+            />
+          </div>
+          <div data-testid="week-sunday" className="zen-w-full">
+            <PlanningCalendar rows={TEAM} now={NOW} defaultDate={NOW} weekStartsOn={0} nonWorkingDays={[5, 6]} />
           </div>
         </div>
       </CodeExample>
