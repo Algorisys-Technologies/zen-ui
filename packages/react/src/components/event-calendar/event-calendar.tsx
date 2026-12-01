@@ -9,6 +9,7 @@ import {
 } from "@algorisys/zen-ui-core/event-calendar";
 import { eventHourPx, eventRowPx } from "@algorisys/zen-ui-core/density";
 import { refocusCalendarEvent } from "@algorisys/zen-ui-core/event-calendar-gesture";
+import { calendarFollow, type PendingFollow } from "@algorisys/zen-ui-core/calendar-follow";
 import { cn } from "../../lib/cn";
 import { Button } from "../button/button";
 import { Icon } from "../icon/icon";
@@ -105,13 +106,41 @@ export function EventCalendar(props: EventCalendarProps) {
     [props.weekStartsOn, props.nonWorkingDays, props.agendaDays, loc.locale],
   );
 
+  /* A keyboard move proposed and not yet seen applied (see `propose`). Any
+     navigation by the user cancels it, so an old move never pulls the view
+     away later; the follow itself uses `moveTo`, which leaves it alone. */
+  const pending = React.useRef<PendingFollow | null>(null);
+  React.useEffect(() => {
+    const p = pending.current;
+    if (!p) return;
+    // The agenda is a list from a date, not a range to leave: it never follows.
+    if (view === "agenda") {
+      pending.current = null;
+      return;
+    }
+    const decision = calendarFollow(p, props.events ?? [], eventCalendarRange(view, anchor, options));
+    if (!decision.done) return;
+    pending.current = null;
+    if (decision.date) {
+      moveTo(decision.date);
+      refocusCalendarEvent(rootRef.current ?? undefined, p.id);
+    }
+    // Only a new `events` array can show the move applied.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.events]);
+
   const setView = (next: EventCalendarView) => {
+    pending.current = null;
     if (props.view === undefined) setInnerView(next);
     props.onViewChange?.(next);
   };
-  const setDate = (next: Date) => {
+  const moveTo = (next: Date) => {
     if (props.date === undefined) setInnerDate(next);
     props.onDateChange?.(next);
+  };
+  const setDate = (next: Date) => {
+    pending.current = null;
+    moveTo(next);
   };
 
   const timeLabel = (span: { start: Date; end: Date; allDay?: boolean }) =>
@@ -156,16 +185,17 @@ export function EventCalendar(props: EventCalendarProps) {
       announce(loc.t("eventCalendar.newEvent", { time: timeLabel(slot) }));
     },
     propose: (event, span, kind, fromKeyboard) => {
+      /* A keyboard move past the edge of the view should take the view with
+         it, or the event vanishes and focus with it. But only once the caller
+         has APPLIED it: following the proposal at once left a refused move (a
+         cancelled confirm) showing a week the event never went to. Decided by
+         core's calendarFollow when the next `events` arrive. Recorded BEFORE
+         the callback: a caller that applies synchronously hands back new
+         `events` inside it. Same as Solid. */
+      pending.current = fromKeyboard ? { id: event.id, from: event.start.getTime() } : null;
       props.onEventChange?.({ event, start: span.start, end: span.end, allDay: span.allDay, kind });
       announce(loc.t("eventCalendar.proposed", { title: event.title, time: timeLabel(span) }));
-      if (fromKeyboard) {
-        /* A keyboard move past the edge of the view follows the event, the way
-           a drag would have had to: otherwise it vanishes, focus goes with it,
-           and the user cannot see where it went. */
-        const range = eventCalendarRange(view, anchor, options);
-        if (view !== "agenda" && (span.start < range.start || span.start >= range.end)) setDate(span.start);
-        refocusCalendarEvent(rootRef.current ?? undefined, event.id);
-      }
+      if (fromKeyboard) refocusCalendarEvent(rootRef.current ?? undefined, event.id);
     },
     timeLabel,
     announce,

@@ -1,3 +1,4 @@
+import { calendarFollow, type PendingFollow } from "@algorisys/zen-ui-core/calendar-follow";
 import {
   eventCalendarRange,
   eventCalendarTitle,
@@ -145,14 +146,24 @@ export function EventCalendar(props: EventCalendarProps): ZenComponent<EventCale
     locale: loc.locale,
   });
 
+  /* A keyboard move proposed and not yet seen applied (see `propose`; core's
+     calendarFollow decides in update()). Any navigation by the user cancels
+     it, so an old move never pulls the view away later; the follow itself uses
+     moveTo, which leaves it alone. */
+  let pending: PendingFollow | null = null;
   const setView = (next: EventCalendarView) => {
+    pending = null;
     if (current.view === undefined) innerView = next;
     current.onViewChange?.(next);
     render();
   };
-  const setDate = (next: Date) => {
+  const moveTo = (next: Date) => {
     if (current.date === undefined) innerDate = next;
     current.onDateChange?.(next);
+  };
+  const setDate = (next: Date) => {
+    pending = null;
+    moveTo(next);
     render();
   };
 
@@ -241,16 +252,17 @@ export function EventCalendar(props: EventCalendarProps): ZenComponent<EventCale
       },
       propose: (event: CalendarEvent, span: CalendarProposedSpan, kind: "move" | "resize", fromKeyboard: boolean) => {
         if (fromKeyboard) pendingFocus = { id: event.id, part: "main", until: Date.now() + 1000 };
+        /* A keyboard move past the edge of the view should take the view with
+           it, or the event vanishes and focus with it. But only once the
+           caller has APPLIED it: following the proposal at once left a refused
+           move (a cancelled confirm) showing a week the event never went to.
+           Decided by core's calendarFollow when update({ events }) arrives.
+           Recorded BEFORE the callback: a caller that applies synchronously
+           calls update() inside it. Same as Solid and React. */
+        pending = fromKeyboard ? { id: event.id, from: event.start.getTime() } : null;
         current.onEventChange?.({ event, start: span.start, end: span.end, allDay: span.allDay, kind });
         announce(loc.t("eventCalendar.proposed", { title: event.title, time: timeLabel(span) }));
-        if (fromKeyboard) {
-          /* A keyboard move past the edge of the view follows the event, the
-             way a drag would have had to: otherwise it vanishes, focus goes
-             with it, and the user cannot see where it went. */
-          const range = eventCalendarRange(view, anchor, options);
-          if (view !== "agenda" && (span.start < range.start || span.start >= range.end)) setDate(span.start);
-          else restoreFocus();
-        }
+        if (fromKeyboard) restoreFocus();
       },
       timeLabel,
       announce,
@@ -410,6 +422,19 @@ export function EventCalendar(props: EventCalendarProps): ZenComponent<EventCale
     el: root,
     update(next) {
       current = { ...current, ...next };
+      if (pending && next.events) {
+        const view = viewOf();
+        // The agenda is a list from a date, not a range to leave: it never follows.
+        const decision =
+          view === "agenda"
+            ? { done: true, date: null }
+            : calendarFollow(pending, next.events, eventCalendarRange(view, dateOf(), optionsOf()));
+        if (decision.done) {
+          pending = null;
+          if (decision.date) moveTo(decision.date);
+        }
+      }
+      // render() puts focus back on the moved event (pendingFocus), in view or not.
       render();
     },
     destroy() {
