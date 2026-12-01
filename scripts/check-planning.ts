@@ -14,6 +14,12 @@
 import {
   formatTimeRange,
   layoutLanes,
+  moveAppointmentByDays,
+  moveAppointmentInDay,
+  planningAxis,
+  planningKeyboardMove,
+  planningPointerMove,
+  planningTimeAt,
   nowPct,
   placeAppointment,
   planningColumns,
@@ -199,6 +205,69 @@ t(nowPct(day, at(2026, 7, 19, 12, 0)), null, "before the range: no line, rather 
 console.log("\ntime range labels");
 t(formatTimeRange(at(2026, 7, 21, 9, 0), at(2026, 7, 21, 10, 30)), "09:00 – 10:30", "within a day");
 t(formatTimeRange(at(2026, 7, 21, 22, 0), at(2026, 7, 22, 2, 0)), "21 Tue 22:00 – 22 Wed 02:00", "across midnight names the days");
+
+console.log("\nweekStartsOn: the week starts where the caller says");
+t(iso(startOfWeek(at(2026, 7, 21), 0)), "2026-07-19 00:00", "Sunday-first: Tuesday -> the Sunday before");
+t(iso(startOfWeek(at(2026, 7, 19), 0)), "2026-07-19 00:00", "Sunday-first: Sunday is the start");
+t(iso(startOfWeek(at(2026, 7, 26), 1)), "2026-07-20 00:00", "explicit Monday matches the default");
+t(
+  [iso(planningRange("week", at(2026, 7, 21), 0).start), iso(planningRange("week", at(2026, 7, 21), 0).end)],
+  ["2026-07-19 00:00", "2026-07-26 00:00"],
+  "Sunday-first week range",
+);
+t(planningColumns("week", at(2026, 7, 21), { weekStartsOn: 0 })[0].label, "Sun 19", "Sunday-first columns start on Sunday");
+t(iso(shiftPlanningAnchor("week", at(2026, 7, 21), 1, 0)), "2026-07-26 00:00", "next Sunday-first week");
+
+console.log("\nthe axis is what the columns draw, not the whole day");
+{
+  const cols = planningColumns("day", at(2026, 7, 21), { dayStartHour: 8, dayEndHour: 20 });
+  const axis = planningAxis(cols, planningRange("day", at(2026, 7, 21)));
+  t(cols.length, 12, "08:00-20:00 is twelve columns");
+  t([iso(axis.start), iso(axis.end)], ["2026-07-21 08:00", "2026-07-21 20:00"], "the axis spans them");
+  // Placed against the trimmed axis, 09:00 is 1/12 in, not 9/24.
+  const p = placeAppointment({ start: at(2026, 7, 21, 9), end: at(2026, 7, 21, 10) }, axis);
+  t(p && Math.round(p.startPct * 100) / 100, 8.33, "09:00 sits one column in");
+  t(planningAxis([], planningRange("day", at(2026, 7, 21))).start.getHours(), 0, "no columns: the view's range");
+  t(iso(planningTimeAt(axis, 0.5)), "2026-07-21 14:00", "halfway across is 14:00");
+  t(iso(planningTimeAt(axis, 1.7)), "2026-07-21 20:00", "past the end clamps to the edge");
+  t(iso(planningTimeAt(axis, -1)), "2026-07-21 08:00", "before the start clamps too");
+}
+
+console.log("\nmoves propose; they keep the duration");
+{
+  const meeting = { start: at(2026, 7, 21, 10, 0), end: at(2026, 7, 21, 11, 30) };
+  const m = moveAppointmentByDays(meeting, 2);
+  t([iso(m.start), iso(m.end)], ["2026-07-23 10:00", "2026-07-23 11:30"], "two days later, same wall-clock times");
+  const back = moveAppointmentByDays(meeting, -3);
+  t(iso(back.start), "2026-07-18 10:00", "and back");
+  const project = { start: at(2026, 7, 20), end: new Date(2026, 6, 24, 23, 59, 59, 999) };
+  const p = moveAppointmentByDays(project, 7);
+  t([iso(p.start), p.end.getHours(), p.end.getMinutes()], ["2026-07-27 00:00", 23, 59], "a whole-day project keeps its 23:59 end");
+
+  const odd = { start: at(2026, 7, 21, 10, 7), end: at(2026, 7, 21, 11, 7) };
+  const d = moveAppointmentInDay(odd, 15 * 60_000, 15);
+  // 10:07 + 15 = 10:22, snapped to the grid -> 10:15, not to 10:22.
+  t([iso(d.start), iso(d.end)], ["2026-07-21 10:15", "2026-07-21 11:15"], "day view snaps the START to the grid");
+  const late = moveAppointmentInDay({ start: at(2026, 7, 21, 23, 30), end: at(2026, 7, 21, 23, 45) }, 30 * 60_000, 15);
+  t(iso(late.start), "2026-07-22 00:00", "past midnight rolls into the next day");
+
+  // Pointer: week view moves by calendar days between grab and release, whatever the hour.
+  const w = planningPointerMove(meeting, at(2026, 7, 21, 18), at(2026, 7, 24, 2), { view: "week" });
+  t(iso(w.start), "2026-07-24 10:00", "week drag: Tue evening -> Fri early is +3 days, time kept");
+  const mo = planningPointerMove(meeting, at(2026, 7, 21, 12), at(2026, 7, 21, 23), { view: "month" });
+  t(iso(mo.start), "2026-07-21 10:00", "month drag within the same day moves nothing");
+  const dy = planningPointerMove(meeting, at(2026, 7, 21, 12, 0), at(2026, 7, 21, 13, 40), { view: "day", snapMinutes: 30 });
+  t(iso(dy.start), "2026-07-21 11:30", "day drag: +100 min from 10:00 snaps to 11:30 on a 30-min grid");
+
+  // Keyboard: one unit per press, mirrored under RTL; Up/Down is not ours.
+  const k = (key: string, rtl = false, view: "day" | "week" = "week") =>
+    planningKeyboardMove(meeting, key, { view, rtl, snapMinutes: 15 });
+  t(k("ArrowRight") && iso(k("ArrowRight")!.start), "2026-07-22 10:00", "Alt+Right: a day later");
+  t(k("ArrowLeft") && iso(k("ArrowLeft")!.start), "2026-07-20 10:00", "Alt+Left: a day earlier");
+  t(k("ArrowLeft", true) && iso(k("ArrowLeft", true)!.start), "2026-07-22 10:00", "RTL: Left is later");
+  t(k("ArrowRight", false, "day") && iso(k("ArrowRight", false, "day")!.start), "2026-07-21 10:15", "day view: one snap step");
+  t(k("ArrowUp"), null, "Up is the component's (rows), not a time move");
+}
 
 console.log(f === 0 ? "\nall passed\n" : `\n${f} FAILED\n`);
 process.exit(f === 0 ? 0 : 1);

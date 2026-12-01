@@ -15,6 +15,48 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added (solid; queued for react, vanilla, web-components)
+
+- **PlanningCalendar can reschedule: it proposes, you apply.** Pass
+  `onAppointmentChange` and an appointment can be dragged along its row (a long
+  press starts it on touch) or moved with Alt+Left / Alt+Right; a week or month
+  moves whole calendar days and keeps the times, a day view snaps to
+  `snapMinutes` (15). `allowRowChange` lets a move land in another row
+  (Alt+Up / Alt+Down). The change is `{ appointment, row, toRow, start, end,
+  source }`; nothing moves until the caller passes new `rows`. A dashed ghost
+  shows where it would land, Escape abandons a drag, the click after a drag does
+  not open the appointment, a keyboard move is announced and keeps focus, and a
+  move past the view's edge follows the appointment. `canEditAppointment` gates
+  per appointment; `busy` on an appointment (an optimistic save in flight) dims
+  it, sets `aria-busy` and stops it moving. Without `onAppointmentChange`
+  nothing changes: no drag, no keys advertised. Reverses the component's
+  documented "does not edit" (owner's decision, 2026-12-01), on EventCalendar's
+  model. Pointer maths in core (`planning-gesture.ts`), move maths in
+  `planning.ts`, pinned by check:planning (+40 assertions per time zone).
+- **PlanningCalendar `toolbarActions`, `renderAppointment`,
+  `appointmentClassName`** (EventCalendar's names), and the day view's
+  `dayStartHour` / `dayEndHour` / `hourStep` / `workingHours`, plus
+  `nonWorkingDays` and `weekStartsOn`. Blocks are placed against the axis the
+  columns draw, so a day trimmed to 08:00–20:00 puts 10:00 two columns in.
+- **EventCalendar `href` on an event**: it renders as a link, so middle-click
+  and "open in new tab" work. `onEventClick` still fires; a drag does not
+  navigate.
+
+### Fixed (solid)
+
+- **PlanningCalendar kept keyboard focus only until the next `rows` update.**
+  Rows and blocks were keyed by the laid-out objects, which are rebuilt on every
+  change, so every block remounted: a keyboard user lost focus whenever any
+  appointment's save came back. Keyed by row and appointment id now.
+
+Driven in the built Solid demo: 34/34 (drag with ghost and drop, busy and its
+clearing, click is not a move, Escape, canEditAppointment, Alt+arrows with
+focus kept and the move announced, row changes by pointer and keyboard, the
+read-only calendar unchanged, trimmed hours, Sunday-first week, EventCalendar
+links) plus RTL 3/3 (drawn from the right, dragging left is later, Alt+Left is
+later, focus survives another block's save). Touch long-press is the shared
+pattern from EventCalendar and was not driven here.
+
 ### Changed — BREAKING (react)
 
 - **react — RichText runs on the free, MIT-licensed `jodit`, not Jodit PRO.**

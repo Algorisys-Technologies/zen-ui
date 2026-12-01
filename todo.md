@@ -128,18 +128,19 @@ issue / PR when its turn comes.
 ## Calendars: propeak-omniflow forked PlanningCalendar (2026-12-01)
 
 Full review in [docs/propeak-calendar-gaps.md](docs/propeak-calendar-gaps.md).
-All additive; Solid first.
+All additive; Solid first. (2026-12-01: all five done in Solid, owner approved
+the editing contract; ports queued in scripts/port-queue.mjs.)
 
-- [ ] PlanningCalendar editing contract: `onAppointmentChange` proposing
+- [x] PlanningCalendar editing contract: `onAppointmentChange` proposing
       `{ appointment, row, start, end, toRow }`, `canEditAppointment`, drop on the
       lane, duration kept, pointer + touch + keyboard. **Reverses the
       component's "does not edit" decision: owner's call first.**
-- [ ] PlanningCalendar `toolbarActions` (EventCalendar's name).
-- [ ] PlanningCalendar `renderAppointment`, `appointmentClassName`, and a
+- [x] PlanningCalendar `toolbarActions` (EventCalendar's name).
+- [x] PlanningCalendar `renderAppointment`, `appointmentClassName`, and a
       `busy` appointment flag for optimistic saves.
-- [ ] PlanningCalendar `dayStartHour` / `dayEndHour` / `workingHours` /
+- [x] PlanningCalendar `dayStartHour` / `dayEndHour` / `workingHours` /
       `hourStep` / `nonWorkingDays` passed through; `weekStartsOn` in core planning.
-- [ ] EventCalendar `href` on an event, so it renders as a link.
+- [x] EventCalendar `href` on an event, so it renders as a link.
 
 ## Prop divergences found by check:props (2026-11-05)
 

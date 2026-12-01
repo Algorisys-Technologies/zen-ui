@@ -1,3 +1,4 @@
+import { Dynamic } from "solid-js/web";
 import { type JSX, Show } from "solid-js";
 import { formatEventTime, keyboardEditSpan } from "@algorisys/zen-ui-core/event-calendar";
 import { startCalendarGesture } from "@algorisys/zen-ui-core/event-calendar-gesture";
@@ -47,7 +48,7 @@ export const CalendarEventItem = (props: CalendarEventItemProps) => {
     return p !== null && p.eventId === props.event.id;
   };
 
-  let main: HTMLButtonElement | undefined;
+  let main: HTMLElement | undefined;
 
   const begin = (e: PointerEvent, kind: "move" | "resize") => {
     const root = props.cal.root();
@@ -228,13 +229,20 @@ export const CalendarEventItem = (props: CalendarEventItemProps) => {
         />
       </Show>
 
-      <button
-        ref={main}
-        type="button"
+      {/* A link when the event has an `href`, so middle-click, Ctrl+click and
+          "open in new tab" work: a button with onClick + navigate loses all
+          three. Not draggable natively (the gesture owns the drag), and the
+          click that ends a drag is swallowed, so a move does not navigate. */}
+      <Dynamic
+        component={props.event.href ? "a" : "button"}
+        ref={(el: HTMLElement) => (main = el)}
+        type={props.event.href ? undefined : "button"}
+        href={props.event.href}
+        draggable={props.event.href ? false : undefined}
         data-cal-event-main=""
         aria-describedby={editable() ? props.cal.hintId : undefined}
         onClick={() => props.cal.openEvent(props.event)}
-        onPointerDown={(e) => begin(e, "move")}
+        onPointerDown={(e: PointerEvent) => begin(e, "move")}
         onKeyDown={onKeyDown}
         /* A long press is how touch starts a drag, so it must not select text
            or open the iOS callout over the event being dragged. */
@@ -252,7 +260,7 @@ export const CalendarEventItem = (props: CalendarEventItemProps) => {
         <Show when={srExtra()}>
           <span class="zen-sr-only">{srExtra()}</span>
         </Show>
-      </button>
+      </Dynamic>
 
       <Show when={props.resizable && editable()}>
         <div

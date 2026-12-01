@@ -12,6 +12,7 @@ export * from "./chart";
 export * from "./pivot";
 export * from "./virtual-window";
 export * from "./planning";
+export * from "./planning-gesture";
 export * from "./event-calendar";
 export * from "./event-calendar-gesture";
 export * from "./recurrence-form";
