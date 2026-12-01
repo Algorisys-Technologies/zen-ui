@@ -17,6 +17,15 @@ import { defineZenElement } from "../lib/define";
  * [appointment, row] — a CustomEvent carries one payload, and the row is half
  * the answer to "what did I just click".
  *
+ * onAppointmentChange becomes `zen-appointment-change`, detail
+ * `{ appointment, row, toRow, start, end, source }`. Listening is what switches
+ * editing on: the callback reaches the factory only once someone listens, so a
+ * calendar nobody listens to is read-only and advertises no keys, as in the
+ * other bindings. Nothing moves until you set `rows` again.
+ *
+ * `renderAppointment`, `appointmentClass`, `canEditAppointment` and
+ * `toolbarActions` are properties only (functions and nodes).
+ *
  * No slot: the plan comes from `rows`.
  */
 
@@ -47,19 +56,31 @@ const reviveRows = (rows: RawRow[] | undefined): PlanningCalendarProps["rows"] =
     })),
   }));
 
+/** Every prop that can arrive as a string from an attribute, turned back into Dates. */
+const revive = (props: PlanningCalendarProps): PlanningCalendarProps => ({
+  ...props,
+  rows: reviveRows(props.rows as unknown as RawRow[]),
+  // Same treatment, same reason: an attribute can only hand over a string.
+  date: props.date ? asDate(props.date as unknown as string | Date) : undefined,
+  defaultDate: props.defaultDate ? asDate(props.defaultDate as unknown as string | Date) : undefined,
+  now: props.now ? asDate(props.now as unknown as string | Date) : undefined,
+});
+
 defineZenElement<PlanningCalendarProps>({
   tag: "zen-planning-calendar",
-  factory: (props) =>
-    PlanningCalendar({
-      ...props,
-      rows: reviveRows(props.rows as unknown as RawRow[]),
-      // Same treatment, same reason: an attribute can only hand over a string.
-      date: props.date ? asDate(props.date as unknown as string | Date) : undefined,
-      defaultDate: props.defaultDate
-        ? asDate(props.defaultDate as unknown as string | Date)
-        : undefined,
-      now: props.now ? asDate(props.now as unknown as string | Date) : undefined,
-    }),
+  factory: (props) => {
+    const comp = PlanningCalendar(revive(props));
+    /* The element calls update() with the RAW props on every change — an
+       attribute, a property, and the first listener for an event (which is how
+       editing switches on). Reviving only at creation left json `rows` as ISO
+       strings on the first update, and every appointment became Invalid Date:
+       the grid went empty the moment someone listened for a change. */
+    return {
+      el: comp.el,
+      update: (next) => comp.update(revive({ ...next } as PlanningCalendarProps)),
+      destroy: () => comp.destroy(),
+    };
+  },
   attrs: {
     rows: "json",
     view: "string",
@@ -72,8 +93,29 @@ defineZenElement<PlanningCalendarProps>({
     "empty-message": "string",
     "lane-height": "number",
     density: "string",
+    "allow-row-change": "boolean",
+    "snap-minutes": "number",
+    "week-starts-on": "number",
+    "day-start-hour": "number",
+    "day-end-hour": "number",
+    "hour-step": "number",
+    "working-hours": "json",
+    "non-working-days": "json",
   },
-  props: ["rows", "views", "date", "defaultDate", "now", "emptyMessage"],
-  events: { onAppointmentClick: "zen-appointment-click" },
+  props: [
+    "rows",
+    "views",
+    "date",
+    "defaultDate",
+    "now",
+    "emptyMessage",
+    "workingHours",
+    "nonWorkingDays",
+    "renderAppointment",
+    "appointmentClass",
+    "canEditAppointment",
+    "toolbarActions",
+  ],
+  events: { onAppointmentClick: "zen-appointment-click", onAppointmentChange: "zen-appointment-change" },
   childrenProp: false,
 });

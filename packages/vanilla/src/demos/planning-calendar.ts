@@ -1,4 +1,9 @@
-import { PlanningCalendar, type PlanningRow } from "../components/planning-calendar/planning-calendar";
+import {
+  PlanningCalendar,
+  type PlanningAppointmentChange,
+  type PlanningRow,
+} from "../components/planning-calendar/planning-calendar";
+import { Button } from "../components/button/button";
 import { DemoPage } from "./demo-helpers";
 
 const tagged = (testid: string, child: Node, style: Record<string, string> = {}): HTMLElement => {
@@ -70,6 +75,79 @@ const ONE_DAY: PlanningRow[] = [
   },
 ];
 
+/** Section 8: moves are proposed; this demo "saves" them after a short delay. */
+function reschedule(): HTMLElement {
+  let rows: PlanningRow[] = structuredClone(TEAM);
+  let crossRows = false;
+  const lines: string[] = [];
+  const wrap = document.createElement("div");
+  wrap.className = "zen-flex zen-flex-col zen-gap-2";
+  const log = document.createElement("ul");
+  log.className = "zen-m-0 zen-list-none zen-p-0 zen-text-sm zen-text-zen-muted-fg";
+  log.setAttribute("data-testid", "reschedule-log");
+  const paintLog = () => {
+    const items = lines.length ? lines : ["Drag a block, or focus one and press Alt+Right."];
+    log.replaceChildren(
+      ...items.map((t) => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        return li;
+      }),
+    );
+  };
+  const fmt = (d: Date) =>
+    `${d.getDate()} Jul ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+
+  const toggle = Button({ variant: "outline", size: "sm", "aria-pressed": "false", children: "Move between people" });
+
+  const cal = PlanningCalendar({
+    rows,
+    now: NOW,
+    defaultDate: NOW,
+    canEditAppointment: (a) => a.state !== "error",
+    renderAppointment: (a, ctx) => {
+      const dot = document.createElement("span");
+      dot.setAttribute("aria-hidden", "true");
+      dot.className = "zen-h-2 zen-w-2 zen-shrink-0 zen-rounded-zen-full zen-bg-current zen-opacity-70";
+      if (ctx.compact) return dot;
+      const title = document.createElement("span");
+      title.className = "zen-truncate zen-font-medium";
+      title.textContent = a.title;
+      return [dot, title];
+    },
+    toolbarActions: toggle.el,
+    onAppointmentChange: (change) => {
+      // Optimistic: show it moved and busy at once, clear busy when the "server" answers.
+      apply(change, true);
+      lines.unshift(
+        `${change.appointment.title}: ${change.toRow.id === change.row.id ? "" : `${change.toRow.title}, `}${fmt(change.start)} → ${fmt(change.end)} (${change.source})`,
+      );
+      lines.length = Math.min(lines.length, 4);
+      paintLog();
+      setTimeout(() => apply(change, false), 600);
+    },
+  });
+
+  function apply(change: PlanningAppointmentChange, busy: boolean) {
+    const moved = { ...change.appointment, start: change.start, end: change.end, busy };
+    rows = rows.map((row) => {
+      const rest = row.appointments.filter((a) => a.id !== moved.id);
+      return row.id === change.toRow.id ? { ...row, appointments: [...rest, moved] } : { ...row, appointments: rest };
+    });
+    cal.update({ rows });
+  }
+
+  toggle.el.addEventListener("click", () => {
+    crossRows = !crossRows;
+    toggle.update({ variant: crossRows ? "solid" : "outline", "aria-pressed": String(crossRows) });
+    cal.update({ allowRowChange: crossRows });
+  });
+
+  paintLog();
+  wrap.append(cal.el, log);
+  return wrap;
+}
+
 /** Section 4: a live click handler, so the section is not a dead control. */
 function clickable(): HTMLElement {
   const wrap = document.createElement("div");
@@ -137,9 +215,9 @@ cal.update({ view: "day" });   // controlled: push the view back in`,
       },
       {
         title: "4. Clicking an appointment",
-        codeTitle: "It renders the plan; it does not edit it",
+        codeTitle: "Clicking opens your editor",
         codeDescription:
-          "There is no drag-to-move, no drag-to-create and no resize handle. Those need a conflict policy, an undo story and a permission model that belong to your domain, and a component that half-implements them is worse than one that clearly does not. onAppointmentClick hands you the appointment and its row, and you open your own editor. Every block is a real button whether or not you pass a handler, because they are the only things in the grid worth reaching by keyboard.",
+          "onAppointmentClick hands you the appointment and its row, and you open your own editor. Without onAppointmentChange nothing can be dragged, so this is the whole interaction; moving appointments is opt-in, in section 8. Every block is a real button whether or not you pass a handler, because they are the only things in the grid worth reaching by keyboard.",
         code: `PlanningCalendar({
   rows,
   onAppointmentClick: (appointment, row) => openEditor(appointment, row),
@@ -173,6 +251,41 @@ PlanningCalendar({ rows: team, density: "touch" })`,
           const box = document.createElement("div");
           box.className = "zen-flex zen-w-full zen-flex-col zen-gap-4";
           box.append(tagged("lanes-compact", PlanningCalendar({ rows: TEAM, now: NOW, defaultDate: NOW, density: "compact" }).el), tagged("lanes-touch", PlanningCalendar({ rows: TEAM, now: NOW, defaultDate: NOW, density: "touch" }).el));
+          return box;
+        },
+      },
+      {
+        title: "8. Rescheduling: it proposes, you apply",
+        codeTitle: "onAppointmentChange, canEditAppointment, allowRowChange",
+        codeDescription:
+          "With onAppointmentChange, a block can be dragged along its row (a long press starts it on touch), or focused and moved with Alt+Left and Alt+Right. A week or month moves whole days and keeps the times; a day view snaps to snapMinutes. Nothing moves until you change rows: confirm, save, roll back or refuse a clash, then pass the new rows back. Set busy on an appointment while its save is in flight; it dims, is announced as busy and cannot be moved again. allowRowChange lets a move land in another row, with Alt+Up and Alt+Down from the keyboard. canEditAppointment blocks some (here, the red maintenance window). renderAppointment replaces the content and toolbarActions adds your own controls.",
+        code: `const cal = PlanningCalendar({
+  rows,
+  onAppointmentChange: ({ appointment, toRow, start, end }) => {
+    cal.update({ rows: moveIn(rows, appointment.id, toRow.id, start, end, { busy: true }) });
+    save(appointment.id, start, end).then(clearBusy, rollBack);
+  },
+  allowRowChange: false,
+  canEditAppointment: (a) => a.state !== "error",
+  renderAppointment: (a, { compact }) => (compact ? dot() : [dot(), a.title]),
+  toolbarActions: toggle.el,
+});`,
+        render: () => reschedule(),
+      },
+      {
+        title: "9. Working hours and the first day of the week",
+        codeTitle: "dayStartHour, dayEndHour, workingHours, weekStartsOn",
+        codeDescription:
+          "The day view draws 00:00 to 24:00 unless told otherwise; trim it to the hours you plan in, and appointments are placed against the trimmed axis. workingHours shades the rest, nonWorkingDays the weekend, and weekStartsOn (0 = Sunday) moves the first column of a week. The defaults are what the component always did.",
+        code: `PlanningCalendar({ rows, defaultView: "day", dayStartHour: 8, dayEndHour: 20, workingHours: [9, 17] })
+PlanningCalendar({ rows, weekStartsOn: 0, nonWorkingDays: [5, 6] })`,
+        render: () => {
+          const box = document.createElement("div");
+          box.className = "zen-flex zen-w-full zen-flex-col zen-gap-4";
+          box.append(
+            tagged("hours-trimmed", PlanningCalendar({ rows: ONE_DAY, now: NOW, defaultDate: NOW, defaultView: "day", dayStartHour: 8, dayEndHour: 20, workingHours: [9, 17] }).el),
+            tagged("week-sunday", PlanningCalendar({ rows: TEAM, now: NOW, defaultDate: NOW, weekStartsOn: 0, nonWorkingDays: [5, 6] }).el),
+          );
           return box;
         },
       },

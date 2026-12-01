@@ -33,6 +33,12 @@ export interface CalendarEvent {
   done?: boolean;
   /** Never offered for moving or resizing, whatever `canEditEvent` says. */
   readOnly?: boolean;
+  /**
+   * Render the event as a link to this URL, so middle-click and "open in new
+   * tab" work. `onEventClick` still fires on a plain click; the browser then
+   * follows the link.
+   */
+  href?: string;
 }
 
 export interface CalendarSlot {

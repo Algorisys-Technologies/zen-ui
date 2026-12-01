@@ -94,8 +94,13 @@ export function eventItem(cal: CalendarContext, event: CalendarEvent, opts: Even
     wrap.append(dot);
   }
 
-  const main = el(
-    "button",
+  /* A link when the event has an `href`, so middle-click, Ctrl+click and
+     "open in new tab" work: a button with a click handler + navigate loses all
+     three. Not draggable natively (the gesture owns the drag), and the click
+     that ends a drag is swallowed, so a move does not navigate. Same as React
+     and Solid. */
+  const main: HTMLElement = el(
+    event.href ? "a" : "button",
     cn(
       "zen-flex zen-min-w-0 zen-flex-1 zen-gap-1 zen-overflow-hidden zen-text-start",
       variant === "block" && !compact ? "zen-items-start zen-px-1.5 zen-py-0.5" : "zen-items-center zen-px-1.5",
@@ -103,7 +108,11 @@ export function eventItem(cal: CalendarContext, event: CalendarEvent, opts: Even
       editable ? "zen-cursor-grab active:zen-cursor-grabbing" : "zen-cursor-pointer",
     ),
   );
-  main.type = "button";
+  if (main instanceof HTMLButtonElement) main.type = "button";
+  if (main instanceof HTMLAnchorElement && event.href) {
+    main.href = event.href;
+    main.draggable = false;
+  }
   main.setAttribute("data-cal-event-main", "");
   main.setAttribute("data-cal-focus", `event:${event.id}:main`);
   if (editable) main.setAttribute("aria-describedby", cal.hintId);
