@@ -15,6 +15,11 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [vanilla 13.11.0] [web-components 13.12.0] - 2026-12-01
+
+Notes: `release-notes/vanilla/13.11.0.md`, `release-notes/web-components/13.12.0.md`.
+The core changes that shipped with solid 13.11.0 reach both here.
+
 ### Added (vanilla, web-components) — the port of solid 13.11.0 / react 14.0.0
 
 - **PlanningCalendar reschedules: it proposes, you apply**, with the same API:
@@ -54,7 +59,7 @@ the first change listener (failed before the fix for EventCalendar);
 `check:calendar-dom` 105/105 each; `visual-check` on both routes; check
 (port queue now empty), check:dist, lint and `tsc -b` for all four.
 
-### Fixed (vanilla, web-components; ships with their next release)
+### Fixed (vanilla, web-components)
 
 - **DataTable's Columns menu stays open inside a column's submenu.** With
   `enableColumnPinning`, "Show column" and the pin choice closed the menu

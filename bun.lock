@@ -200,7 +200,7 @@
     },
     "packages/vanilla": {
       "name": "@algorisys/zen-ui-vanilla",
-      "version": "13.10.1",
+      "version": "13.11.0",
       "dependencies": {
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
@@ -243,7 +243,7 @@
     },
     "packages/web-components": {
       "name": "@algorisys/zen-ui-web-components",
-      "version": "13.11.0",
+      "version": "13.12.0",
       "dependencies": {
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
