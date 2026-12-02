@@ -320,13 +320,13 @@ Only then port it.
 
 **A port in progress is QUEUED, not red.** A component or prop that exists in
 the lead binding (Solid) and not yet in the others is a gap `check:parity` and
-`check:props` will report. Since each binding is versioned on its own (13.8.0
-on), that gap is allowed to ship — but only once it is written down in
+`check:props` will report. That gap is allowed to ship (at the shared version —
+see [Decide the version](#1-decide-the-version)) — but only once it is written down in
 [scripts/port-queue.mjs](scripts/port-queue.mjs), which both checks print as
 `QUEUED` on every run. An unlisted gap still fails; so does a listed one whose
 port has landed (delete the line), and so does a binding list that is wrong. The
-queue may only shrink between a lagging binding's releases: clear its entries
-before that binding ships, and reconcile the API against React while doing it.
+queue may only shrink: clear a binding's entries as its port lands, and
+reconcile the API against React while doing it.
 
 **This is the build order, not the authority order.** React is still the parity
 REFERENCE — `scripts/bindings.mjs` says so and `check-parity.ts` drives from it,
@@ -444,30 +444,34 @@ generator itself, not in the output.
 
 When the user says **"ship it"**, that is the whole instruction. It means: write
 the release notes, bump the version, sync `main`. Do all of it; do not ask which
-part. **"Ship solid"** (or any binding id) is the same procedure for that one
-binding — see [Shipping one binding](#shipping-one-binding). Bare "ship it"
-means every binding with unreleased changes.
+part. Every release ships **all four bindings at one version** — "ship solid"
+means the same thing as "ship it", because a one-binding release is exactly
+how the numbers drift apart again.
 
 ### 1. Decide the version
 
-**Each binding carries its own version, since 13.8.0.** Solid is the binding in
-production and ships first, on its own schedule; React, vanilla and
-web-components are brought to parity behind it ([port queue](scripts/port-queue.mjs)).
-Before 13.8.0 all five packages bumped together, which made every Solid fix wait
-on three bindings nobody had changed — the Headless UI / Floating UI model
-(one repo, one package per framework, independent versions) replaced it. So:
+**All four bindings share one version, since 14.2.0** (the owner's decision,
+2026-12-02). From 13.8.0 to 14.1.0 each binding was versioned on its own, so
+Solid could ship a fix without waiting on three bindings nobody had changed.
+The cost showed up on npm: solid 13.12.0 sat beside react 14.1.0 and
+web-components 13.13.0, and nobody could tell which packages matched. So:
 
-- Bump only the binding(s) being released. The others keep their version.
-- All four started from 13.8.0, so a version number is still comparable across
-  bindings: "solid 13.10.0, react 13.8.0" reads as "React is two Solid releases
-  behind".
+- Every release bumps **all four** to the same version, including a binding
+  with no changes. Its release note says so in one line ("nothing in this
+  package changed"), so nobody hunts for a difference.
+- Pick the bump from the release as a whole: a breaking change in any one
+  binding makes it a major for all four.
+- Solid is still built first and still the binding in production. A feature
+  that has not been ported yet ships at the shared number through the
+  [port queue](scripts/port-queue.mjs), not by holding a binding's version back.
+- `check:release` fails if the four `package.json` versions differ.
 - `core` is **frozen at 13.8.0**. It is private and inlined into every dist, so
   it is never installed and has no release of its own. Do not bump it.
 - `apps/landing` stays `0.0.0`; it *displays* the lead binding's version
   (`lead: true` in [scripts/bindings.mjs](scripts/bindings.mjs)).
 - Tags are `<binding>@<version>` (`solid@13.9.0`). The `v*` tags are history.
-- A core change shipped with Solid reaches the others on THEIR next release —
-  say so in that release's notes.
+- A core change reaches every binding in the same release, since all four are
+  rebuilt and bumped together.
 
 Pick it from what actually changed, not from how big the diff felt:
 
@@ -536,15 +540,18 @@ bun run check:schedule-dom       # react: Gantt + ProductionSchedule, LTR and RT
 bun run check:schedule-dom:all   # …every binding, once they are ported
 bun run check:table-dom:all      # DataTable + PivotGrid freezing, totals, RTL, styling hooks
 
-git commit && git tag v<version>
+bun run ship:check solid && bun run ship:check react \
+  && bun run ship:check vanilla && bun run ship:check web-components
+
+git commit && for b in solid react vanilla web-components; do git tag $b@<version>; done
 git checkout main && git merge --no-ff dev -m "Merge dev: <version>"
 git checkout dev && git merge --ff-only main     # dev == main again; see below
 
 # One ref per push, then read the remote back — never chain them.
 git push origin dev
 git push origin main
-git push origin v<version>
-git ls-remote origin refs/heads/dev refs/heads/main refs/tags/v<version>
+for b in solid react vanilla web-components; do git push origin $b@<version>; done
+git ls-remote origin refs/heads/dev refs/heads/main 'refs/tags/*@<version>'
 
 ./deploy.sh --publish
 
@@ -618,9 +625,11 @@ a demo whose asset URLs all point at `/zen-ui/`.
 `check:size` failure that says "dist is missing" usually means a demo build
 overwrote the library.
 
-### Shipping one binding
+### Shipping one binding (retired at 14.2.0)
 
-"Ship solid" is §1–3 for that binding, then:
+Kept for the history; do not use it while versions are locked. It is how one
+binding shipped from 13.8.0 to 14.1.0. `ship:check <binding>` still exists and
+is still the per-binding gate — run it for all four, as §4 does.
 
 ```bash
 bun run ship:check solid     # check, check:release solid, tsc -b for ALL four
