@@ -50,6 +50,46 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.2.0",
+    date: "2026-12-02",
+    kind: "improved",
+    title: "Every toast has a close button",
+    detail: "A toast closes when you click its ✕, including loading toasts, which used to stay on screen until their work finished.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.2.0",
+    date: "2026-12-02",
+    kind: "improved",
+    title: "All four zen-ui packages now share one version",
+    detail: "Solid, React, vanilla and web components are all 14.2.0, so matching packages have matching numbers. The jump is a number only.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.2.0",
+    date: "2026-12-02",
+    kind: "improved",
+    title: "All four zen-ui packages now share one version",
+    detail: "Solid, React, vanilla and web components are all 14.2.0, so matching packages have matching numbers. The jump is a number only.",
+    bindings: ["react"],
+  },
+  {
+    version: "14.2.0",
+    date: "2026-12-02",
+    kind: "improved",
+    title: "All four zen-ui packages now share one version",
+    detail: "Solid, React, vanilla and web components are all 14.2.0, so matching packages have matching numbers. The jump is a number only.",
+    bindings: ["vanilla"],
+  },
+  {
+    version: "14.2.0",
+    date: "2026-12-02",
+    kind: "improved",
+    title: "All four zen-ui packages now share one version",
+    detail: "Solid, React, vanilla and web components are all 14.2.0, so matching packages have matching numbers. The jump is a number only.",
+    bindings: ["web-components"],
+  },
+  {
     version: "13.12.0",
     date: "2026-12-02",
     kind: "new",

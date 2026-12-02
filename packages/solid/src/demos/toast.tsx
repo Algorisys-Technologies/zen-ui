@@ -38,6 +38,46 @@ const NewToastDemo = () => (
         Loading
       </Button>
     </DemoSection>
+    <DemoSection
+      title="Replace, promise, dismiss"
+      codeTitle="toast.loading · toast.success({ id }) · toast.promise · toast.dismiss"
+      codeDescription="loading stays until you replace it: pass its id to success or error and that toast changes in place. promise does that for you when a promise settles. Every toast has a close button; dismiss closes one from code, or all of them with no id."
+      code={`const id = toast.loading("Uploading…");
+// later, the same toast becomes the result:
+toast.success("Uploaded", { id });
+
+toast.promise(save(), {
+  loading: "Saving…",
+  success: "Saved",
+  error: (err) => \`Couldn't save: \${err.message}\`,
+});
+
+toast.dismiss(id);   // one
+toast.dismiss();     // all`}
+    >
+      <Button
+        variant="outline"
+        onClick={() => {
+          const id = toast.loading("Uploading…");
+          setTimeout(() => toast.success("Uploaded", { id }), 1500);
+        }}
+      >
+        Loading, then done
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() =>
+          toast.promise(new Promise((resolve) => setTimeout(resolve, 1500)), {
+            loading: "Saving…",
+            success: "Saved",
+            error: "Couldn't save",
+          })
+        }
+      >
+        Promise
+      </Button>
+      <Button variant="ghost" onClick={() => toast.dismiss()}>Dismiss all</Button>
+    </DemoSection>
   </DemoPage>
 );
 
