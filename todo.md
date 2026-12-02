@@ -21,9 +21,16 @@ issue / PR when its turn comes.
    install cleanly (CLAUDE.md, check:package). When it is live, add it to
    "Ship it" in CLAUDE.md.
 
+## Open after 14.2.0 (2026-12-02)
+
+- [ ] **Solid toast: keep the ✕ out of the live region.** The close button sits
+      inside solid-toast's `role="status"` message element, so some screen
+      readers may read "Close" after the message. Radix excludes it in React.
+      Needs the live region moved off solid-toast's element.
+
 ## Next "ship it": align all four versions (owner, 2026-12-02)
 
-- [ ] **Release every binding at one shared version.** Today: solid 13.12.0,
+- [x] **Release every binding at one shared version.** Done in 14.2.0. Today: solid 13.12.0,
       react 14.1.0, vanilla 13.12.0, web-components 13.13.0 (react's major was
       RichText's new `jodit` peer; wc went ahead with its own 13.11.0 npm debut).
       Pick the version from the highest (react's major), e.g. all four at

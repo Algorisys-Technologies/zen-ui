@@ -15,6 +15,37 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.2.0] [react 14.2.0] [vanilla 14.2.0] [web-components 14.2.0] - 2026-12-02
+
+Notes: `release-notes/<binding>/<version>.md`.
+
+All four bindings are on one version again (they were solid 13.12.0, react
+14.1.0, vanilla 13.12.0, web-components 13.13.0). The owner found the different
+npm numbers confusing. React's 14.x major sets the number; for solid, vanilla and
+web-components the jump to 14 is a number only. React, vanilla and web-components
+have no code changes in this release.
+
+### Added
+
+- **Solid: a dismiss button (✕) on every toast**, as React, vanilla and
+  web-components already had. solid-toast has no close-button option and no
+  render slot (its `Toaster` takes no children), so the exported `toast` wraps
+  each message in a function of the toast that renders the caller's content plus
+  a `ToastClose` calling `toast.dismiss(t.id)`. solid-toast re-resolves a
+  function message on every update, so a loading toast replaced by id keeps one
+  button. `toast.promise` is re-implemented on the wrapped creators, because
+  solid-toast's own calls its internal `success`/`error` and would skip the
+  wrapper. `toast.custom`, `dismiss` and `remove` pass through. Same icon, the
+  `common.close` label, and the `toast-close` attribute that React uses.
+- Solid Toast demo: a "Replace, promise, dismiss" section, matching React's
+  section 6.
+
+### Known
+
+- The Solid ✕ sits inside solid-toast's live region, so some screen readers may
+  read "Close" after the message. Radix excludes it in React; fixing it in Solid
+  means moving the live region off solid-toast's message element.
+
 ## [solid 13.12.0] [react 14.1.0] [vanilla 13.12.0] [web-components 13.13.0] - 2026-12-02
 
 Notes: `release-notes/<binding>/<version>.md`.
