@@ -21,6 +21,18 @@ issue / PR when its turn comes.
    install cleanly (CLAUDE.md, check:package). When it is live, add it to
    "Ship it" in CLAUDE.md.
 
+## Next "ship it": align all four versions (owner, 2026-12-02)
+
+- [ ] **Release every binding at one shared version.** Today: solid 13.12.0,
+      react 14.1.0, vanilla 13.12.0, web-components 13.13.0 (react's major was
+      RichText's new `jodit` peer; wc went ahead with its own 13.11.0 npm debut).
+      Pick the version from the highest (react's major), e.g. all four at
+      14.2.0 or 15.0.0 per what the release contains. For solid, vanilla and wc
+      the jump to 14 is a number only: say so in their release notes, so nobody
+      hunts for a breaking change. Decide with the owner whether versions stay
+      locked after that (CLAUDE.md "Decide the version" and the
+      one-binding-at-a-time memory describe independent versions).
+
 ## Open after 12.14.0 (2026-11-17)
 
 - [x] **Port 12.14.0's data colours to React → vanilla → web-components.** Done in 12.15.0.
