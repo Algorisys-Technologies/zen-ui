@@ -192,7 +192,7 @@ export const NAV: NavGroup[] = [
       { label: "NativeSelect", path: "/native-select", description: "The platform <select>, styled to match Input — submits with no hidden input, opens as the OS picker on a phone", source: "packages/solid/src/demos/native-select.tsx" },
       { label: "Search", path: "/search", description: "Search field — magnifier, clear button, sm / md / lg; the affordance zen-ui inlined seven times", source: "packages/solid/src/demos/search.tsx" },
       { label: "PasswordInput", path: "/password-input", description: "Password field with a show / hide toggle; every native input attribute passes through", source: "packages/solid/src/demos/password-input.tsx" },
-      { label: "NumberField", path: "/number-field", description: "Number input with \u2212/+ stepper, clamping, decimal step", source: "packages/solid/src/demos/number-field.tsx" },
+      { label: "NumberField", path: "/number-field", description: "Number input with \u2212/+ stepper, clamping, decimal step", source: "packages/solid/src/demos/number-field.tsx", updated: "14.2.1" },
       { label: "AmountField and QuantityField", path: "/amount-field", description: "Amounts and quantities typed the way clerks do (1,25,000, 2.5L, 1.2Cr), formatted in the locale with the currency's own precision; LocaleProvider sets locale and currency once", source: "packages/solid/src/demos/amount-field.tsx", since: "12.2.0" },
       { label: "TagInput", path: "/tag-input", description: "Type + Enter chip input; comma-paste splits, per-tag validator", source: "packages/solid/src/demos/tag-input.tsx" },
       { label: "PhoneInput", path: "/phone-input", description: "Composition: Select (country) + Input (number)", source: "packages/solid/src/demos/phone-input.tsx" },

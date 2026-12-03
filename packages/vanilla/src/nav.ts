@@ -120,7 +120,7 @@ export const NAV: NavGroup[] = [
       { to: "/breadcrumb", label: "Breadcrumb", description: "Hierarchical navigation path; collapsible ellipsis for deep trees", source: "packages/vanilla/src/demos/breadcrumb.ts", updated: "12.3.0" },
       { to: "/page", label: "Page + Bar", description: "The Page whole-screen container and the three-slot Bar row — the structural frame pieces", source: "packages/vanilla/src/demos/page.ts" },
       { to: "/switch", label: "Switch", description: "Boolean toggle — sizes, controlled / uncontrolled, hidden-checkbox form submission", source: "packages/vanilla/src/demos/switch.ts" },
-      { to: "/number-field", label: "NumberField", description: "Number input with −/+ stepper, clamp, decimal step", source: "packages/vanilla/src/demos/number-field.ts", updated: "12.7.0" },
+      { to: "/number-field", label: "NumberField", description: "Number input with −/+ stepper, clamp, decimal step", source: "packages/vanilla/src/demos/number-field.ts", updated: "14.2.1" },
       { to: "/amount-field", label: "AmountField and QuantityField", description: "Amounts and quantities typed the way clerks do (1,25,000, 2.5L, 1.2Cr), formatted in the locale with the currency's own precision; LocaleProvider sets locale and currency once", source: "packages/vanilla/src/demos/amount-field.ts", since: "12.3.0" },
       { to: "/textarea", label: "Textarea", description: "Plain styled <textarea> primitive, all native attrs", source: "packages/vanilla/src/demos/textarea.ts" },
       { to: "/slider", label: "Slider", description: "Single-thumb or multi-thumb range slider — pointer drag, keyboard control, ARIA, marks, vertical orientation", source: "packages/vanilla/src/demos/slider.ts", updated: "13.8.1" },

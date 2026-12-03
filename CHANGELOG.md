@@ -15,6 +15,25 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.2.1] [react 14.2.1] [vanilla 14.2.1] [web-components 14.2.1] - 2026-12-03
+
+Notes: `release-notes/<binding>/14.2.1.md`.
+
+### Fixed
+
+- **NumberField (all four bindings): a minimum no longer rewrites what you are
+  typing.** Every keystroke was clamped, so with `min={70}` the "1" of "18"
+  became 70 at once — React and Solid then read "708" (or the max), and vanilla
+  / web-components showed "18" while reporting 70, with nothing to reconcile
+  the two. Now an in-range value is reported live, an out-of-range one stays on
+  screen as typed and is not reported, and blur or Enter clamps it and writes
+  the clamped value back (also when it equals the current value). Enter commits
+  before the caller's `onKeyDown` runs, so a save-on-Enter handler sees the
+  clamped value; a caller's own `onBlur` / `onKeyDown` are chained, not
+  replaced, by the field's new handlers. React holds
+  the in-progress text in a draft, since a controlled input snaps back to
+  `value` when `onChange` does not update it.
+
 ## [solid 14.2.0] [react 14.2.0] [vanilla 14.2.0] [web-components 14.2.0] - 2026-12-02
 
 Notes: `release-notes/<binding>/<version>.md`.
