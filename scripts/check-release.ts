@@ -11,14 +11,17 @@
  * Nothing makes them agree, and each is plausible while wrong. This is the
  * release procedure's seatbelt — see CLAUDE.md.
  *
- * EACH BINDING IS VERSIONED ON ITS OWN, since 13.8.0. Solid is in production and
- * ships on its own schedule; the others are brought to parity later
- * (scripts/port-queue.mjs). So this no longer asserts one version across every
- * package — that rule is what made a Solid fix wait on four bindings. It asserts
- * that each binding's four places agree with THAT binding's version.
+ * ALL FOUR BINDINGS SHARE ONE VERSION, since 14.2.0 (the owner's decision,
+ * 2026-12-02). From 13.8.0 to 14.1.0 each binding was versioned on its own, and
+ * the npm numbers drifted (solid 13.12.0 beside react 14.1.0), which consumers
+ * found confusing. So this asserts both things: every binding's package.json
+ * names the same version, AND each binding's four places agree with it. A gap
+ * waiting for a port still ships, through scripts/port-queue.mjs, at the shared
+ * number.
  *
- *   bun run check:release            every binding, each against its own version
- *   bun run check:release solid      just one (what "ship solid" runs)
+ *   bun run check:release            every binding
+ *   bun run check:release solid      one binding's four places (the lock is
+ *                                     checked either way)
  *
  * Releases up to 13.8.0 were cut for every binding at once, so their notes are
  * unscoped: `release-notes/<v>.md`, CHANGELOG `[<v>]`, a RELEASE_NOTES entry with
@@ -86,6 +89,15 @@ const strayDirs = existsSync("release-notes")
       .map((d) => d.name)
   : [];
 t(strayDirs.length === 0, "every release-notes/ subfolder is a binding id", strayDirs.join(", "));
+
+console.log("\nevery binding is on one version");
+// Checked against ALL bindings, whatever was asked for: a one-binding run is
+// exactly how the versions would drift apart again.
+{
+  const versions = BINDINGS.map((b) => `${b.id} ${pkgVersion(b.id)}`);
+  const distinct = new Set(BINDINGS.map((b) => pkgVersion(b.id)));
+  t(distinct.size === 1, `${BINDINGS.length} bindings, one version (${[...distinct].join(", ")})`, versions.join(", "));
+}
 
 console.log("\ncore is frozen and the lockfile agrees");
 // core is private and inlined into every binding's dist; it is never installed,

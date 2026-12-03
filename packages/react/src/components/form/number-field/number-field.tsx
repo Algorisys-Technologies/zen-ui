@@ -12,6 +12,12 @@ import { useLocale } from "../../locale/locale";
  * Forwards a ref to the underlying <input>. Buttons clamp to min/max,
  * disabled state propagates, keyboard arrows on the input still work
  * natively. Pass `step="any"` to disable stepper logic.
+ *
+ * Typing does NOT clamp per keystroke: with min={70}, the "1" of "18" would
+ * become 70 before the "8" arrived. While typing, only an in-range value is
+ * reported; an out-of-range one stays on screen as typed (held in `draft`,
+ * since a controlled input otherwise snaps back to `value`) and is clamped on
+ * blur or Enter.
  */
 
 export interface NumberFieldProps
@@ -36,6 +42,8 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       step = 1,
       onValueChange,
       disabled,
+      onBlur,
+      onKeyDown,
       ...props
     },
     ref,
@@ -44,6 +52,8 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     const [internal, setInternal] = React.useState<number | null>(
       defaultValue ?? null,
     );
+    // The text being typed, until blur/Enter commits it. null = show `value`.
+    const [draft, setDraft] = React.useState<string | null>(null);
     const isControlled = value !== undefined;
     const current = isControlled ? (value as number | null) : internal;
 
@@ -56,6 +66,19 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       if (typeof min === "number" && n < min) return min;
       if (typeof max === "number" && n > max) return max;
       return n;
+    };
+
+    const inRange = (n: number) =>
+      (typeof min !== "number" || n >= min) && (typeof max !== "number" || n <= max);
+
+    const commit = () => {
+      if (draft === null) return;
+      setDraft(null);
+      if (draft === "") return;
+      const n = Number(draft);
+      if (!Number.isFinite(n)) return;
+      const next = clamp(n);
+      if (next !== current) update(next);
     };
 
     const dec = () => {
@@ -95,19 +118,29 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
           ref={ref}
           type="number"
           inputMode="decimal"
-          value={current ?? ""}
+          value={draft ?? current ?? ""}
           min={min}
           max={max}
           step={step}
           disabled={disabled}
           onChange={(e) => {
             const v = e.target.value;
+            setDraft(v);
             if (v === "") {
               update(null);
               return;
             }
             const n = Number(v);
-            if (Number.isFinite(n)) update(clamp(n));
+            if (Number.isFinite(n) && inRange(n)) update(n);
+          }}
+          onBlur={(e) => {
+            commit();
+            onBlur?.(e);
+          }}
+          onKeyDown={(e) => {
+            // Commit first, so a caller that saves on Enter reads the clamped value.
+            if (e.key === "Enter") commit();
+            onKeyDown?.(e);
           }}
           className={cn(
             "zen-min-w-0 zen-flex-1 zen-text-center zen-text-sm zen-bg-transparent",

@@ -9,6 +9,11 @@ import { useLocale } from "../../locale/locale";
  *
  * Buttons clamp to min/max, disabled state propagates, native keyboard
  * arrows still work. Pass `step="any"` to disable stepper logic.
+ *
+ * Typing does NOT clamp per keystroke: with min={70}, the "1" of "18" would
+ * become 70 before the "8" arrived. While typing, only an in-range value is
+ * reported; an out-of-range one stays on screen as typed and is clamped on
+ * blur or Enter.
  */
 
 export type NumberFieldProps = Omit<
@@ -35,6 +40,8 @@ export const NumberField = (props: NumberFieldProps) => {
     "step",
     "onValueChange",
     "disabled",
+    "onBlur",
+    "onKeyDown",
   ]);
   const step = () => local.step ?? 1;
   const isControlled = () => local.value !== undefined;
@@ -53,6 +60,28 @@ export const NumberField = (props: NumberFieldProps) => {
     if (typeof local.min === "number" && n < local.min) return local.min;
     if (typeof local.max === "number" && n > local.max) return local.max;
     return n;
+  };
+
+  const inRange = (n: number) =>
+    (typeof local.min !== "number" || n >= local.min) &&
+    (typeof local.max !== "number" || n <= local.max);
+
+  // Clamp what the user typed and write it back. The write is explicit: when
+  // the clamped value equals the current one the signal does not change, so
+  // Solid would leave the out-of-range text on screen.
+  const commit = (input: HTMLInputElement) => {
+    if (input.value === "") return;
+    const n = Number(input.value);
+    if (!Number.isFinite(n)) return;
+    const next = clamp(n);
+    if (next !== current()) update(next);
+    input.value = String(next);
+  };
+
+  // A caller's handler may be a function or Solid's bound [fn, data] form.
+  const callHandler = (h: unknown, e: Event) => {
+    if (typeof h === "function") (h as (e: Event) => void)(e);
+    else if (Array.isArray(h)) (h[0] as (data: unknown, e: Event) => void)(h[1], e);
   };
 
   const dec = () => {
@@ -105,7 +134,16 @@ export const NumberField = (props: NumberFieldProps) => {
             return;
           }
           const n = Number(v);
-          if (Number.isFinite(n)) update(clamp(n));
+          if (Number.isFinite(n) && inRange(n)) update(n);
+        }}
+        onBlur={(e) => {
+          commit(e.currentTarget);
+          callHandler(local.onBlur, e);
+        }}
+        onKeyDown={(e) => {
+          // Commit first, so a caller that saves on Enter reads the clamped value.
+          if (e.key === "Enter") commit(e.currentTarget);
+          callHandler(local.onKeyDown, e);
         }}
         class={cn(
           "zen-min-w-0 zen-flex-1 zen-text-center zen-text-sm zen-bg-transparent",

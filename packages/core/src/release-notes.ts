@@ -50,6 +50,14 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.2.1",
+    date: "2026-12-03",
+    kind: "fixed",
+    title: "NumberField lets you type a number below its minimum on the way to a valid one",
+    detail: "With a minimum of 70, typing \"18\" used to turn the \"1\" into 70 straight away. The field now keeps what you type and corrects it when you leave the field or press Enter.",
+    bindings: ["solid", "react", "vanilla", "web-components"],
+  },
+  {
     version: "14.2.0",
     date: "2026-12-02",
     kind: "improved",

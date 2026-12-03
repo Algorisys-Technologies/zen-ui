@@ -10,8 +10,12 @@ import { useLocale } from "../../locale/locale";
  *
  * There is no Radix/Kobalte NumberField (slated upstream, not shipped), so the
  * React reference hand-writes clamp + controlled state and so does this. The
- * buttons clamp to min/max and disable at the bounds; typing past a bound clamps
- * back; native keyboard arrows on the input still work. `disabled` propagates.
+ * buttons clamp to min/max and disable at the bounds; native keyboard arrows on
+ * the input still work. `disabled` propagates.
+ *
+ * Typing does NOT clamp per keystroke: with min: 70, the "1" of "18" would be
+ * 70 before the "8" arrived. While typing, only an in-range value is reported;
+ * an out-of-range one stays on screen as typed and is clamped on blur or Enter.
  *
  * The React reference forwards a ref to the <input>; here the handle's `el` is
  * the wrapper, and the caller already holds it, so there is nothing to forward.
@@ -73,6 +77,11 @@ export function NumberField(props: NumberFieldProps): NumberFieldHandle {
     return n;
   };
 
+  const inRange = (n: number) => {
+    const { min, max } = current;
+    return (typeof min !== "number" || n >= min) && (typeof max !== "number" || n <= max);
+  };
+
   const el = document.createElement("div");
 
   const dec = document.createElement("button");
@@ -111,15 +120,33 @@ export function NumberField(props: NumberFieldProps): NumberFieldHandle {
       return;
     }
     const n = Number(v);
-    if (Number.isFinite(n)) state.set(clamp(n));
+    if (Number.isFinite(n) && inRange(n)) state.set(n);
+  };
+  // Clamp what was typed and write it back. The write is explicit: render()
+  // skips the focused field, and set() is a no-op when the clamped value
+  // equals the current one, so neither would replace the out-of-range text.
+  const commit = () => {
+    if (input.value === "") return;
+    const n = Number(input.value);
+    if (!Number.isFinite(n)) return;
+    const next = clamp(n);
+    state.set(next);
+    input.value = String(next);
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Enter") commit();
   };
 
   dec.addEventListener("click", onDec);
   inc.addEventListener("click", onInc);
   input.addEventListener("input", onInput);
+  input.addEventListener("blur", commit);
+  input.addEventListener("keydown", onKeyDown);
   disposer.add(() => dec.removeEventListener("click", onDec));
   disposer.add(() => inc.removeEventListener("click", onInc));
   disposer.add(() => input.removeEventListener("input", onInput));
+  disposer.add(() => input.removeEventListener("blur", commit));
+  disposer.add(() => input.removeEventListener("keydown", onKeyDown));
 
   let removeProps: (() => void) | undefined;
 
