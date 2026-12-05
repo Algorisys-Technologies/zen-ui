@@ -15,6 +15,20 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.2.3] [react 14.2.3] [vanilla 14.2.3] [web-components 14.2.3] - 2026-12-05
+
+Notes: `release-notes/<binding>/14.2.3.md`.
+
+### Removed
+
+- **The eight unused runtime dependencies 14.2.2 kept (react, solid).**
+  Deleted, imported nowhere: react `react-hot-toast`, `use-deep-compare-effect`;
+  solid `date-fns`, `zod`. Moved to `devDependencies`, demo only: react
+  `react-router-dom`, `@hookform/resolvers`, `zod`; solid `@solidjs/router`.
+  `UNUSED_DEPS_KNOWN` in `check:package` is now empty. one-erp and propeak both
+  declare `@solidjs/router` themselves and import none of the others.
+  vanilla and web-components: nothing changed; version bump only.
+
 ## [solid 14.2.2] [react 14.2.2] [vanilla 14.2.2] [web-components 14.2.2] - 2026-12-05
 
 Notes: `release-notes/<binding>/14.2.2.md`.

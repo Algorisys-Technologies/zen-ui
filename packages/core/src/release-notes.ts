@@ -50,6 +50,30 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.2.3",
+    date: "2026-12-05",
+    kind: "fixed",
+    title: "React and Solid no longer install packages they never use",
+    detail: "Five unused dependencies are gone from React and three from Solid. If your app imports one of them, make sure it is in your own package.json.",
+    bindings: ["solid", "react"],
+  },
+  {
+    version: "14.2.3",
+    date: "2026-12-05",
+    kind: "improved",
+    title: "Version bump only: nothing in this package changed",
+    detail: "All four zen-ui packages share one version. This release removes unused dependencies from the React and Solid packages; this one had none.",
+    bindings: ["vanilla"],
+  },
+  {
+    version: "14.2.3",
+    date: "2026-12-05",
+    kind: "improved",
+    title: "Version bump only: nothing in this package changed",
+    detail: "All four zen-ui packages share one version. This release removes unused dependencies from the React and Solid packages; this one had none.",
+    bindings: ["web-components"],
+  },
+  {
     version: "14.2.2",
     date: "2026-12-05",
     kind: "fixed",
