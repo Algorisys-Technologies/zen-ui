@@ -15,6 +15,38 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.2.2] [react 14.2.2] [vanilla 14.2.2] [web-components 14.2.2] - 2026-12-05
+
+Notes: `release-notes/<binding>/14.2.2.md`.
+
+### Fixed
+
+- **`./preflight` had no type declaration (all four bindings).** The export was
+  a bare string, so `import "@algorisys/zen-ui-<b>/preflight"` was TS2307 under
+  `noUncheckedSideEffectImports` (TS 5.6+), while `./styles` beside it was
+  typed. Each `src/styles.d.ts` now declares both subpaths and `./preflight`
+  carries a `types` condition. Reproduced on the 14.2.1 solid tarball with a
+  strict consumer; clean on 14.2.2, with an unknown subpath as the control
+  (still TS2307, so the flag was live).
+- **Unused `uuid@^9` dependency removed (react, solid).** No importer in either
+  binding since the workspace split; `npm audit` flags the version. Other
+  unused runtime dependencies stay for now, by the owner's decision, in
+  `UNUSED_DEPS_KNOWN` (see below): react `react-hot-toast`,
+  `use-deep-compare-effect`, and demo-only `react-router-dom`,
+  `@hookform/resolvers`, `zod`; solid `date-fns`, `zod`, and demo-only
+  `@solidjs/router`.
+
+### Added
+
+- **`check:package` asserts two more things per binding**: every `exports`
+  subpath has a `types` condition, and every `dependencies` entry is imported
+  by dist (`.js` / `.d.ts`) or inlined into it (named under `node_modules/` in
+  a sourcemap's `sources` — solid inlines `@tanstack/solid-virtual`,
+  `@thisbeyond/solid-dnd` and `@modular-forms/solid`). The first version
+  counted imports only and flagged those three as unused. Known unused
+  dependencies are listed in `UNUSED_DEPS_KNOWN`, a ledger that may only
+  shrink: a new unused dependency fails, and so does a stale line.
+
 ## [solid 14.2.1] [react 14.2.1] [vanilla 14.2.1] [web-components 14.2.1] - 2026-12-03
 
 Notes: `release-notes/<binding>/14.2.1.md`.

@@ -17,6 +17,25 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { BINDINGS } from "./bindings.mjs";
 import { dirname, join } from "node:path";
 
+/* Runtime dependencies no shipped file uses, kept for now by the owner's
+   decision (14.2.2 removed only uuid). A ledger that may only shrink: a NEW
+   unused dependency fails, and so does a line here whose package is used again
+   or has been removed. The demo-only ones belong in devDependencies. */
+const UNUSED_DEPS_KNOWN = {
+  react: [
+    "react-hot-toast", // imported nowhere
+    "use-deep-compare-effect", // imported nowhere
+    "@hookform/resolvers", // demo only
+    "react-router-dom", // demo only
+    "zod", // demo only
+  ],
+  solid: [
+    "date-fns", // imported nowhere
+    "zod", // imported nowhere
+    "@solidjs/router", // demo only
+  ],
+};
+
 let f = 0;
 const t = (ok, name, detail = "") => {
   if (!ok) f++;
@@ -81,6 +100,68 @@ for (const { id: pkg, dir: base } of targets) {
       const missing = first.filter((n) => !names.includes(n)).concat(names.filter((n) => !first.includes(n)));
       t(missing.length === 0, `exports ${key}: ${sets[0][0]} and ${c} agree`, `differ on ${missing.slice(0, 5).join(", ")}`);
     }
+  }
+
+  /* Every subpath needs a `types` condition. `./preflight` shipped as a bare
+     string through 14.2.1, so `import "@algorisys/zen-ui-<b>/preflight"` was
+     TS2307 for any consumer with `noUncheckedSideEffectImports` (TS 5.6+) —
+     `./styles`, declared beside it, was fine. The file existing is not enough:
+     TypeScript needs a condition that points it at a declaration. */
+  const subpaths = Object.entries(json.exports ?? {});
+  t(subpaths.length > 0, `exports declares ${subpaths.length} subpath(s)`, "no exports map");
+  for (const [key, node] of subpaths) {
+    t(
+      typeof node === "object" && node !== null && typeof node.types === "string",
+      `exports ${key} has a types condition`,
+      "bare string or no `types` — TypeScript consumers cannot resolve it",
+    );
+  }
+
+  /* Every runtime dependency must be referenced by what ships. `uuid@^9` sat in
+     react's and solid's `dependencies` through 14.2.1 with no importer anywhere,
+     so every consumer installed it and every `npm audit` flagged it. Types count
+     as a reference: clsx and class-variance-authority are inlined in the JS but
+     imported by the vendored `_core/*.d.ts`. So do dependencies the build
+     INLINES (no `external` entry) — their code ships as `indexNNN.js`, and the
+     sourcemaps still name `node_modules/<pkg>/`. */
+  console.log(`${pkg}: every dependency is used by dist`);
+  const shipped = [];
+  const walkAll = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const x = join(dir, e.name);
+      if (e.isDirectory()) walkAll(x);
+      else if (/\.(js|d\.ts|js\.map)$/.test(e.name)) shipped.push(x);
+    }
+  };
+  walkAll(join(base, "dist"));
+  const referenced = new Set();
+  const pkgName = (spec) => (spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]);
+  for (const file of shipped) {
+    const src = readFileSync(file, "utf8");
+    if (file.endsWith(".map")) {
+      for (const s of JSON.parse(src).sources ?? []) {
+        const m = s.match(/node_modules\/((?:@[^/]+\/)?[^/]+)\//g);
+        if (m) referenced.add(m.at(-1).slice("node_modules/".length, -1));
+      }
+      continue;
+    }
+    for (const m of src.matchAll(/(?:from\s*|import\s*\(?\s*|require\(\s*)["']([^"'.\/$][^"']*)["']/g)) {
+      referenced.add(pkgName(m[1]));
+    }
+  }
+  const deps = Object.keys(json.dependencies ?? {});
+  t(shipped.length > 0, `scanned ${shipped.length} dist files for ${deps.length} dependencies`, "scanned nothing");
+  const known = UNUSED_DEPS_KNOWN[pkg] ?? [];
+  for (const name of deps.sort()) {
+    if (known.includes(name)) {
+      // Listed: must still be unused AND still declared, or the line is stale.
+      t(!referenced.has(name), `${name} unused (KNOWN — kept for now)`, "now used by dist — delete its UNUSED_DEPS_KNOWN line");
+      continue;
+    }
+    t(referenced.has(name), `${name} is imported or inlined by dist`, "never imported — remove it, consumers install and audit it for nothing");
+  }
+  for (const name of known) {
+    if (!deps.includes(name)) t(false, `${name} is still a dependency`, "removed — delete its UNUSED_DEPS_KNOWN line");
   }
 
   console.log(`${pkg}: the entry declaration is real`);

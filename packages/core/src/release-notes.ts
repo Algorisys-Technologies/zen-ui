@@ -50,6 +50,14 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.2.2",
+    date: "2026-12-05",
+    kind: "fixed",
+    title: "The preflight import type-checks, and the unused uuid dependency is gone",
+    detail: "import \".../preflight\" no longer fails with TS2307 under noUncheckedSideEffectImports. React and Solid no longer depend on uuid@^9, which they never imported and npm audit flags.",
+    bindings: ["solid", "react", "vanilla", "web-components"],
+  },
+  {
     version: "14.2.1",
     date: "2026-12-03",
     kind: "fixed",

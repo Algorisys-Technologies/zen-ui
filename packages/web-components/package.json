@@ -1,6 +1,6 @@
 {
   "name": "@algorisys/zen-ui-web-components",
-  "version": "14.2.1",
+  "version": "14.2.2",
   "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "sideEffects": [
@@ -28,7 +28,10 @@
       "types": "./dist/styles.d.ts",
       "default": "./dist/style.css"
     },
-    "./preflight": "./dist/preflight.css"
+    "./preflight": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/preflight.css"
+    }
   },
   "files": [
     "LICENSE",
