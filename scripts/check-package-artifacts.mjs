@@ -17,24 +17,12 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { BINDINGS } from "./bindings.mjs";
 import { dirname, join } from "node:path";
 
-/* Runtime dependencies no shipped file uses, kept for now by the owner's
-   decision (14.2.2 removed only uuid). A ledger that may only shrink: a NEW
-   unused dependency fails, and so does a line here whose package is used again
-   or has been removed. The demo-only ones belong in devDependencies. */
-const UNUSED_DEPS_KNOWN = {
-  react: [
-    "react-hot-toast", // imported nowhere
-    "use-deep-compare-effect", // imported nowhere
-    "@hookform/resolvers", // demo only
-    "react-router-dom", // demo only
-    "zod", // demo only
-  ],
-  solid: [
-    "date-fns", // imported nowhere
-    "zod", // imported nowhere
-    "@solidjs/router", // demo only
-  ],
-};
+/* Runtime dependencies no shipped file uses, kept on purpose. EMPTY, and it
+   should stay that way: 14.2.2 removed uuid and listed eight more here, 14.2.3
+   removed those. A ledger that may only shrink — a new unused dependency
+   fails, and so does a line whose package is used again or has been removed.
+   Shape: { react: ["pkg", …] }. Demo-only packages go in devDependencies. */
+const UNUSED_DEPS_KNOWN = {};
 
 let f = 0;
 const t = (ok, name, detail = "") => {
