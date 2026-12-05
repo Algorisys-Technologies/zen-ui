@@ -1,2 +1,3 @@
-// Type declaration for CSS styles side-effect import
+// Type declarations for the CSS side-effect imports.
 declare module "@algorisys/zen-ui-react/styles";
+declare module "@algorisys/zen-ui-react/preflight";
