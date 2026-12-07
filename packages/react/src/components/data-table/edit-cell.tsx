@@ -319,9 +319,9 @@ export function EditableCell<TData>({
   }
 
   if (navigable) {
+    // No onDoubleClick: in a navigable grid the grid's own listener starts the edit.
     return (
       <div
-        onDoubleClick={onStartEdit}
         className="zen-w-full zen-h-full zen-inline-flex zen-items-center zen-cursor-text"
       >
         {children}
