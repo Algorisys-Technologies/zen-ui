@@ -50,6 +50,46 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.2.4",
+    date: "2026-12-07",
+    kind: "improved",
+    title: "DataTable: row dragging no longer switches off keyboard and cell navigation",
+    detail: "With enableRowOrdering, enableCellNavigation and enableKeyboardNavigation now work as described: Tab stops on the active row or cell, typing edits, Delete clears the selected cells. Drop the navigation prop to keep the old behaviour.",
+    bindings: ["solid", "react"],
+  },
+  {
+    version: "14.2.4",
+    date: "2026-12-07",
+    kind: "fixed",
+    title: "DataTable: the right-click menu opens on tables whose rows can be dragged",
+    detail: "With enableRowOrdering, contextMenu opened the browser's own menu instead of yours.",
+    bindings: ["solid", "react"],
+  },
+  {
+    version: "14.2.4",
+    date: "2026-12-07",
+    kind: "fixed",
+    title: "DataTable: double-click editing works with cell navigation",
+    detail: "With enableCellNavigation, a double-click opened the editor and closed it again at once.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.2.4",
+    date: "2026-12-07",
+    kind: "fixed",
+    title: "DataTable: header menus stay open when the data changes",
+    detail: "A prop computed from your data redrew every header on each change, closing any menu open in one.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.2.4",
+    date: "2026-12-07",
+    kind: "improved",
+    title: "Version bump only: nothing in this package changed",
+    detail: "All four zen-ui packages share one version. This release fixes the Solid and React DataTable; this one never had those bugs.",
+    bindings: ["vanilla", "web-components"],
+  },
+  {
     version: "14.2.3",
     date: "2026-12-05",
     kind: "fixed",

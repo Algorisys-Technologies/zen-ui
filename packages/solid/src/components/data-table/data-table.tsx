@@ -546,8 +546,15 @@ export function DataTable<TData, TValue = unknown>(rawProps: DataTableProps<TDat
   const grouping = () => props.grouping ?? groupingInner();
 
   const [editingCell, setEditingCell] = createSignal<EditingState | null>(null);
-  const startEdit = (rowId: string, columnId: string, seed?: string) =>
+  // Starting the edit already open is a no-op. A double-click reaches both the
+  // grid's listener and the cell's own, and a second fresh object re-ran the
+  // editor (its seed is read from it): the new input replaced the focused one,
+  // whose blur committed and closed the edit the moment it opened.
+  const startEdit = (rowId: string, columnId: string, seed?: string) => {
+    const at = editingCell();
+    if (at && at.rowId === rowId && at.columnId === columnId && at.seed === seed) return;
     setEditingCell(seed === undefined ? { rowId, columnId } : { rowId, columnId, seed });
+  };
   const commitEdit = (rowId: string, columnId: string, value: unknown) => {
     setEditingCell(null);
     props.onCellEdit?.({ rowId, columnId, value });
@@ -566,7 +573,12 @@ export function DataTable<TData, TValue = unknown>(rawProps: DataTableProps<TDat
   // a mounted row.
   const rowVirtual = () => !!props.enableRowVirtualization;
   const legacyVirtual = () => !!props.enableVirtualization && !rowVirtual();
-  const rowOrderingActive = () => !!props.enableRowOrdering && !legacyVirtual();
+  // Memos, not plain accessors: augmentedColumns reads these, and a prop the
+  // caller computes from its data (`enableRowOrdering={canReorder()}`) would
+  // otherwise re-run it on every data change, rebuild every ColumnDef and
+  // remount every header (closing a menu open in one) with nothing changed.
+  const rowOrderingActive = createMemo(() => !!props.enableRowOrdering && !legacyVirtual());
+  const rowSelectionColumn = createMemo(() => !!props.enableRowSelection);
   const virtualRowDrag = () => rowOrderingActive() && rowVirtual();
   // Passed to BodyTable as accessor calls, not as `a && b` / `a ? b : c`
   // expressions: Solid compiles those in a prop into a memo created on every
@@ -578,7 +590,7 @@ export function DataTable<TData, TValue = unknown>(rawProps: DataTableProps<TDat
   const bodySubRow = () => (virtualRowDrag() ? undefined : props.renderSubRow);
   const groupingActive = () => !!props.enableGrouping && !legacyVirtual();
   const subRowActive = () => !!props.renderSubRow && !legacyVirtual();
-  const expansionEnabled = () => subRowActive() || groupingActive();
+  const expansionEnabled = createMemo(() => subRowActive() || groupingActive());
 
   /* augmented columns: drag handle + expand toggle + select checkbox prepended
    *
@@ -722,7 +734,7 @@ export function DataTable<TData, TValue = unknown>(rawProps: DataTableProps<TDat
       });
     }
 
-    if (props.enableRowSelection) {
+    if (rowSelectionColumn()) {
       leading.push({
         id: "__select__",
         header: ({ table }) => (
@@ -1274,7 +1286,7 @@ export function DataTable<TData, TValue = unknown>(rawProps: DataTableProps<TDat
                 enableColumnResizing={!!props.enableColumnResizing}
                 enableColumnOrdering={!!props.enableColumnOrdering}
                 enablePerColumnFilters={!!props.enablePerColumnFilters}
-              filterOperators={props.enableFilterOperators !== false}
+                filterOperators={props.enableFilterOperators !== false}
                 visibleColumnIds={visibleColumnIds()}
                 onColumnDragEnd={handleColumnDragEnd}
                 editingCell={editingCell()}
@@ -1285,6 +1297,13 @@ export function DataTable<TData, TValue = unknown>(rawProps: DataTableProps<TDat
                 renderCell={renderCellContent}
                 expansionEnabled={false}
                 renderSubRow={undefined}
+                keyboard={keyboardRows()}
+                cellNav={!!props.enableCellNavigation}
+                menuTargets={!!props.contextMenu}
+                editCells={editCells}
+                selectable={!!props.enableRowSelection}
+                onRowActivate={props.onRowActivate}
+                rowLabel={props.rowLabel}
                 stickyFooter={!!props.stickyFooter}
                 rowOrderingActive
               />
@@ -2746,9 +2765,14 @@ function BodyTable<TData>(props: BodyTableProps<TData>) {
       if (el.isConnected) virt.measure(el);
     });
   };
-  const dataRow = (row: Row<TData>, index: () => number, virt?: VirtRow) => (
+  // `sortable` is the row's drag handle state when rows are reordered with
+  // solid-dnd. It is the same row otherwise: it used to be a separate, plainer
+  // one, which dropped the context menu (no data-row-id), keyboard rows and
+  // cell navigation whenever enableRowOrdering was on.
+  const dataRow = (row: Row<TData>, index: () => number, virt?: VirtRow, sortable?: Sortable) => (
     <TableRow
       ref={(el: HTMLTableRowElement) => {
+        sortable?.ref(el);
         measureRow(el, virt);
         if (props.rowPinning) observe(el);
         if (!props.keyboard) return;
@@ -2761,7 +2785,7 @@ function BodyTable<TData>(props: BodyTableProps<TData>) {
       }}
       data-index={virt?.index}
       data-pinned-row={props.rowPinning && row.getIsPinned() ? row.id : undefined}
-      style={pinnedRowStyle(row)}
+      style={sortable ? sortableRowStyle(sortable, pinnedRowStyle(row)) : pinnedRowStyle(row)}
       aria-rowindex={virt ? headerRowCount() + virt.index + 1 : undefined}
       tabIndex={props.keyboard ? (index() === tabStop() ? 0 : -1) : undefined}
       aria-label={props.keyboard ? props.rowLabel?.(row) : undefined}
@@ -3010,32 +3034,8 @@ function BodyTable<TData>(props: BodyTableProps<TData>) {
                         </>
                       }
                     >
-                      <SortableRow
-                        id={row.id}
-                        selected={row.getIsSelected()}
-                        class={props.rowClassName?.(row)}
-                      >
-                        <For each={row.getVisibleCells()}>
-                          {(cell) => {
-                            const pin = props.pinStyle(cell.column);
-                            const isEditing = () =>
-                              props.editingCell?.rowId === row.id &&
-                              props.editingCell?.columnId === cell.column.id;
-                            return (
-                              <TableCell class={cn(props.sepCellClass, columnCellClass(cell.column.columnDef.meta, row))} style={pin}>
-                                <EditableCell
-                                  cell={cell}
-                                  editing={isEditing()}
-                                  onStartEdit={() => props.startEdit(row.id, cell.column.id)}
-                                  onCommit={(v) => props.commitEdit(row.id, cell.column.id, v)}
-                                  onCancel={props.cancelEdit}
-                                >
-                                  {props.renderCell(cell)}
-                                </EditableCell>
-                              </TableCell>
-                            );
-                          }}
-                        </For>
+                      <SortableRow id={row.id}>
+                        {(sortable) => dataRow(row, index, undefined, sortable)}
                       </SortableRow>
                     </Show>
                   )}
@@ -3341,35 +3341,30 @@ function SortableDragHandle(props: { id: string }) {
   );
 }
 
-function SortableRow(props: {
-  id: string;
-  selected: boolean;
-  class?: string;
-  children: JSX.Element;
-}) {
+type Sortable = ReturnType<typeof createSortable>;
+
+/** Gives a body row its solid-dnd sortable; the row itself is BodyTable's dataRow. */
+function SortableRow(props: { id: string; children: (sortable: Sortable) => JSX.Element }) {
   // A drag id fixed for this row/header's life — see DragHandle above.
   // eslint-disable-next-line solid/reactivity
   const sortable = createSortable(props.id);
-  return (
-    <TableRow
-      ref={sortable.ref}
-      data-state={props.selected ? "selected" : undefined}
-      class={props.class}
-      style={
-        sortable.transform
-          ? {
-              transform: `translate3d(${sortable.transform.x}px, ${sortable.transform.y}px, 0)`,
-              opacity: sortable.isActiveDraggable ? 0.6 : 1,
-              position: sortable.isActiveDraggable ? "relative" : undefined,
-              "z-index": sortable.isActiveDraggable ? 1 : undefined,
-            }
-          : undefined
-      }
-    >
-      {props.children}
-    </TableRow>
-  );
+  // eslint-disable-next-line solid/reactivity -- called once: the row reads the sortable's reactive fields itself
+  return props.children(sortable);
 }
+
+const sortableRowStyle = (
+  sortable: Sortable,
+  base: JSX.CSSProperties | undefined,
+): JSX.CSSProperties | undefined =>
+  sortable.transform
+    ? {
+        ...base,
+        transform: `translate3d(${sortable.transform.x}px, ${sortable.transform.y}px, 0)`,
+        opacity: sortable.isActiveDraggable ? 0.6 : 1,
+        position: sortable.isActiveDraggable ? "relative" : base?.position,
+        "z-index": sortable.isActiveDraggable ? 1 : base?.["z-index"],
+      }
+    : base;
 
 /* --------------------------- ColumnResizeHandle --------------------------- */
 /**

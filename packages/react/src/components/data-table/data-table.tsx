@@ -724,9 +724,17 @@ export function DataTable<TData, TValue = unknown>({
    * starting a new edit auto-commits the previous one would be a nice
    * upgrade later but for v1 we keep it simple. */
   const [editingCell, setEditingCell] = React.useState<EditingState | null>(null);
+  // Starting the edit already open is a no-op (a double-click reaches both the
+  // grid's listener and the cell's own); the same state keeps the editor as is.
   const startEdit = React.useCallback(
     (rowId: string, columnId: string, seed?: string) =>
-      setEditingCell(seed === undefined ? { rowId, columnId } : { rowId, columnId, seed }),
+      setEditingCell((at) =>
+        at && at.rowId === rowId && at.columnId === columnId && at.seed === seed
+          ? at
+          : seed === undefined
+            ? { rowId, columnId }
+            : { rowId, columnId, seed },
+      ),
     [],
   );
   const editCells = (edits: CellEditPayload[]) => {
@@ -1448,8 +1456,8 @@ export function DataTable<TData, TValue = unknown>({
       expansionEnabled={rowOrderingActive ? false : expansionEnabled}
       renderSubRow={rowOrderingActive ? undefined : renderSubRow}
       rowOrderingActive={rowOrderingActive && !virtualRowDrag}
-      keyboard={!sortableRows && enableKeyboardNavigation && !enableCellNavigation}
-      cellNav={!sortableRows && enableCellNavigation}
+      keyboard={enableKeyboardNavigation && !enableCellNavigation}
+      cellNav={enableCellNavigation}
       virtualize={rowVirtual}
       rowPinning={enableRowPinning && !rowVirtual && !sortableRows}
       stickyHeaderActive={stickyHeaderActive}
@@ -2433,6 +2441,7 @@ function SortableDragHandle({ id }: { id: string }) {
       ref={setActivatorNodeRef}
       {...attributes}
       {...listeners}
+      data-drag-handle
       aria-label={loc.t("dataTable.dragRow")}
       className={dragHandleClass}
     >

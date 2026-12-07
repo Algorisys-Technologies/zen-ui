@@ -219,6 +219,9 @@ export function BodyTable<TData>(props: BodyTableProps<TData>) {
 
   const onRowKeyDown = (e: React.KeyboardEvent<HTMLTableRowElement>, row: Row<TData>, index: number) => {
     if (e.altKey || ownsArrowKeys(e.target)) return;
+    // A keyboard drag (Space on the handle, then the arrows) owns the arrows:
+    // dnd-kit reads them from window, after this row would have moved focus.
+    if ((e.target as Element).closest?.('[data-drag-handle][aria-pressed="true"]')) return;
     const onRow = e.target === e.currentTarget;
     const to = rowKeyTarget(e.key, index, rows.length);
     if (to !== null) {
@@ -914,12 +917,17 @@ export function BodyTable<TData>(props: BodyTableProps<TData>) {
     };
   };
 
-  const dataRow = (row: Row<TData>, index: number, virt?: VirtRow) => (
+  // `sortable` is the row's dnd-kit state when rows are reordered (unvirtualized).
+  // It is the same row otherwise: it used to be a separate, plainer one, which
+  // dropped the context menu (no data-row-id), keyboard rows and cell navigation
+  // whenever enableRowOrdering was on.
+  const dataRow = (row: Row<TData>, index: number, virt?: VirtRow, sortable?: RowSortable) => (
     <TableRow
       key={virt ? `row:${row.id}` : undefined}
       ref={
-        keyboard || virt
+        keyboard || virt || sortable
           ? (el: HTMLTableRowElement | null) => {
+              sortable?.setNodeRef(el);
               virt?.measure(el);
               if (!keyboard) return;
               if (!el) {
@@ -936,7 +944,7 @@ export function BodyTable<TData>(props: BodyTableProps<TData>) {
       }
       data-index={virt?.index}
       data-pinned-row={props.rowPinning && row.getIsPinned() ? row.id : undefined}
-      style={pinnedRowStyle(row)}
+      style={sortable ? sortableRowStyle(sortable, pinnedRowStyle(row)) : pinnedRowStyle(row)}
       aria-rowindex={virt ? (props.headerRowCount ?? 1) + virt.index + 1 : undefined}
       data-dragging={rowDrag && dragId === row.id ? "true" : undefined}
       data-row-id={menuTargets ? row.id : undefined}
@@ -1006,23 +1014,8 @@ export function BodyTable<TData>(props: BodyTableProps<TData>) {
         ) : (
           rows.map((row, index) =>
             rowOrderingActive ? (
-              <SortableRow key={row.id} id={row.id} selected={row.getIsSelected()} className={rowClassName?.(row)}>
-                {row.getVisibleCells().map((cell) => {
-                  const isEditing = editingCell?.rowId === row.id && editingCell?.columnId === cell.column.id;
-                  return (
-                    <TableCell key={cell.id} className={cn(sepCellClass, columnCellClass(cell.column.columnDef.meta, row))} style={pinStyle(cell.column)}>
-                      <EditableCell
-                        cell={cell}
-                        editing={isEditing}
-                        onStartEdit={() => startEdit(row.id, cell.column.id)}
-                        onCommit={(v) => commitEdit(row.id, cell.column.id, v)}
-                        onCancel={cancelEdit}
-                      >
-                        {renderCell(cell)}
-                      </EditableCell>
-                    </TableCell>
-                  );
-                })}
+              <SortableRow key={row.id} id={row.id}>
+                {(sortable) => dataRow(row, index, undefined, sortable)}
               </SortableRow>
             ) : (
               <React.Fragment key={row.id}>
@@ -1216,32 +1209,21 @@ function VirtualRows<TData>({
 }
 
 /* ----------------------------- sortable row -------------------------- */
-function SortableRow({
-  id,
-  selected,
-  className,
-  children,
-}: {
-  id: string;
-  selected: boolean;
-  className?: string;
-  children: React.ReactNode;
-}) {
+type RowSortable = Pick<ReturnType<typeof useSortable>, "setNodeRef" | "transform" | "transition" | "isDragging">;
+
+/** Gives a body row its dnd-kit sortable; the row itself is BodyTable's dataRow. */
+function SortableRow({ id, children }: { id: string; children: (sortable: RowSortable) => React.ReactNode }) {
   const { setNodeRef, transform, transition, isDragging } = useSortable({ id });
-  return (
-    <TableRow
-      ref={setNodeRef}
-      data-state={selected ? "selected" : undefined}
-      className={className}
-      style={{
-        transform: CSS.Transform.toString(transform),
-        transition,
-        opacity: isDragging ? 0.6 : 1,
-        position: isDragging ? "relative" : undefined,
-        zIndex: isDragging ? 1 : undefined,
-      }}
-    >
-      {children}
-    </TableRow>
-  );
+  return <>{children({ setNodeRef, transform, transition, isDragging })}</>;
+}
+
+function sortableRowStyle(sortable: RowSortable, base: React.CSSProperties | undefined): React.CSSProperties {
+  return {
+    ...base,
+    transform: CSS.Transform.toString(sortable.transform),
+    transition: sortable.transition,
+    opacity: sortable.isDragging ? 0.6 : 1,
+    position: sortable.isDragging ? "relative" : base?.position,
+    zIndex: sortable.isDragging ? 1 : base?.zIndex,
+  };
 }

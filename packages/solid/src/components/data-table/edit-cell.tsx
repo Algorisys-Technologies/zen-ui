@@ -247,8 +247,9 @@ export function EditableCell<TData>(props: EditableCellProps<TData>) {
           <Show
             when={!props.navigable}
             fallback={
+              // No onDblClick: in a navigable grid the grid's own listener
+              // starts the edit, and two starts used to close it again.
               <div
-                onDblClick={props.onStartEdit}
                 class="zen-w-full zen-h-full zen-inline-flex zen-items-center zen-cursor-text"
               >
                 {props.children}

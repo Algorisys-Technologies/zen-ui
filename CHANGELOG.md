@@ -15,6 +15,41 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.2.4] [react 14.2.4] [vanilla 14.2.4] [web-components 14.2.4] - 2026-12-07
+
+Notes: `release-notes/<binding>/14.2.4.md`.
+
+### Fixed
+
+- **DataTable: the right-click menu never opened while rows could be dragged
+  (solid, react).** `enableRowOrdering` rendered its own, plainer row
+  (`SortableRow`) with no `data-row-id`, so `contextMenu` found no target and
+  the browser's menu opened instead. The same branch also switched off
+  `enableKeyboardNavigation` and `enableCellNavigation` without saying so.
+  Sortable rows are now the ordinary `dataRow` with the sortable's ref and
+  transform added, so they get the menu, keyboard rows and cell navigation.
+  React: a keyboard drag (Space on the handle, then the arrows) keeps the
+  arrows — keyboard rows ignore keys from a handle marked `data-drag-handle`
+  with `aria-pressed="true"`; without that, focus left the handle mid-drag.
+- **DataTable (solid): with `enableCellNavigation`, double-click opened the
+  editor and closed it at once.** The grid's dblclick listener and the cell's
+  own both called `startEdit`; the second, fresh `editingCell` object re-ran
+  the editor through its `seed` getter, the replaced input blurred, and the
+  blur committed. `startEdit` is now a no-op for the cell already being edited,
+  and the navigable cell no longer binds its own dblclick (react too, for
+  parity — React batched the two sets and was not affected).
+- **DataTable (solid): headers remounted on every data change when a flag prop
+  was computed from the data** (`enableRowOrdering={canReorder()}` reading a
+  version signal), closing any menu open in a header. `augmentedColumns` read
+  the flags through plain accessors, so it rebuilt every `ColumnDef` with the
+  value unchanged; `rowOrderingActive`, `expansionEnabled` and the selection
+  column flag are memos now. Cells still remount when their row's data object
+  is replaced: a cell renderer is mounted once with a plain context, so keeping
+  it would freeze every `({ row }) =>` renderer at its first value. Keep a
+  cell's open state outside the cell.
+- vanilla and web-components had none of these (measured): one row renderer,
+  string headers, and no duplicate dblclick.
+
 ## [solid 14.2.3] [react 14.2.3] [vanilla 14.2.3] [web-components 14.2.3] - 2026-12-05
 
 Notes: `release-notes/<binding>/14.2.3.md`.
