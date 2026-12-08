@@ -195,6 +195,52 @@ export const BINDINGS = [
     // reads them as "a component only Web Components has" without this.
     divergent: [...DATA_DRIVEN_DIVERGENT, "ElementDef", "AttrType"],
   },
+  {
+    id: "angular",
+    label: "Angular",
+    pkg: "@algorisys/zen-ui-angular",
+    dir: "packages/angular",
+    base: "/builder-angular",
+    /**
+     * IN PROGRESS: the port is being built on the `angular` branch toward full
+     * parity before its first release (docs/angular-binding.md). While set:
+     *  - the internal checks run on it, with every gap listed in port-queue.mjs
+     *    (ANGULAR_PENDING) and the "full surface" floors relaxed;
+     *  - public outputs (AGENTS.md, the skill API docs, the landing page) skip it;
+     *  - it cannot ship: `check:release angular` and `ship:check angular` fail.
+     * Delete the flag in the release that ships it — that is the decision to
+     * hold it to everything above.
+     */
+    inProgress: true,
+    /** Not published until the owner says so (see `npm` on the solid entry). */
+    npm: false,
+    // Angular's router config: one `{ path, component }` line per demo, with
+    // static imports so this can be read without running the app. Paths carry
+    // no leading slash; `routePrefix` puts it back to compare with nav.ts.
+    router: "packages/angular/src/app.routes.ts",
+    routeRe: /\{\s*path:\s*"([^"]*)",\s*component:\s*(\w+)/g,
+    routePrefix: "/",
+    navKey: "to",
+    navRe: /\{[^{}\n]*to:\s*"([^"]+)"[^{}\n]*\}/g,
+    importRe: /import\s+(\w+)\s+from\s+"(\.\/demos\/[^"]+)"/g,
+    title: "Zen UI · Angular",
+    /**
+     * Angular's own divergences — structural, not missing work:
+     *  - React's DialogPortal / DialogOverlay (and AlertDialog's) have no part:
+     *    the content always renders in a CDK portal over a CDK backdrop.
+     *  - DialogContainer is that portal's container (a CdkDialogContainer).
+     *  - ZEN_LOCALE is the injection token that stands where React's context
+     *    does; LocaleSettings is what provideLocale() takes (vanilla has it too).
+     *  - TabsListVariant / TabsOrientation / DialogContentVariant / LinkSize:
+     *    an Angular input needs its union named; React spells the same union
+     *    inline through VariantProps<typeof …>.
+     */
+    divergent: [
+      "DialogPortal", "DialogOverlay", "AlertDialogPortal", "AlertDialogOverlay", "DialogContainer",
+      "ZEN_LOCALE", "LocaleSettings",
+      "TabsListVariant", "TabsOrientation", "DialogContentVariant", "LinkSize",
+    ],
+  },
 ];
 
 /** The reference binding. Throws rather than guess if the registry is malformed. */

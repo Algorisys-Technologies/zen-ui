@@ -43,7 +43,14 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { NAV, type NavGroup } from "../packages/react/src/nav.ts";
-import { BINDINGS } from "./bindings.mjs";
+import { BINDINGS as ALL_BINDINGS } from "./bindings.mjs";
+
+/**
+ * Only RELEASED bindings. A binding still being ported (`inProgress` in
+ * bindings.mjs) is not in a consumer's agent guide: an agent told it exists
+ * would recommend a package nobody can install.
+ */
+const BINDINGS = ALL_BINDINGS.filter((b) => !(b as { inProgress?: boolean }).inProgress);
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 

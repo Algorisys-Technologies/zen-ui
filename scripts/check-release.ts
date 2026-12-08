@@ -61,7 +61,11 @@ if (unknown.length) {
   console.error(`unknown binding(s): ${unknown.join(", ")} — expected one of ${BINDINGS.map((b) => b.id).join(", ")}`);
   process.exit(2);
 }
-const targets = args.length ? args.map((a) => byId(a)!) : BINDINGS;
+// A binding still being ported (`inProgress`) is not releasable: a bare run
+// (as in `bun run check`) skips it and says so; naming it is asking to ship it,
+// and that fails until its release removes the flag.
+const inProgress = (b: (typeof BINDINGS)[number]) => !!(b as { inProgress?: boolean }).inProgress;
+const targets = args.length ? args.map((a) => byId(a)!) : BINDINGS.filter((b) => !inProgress(b));
 
 const lock = readFileSync("bun.lock", "utf8");
 // This is not cosmetic and it does not self-heal. `bun install` only rewrites the
@@ -107,7 +111,16 @@ console.log("\ncore is frozen and the lockfile agrees");
   t(lockedVersion("core") === core, `bun.lock: packages/core is ${core}`, `lockfile says ${lockedVersion("core")}`);
 }
 
+for (const b of BINDINGS.filter(inProgress)) {
+  if (!args.includes(b.id)) console.log(`\n${b.id}: IN PROGRESS — not releasable, skipped (bindings.mjs \`inProgress\`)`);
+}
+
 for (const b of targets) {
+  if (inProgress(b)) {
+    console.log(`\n${b.id}`);
+    t(false, `${b.id} is releasable`, "bindings.mjs marks it inProgress — finish the port, then drop the flag in its release");
+    continue;
+  }
   const version = pkgVersion(b.id);
   const id = b.id as ReleaseBinding;
   console.log(`\n${b.id} ${version}`);

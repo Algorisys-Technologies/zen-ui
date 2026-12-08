@@ -330,7 +330,8 @@ apiFiles.set("index.md", indexDoc(familyList));
 /** Every api/ directory this generator owns: root skill + one per binding. */
 const apiDirs = [
   resolve(root, "skills/zen-ui/references/api"),
-  ...BINDINGS.map((b: { dir: string }) => resolve(root, b.dir, "skills/zen-ui/references/api")),
+  // Released bindings only — an in-progress port (bindings.mjs) ships no docs yet.
+  ...BINDINGS.filter((b: { inProgress?: boolean }) => !b.inProgress).map((b: { dir: string }) => resolve(root, b.dir, "skills/zen-ui/references/api")),
 ];
 
 const check = process.argv.includes("--check");
