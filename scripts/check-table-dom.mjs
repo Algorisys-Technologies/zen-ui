@@ -30,9 +30,12 @@
  */
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { BINDINGS } from "./bindings.mjs";
+import { previewSpawn } from "./preview-spawn.mjs";
 
-const PORTS = { react: 4350, solid: 4351, vanilla: 4352, "web-components": 4353 };
+const PORTS = { react: 4350, solid: 4351, vanilla: 4352, "web-components": 4353, angular: 4354 };
 
 const named = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const wanted = named.length === 0 ? ["react"] : named[0] === "all" ? BINDINGS.map((b) => b.id) : named;
@@ -57,11 +60,8 @@ const notPorted = [];
 
 const serve = async (binding) => {
   const port = PORTS[binding.id];
-  const server = spawn("npx", ["vite", "preview", "--config", "vite.config.demo.ts", "--port", String(port), "--strictPort"], {
-    cwd: binding.dir,
-    stdio: "ignore",
-    detached: true,
-  });
+  const { cmd, args, cwd } = previewSpawn(binding, port);
+  const server = spawn(cmd, args, { cwd, stdio: "ignore", detached: true });
   const stop = () => {
     try {
       process.kill(-server.pid, "SIGTERM");
@@ -122,7 +122,18 @@ const insetSign = (shadow) => {
   return m ? Math.sign(Number(m[1])) : 0;
 };
 
+/**
+ * The routes the binding being checked LISTS in its nav.ts. A route it does not
+ * list has not been ported, and is NOT PORTED — the router would redirect it to
+ * the home page and the wait below would time out as a crash. A route it lists
+ * is held to every assertion: a table that fails to render there still fails.
+ */
+let ported = new Set();
+const navRoutes = (binding) =>
+  new Set([...readFileSync(join(binding.dir, "src/nav.ts"), "utf8").matchAll(binding.navRe)].map((m) => m[1]));
+
 const dataTable = async (page, origin) => {
+  if (!ported.has("/data-table")) return false;
   await page.goto(`${origin}/data-table`);
   await page.waitForSelector("table tbody tr");
   if (!(await page.$('[data-testid="frozen-rows"]'))) return false;
@@ -267,6 +278,7 @@ const pivotGeo = (page, id) =>
   });
 
 const pivot = async (page, origin) => {
+  if (!ported.has("/pivot")) return false;
   await page.goto(`${origin}/pivot`);
   if (!(await page.waitForSelector('[data-testid="pivot-totals"] tbody td', { timeout: 8000 }).catch(() => null))) return false;
   for (const [id, rtl] of [["pivot-totals", false], ["pivot-rtl", true]]) {
@@ -425,6 +437,7 @@ const browser = await chromium.launch();
 for (const id of wanted) {
   const binding = BINDINGS.find((b) => b.id === id);
   console.log(`\n${id}`);
+  ported = navRoutes(binding);
   const { origin, stop } = await serve(binding);
   if (!origin) {
     console.log(`  FAIL preview server never came up (build the demo first: bun run build:${id === "react" ? "" : id})`);

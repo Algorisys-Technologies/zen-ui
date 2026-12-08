@@ -29,6 +29,12 @@
  *     is its data-driven idiom (CLAUDE.md), not a gap in the others.
  *
  * Web components are not compared: they re-export vanilla's types verbatim.
+ * Angular is NOT compared YET, and that is a gap, not a decision: its inputs are
+ * class members (`readonly size = input<…>()`, `model()`, `output()`), not an
+ * `XxxProps` interface, so this parser finds nothing to read. It needs its own
+ * extractor (inputs + aliases; outputs mapped to React's `onX`); tracked in
+ * docs/angular-binding.md, Phase 1. Until then prop parity rests on the port
+ * reading React's props one by one, and on the specs.
  * The parser reads top-level members (two-space indent) of each interface
  * body. Measure, then add to KNOWN with a reason.
  *

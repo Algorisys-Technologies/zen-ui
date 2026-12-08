@@ -104,7 +104,14 @@ const isProse = (tok: string) =>
 const stripComments = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
 const classTokens = (file: string): Set<string> => {
-  const src = stripComments(readFileSync(file, "utf8"));
+  // Angular names elements and ids with the prefix too — `selector:
+  // "zen-tabs-list"`, `uniqueId("zen-dialog-title")` — and those strings are not
+  // classes. Dropped before extraction; no other binding writes either form.
+  const src = stripComments(readFileSync(file, "utf8"))
+    .replace(/\bselector:\s*["'`][^"'`]*["'`]/g, "")
+    .replace(/\buniqueId\(\s*["'`][^"'`]*["'`]/g, "uniqueId(")
+    // …and a spec's querySelector("zen-search") is an element name, not a class.
+    .replace(/\bquerySelector(All)?\(\s*["'`][^"'`]*["'`]/g, "querySelector(");
   const found = new Set<string>();
   for (const m of src.matchAll(/["'`]([^"'`\n]*)["'`]/g)) {
     for (const raw of m[1].split(/\s+/)) {
@@ -139,7 +146,9 @@ const makeUno = () =>
  * extension, so on the default config NONE of its classes are emitted and the
  * whole binding renders unstyled with a green build.
  */
-const BINDINGS = ["react", "solid", "vanilla"];
+// Angular: .ts components whose classes sit in inline templates and cn() calls,
+// the same shape this extractor reads for vanilla.
+const BINDINGS = ["react", "solid", "vanilla", "angular"];
 
 /**
  * core/src/variants.ts declares the shared Button/Badge variant tables, so its

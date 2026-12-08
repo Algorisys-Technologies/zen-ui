@@ -24,7 +24,8 @@
     "build": "ng build",
     "build:lib": "ng-packagr -p ng-package.json -c tsconfig.lib.json && node scripts/inline-core.mjs && tsc -p ../core/tsconfig.types.json && node ../../scripts/vendor-core-types.mjs angular && unocss --config uno.config.ts && cat ../core/styles/tokens.css node_modules/@angular/cdk/overlay-prebuilt.css dist/uno.css > dist/style.css && rm dist/uno.css && cp ../core/styles/preflight.css dist/preflight.css && cp src/styles.d.ts dist/styles.d.ts && cp COMMERCIAL.md dist/COMMERCIAL.md",
     "test": "ng test --watch=false",
-    "typecheck": "ngc -p tsconfig.typecheck.json"
+    "typecheck": "ngc -p tsconfig.typecheck.json",
+    "lint": "eslint src"
   },
   "dependencies": {
     "@tanstack/angular-table": "^8.21.3",
@@ -51,17 +52,22 @@
     "@angular/forms": "22.3.2",
     "@angular/platform-browser": "22.3.2",
     "@angular/router": "22.3.2",
+    "@eslint/js": "^9.36.0",
     "@testing-library/angular": "19.6.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/user-event": "^14.6.1",
     "@unocss/postcss": "^66.5.4",
     "@vitest/browser-playwright": "5.1.2",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^9.36.0",
+    "globals": "^17.15.0",
     "ng-packagr": "22.3.0",
     "playwright": "^1.61.1",
     "postcss": "^8.5.6",
     "rxjs": "^7.8.2",
     "typescript": "~6.0.2",
+    "typescript-eslint": "^8.45.0",
     "unocss": "^66.5.4",
     "vitest": "^5.1.2"
   }

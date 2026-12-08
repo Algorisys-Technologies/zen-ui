@@ -27,7 +27,7 @@ const KIND_COLOR: Record<ReleaseNoteKind, "primary" | "success" | "warning" | "e
   imports: [Badge, Link, Separator, Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription],
   template: `
     <zen-dialog>
-      <button type="button" zenDialogTrigger class="app-version" [title]="'@algorisys/zen-ui-angular ' + version + ' — what\\'s new'">v{{ version }}</button>
+      <button type="button" zenDialogTrigger class="app-version" [title]="chipTitle">v{{ version }}</button>
       <ng-template zenDialogContent panelClass="zen-max-w-2xl">
         <zen-dialog-header>
           <h2 zenDialogTitle>What's new in zen-ui</h2>
@@ -63,6 +63,7 @@ const KIND_COLOR: Record<ReleaseNoteKind, "primary" | "success" | "warning" | "e
 })
 export class ReleaseNotes {
   protected readonly version = ZEN_VERSION;
+  protected readonly chipTitle = `@algorisys/zen-ui-angular ${ZEN_VERSION} — what's new`;
   protected readonly notes = recentReleaseNotes(LIMIT, "angular");
   protected readonly hidden = notesFor("angular").length - this.notes.length;
   protected readonly kindLabel = KIND_LABEL;

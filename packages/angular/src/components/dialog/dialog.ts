@@ -77,6 +77,10 @@ interface PanelData {
  */
 @Component({
   selector: "zen-dialog-container",
+  // CdkDialogContainer attaches the content portal imperatively and relies on
+  // default checking to render it, as CDK's own container does; OnPush here left
+  // the panel empty until the next event.
+  // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
   changeDetection: ChangeDetectionStrategy.Default,
   imports: [CdkPortalOutlet],
   host: {

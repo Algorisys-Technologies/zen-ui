@@ -21,7 +21,7 @@ import {
 const imports = [Dialog, DialogTrigger, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription, DialogClose, Button];
 
 let constructed = 0;
-@Component({ selector: "probe-cmp", template: `probe` })
+@Component({ selector: "zen-probe", template: `probe` })
 class Probe {
   constructor() {
     constructed++;
@@ -130,7 +130,7 @@ describe("Dialog", () => {
   it("does not instantiate content while closed", async () => {
     constructed = 0;
     await render(
-      `<zen-dialog><button zenDialogTrigger>Open</button><ng-template zenDialogContent><probe-cmp /></ng-template></zen-dialog>`,
+      `<zen-dialog><button zenDialogTrigger>Open</button><ng-template zenDialogContent><zen-probe /></ng-template></zen-dialog>`,
       { imports: [...imports, Probe] },
     );
     expect(constructed).toBe(0);

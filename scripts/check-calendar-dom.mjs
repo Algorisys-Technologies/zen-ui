@@ -22,8 +22,9 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { BINDINGS } from "./bindings.mjs";
+import { previewSpawn } from "./preview-spawn.mjs";
 
-const PORTS = { react: 4350, solid: 4351, vanilla: 4352, "web-components": 4353 };
+const PORTS = { react: 4350, solid: 4351, vanilla: 4352, "web-components": 4353, angular: 4354 };
 
 const argv = process.argv.slice(2);
 const DIRECTIONS = argv.includes("--ltr") ? ["ltr"] : argv.includes("--rtl") ? ["rtl"] : ["ltr", "rtl"];
@@ -48,11 +49,8 @@ const notPorted = [];
 
 const serve = async (binding) => {
   const port = PORTS[binding.id];
-  const server = spawn("npx", ["vite", "preview", "--config", "vite.config.demo.ts", "--port", String(port), "--strictPort"], {
-    cwd: binding.dir,
-    stdio: "ignore",
-    detached: true,
-  });
+  const { cmd, args, cwd } = previewSpawn(binding, port);
+  const server = spawn(cmd, args, { cwd, stdio: "ignore", detached: true });
   const stop = () => {
     try {
       process.kill(-server.pid, "SIGTERM");

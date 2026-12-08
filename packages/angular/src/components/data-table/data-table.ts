@@ -92,12 +92,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
     </zen-table>
   `,
 })
-export class DataTable<TData> {
+export class DataTable<TData, TValue = unknown> {
   // Not input.required: TanStack's adapter reads the options once while the
   // component is constructed, before Angular has set any input, and a required
   // input throws NG0950 when read that early. Empty until bound.
   readonly data = input<TData[]>([]);
-  readonly columns = input<ColumnDef<TData, any>[]>([]);
+  readonly columns = input<ColumnDef<TData, TValue>[]>([]);
   readonly enableSorting = input(true, { transform: booleanAttribute });
   /** Shift-click chains sort columns. */
   readonly enableMultiSort = input(false, { transform: booleanAttribute });

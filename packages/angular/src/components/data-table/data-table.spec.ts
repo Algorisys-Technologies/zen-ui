@@ -1,4 +1,4 @@
-import { Component, TemplateRef, signal, viewChild } from "@angular/core";
+import { type AfterViewInit, Component, TemplateRef, signal, viewChild } from "@angular/core";
 import type { ColumnDef, SortingState } from "@tanstack/angular-table";
 import { render, screen, within } from "@testing-library/angular";
 import userEvent from "@testing-library/user-event";
@@ -15,7 +15,7 @@ const data: Order[] = [
   { id: "o2", customer: "Acme", qty: 5 },
   { id: "o3", customer: "Cobalt", qty: 12 },
 ];
-const columns: ColumnDef<Order, any>[] = [
+const columns: ColumnDef<Order, unknown>[] = [
   { accessorKey: "customer", header: "Customer" },
   { accessorKey: "qty", header: "Qty", cell: (c) => `${c.getValue()} pcs` },
 ];
@@ -101,10 +101,10 @@ describe("DataTable", () => {
         <ng-template #qty let-ctx><strong>{{ ctx.getValue() }}</strong></ng-template>
         <zen-data-table [data]="rows" [columns]="cols()" />`,
     })
-    class Host {
+    class Host implements AfterViewInit {
       rows = data;
       qtyTpl = viewChild.required<TemplateRef<unknown>>("qty");
-      cols = signal<ColumnDef<Order, any>[]>([]);
+      cols = signal<ColumnDef<Order, unknown>[]>([]);
       ngAfterViewInit() {
         this.cols.set([{ accessorKey: "customer", header: "Customer" }, { accessorKey: "qty", header: "Qty", cell: () => this.qtyTpl() }]);
       }

@@ -126,39 +126,60 @@ an outside click, closes on Esc and restores focus to the trigger — in both.
 
 ## Phase 1 — the wiring list
 
-From the exploration of every place that would need changing to add a binding
-(2026-12-09):
+The list came from exploring every place a binding is named or Vite is assumed
+(2026-12-09). State as of the last commit:
 
-**Registry.** Add an `angular` entry to `scripts/bindings.mjs` with
-`npm: false`, a small `divergent` list (the `DialogPortal` and
-`DialogOverlay` parts, the `Form` family, `useLocale`), and fields for
-whatever is currently hardcoded to Vite: `devCmd`, `buildDemoCmd`, `demoOut`,
-`previewCmd`.
+**Done**
+- **Registry** (`scripts/bindings.mjs`): `inProgress: true`, `npm: false`,
+  `publishRoot: "dist"`, `devServer`, `previewServer`, `deployBuild`,
+  `typecheck`, `routePrefix`, and a `divergent` list.
+- **Release state.** `check:release` reports Angular as IN PROGRESS and fails
+  if it is named. `gen-agent-guide` and `gen-skill-api` list released bindings
+  only. `deploy.sh` and `check-site` publish released bindings only;
+  `--only angular` is refused.
+- **Dev, preview and checks.** `dev:all` runs `ng serve` (core is excluded
+  from pre-bundling). `visual-check`, `gen-previews` and `ship:check` cover
+  Angular; ship:check type-checks with ngc through `tsconfig.typecheck.json`.
+  The four DOM checks use the shared `scripts/preview-spawn.mjs`.
+  - Angular's DOM-check ports are 4344, 4354 and 4364.
+  - Every route reads NOT PORTED today. `check-table-dom` now uses the
+    binding's `nav.ts` to tell "not ported" from "crashed".
+- **`check-package-artifacts`.**
+  - It reads the published manifest (`dist/package.json`) and checks APF
+    partial compilation.
+  - A new rule says every bare static import in dist must be declared. All
+    five bindings pass it. It caught two dependency problems, both fixed:
+    `@angular/platform-browser` was undeclared, and ng-packagr injects a
+    `tslib` that nothing imports (`inline-core.mjs` now drops it).
+- **`check-css-live`** covers Angular: 316 utilities, all live. Its extractor
+  now skips `selector:`, `uniqueId(` and `querySelector(` strings, which are
+  element names and ids, not classes. The other three bindings' counts did
+  not change.
+- **`tsconfig.uno.json`** includes `packages/angular/uno.config.ts`;
+  `--listFiles` confirms it is in the program.
+- **Lint** uses `angular-eslint` in a flat config. Run it with
+  `bun run lint:angular`. **0 problems over 53 files.**
+  - It started at 51, and every one was triaged. The config permits two
+    deliberate conventions: attribute selectors are camelCase, and the
+    `class`, `aria-label` and `value` aliases are allowed.
+  - `button` counts as a labelable control; HTML agrees.
+  - DialogContainer keeps Default change detection, disabled at the site
+    with the reason.
+  - `DataTable` gained React's `TValue` generic instead of `any`.
+  - Root aliases: `dev:angular`, `build:angular`, `build:lib:angular`,
+    `test:angular`.
 
-**Scripts that assume Vite:**
-- `deploy.sh`, around lines 140 and 160;
-- `scripts/demos.mjs` and `scripts/dev-all.mjs`;
-- `visual-check.mjs`, `gen-previews.mjs`, `snapshot-routes.mjs`;
-- `check-package-artifacts.mjs`, which assumes `vite.config.lib.ts` and
-  `preserveModules`;
-- `check-bundle-size.mjs`, which needs an Angular consumer case;
-- `publish-npm.sh` and `pack-dist-pkg.sh`. The publish root is `dist/`, and
-  ng-packagr strips the `prepublishOnly` guard from it.
-
-**Hardcoded binding lists:**
-- `packages/core/src/release-notes.ts` (`ReleaseBinding`);
-- `check-props.ts`, which needs an `input()` extractor or a reasoned exclusion;
-- `check-strings.ts`;
-- `gen-agent-guide.ts`;
-- `apps/landing/src/App.tsx`;
-- the root `package.json` aliases;
-- `tsconfig.uno.json`;
-- the `PORTS` maps in the `check-*-dom` scripts.
-
-**Parity and the demo:**
-- `check-parity.ts` reads `export { … }` only. Angular's `src/index.ts` keeps
-  to named re-exports.
-- The demo needs `src/nav.ts` and an `app.routes.ts` that `check-nav`'s
-  `routeRe` and `importRe` can read.
-- `scripts/port-queue.mjs` lists every unported component for `angular`.
-- Lint: `angular-eslint`, with a baseline of 0 problems.
+**Open**
+- `check-props`: Angular is not compared, which is a gap, recorded in the
+  script's header. It needs an extractor for `input()`, `model()` and
+  `output()` members, with outputs mapped to React's `onX` names.
+- `check-strings`: Angular is not scanned, also a gap recorded in the header.
+  It needs inline-template patterns (`>Text<`, `aria-label="…"`).
+- `check-bundle-size`: needs an Angular consumer case. The consumer app must
+  build with `@angular/build`, not Vite.
+- `publish-npm.sh` and `pack-dist-pkg.sh`: the publish root is `dist/`, and
+  ng-packagr drops `scripts`, so the `prepublishOnly` guard does not reach
+  the tarball. This is not needed until release, because `npm: false`.
+- `apps/landing` binding card, and the `deploy.sh` verify lines: at release.
+- `snapshot-routes.mjs` takes a URL, so it works with any demo. It has not
+  been run on Angular yet.

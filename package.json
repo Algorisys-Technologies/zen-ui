@@ -120,6 +120,7 @@
     "build:wc": "bun --filter @algorisys/zen-ui-web-components build",
     "build:lib:wc": "bun --filter @algorisys/zen-ui-web-components build:lib",
     "lint:wc": "bun --filter @algorisys/zen-ui-web-components lint",
+    "lint:angular": "bun --filter @algorisys/zen-ui-angular lint",
     "dev:angular": "bun --filter @algorisys/zen-ui-angular dev",
     "build:angular": "bun --filter @algorisys/zen-ui-angular build",
     "build:lib:angular": "bun --filter @algorisys/zen-ui-angular build:lib",

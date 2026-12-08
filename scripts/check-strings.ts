@@ -47,6 +47,11 @@ import { join, relative } from "node:path";
 // src/components/. Solid and React write JSX (.tsx; React's `className` is not
 // a text attribute: no pattern names it); vanilla writes DOM calls (.ts) and
 // has its own patterns.
+// Angular is not scanned YET — a gap, tracked in docs/angular-binding.md: its
+// user-facing text sits in inline templates (`>Close<`, `aria-label="…"`), which
+// none of these JSX / DOM-call patterns reads. Until it has its own patterns,
+// its components route text through injectLocale() by review, and the specs
+// assert the localised names.
 const BINDINGS = ["solid", "react", "vanilla"] as const;
 const binding = (process.argv[2] ?? "solid") as (typeof BINDINGS)[number];
 if (!BINDINGS.includes(binding)) {
