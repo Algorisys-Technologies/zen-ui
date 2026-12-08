@@ -1,0 +1,5 @@
+/* Demo-only stylesheet: the library ships dist/style.css instead. Tokens must
+ * load before any utility is evaluated (see packages/react/src/main.tsx). */
+@import "../../../core/styles/tokens.css";
+@import "../../../core/styles/preflight.css";
+@unocss all;

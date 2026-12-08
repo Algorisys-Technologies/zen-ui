@@ -1,0 +1,63 @@
+{
+  "name": "@algorisys/zen-ui-angular",
+  "version": "14.2.4",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "zen-ui for Angular: standalone signal components on Angular CDK, mirroring the React API.",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./styles": {
+      "types": "./styles.d.ts",
+      "default": "./style.css"
+    },
+    "./preflight": {
+      "types": "./styles.d.ts",
+      "default": "./preflight.css"
+    }
+  },
+  "scripts": {
+    "prepublishOnly": "echo \"Publish with scripts/publish-npm.sh \u2014 it publishes the checked dist-pkg tarball, never this directory.\" >&2 && exit 1",
+    "build:lib": "ng-packagr -p ng-package.json -c tsconfig.lib.json && node scripts/inline-core.mjs && tsc -p ../core/tsconfig.types.json && node ../../scripts/vendor-core-types.mjs angular && unocss --config uno.config.ts && cat ../core/styles/tokens.css dist/uno.css > dist/style.css && rm dist/uno.css && cp ../core/styles/preflight.css dist/preflight.css && cp src/styles.d.ts dist/styles.d.ts && cp COMMERCIAL.md dist/COMMERCIAL.md",
+    "test": "ng test --watch=false"
+  },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "tslib": "^2.8.1"
+  },
+  "peerDependencies": {
+    "@angular/cdk": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0"
+  },
+  "devDependencies": {
+    "@algorisys/zen-ui-core": "workspace:*",
+    "@angular/aria": "22.3.2",
+    "@angular/build": "22.3.0",
+    "@angular/cdk": "22.3.2",
+    "@angular/cli": "22.3.0",
+    "@angular/common": "22.3.2",
+    "@angular/compiler": "22.3.2",
+    "@angular/compiler-cli": "22.3.2",
+    "@angular/core": "22.3.2",
+    "@angular/forms": "22.3.2",
+    "@angular/platform-browser": "22.3.2",
+    "@angular/router": "22.3.2",
+    "@testing-library/angular": "19.6.0",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@unocss/postcss": "^66.5.4",
+    "jsdom": "^31.0.1",
+    "ng-packagr": "22.3.0",
+    "postcss": "^8.5.6",
+    "rxjs": "^7.8.2",
+    "typescript": "~6.0.2",
+    "unocss": "^66.5.4",
+    "vitest": "^5.1.2"
+  }
+}

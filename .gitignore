@@ -125,3 +125,7 @@ apps/landing/public/previews/
 # solid were force-added long ago, so a NEW binding's tarball was silently
 # untracked — vanilla and web-components were, on 2026-11-26, until this line.
 !dist-pkg/*.tgz
+
+# Angular binding: the CLI's build cache and tsc scratch output.
+.angular
+out-tsc

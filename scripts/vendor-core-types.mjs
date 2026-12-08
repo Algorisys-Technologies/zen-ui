@@ -36,7 +36,9 @@ import { dirname, join, relative, resolve } from "node:path";
 import { BINDINGS } from "./bindings.mjs";
 
 const id = process.argv[2];
-const binding = BINDINGS.find((b) => b.id === id);
+// TEMPORARY (angular Phase 0): angular is not in BINDINGS until Phase 1 wires every
+// check for it. Delete this fallback when the registry entry lands.
+const binding = BINDINGS.find((b) => b.id === id) ?? (id === "angular" ? { id, dir: "packages/angular" } : undefined);
 if (!binding) {
   console.error(`unknown binding "${id}" — expected one of ${BINDINGS.map((b) => b.id).join(", ")}`);
   process.exit(1);
