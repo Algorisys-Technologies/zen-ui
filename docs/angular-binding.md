@@ -155,6 +155,12 @@ The list came from exploring every place a binding is named or Vite is assumed
   now skips `selector:`, `uniqueId(` and `querySelector(` strings, which are
   element names and ids, not classes. The other three bindings' counts did
   not change.
+- **`check-strings angular`** runs in `bun run check`: 14 of 14 components are
+  clean. It uses the JSX patterns, because template HTML has the same shapes,
+  plus three Angular ones: a literal in a bound text attribute
+  (`[attr.aria-label]="'…'"`), a literal in an interpolation, and words beside
+  an interpolation. A control with 5 planted strings caught all 5. The other
+  bindings' results did not change.
 - **`tsconfig.uno.json`** includes `packages/angular/uno.config.ts`;
   `--listFiles` confirms it is in the program.
 - **Lint** uses `angular-eslint` in a flat config. Run it with
@@ -189,8 +195,6 @@ The list came from exploring every place a binding is named or Vite is assumed
     `ANGULAR_PENDING_PROPS` for Phase 5.
 
 **Open**
-- `check-strings`: Angular is not scanned, also a gap recorded in the header.
-  It needs inline-template patterns (`>Text<`, `aria-label="…"`).
 - `check-bundle-size`: needs an Angular consumer case. The consumer app must
   build with `@angular/build`, not Vite.
 - `publish-npm.sh` and `pack-dist-pkg.sh`: the publish root is `dist/`, and
