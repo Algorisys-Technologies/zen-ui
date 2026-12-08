@@ -129,3 +129,5 @@ apps/landing/public/previews/
 # Angular binding: the CLI's build cache and tsc scratch output.
 .angular
 out-tsc
+# Vitest browser-mode failure screenshots and attachments.
+.vitest

@@ -20,7 +20,7 @@
   },
   "scripts": {
     "prepublishOnly": "echo \"Publish with scripts/publish-npm.sh \u2014 it publishes the checked dist-pkg tarball, never this directory.\" >&2 && exit 1",
-    "build:lib": "ng-packagr -p ng-package.json -c tsconfig.lib.json && node scripts/inline-core.mjs && tsc -p ../core/tsconfig.types.json && node ../../scripts/vendor-core-types.mjs angular && unocss --config uno.config.ts && cat ../core/styles/tokens.css dist/uno.css > dist/style.css && rm dist/uno.css && cp ../core/styles/preflight.css dist/preflight.css && cp src/styles.d.ts dist/styles.d.ts && cp COMMERCIAL.md dist/COMMERCIAL.md",
+    "build:lib": "ng-packagr -p ng-package.json -c tsconfig.lib.json && node scripts/inline-core.mjs && tsc -p ../core/tsconfig.types.json && node ../../scripts/vendor-core-types.mjs angular && unocss --config uno.config.ts && cat ../core/styles/tokens.css node_modules/@angular/cdk/overlay-prebuilt.css dist/uno.css > dist/style.css && rm dist/uno.css && cp ../core/styles/preflight.css dist/preflight.css && cp src/styles.d.ts dist/styles.d.ts && cp COMMERCIAL.md dist/COMMERCIAL.md",
     "test": "ng test --watch=false"
   },
   "dependencies": {
@@ -52,8 +52,9 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/user-event": "^14.6.1",
     "@unocss/postcss": "^66.5.4",
-    "jsdom": "^31.0.1",
+    "@vitest/browser-playwright": "5.1.2",
     "ng-packagr": "22.3.0",
+    "playwright": "^1.61.1",
     "postcss": "^8.5.6",
     "rxjs": "^7.8.2",
     "typescript": "~6.0.2",

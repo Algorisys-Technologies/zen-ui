@@ -20,11 +20,23 @@ component becomes an Angular one here, so every port makes the same choices
 | render-prop / cell renderer | `ng-template` + `TemplateRef` input | |
 | Radix data attributes | emit React's vocabulary: `data-state="open|closed|checked|active"` | Shared variant tables and `tokens.css` key off them. |
 
+| overlay content (Dialog, Sheet, Popover, …) | `<ng-template zenDialogContent>` | Nothing inside a closed overlay is instantiated (an ERP form's `ngOnInit` does not run at page load). React's `XPortal` / `XOverlay` parts have no Angular counterpart: the content always portals over a backdrop. |
+| `className` on a part that is an `<ng-template>` | `panelClass` | Angular silently drops a STATIC `class` on `<ng-template>` — neither an input nor `HostAttributeToken` sees it (measured). `panelClass` is CDK/Material's word. |
+| `useLocale()` / `LocaleProvider` | `injectLocale()` / `<zen-locale-provider>` / `provideLocale()` | Members are functions, so templates stay reactive. |
+
 ## Forms
 
 Every value-bearing control implements `ControlValueAccessor` (reactive and
 template forms, what existing ERP code uses) AND is a signal-forms control
-(`value`/`checked` as `model()`).
+(`value`/`checked` as `model()`), via `provideValueAccessor()` in `src/lib`.
+
+Measured on Checkbox: Angular 22's `[formControl]` and `[(ngModel)]` round-trip
+the value of a signal-forms control even WITHOUT a value accessor — but lose
+`touched`. Keep the CVA.
+
+A signal-forms checkbox must expose `checked: ModelSignal<boolean>`, so React's
+`checked: boolean | "indeterminate"` becomes `[(checked)]` plus an
+`indeterminate` input (as on a native checkbox).
 
 ## Build (Phase 0 findings)
 
@@ -45,6 +57,21 @@ template forms, what existing ERP code uses) AND is a signal-forms control
   `./preflight` entries from the source `package.json`. It also STRIPS
   `scripts`, so the `prepublishOnly` guard does not survive into `dist/` — the
   release scripts must account for that.
-- **Tests**: `ng test` (`@angular/build:unit-test`, Vitest 5, jsdom) plus
-  `@testing-library/angular` and `jest-dom` matchers. Specs live beside each
-  component.
+- **Tests**: `ng test` (`@angular/build:unit-test`, Vitest 5) in **browser
+  mode, headless Chromium**, plus `@testing-library/angular` and `jest-dom`
+  matchers. Specs live beside each component. Not jsdom: CDK's focus trap asks
+  the browser whether an element is visible, and jsdom has no layout, so
+  nothing is tabbable and a trap test fails for the environment's reason.
+  The real stylesheet loads too, so a disabled button really has
+  `pointer-events: none` (user-event honours it).
+- **Keys CDK listens for on the document** (Esc, Tab in a trap) need real
+  input: `import { userEvent } from "vitest/browser"`. Testing Library's
+  synthetic events do not reach CDK's keyboard dispatcher. Measured: the same
+  Esc closes the dialog in the demo and in a real-input test, not in a
+  synthetic one.
+- **Never clear `.cdk-overlay-container` by hand between tests.** The overlay
+  refs stay registered with CDK's keyboard dispatcher and the stale topmost one
+  swallows the next test's Esc. TestBed's teardown destroys them properly.
+- **The CDK overlay structural CSS ships inside `dist/style.css`**
+  (`overlay-prebuilt.css`, ~2 kB): without it the backdrop, panes and scroll
+  block have no layout.

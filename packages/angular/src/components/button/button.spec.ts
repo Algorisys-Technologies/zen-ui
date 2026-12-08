@@ -46,7 +46,10 @@ describe("Button", () => {
 
     await rerender({ componentProperties: { onClick, disabled: true } });
     expect(screen.getByRole("button")).toBeDisabled();
-    await userEvent.click(screen.getByRole("button"));
+    // The real stylesheet gives disabled buttons pointer-events:none, which
+    // user-event honours; skip that check to prove the DISABLED attribute alone
+    // stops the click.
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button"));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 

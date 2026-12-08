@@ -2,4 +2,7 @@
  * load before any utility is evaluated (see packages/react/src/main.tsx). */
 @import "../../../core/styles/tokens.css";
 @import "../../../core/styles/preflight.css";
+/* CDK overlay structure (fixed container, panes, backdrop, scroll block) — the
+ * library ships it inside dist/style.css; the demo loads it from source. */
+@import "@angular/cdk/overlay-prebuilt.css";
 @unocss all;
