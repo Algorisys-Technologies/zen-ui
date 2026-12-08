@@ -99,7 +99,8 @@ const errorsFor = (page) => {
 // ---- each demo: root, deep link, and the 404 bounce -----------------------
 // Every binding, from scripts/bindings.mjs. This used to be a two-entry literal,
 // so a third demo could ship to the site and be driven by nothing.
-for (const b of BINDINGS) {
+// Published bindings only: deploy.sh leaves an in-progress port off the site.
+for (const b of BINDINGS.filter((x) => !x.inProgress)) {
   const { base: appBase, title: marker } = b;
   const app = appBase.replace(/^\//, "");
   const root = `${origin}${base}${app}/`;
@@ -180,8 +181,9 @@ for (const b of BINDINGS) {
 // Derived rather than hardcoded: every binding whose slug is a strict prefix of
 // another's is a trap, and adding a fourth must not require remembering this.
 {
-  const slugs = BINDINGS.map((b) => b.base.replace(/^\//, ""));
-  const victims = BINDINGS.filter((b) => {
+  const published = BINDINGS.filter((b) => !b.inProgress);
+  const slugs = published.map((b) => b.base.replace(/^\//, ""));
+  const victims = published.filter((b) => {
     const slug = b.base.replace(/^\//, "");
     return slugs.some((other) => other !== slug && slug.startsWith(other));
   });

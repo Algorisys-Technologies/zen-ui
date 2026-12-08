@@ -214,6 +214,12 @@ export const BINDINGS = [
     inProgress: true,
     /** Not published until the owner says so (see `npm` on the solid entry). */
     npm: false,
+    /**
+     * ng-packagr publishes dist/, with its own generated package.json (paths
+     * relative to dist/). Everything that reads "the published manifest" reads
+     * it here; the other bindings publish their package folder.
+     */
+    publishRoot: "dist",
     // Angular's router config: one `{ path, component }` line per demo, with
     // static imports so this can be read without running the app. Paths carry
     // no leading slash; `routePrefix` puts it back to compare with nav.ts.
@@ -224,6 +230,34 @@ export const BINDINGS = [
     navRe: /\{[^{}\n]*to:\s*"([^"]+)"[^{}\n]*\}/g,
     importRe: /import\s+(\w+)\s+from\s+"(\.\/demos\/[^"]+)"/g,
     title: "Zen UI · Angular",
+    /**
+     * Not vite: dev-all spawns the Angular CLI's dev server for this demo. It
+     * serves under the base itself (--serve-path), as vite's `base` does, so the
+     * hub proxies the path through unchanged.
+     */
+    devServer: (port) => ({
+      bin: "node_modules/@angular/cli/bin/ng.js",
+      args: ["serve", "--port", String(port), "--serve-path", "/builder-angular/"],
+      env: { NG_CLI_ANALYTICS: "false" },
+    }),
+    /**
+     * The package script ship:check runs to type-check this binding, in place of
+     * `tsc -b`: tsc cannot see Angular templates, and Angular 22 needs the
+     * TypeScript 6 nested in this package, not the root's 5.9.
+     */
+    typecheck: "typecheck",
+    /**
+     * deploy.sh's demo build, as a shell command run in `dir`: `ng build` takes
+     * the deploy base as --base-href where vite takes --base. Same output folder
+     * (dist-demo) as every other demo.
+     */
+    deployBuild: (base) => `NG_CLI_ANALYTICS=false node node_modules/@angular/cli/bin/ng.js build --base-href ${base}`,
+    /** `ng build` has no preview server; this serves dist-demo the way `vite preview` does. */
+    previewServer: (port) => ({
+      bin: "scripts/serve-demo.mjs",
+      args: ["packages/angular", "/builder-angular", String(port)],
+      cwd: "../..", // the repo root, relative to dir; bin and args are relative to it
+    }),
     /**
      * Angular's own divergences — structural, not missing work:
      *  - React's DialogPortal / DialogOverlay (and AlertDialog's) have no part:

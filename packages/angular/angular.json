@@ -52,7 +52,14 @@
               "buildTarget": "zen-ui-angular:build:development"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "prebundle": {
+              "exclude": [
+                "@algorisys/zen-ui-core"
+              ]
+            }
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test",

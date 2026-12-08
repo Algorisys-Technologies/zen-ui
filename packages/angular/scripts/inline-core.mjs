@@ -18,7 +18,7 @@
  * still present — reporting the counts, because a pass over 0 files is not one.
  */
 import { build } from "esbuild";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const pkg = resolve(import.meta.dirname, "..");
@@ -71,5 +71,23 @@ for (const f of files) {
 if (files.length === 0) {
   console.log("  FAIL no FESM files found — did ng-packagr run?");
   failed++;
+}
+
+// ng-packagr writes `tslib` into the PUBLISHED manifest (dist/package.json) on
+// its own, whatever the source declares. Nothing here imports it — Angular
+// compiles decorators away and the target is ES2022 — so consumers would
+// install and audit it for nothing (check-package-artifacts fails exactly that).
+// Drop it, but only after proving no bundle imports it.
+{
+  const manifest = join(pkg, "dist/package.json");
+  const json = JSON.parse(readFileSync(manifest, "utf8"));
+  const usesTslib = files.some((f) => /from\s*["']tslib["']|import\(["']tslib["']\)/.test(readFileSync(join(fesm, f), "utf8")));
+  if (usesTslib) {
+    console.log("  ok   tslib is imported by dist — kept in dist/package.json");
+  } else if (json.dependencies?.tslib) {
+    delete json.dependencies.tslib;
+    writeFileSync(manifest, `${JSON.stringify(json, null, 2)}\n`);
+    console.log("  ok   tslib: never imported — dropped from dist/package.json (ng-packagr adds it)");
+  }
 }
 process.exit(failed ? 1 : 0);

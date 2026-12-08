@@ -49,16 +49,21 @@ if (unknownIds.length) {
   process.exit(2);
 }
 const targets = only.length ? BINDINGS.filter((b) => only.includes(b.id)) : BINDINGS;
-for (const { id: pkg, dir: base } of targets) {
-  const json = JSON.parse(readFileSync(`${base}/package.json`, "utf8"));
+for (const { id: pkg, dir: base, publishRoot } of targets) {
+  // What a consumer installs. Most bindings publish their package folder; an
+  // ng-packagr build publishes dist/ with a manifest of its own, whose paths are
+  // relative to dist/ — checking the source manifest instead would test a file
+  // nobody receives.
+  const root = publishRoot ? join(base, publishRoot) : base;
+  const json = JSON.parse(readFileSync(`${root}/package.json`, "utf8"));
 
-  console.log(`\n${pkg}: every declared path resolves`);
-  for (const field of ["main", "module", "types"]) {
+  console.log(`\n${pkg}: every declared path resolves${publishRoot ? ` (published from ${publishRoot}/)` : ""}`);
+  for (const field of ["main", "module", "types", "typings"]) {
     const rel = json[field];
-    if (rel) t(existsSync(join(base, rel)), `${field} -> ${rel}`, "file does not exist");
+    if (rel) t(existsSync(join(root, rel)), `${field} -> ${rel}`, "file does not exist");
   }
   for (const rel of new Set(paths(json.exports))) {
-    if (!rel.includes("*")) t(existsSync(join(base, rel)), `exports -> ${rel}`, "file does not exist");
+    if (!rel.includes("*")) t(existsSync(join(root, rel)), `exports -> ${rel}`, "file does not exist");
   }
   /* A subpath PATTERN ("./elements/*") names no file, so existsSync cannot check
      it. What can go wrong is the same outage at a different grain: a pattern
@@ -70,7 +75,7 @@ for (const { id: pkg, dir: base } of targets) {
   const expand = (rel) => {
     const [pre, post] = rel.split("*");
     if (post.includes("/")) return []; // only a file-name wildcard is used here
-    const dir = join(base, dirname(pre + "x"));
+    const dir = join(root, dirname(pre + "x"));
     const stem = pre.slice(pre.lastIndexOf("/") + 1);
     if (!existsSync(dir)) return [];
     return readdirSync(dir)
@@ -98,6 +103,8 @@ for (const { id: pkg, dir: base } of targets) {
   const subpaths = Object.entries(json.exports ?? {});
   t(subpaths.length > 0, `exports declares ${subpaths.length} subpath(s)`, "no exports map");
   for (const [key, node] of subpaths) {
+    // ng-packagr exports "./package.json" itself; a JSON file has no types.
+    if (key === "./package.json") continue;
     t(
       typeof node === "object" && node !== null && typeof node.types === "string",
       `exports ${key} has a types condition`,
@@ -118,7 +125,7 @@ for (const { id: pkg, dir: base } of targets) {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       const x = join(dir, e.name);
       if (e.isDirectory()) walkAll(x);
-      else if (/\.(js|d\.ts|js\.map)$/.test(e.name)) shipped.push(x);
+      else if (/\.(m?js|d\.ts|m?js\.map)$/.test(e.name)) shipped.push(x);
     }
   };
   walkAll(join(base, "dist"));
@@ -153,7 +160,7 @@ for (const { id: pkg, dir: base } of targets) {
   }
 
   console.log(`${pkg}: the entry declaration is real`);
-  const types = json.types && join(base, json.types);
+  const types = (json.types ?? json.typings) && join(root, json.types ?? json.typings);
   if (types && existsSync(types)) {
     const src = readFileSync(types, "utf8");
     // A .d.ts that exists but declares nothing is the same outage, quieter.
@@ -170,8 +177,19 @@ for (const { id: pkg, dir: base } of targets) {
     "sideEffects keeps CSS side-effectful",
     "a blanket false lets bundlers shake the stylesheet out",
   );
-  const vite = readFileSync(`${base}/vite.config.lib.ts`, "utf8");
-  t(/preserveModules:\s*true/.test(vite), "vite emits one file per module", "preserveModules is not true");
+  if (existsSync(`${base}/vite.config.lib.ts`)) {
+    const vite = readFileSync(`${base}/vite.config.lib.ts`, "utf8");
+    t(/preserveModules:\s*true/.test(vite), "vite emits one file per module", "preserveModules is not true");
+  } else {
+    // Angular Package Format (ng-packagr): one FESM bundle per entry, compiled in
+    // PARTIAL mode — the ɵɵngDeclare* calls a consumer's Angular compiler links.
+    // A full-mode (ɵɵdefine*) build would pin consumers to this exact Angular.
+    const fesm = existsSync(join(base, "dist/fesm2022")) ? readdirSync(join(base, "dist/fesm2022")).filter((n) => n.endsWith(".mjs")) : [];
+    t(fesm.length > 0, `APF: ${fesm.length} FESM bundle(s) in dist/fesm2022`, "no fesm2022 bundle — not an ng-packagr build");
+    const code = fesm.map((n) => readFileSync(join(base, "dist/fesm2022", n), "utf8")).join("\n");
+    const partial = (code.match(/ɵɵngDeclare\w+/g) ?? []).length;
+    t(partial > 0 && !/ɵɵdefineComponent/.test(code), `APF: partial compilation (${partial} ɵɵngDeclare calls)`, "full-mode output, or none");
+  }
 
   /* Every package dist imports lazily — import("leaflet"), import("jodit") — must
      be declared: a dependency, or a peer. Vite stubs an unresolvable import of a
@@ -193,7 +211,7 @@ for (const { id: pkg, dir: base } of targets) {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       const x = join(dir, e.name);
       if (e.isDirectory()) walkJs(x);
-      else if (e.name.endsWith(".js")) jsFiles.push(x);
+      else if (/\.m?js$/.test(e.name)) jsFiles.push(x);
     }
   };
   walkJs(join(base, "dist"));
@@ -204,8 +222,41 @@ for (const { id: pkg, dir: base } of targets) {
       lazy.add(spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]);
     }
   }
-  // A zero denominator is not a pass: every binding lazy-loads something.
-  t(lazy.size > 0, `found ${lazy.size} lazily imported package(s) in ${jsFiles.length} dist files`, "scanned nothing");
+  // A zero denominator is not a pass: every binding lazy-loads something. A
+  // binding still being ported (bindings.mjs `inProgress`) may not have reached
+  // its heavy components yet — it still needs dist files to have been scanned.
+  const inProgress = BINDINGS.find((b) => b.dir === base)?.inProgress;
+  t(
+    lazy.size > 0 || (inProgress && jsFiles.length > 0),
+    `found ${lazy.size} lazily imported package(s) in ${jsFiles.length} dist files${lazy.size === 0 && inProgress ? " (in progress)" : ""}`,
+    "scanned nothing",
+  );
+
+  /* The STATIC imports too. The lazy rule above was the only import rule, so a
+     bare `import … from "x"` that package.json does not declare went unseen —
+     measured on the Angular binding, which imported @angular/platform-browser
+     (Icon's DomSanitizer) without declaring it. A consumer app has it by
+     accident; a declared peer is what makes that a contract. */
+  console.log(`${pkg}: every statically imported package is declared`);
+  const staticSpecs = new Set();
+  for (const file of jsFiles) {
+    for (const m of readFileSync(file, "utf8").matchAll(/(?:^|[;\n}])\s*(?:import|export)\b[^;"']*?from\s*["']([^"'.\/$][^"']*)["']/g)) {
+      const spec = m[1];
+      staticSpecs.add(spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]);
+    }
+    for (const m of readFileSync(file, "utf8").matchAll(/(?:^|[;\n])\s*import\s*["']([^"'.\/$][^"']*)["']/g)) {
+      const spec = m[1];
+      staticSpecs.add(spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]);
+    }
+  }
+  // The denominator is the FILES scanned: a fully self-contained build (vanilla,
+  // web-components) legitimately imports no package statically. Statement-
+  // anchored, so a package name inside a string — vanilla's pdf.js error message
+  // quotes an import line — is not read as an import.
+  t(jsFiles.length > 0, `scanned ${jsFiles.length} dist files: ${staticSpecs.size} statically imported package(s)`, "scanned nothing");
+  for (const name of [...staticSpecs].sort()) {
+    t(declared.has(name) || name.startsWith("node:"), `${name} is declared (static import)`, "undeclared: add it as a dependency or peer");
+  }
   for (const name of [...lazy].sort()) {
     const optional = json.peerDependenciesMeta?.[name]?.optional;
     t(
