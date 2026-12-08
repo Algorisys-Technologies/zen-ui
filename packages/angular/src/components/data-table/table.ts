@@ -21,20 +21,24 @@ import { cn } from "@algorisys/zen-ui-core/cn";
 @Component({
   selector: "zen-table",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { "[class]": "containerClasses()", "[style]": "containerStyle()" },
-  template: `<table [class]="tableClasses()"><ng-content /></table>`,
+  // The host is display: contents and the scroll container is a real <div>, as
+  // React renders one. Angular puts a static `class="…"` on the host element even
+  // though `class` is an input here; with no box of its own, the host cannot be
+  // styled by it, so `class` reaches the <table> only — React's `className`.
+  host: { style: "display: contents" },
+  template: `<div [class]="containerClasses()" [style]="containerStyle()"><table [class]="tableClasses()"><ng-content /></table></div>`,
 })
 export class Table {
-  /** Classes for the <table> itself (React's `className`). */
-  readonly tableClass = input<string>("");
-  /** Classes for the scroll container (React's `containerClassName`) — the host. */
+  /** Classes for the <table> itself — React's `className`, as on every part. */
   readonly userClass = input<string>("", { alias: "class" });
+  /** Classes for the scroll container (React's `containerClassName`) — the host. */
+  readonly containerClass = input<string>("");
   readonly containerStyle = input<Record<string, string> | string | null>(null);
   protected readonly containerClasses = computed(() =>
-    cn("zen-relative zen-block zen-w-full zen-overflow-auto", this.userClass()),
+    cn("zen-relative zen-w-full zen-overflow-auto", this.containerClass()),
   );
   protected readonly tableClasses = computed(() =>
-    cn("zen-w-full zen-caption-bottom zen-text-sm zen-border-collapse", this.tableClass()),
+    cn("zen-w-full zen-caption-bottom zen-text-sm zen-border-collapse", this.userClass()),
   );
 }
 

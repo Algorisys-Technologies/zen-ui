@@ -29,12 +29,22 @@
  *     is its data-driven idiom (CLAUDE.md), not a gap in the others.
  *
  * Web components are not compared: they re-export vanilla's types verbatim.
- * Angular is NOT compared YET, and that is a gap, not a decision: its inputs are
- * class members (`readonly size = input<…>()`, `model()`, `output()`), not an
- * `XxxProps` interface, so this parser finds nothing to read. It needs its own
- * extractor (inputs + aliases; outputs mapped to React's `onX`); tracked in
- * docs/angular-binding.md, Phase 1. Until then prop parity rests on the port
- * reading React's props one by one, and on the specs.
+ * Angular declares no `XxxProps` interface: its API is class members
+ * (`readonly size = input<…>()`, `model()`, `output()`). `angularClasses()`
+ * reads those and files them under `<Class>Props`, in React's vocabulary:
+ *   - an input counts under its ALIAS when it has one (`input("on", { alias:
+ *     "value" })` is the prop `value`);
+ *   - `model("x")` is both `x` and React's `onXChange`;
+ *   - `output()` `clear` is React's `onClear`;
+ *   - a named content slot in the component's own template, `<ng-content
+ *     select="[iconLeft]">`, is the prop `iconLeft`: projection is how Angular
+ *     takes what React takes as a ReactNode prop;
+ *   - members inherited from another class in the binding (`AlertDialog
+ *     extends Dialog`) are resolved, and a base outside it marks the class open.
+ * Like vanilla, Angular is only ever the side that LACKS a member: a member only
+ * Angular declares is its idiom, not React's gap. An Angular component that has
+ * not been ported has no class, so it is not compared — the component itself is
+ * QUEUED in check-parity.
  * The parser reads top-level members (two-space indent) of each interface
  * body. Measure, then add to KNOWN with a reason.
  *
@@ -48,6 +58,7 @@ const BINDINGS = [
   { id: "react", dir: "packages/react/src/components" },
   { id: "solid", dir: "packages/solid/src/components" },
   { id: "vanilla", dir: "packages/vanilla/src/components" },
+  { id: "angular", dir: "packages/angular/src/components" },
 ] as const;
 type Binding = (typeof BINDINGS)[number]["id"];
 
@@ -131,7 +142,67 @@ function interfaces(dir: string): Map<string, Iface> {
   return out;
 }
 
-const byBinding = new Map(BINDINGS.map((b) => [b.id, interfaces(b.dir)]));
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
+/**
+ * Angular: exported component / directive classes -> `<Class>Props`, members in
+ * React's names (see the header). Specs are skipped; a member is a top-level
+ * `readonly x = input(…)` / `input.required` / `model` / `output` field.
+ */
+function angularClasses(dir: string): Map<string, Iface> {
+  const raw = new Map<string, { members: Set<string>; base?: string }>();
+  for (const file of files(dir).filter((f) => !f.endsWith(".spec.ts"))) {
+    const src = readFileSync(file, "utf8");
+    for (const m of src.matchAll(/export (?:abstract )?class (\w+)(?:<[^{]*?>)?(?:\s+extends\s+(\w+))?[^{]*\{/g)) {
+      let depth = 0;
+      let k = m.index! + m[0].length - 1;
+      const start = k;
+      for (; k < src.length; k++) {
+        if (src[k] === "{") depth++;
+        else if (src[k] === "}" && --depth === 0) break;
+      }
+      const body = src.slice(start, k);
+      const members = new Set<string>();
+      // The decorator this class sits under: from the last `@Component(` before it.
+      const deco = src.lastIndexOf("@Component(", m.index);
+      const prevClass = src.lastIndexOf("export class ", m.index - 1);
+      if (deco > prevClass) {
+        for (const slot of src.slice(deco, m.index).matchAll(/<ng-content\s+select="\[(\w+)\]"/g)) members.add(slot[1]!);
+      }
+      const field = /^ {2}(?:(?:public|protected|override|readonly)\s+)*(\w+)\s*=\s*(input|model|output)\b(?:\.required)?\s*(?:<[^\n]*?>)?\(([^\n]*)/gm;
+      for (const f of body.matchAll(field)) {
+        const [, name, kind, args] = f;
+        const alias = /alias:\s*["']([^"']+)["']/.exec(args!)?.[1];
+        const prop = alias ?? name!;
+        if (kind === "output") members.add(`on${cap(prop)}`);
+        else {
+          members.add(prop);
+          if (kind === "model") members.add(`on${cap(prop)}Change`);
+        }
+      }
+      raw.set(m[1]!, { members, base: m[2] });
+    }
+  }
+  const out = new Map<string, Iface>();
+  for (const [cls, { members }] of raw) {
+    const all = new Set(members);
+    let open = false;
+    for (let b = raw.get(cls)!.base, guard = 0; b && guard < 10; guard++) {
+      const parent = raw.get(b);
+      if (!parent) {
+        // CdkDialogContainer and the like: members the parser cannot see.
+        open = true;
+        break;
+      }
+      for (const x of parent.members) all.add(x);
+      b = parent.base;
+    }
+    out.set(`${cls}Props`, { members: all, open });
+  }
+  return out;
+}
+
+const byBinding = new Map(BINDINGS.map((b) => [b.id, b.id === "angular" ? angularClasses(b.dir) : interfaces(b.dir)]));
 const names = new Set([...byBinding.values()].flatMap((m) => [...m.keys()]));
 
 /** "Interface.member" -> the bindings that lack it (sorted, space-joined). */
@@ -142,8 +213,8 @@ for (const name of [...names].sort()) {
   if (present.length < 2) continue;
   compared++;
   const of = (b: (typeof BINDINGS)[number]) => byBinding.get(b.id)!.get(name)!;
-  // Members React or Solid declare: a vanilla-only member is its idiom.
-  const all = new Set(present.filter((b) => b.id !== "vanilla").flatMap((b) => [...of(b).members]));
+  // Members React or Solid declare: a vanilla- or Angular-only member is its idiom.
+  const all = new Set(present.filter((b) => b.id !== "vanilla" && b.id !== "angular").flatMap((b) => [...of(b).members]));
   for (const member of [...all].sort()) {
     if (ALWAYS.has(member)) continue;
     const lacking = present.filter((b) => !of(b).open && !of(b).members.has(member)).map((b) => b.id as Binding);
@@ -162,15 +233,18 @@ const fail = (msg: string) => {
 // types, so listing it in the queue (it does lack the prop) is right but unseen here.
 const queuedLacking = (key: string) =>
   QUEUED_PROPS[key]?.lacking.filter((l) => BINDINGS.some((b) => b.id === l)).sort().join(" ");
+const bulk = new Map<string, number>();
 for (const [key, lacking] of gaps) {
   if (key in QUEUED_PROPS) {
     if (queuedLacking(key) !== lacking) fail(`${key.padEnd(48)} missing in ${lacking}, port-queue.mjs says ${queuedLacking(key)} (update the line)`);
+    else if (QUEUED_PROPS[key].bulk) bulk.set(`${QUEUED_PROPS[key].from}: missing in ${lacking}`, (bulk.get(`${QUEUED_PROPS[key].from}: missing in ${lacking}`) ?? 0) + 1);
     else console.log(`  QUEUED ${key.padEnd(46)} missing in ${lacking}, since ${QUEUED_PROPS[key].from}`);
     continue;
   }
   if (!(key in KNOWN)) fail(`${key.padEnd(48)} missing in ${lacking} (new gap: port it, queue it in port-queue.mjs, or add it to KNOWN with a reason)`);
   else if (KNOWN[key] !== lacking) fail(`${key.padEnd(48)} missing in ${lacking}, KNOWN says ${KNOWN[key]} (update the line)`);
 }
+for (const [what, n] of bulk) console.log(`  QUEUED ${n} props (bulk) — ${what}`);
 for (const key of Object.keys(QUEUED_PROPS)) {
   if (!gaps.has(key)) fail(`${key.padEnd(48)} is no longer a gap: delete it from port-queue.mjs`);
 }
@@ -179,6 +253,12 @@ for (const key of Object.keys(KNOWN)) {
 }
 
 console.log(`compared ${compared} props interfaces declared in two or more bindings`);
+// Angular's own denominator: a ported class with no other binding's interface of
+// the same name (Radix-typed parts) is not compared, and that should be visible.
+const ng = byBinding.get("angular")!;
+const ngCompared = [...ng.keys()].filter((n) => BINDINGS.some((b) => b.id !== "angular" && byBinding.get(b.id)!.has(n))).length;
+console.log(`angular: ${ngCompared} of ${ng.size} component classes have a props interface in another binding to compare against`);
+if (ng.size === 0) fail("angular: the class extractor found nothing");
 console.log(`queued ports: ${Object.keys(QUEUED_PROPS).length}`);
 console.log(`known gaps: ${Object.keys(KNOWN).length} (${[...gaps.keys()].filter((k) => k.startsWith("DataTableProps.")).length} in DataTable)`);
 if (compared === 0) fail("compared nothing: the parser found no interfaces (a zero-denominator pass is not a pass)");

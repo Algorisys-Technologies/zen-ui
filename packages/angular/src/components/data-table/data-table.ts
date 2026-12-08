@@ -31,9 +31,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
   selector: "zen-data-table",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FlexRenderDirective, Table, TableHeader, TableBody, TableRow, TableHead, TableCell],
-  host: { "[class]": "hostClasses()" },
+  // aria-busy on a real box that contains the table, as React puts it on its
+  // bordered wrapper — <zen-table> is display: contents.
+  host: { "[class]": "hostClasses()", "[attr.aria-busy]": "loading() || null" },
   template: `
-    <zen-table [attr.aria-busy]="loading() || null">
+    <zen-table>
       <thead zenTableHeader>
         @for (group of table.getHeaderGroups(); track group.id) {
           <tr zenTableRow>

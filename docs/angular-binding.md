@@ -168,11 +168,27 @@ The list came from exploring every place a binding is named or Vite is assumed
   - `DataTable` gained React's `TValue` generic instead of `any`.
   - Root aliases: `dev:angular`, `build:angular`, `build:lib:angular`,
     `test:angular`.
+- **`check-props`** compares Angular. Each exported class is read as
+  `<Class>Props` in React's names:
+  - an `input()` or `model()` member counts under its alias, if any;
+  - a `model` also yields `onXChange`, and an `output` `x` yields `onX`;
+  - a named `<ng-content select="[x]">` slot counts as the prop `x`;
+  - inherited members are resolved.
+
+  Angular is only ever the side that lacks a member. 17 of the 40 classes have
+  an interface in another binding to compare against; the rest are Radix-typed
+  parts with no named interface. The negative control (removing
+  `Button.loading`) fails as it should.
+
+  The first run found two real gaps:
+  - **Table had React's class names inverted.** It now takes `class` for the
+    `<table>` and `containerClass` for the scroll container. The container is
+    a real `<div>` and the host is `display: contents`, because Angular also
+    puts a static `class` on the host element. The spec covers this.
+  - **DataTable's 68 unported props** are queued in bulk as
+    `ANGULAR_PENDING_PROPS` for Phase 5.
 
 **Open**
-- `check-props`: Angular is not compared, which is a gap, recorded in the
-  script's header. It needs an extractor for `input()`, `model()` and
-  `output()` members, with outputs mapped to React's `onX` names.
 - `check-strings`: Angular is not scanned, also a gap recorded in the header.
   It needs inline-template patterns (`>Text<`, `aria-label="…"`).
 - `check-bundle-size`: needs an Angular consumer case. The consumer app must

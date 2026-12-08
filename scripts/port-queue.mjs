@@ -158,6 +158,46 @@ for (const name of ANGULAR_PENDING) {
  *
  *   "GanttProps.baseline": { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
  *
- * @type {Record<string, { lacking: string[]; from: string }>}
+ * @type {Record<string, { lacking: string[]; from: string; bulk?: boolean }>}
  */
 export const QUEUED_PROPS = {};
+
+/**
+ * Props an Angular component lacks although the component itself is ported
+ * (check-props reads Angular's input()/model()/output() members; see its
+ * header). Generated into QUEUED_PROPS as `bulk`, which check-props counts
+ * instead of printing each — the same treatment as ANGULAR_PENDING above. Same
+ * may-only-shrink rule: delete a name as its prop lands, and the check fails if
+ * a listed prop has quietly arrived.
+ *
+ * DataTable shipped in Phase 0 as the toolchain spike (data, columns, sorting,
+ * getRowId, emptyMessage, loading); the rest is Phase 5.
+ */
+const ANGULAR_PENDING_PROPS = {
+  DataTableProps: [
+  "columnFilters", "columnPinning", "columnVisibility", "contextMenu",
+  "enableCellNavigation", "enableColumnFilters", "enableColumnOrdering",
+  "enableColumnPinning", "enableColumnResizing", "enableColumnSeparators",
+  "enableColumnVisibility", "enableExport", "enableFilterOperators", "enableGrouping",
+  "enableKeyboardNavigation", "enablePagination", "enablePerColumnFilters",
+  "enableRowOrdering", "enableRowPinning", "enableRowSelection", "enableRowVirtualization",
+  "enableVirtualization", "expanded", "exportContext", "exportFilename", "exportFormats",
+  "exportOnlySelected", "exportTitle", "fillHeight", "globalFilter",
+  "globalFilterPlaceholder", "grouping", "headerVariant", "initialColumnPinning",
+  "initialGrouping", "initialRowPinning", "manualFiltering", "manualPagination",
+  "maxBodyHeight", "onCellEdit", "onCellsEdit", "onColumnFiltersChange",
+  "onColumnOrderChange", "onColumnPinningChange", "onColumnVisibilityChange",
+  "onExpandedChange", "onExport", "onGlobalFilterChange", "onGroupingChange",
+  "onRowActivate", "onRowOrderChange", "onRowPinningChange", "onRowSelectionChange",
+  "pageSize", "pageSizeOptions", "persistKey", "renderBulkActions", "renderSubRow",
+  "respectColumnSizes", "rowClass", "rowEstimatedHeight", "rowLabel", "rowPinning",
+  "rowSelection", "stickyFooter", "stickyHeader", "toolbarPlacement", "totalsOver",
+  ],
+};
+
+for (const [iface, members] of Object.entries(ANGULAR_PENDING_PROPS)) {
+  for (const m of members) {
+    const q = (QUEUED_PROPS[`${iface}.${m}`] ??= { lacking: [], from: "angular port (in progress)", bulk: true });
+    if (!q.lacking.includes("angular")) q.lacking.push("angular");
+  }
+}
