@@ -28,3 +28,26 @@ export type { LocaleContextValue, LocaleSettings, MessageKey, ZenMessages } from
 
 export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption } from "./components/data-table/table";
 export { DataTable } from "./components/data-table/data-table";
+
+export {
+  AlertDialog,
+  AlertDialogTrigger,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogFooter,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogAction,
+  AlertDialogCancel,
+} from "./components/dialog/alert-dialog";
+
+export { Input } from "./components/input/input";
+export { Badge, badgeVariants } from "./components/badge/badge";
+export type { BadgeVariantProps } from "./components/badge/badge";
+export { Separator } from "./components/separator/separator";
+export { Icon, ZEN_ICON_NAMES } from "./components/icon/icon";
+export type { IconName } from "./components/icon/icon";
+export { Link, linkVariants } from "./components/link/link";
+export type { LinkSize } from "./components/link/link";
+export { Search } from "./components/search/search";
+export type { SearchSize } from "./components/search/search";

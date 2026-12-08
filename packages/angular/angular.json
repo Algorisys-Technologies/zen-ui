@@ -30,7 +30,7 @@
               }
             ],
             "styles": [
-              "src/demo/demo.css"
+              "src/styles.css"
             ]
           },
           "configurations": {

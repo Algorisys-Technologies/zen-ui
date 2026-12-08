@@ -12,6 +12,10 @@ branch's state on disk (LOOPS XXV/XXX): read it first when resuming.
 - **Owner decisions:** native (not wrappers over vanilla); full parity with
   React's catalogue before the first Angular release; tests for every
   component.
+- **Demo/doc site:** the Angular demo is the SAME site as React's and Solid's
+  (owner, 2026-12-09): same shell (sidebar from `nav.ts`, theme switcher,
+  search, release-notes chip, New/Updated marks, view-code link), same routes,
+  same sections per page, same code examples — written in Angular.
 - **Idiom map and build traps:** [packages/angular/PORTING.md](../packages/angular/PORTING.md).
 
 ## Status
@@ -19,7 +23,7 @@ branch's state on disk (LOOPS XXV/XXX): read it first when resuming.
 | Phase | What | State |
 |---|---|---|
 | 0 | Spike: toolchain on Button, Checkbox, Tabs, Dialog, DataTable | **done** |
-| 1 | Register in `scripts/bindings.mjs`; make the Vite-assuming and hardcoded scripts drive Angular | next |
+| 1 | Demo site identical to React/Solid; register in `scripts/bindings.mjs`; make the Vite-assuming and hardcoded scripts drive Angular | **in progress** — demo shell done, wiring next |
 | 2 | Primitives and overlays (~35) | — |
 | 3 | Inputs and forms (~35) | — |
 | 4 | Shell and navigation (~20) | — |
@@ -28,10 +32,17 @@ branch's state on disk (LOOPS XXV/XXX): read it first when resuming.
 | 7 | Specialist and heavy (~20) | — |
 | 8 | Release readiness | — |
 
-Ported so far: Button, Checkbox, Tabs (4 parts), Dialog (9 parts),
-LocaleProvider, Table (8 parts), DataTable (basic: data, columns, sorting,
-manual and controlled sorting, getRowId, emptyMessage, loading).
-Tests: **51**, `bun run --cwd packages/angular test`, headless Chromium.
+Ported so far: Button, Checkbox (+ name/value/defaultChecked), Tabs (4 parts),
+Dialog (9 parts), AlertDialog (9 parts), Input, Badge, Separator, Icon, Link,
+Search, LocaleProvider, Table (8 parts), DataTable (basic: data, columns,
+sorting, manual and controlled sorting, getRowId, emptyMessage, loading).
+Tests: **79** in 12 files, 0 unhandled errors, `bun run --cwd packages/angular
+test`, headless Chromium.
+
+Demo pages with React's sections, section for section (measured in a browser,
+0 page/console errors): Welcome, Button 17, Link 4, Separator 4, Checkbox 7,
+Badge 6, Search 4, Dialog 4, Tabs 6, Icon 6. DataTable and Localization have
+components but no page yet, so they are not in `nav.ts`.
 
 ## Phase 0 — results (2026-12-09)
 
@@ -83,6 +94,35 @@ Decisions the spike settled (details in PORTING.md):
 
 Temporary code to remove in Phase 1: the `angular` fallback in
 `scripts/vendor-core-types.mjs`, which goes once the registry entry exists.
+
+## Phase 1 — the demo site (2026-12-09)
+
+The owner asked for the Angular demo to be the same site as React's and
+Solid's. It is:
+
+- `src/app.ts` is the shell — header, collapsible sidebar from `nav.ts` with
+  the Search filter, All demos / View code links, theme select, error panel,
+  footer with the licence link and the release-notes chip. `app.css`,
+  `index.css` and `demos/demo-helpers.css` are copied VERBATIM from Solid
+  (identical to React's), so nothing is restyled.
+- `src/nav.ts` is React's shape (`to`, `label`, `description`, `source`,
+  `since`, `updated`), in React's group order, with entries only for pages
+  that exist. Descriptions say what the Angular component is.
+- `src/app.routes.ts` imports each demo statically, one line each, so
+  `check:nav` can read it.
+- `demos/demo-helpers.ts` is `<zen-code-example>` with React's class names.
+  Code samples live in a `CODE` object in TS and bind with `[code]` — a
+  template would interpret their `{{`, `@` and `<`.
+- `ReleaseBinding` gains `"angular"` (core). New/Updated marks expire against
+  `latestVersionFor("angular")`.
+- The theme switcher is a native `<select>`, as Solid's. React's is a
+  DropdownMenu; switch when DropdownMenu is ported.
+- Deep links: `deploy.sh` already injects the `?p=` shim into every app's
+  `index.html`, so the Angular app carries no copy.
+
+Measured against the React demo build in the same browser: the AlertDialog
+panel lands on the same rect (384,343 512×214), opens focused on Cancel, ignores
+an outside click, closes on Esc and restores focus to the trigger — in both.
 
 ## Phase 1 — the wiring list
 

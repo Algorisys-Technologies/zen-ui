@@ -19,6 +19,7 @@ import {
 } from "@angular/core";
 import { Dialog as CdkDialog, CdkDialogContainer, DialogRef } from "@angular/cdk/dialog";
 import { CdkPortalOutlet } from "@angular/cdk/portal";
+import { hasModifierKey } from "@angular/cdk/keycodes";
 import { cn } from "@algorisys/zen-ui-core/cn";
 import { injectLocale } from "../locale/locale";
 import { uniqueId } from "../../lib/id";
@@ -128,8 +129,12 @@ export class Dialog {
   trigger: HTMLElement | null = null;
   /** @internal Set by DialogContent. */
   content: DialogContent | null = null;
-  /** @internal Locks Esc and outside-click (AlertDialog). */
+  /** @internal Locks outside-click; Esc still closes (AlertDialog, as Radix). */
   dismissible = true;
+  /** @internal The panel's role — AlertDialog says "alertdialog". */
+  role: "dialog" | "alertdialog" = "dialog";
+  /** @internal Where focus lands on open: CDK's autoFocus (a target or a CSS selector). */
+  initialFocus = "first-tabbable";
 
   private readonly cdk = inject(CdkDialog);
   private readonly injector = inject(Injector);
@@ -159,7 +164,7 @@ export class Dialog {
       id: this.contentId,
       viewContainerRef: this.vcr,
       injector: this.injector,
-      role: "dialog",
+      role: this.role,
       ariaModal: modal,
       hasBackdrop: modal,
       // React's DialogOverlay classes, on CDK's backdrop element.
@@ -167,7 +172,7 @@ export class Dialog {
       panelClass: content.paneClasses(),
       disableClose: !this.dismissible,
       restoreFocus: this.trigger ?? true,
-      autoFocus: "first-tabbable",
+      autoFocus: this.initialFocus,
       data: {
         classes: content.classes,
         showClose: () => this.dismissible && content.showClose(),
@@ -179,6 +184,16 @@ export class Dialog {
     // The title registers before the container exists; hand it over now.
     const title = this.titleId();
     if (title) (ref.containerInstance as CdkDialogContainer)._ariaLabelledByQueue.push(title);
+    // disableClose blocks Esc along with outside-click; Radix's AlertDialog
+    // keeps Esc (keyboard users must always have a way out), so put it back.
+    if (!this.dismissible) {
+      ref.keydownEvents.subscribe((e) => {
+        if (e.key === "Escape" && !hasModifierKey(e)) {
+          e.preventDefault();
+          this.setOpen(false);
+        }
+      });
+    }
     ref.closed.subscribe(() => {
       this.ref = null;
       if (this.isOpen()) this.setOpen(false);

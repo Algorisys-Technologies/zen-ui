@@ -145,3 +145,23 @@ describe("Checkbox", () => {
     });
   });
 });
+
+describe("Checkbox — native forms and defaults", () => {
+  it("defaultChecked seeds an uncontrolled box", async () => {
+    await render(`<button zenCheckbox defaultChecked aria-label="a"></button>`, { imports: [Checkbox] });
+    expect(screen.getByRole("checkbox")).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("name + value submit with a native form only while checked", async () => {
+    const { container } = await render(
+      `<form><button zenCheckbox name="interests" value="design" aria-label="Design"></button><button zenCheckbox name="interests" aria-label="Dev" defaultChecked></button></form>`,
+      { imports: [Checkbox] },
+    );
+    const form = container.querySelector("form")!;
+    expect(new FormData(form).getAll("interests")).toEqual(["on"]);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Design" }));
+    expect(new FormData(form).getAll("interests")).toEqual(["design", "on"]);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Dev" }));
+    expect(new FormData(form).getAll("interests")).toEqual(["design"]);
+  });
+});

@@ -24,7 +24,7 @@ export type ReleaseNoteKind = "new" | "improved" | "fixed" | "breaking";
  * The bindings a note can be scoped to. Mirrors the ids in scripts/bindings.mjs
  * (core cannot import a build script, so the union is spelled out here).
  */
-export type ReleaseBinding = "react" | "solid" | "vanilla" | "web-components";
+export type ReleaseBinding = "react" | "solid" | "vanilla" | "web-components" | "angular";
 
 export type ReleaseNote = {
   version: string;

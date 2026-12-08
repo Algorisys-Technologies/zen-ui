@@ -93,8 +93,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
   `,
 })
 export class DataTable<TData> {
-  readonly data = input.required<TData[]>();
-  readonly columns = input.required<ColumnDef<TData, any>[]>();
+  // Not input.required: TanStack's adapter reads the options once while the
+  // component is constructed, before Angular has set any input, and a required
+  // input throws NG0950 when read that early. Empty until bound.
+  readonly data = input<TData[]>([]);
+  readonly columns = input<ColumnDef<TData, any>[]>([]);
   readonly enableSorting = input(true, { transform: booleanAttribute });
   /** Shift-click chains sort columns. */
   readonly enableMultiSort = input(false, { transform: booleanAttribute });

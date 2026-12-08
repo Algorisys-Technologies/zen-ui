@@ -34,6 +34,13 @@ Measured on Checkbox: Angular 22's `[formControl]` and `[(ngModel)]` round-trip
 the value of a signal-forms control even WITHOUT a value accessor — but lose
 `touched`. Keep the CVA.
 
+Signal forms RESERVE some member names with fixed types (`FormUiControl`):
+`name: InputSignal<string>`, `required`, `disabled`, `readonly`, `hidden`,
+`invalid`, `pending`, `touched`, `dirty`, `errors`, `min`/`max`,
+`minLength`/`maxLength`, `pattern`. A control that has one must use that type
+(e.g. `name = input("")`, not `input<string>()`), or it stops compiling as a
+`FormValueControl`.
+
 A signal-forms checkbox must expose `checked: ModelSignal<boolean>`, so React's
 `checked: boolean | "indeterminate"` becomes `[(checked)]` plus an
 `indeterminate` input (as on a native checkbox).
@@ -75,3 +82,37 @@ A signal-forms checkbox must expose `checked: ModelSignal<boolean>`, so React's
 - **The CDK overlay structural CSS ships inside `dist/style.css`**
   (`overlay-prebuilt.css`, ~2 kB): without it the backdrop, panes and scroll
   block have no layout.
+
+## Idioms added in Phase 1
+
+- **A variant of a compound component is a subclass registered as the base.**
+  `AlertDialog extends Dialog` and provides
+  `{ provide: Dialog, useExisting: forwardRef(() => AlertDialog) }`, so every
+  part that does `inject(Dialog)` works under it. Its own parts are one-line
+  subclasses with new selectors — Ivy inherits inputs and host bindings, not
+  templates, so components (`AlertDialogHeader`) are written out.
+- **CDK's `disableClose` blocks Esc as well as outside-click.** Radix's
+  AlertDialog keeps Esc, so the dialog listens on `ref.keydownEvents` and
+  closes itself.
+- **CDK `autoFocus` takes a CSS selector** — how AlertDialog opens on Cancel
+  (`[data-zen-alert-cancel]`, a host attribute of `zenAlertDialogCancel`).
+- **A one-element component with nothing to add is a directive**
+  (`input[zenInput]`): Angular's own value accessors and signal forms'
+  native-input support then bind it, with nothing re-implemented.
+- **Signal forms do not write `aria-invalid` on a native input.** The caller
+  (or zen-ui's Form, as in React) says it; Input's error border follows it.
+- **A checkbox's `value` member is reserved by signal forms** (it must be
+  undefined). Checkbox's submitted value is `submitValue` aliased to `value`,
+  so templates still write `value="design"`.
+- **Native `<form>` participation from a `<button>` host:** a hidden input
+  inside the button while checked — not interactive content, so it is allowed.
+- **`defaultValue` / `defaultChecked` seed once in `ngOnInit`.** Inputs are
+  not set yet in the constructor.
+- **An adapter that reads options during construction cannot read
+  `input.required`** (NG0950). DataTable's `data`/`columns` default to `[]`.
+- **A template ref var shadows a class member of the same name** — `#target`
+  hid a `target` field. Name template refs distinctly.
+- **Tests: disabling a FOCUSED control blurs it mid-render**, and
+  testing-library's event wrapper re-enters change detection (NG0101). Blur
+  first. Vitest reports these as "unhandled errors" while every test passes —
+  read the summary's `Errors` line, not just `Tests`.

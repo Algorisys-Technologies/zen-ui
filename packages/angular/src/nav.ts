@@ -1,0 +1,81 @@
+/**
+ * Single source of truth for the demo's navigation AND its landing-page
+ * catalogue. Both app.ts (sidebar) and demos/welcome.ts (cards) render from
+ * this list, so the two cannot drift.
+ *
+ * Mirrors packages/react/src/nav.ts: same groups, same routes, same labels,
+ * same order. Descriptions say what the ANGULAR component is. An entry is added
+ * when its port (component, tests, demo page) is complete — the rest are
+ * listed in scripts/port-queue.mjs. Entries stay on ONE line: check-nav and
+ * check-parity read this file with a line-based regex.
+ *
+ * Adding a component: add it here, add its route in app.routes.ts.
+ */
+
+import { latestVersionFor } from "./release-notes";
+
+export type NavItem = {
+  to: string;
+  label: string;
+  /** Shown on the landing page. Omitted for non-component routes (Welcome). */
+  description?: string;
+  /** Repo-relative path to the demo file behind this route — what "View code" opens. Checked by check:nav. */
+  source?: string;
+  /** The version this component first ships in; marked "New" until one minor later. */
+  since?: string;
+  /** The version this component last changed in; marked "Updated" until one minor later. */
+  updated?: string;
+};
+
+/** "12.2.0" -> 12002: major and minor, comparable as a number. */
+const minorOf = (version: string) => {
+  const [major = 0, minor = 0] = version.split(".").map(Number);
+  return major * 1000 + minor;
+};
+
+const currentMinor = () => minorOf(latestVersionFor("angular"));
+
+/** Whether an entry is marked New, against this binding's latest release. */
+export const isNew = (item: NavItem): boolean => !!item.since && minorOf(item.since) >= currentMinor();
+
+/** Whether an entry is marked Updated: changed in this release line, and not New. */
+export const isUpdated = (item: NavItem): boolean =>
+  !isNew(item) && !!item.updated && minorOf(item.updated) >= currentMinor();
+
+export type NavGroup = {
+  title: string;
+  items: NavItem[];
+  /** Groups flagged `catalogue: false` are sidebar-only (e.g. Getting started). */
+  catalogue?: boolean;
+  /** Whether this group's items count toward the header's component tally. Default true. */
+  components?: boolean;
+};
+
+export const NAV: NavGroup[] = [
+  {
+    title: "Getting started",
+    catalogue: false,
+    items: [
+      { to: "/", label: "Welcome", source: "packages/angular/src/demos/welcome.ts" },
+    ],
+  },
+  {
+    title: "Components",
+    items: [
+      { to: "/button", label: "Button", description: "On the native <button>/<a>; CVA variants × colors × sizes × shapes, loading, icon slots", source: "packages/angular/src/demos/button.ts" },
+      { to: "/link", label: "Link", description: "Styled anchor on the native <a>; routerLink works as-is, external, disabled", source: "packages/angular/src/demos/link.ts" },
+      { to: "/separator", label: "Separator", description: "Horizontal / vertical rule; decorative by default, a real separator when it means something", source: "packages/angular/src/demos/separator.ts" },
+      { to: "/checkbox", label: "Checkbox", description: "On the native <button role=checkbox>; [(checked)], indeterminate, sizes, reactive + signal forms", source: "packages/angular/src/demos/checkbox.ts" },
+      { to: "/badge", label: "Badge", description: "Styled span with variants × colors; as an attribute on a link for clickable", source: "packages/angular/src/demos/badge.ts" },
+      { to: "/search", label: "Search", description: "Search field — magnifier, clear button, sm / md / lg; [(value)] or any Angular form", source: "packages/angular/src/demos/search.ts" },
+      { to: "/dialog", label: "Dialog + AlertDialog", description: "CDK-backed modal surface with lazy content, plus AlertDialog for destructive confirmations", source: "packages/angular/src/demos/dialog.ts" },
+      { to: "/tabs", label: "Tabs", description: "Compound tabs with one tab stop and arrow keys; underline + pills variants, horizontal / vertical", source: "packages/angular/src/demos/tabs.ts" },
+    ],
+  },
+  {
+    title: "Zen-shaped",
+    items: [
+      { to: "/icon", label: "Icon", description: "zen-ui icon set on the native <svg>; inherits text colour, decorative by default", source: "packages/angular/src/demos/icon.ts" },
+    ],
+  },
+];

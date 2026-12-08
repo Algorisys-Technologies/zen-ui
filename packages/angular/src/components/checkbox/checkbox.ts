@@ -6,6 +6,7 @@ import {
   input,
   model,
   signal,
+  type OnInit,
 } from "@angular/core";
 import type { ControlValueAccessor } from "@angular/forms";
 import type { FormCheckboxControl } from "@angular/forms/signals";
@@ -27,6 +28,7 @@ const BOX_SIZES: Record<CheckboxSize, string> = {
  *   <button zenCheckbox [formControl]="agreed"></button>       reactive forms
  *   <button zenCheckbox [formField]="form.agreed"></button>    signal forms
  *   <button zenCheckbox [checked]="some" indeterminate></button>
+ *   <button zenCheckbox name="interests" value="design"></button>  native <form>
  *
  * Same DOM as Radix: a `<button role="checkbox">` with `aria-checked` and
  * `data-state`. On the native button so `<label for="id">` names AND toggles it
@@ -60,6 +62,12 @@ const BOX_SIZES: Record<CheckboxSize, string> = {
     "(keydown.enter)": "$event.preventDefault()",
   },
   template: `
+    <!-- Native form participation, as Radix's bubble input: present only when
+         checked, like a native checkbox. A hidden input is not interactive
+         content, so it may sit inside the button. -->
+    @if (name() && checked()) {
+      <input type="hidden" [name]="name()" [value]="submitValue()" />
+    }
     @if (state() !== "unchecked") {
       <span class="zen-flex zen-items-center zen-justify-center zen-text-current" [attr.data-state]="state()">
         @if (state() === "indeterminate") {
@@ -71,7 +79,7 @@ const BOX_SIZES: Record<CheckboxSize, string> = {
     }
   `,
 })
-export class Checkbox implements ControlValueAccessor, FormCheckboxControl {
+export class Checkbox implements OnInit, ControlValueAccessor, FormCheckboxControl {
   readonly checked = model(false);
   readonly indeterminate = input(false, { transform: booleanAttribute });
   readonly size = input<CheckboxSize>("md");
@@ -81,6 +89,16 @@ export class Checkbox implements ControlValueAccessor, FormCheckboxControl {
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly touched = model(false);
   readonly userClass = input<string>("", { alias: "class" });
+  /** Seeds `checked` once for an uncontrolled box — React's defaultChecked. */
+  readonly defaultChecked = input(false, { transform: booleanAttribute });
+  /** Submitted with a native <form> when checked. Typed `string`: signal forms bind the field name into it. */
+  readonly name = input<string>("");
+  /**
+   * What a native <form> submits for this box ("on", as a native checkbox).
+   * Written `value="…"`; the member is not called `value` because signal forms
+   * reserve that name on a checkbox control (it must be undefined).
+   */
+  readonly submitValue = input<string>("on", { alias: "value" });
 
   /** Disabled by a reactive/template form (setDisabledState), not by the input. */
   private readonly formDisabled = signal(false);
@@ -99,6 +117,10 @@ export class Checkbox implements ControlValueAccessor, FormCheckboxControl {
       this.userClass(),
     ),
   );
+
+  ngOnInit(): void {
+    if (this.defaultChecked() && !this.checked()) this.checked.set(true);
+  }
 
   private onChange: (value: boolean) => void = () => {};
   protected onTouched: () => void = () => {};
