@@ -32,16 +32,27 @@ branch's state on disk (LOOPS XXV/XXX): read it first when resuming.
 | 7 | Specialist and heavy (~20) | — |
 | 8 | Release readiness | — |
 
-Ported so far: Button, Checkbox (+ name/value/defaultChecked), Tabs (4 parts),
-Dialog (9 parts), AlertDialog (9 parts), Input, Badge, Separator, Icon, Link,
-Search, LocaleProvider, Table (8 parts), DataTable (basic: data, columns,
-sorting, manual and controlled sorting, getRowId, emptyMessage, loading).
-Tests: **79** in 12 files, 0 unhandled errors, `bun run --cwd packages/angular
-test`, headless Chromium.
+Ported so far:
+- Button, Checkbox (with name, value and defaultChecked), Badge, Separator,
+  Icon, Link, Input, Search.
+- Tabs (4 parts), Dialog (9 parts), AlertDialog (9 parts).
+- **Popover** and **Tooltip**, both on the CDK overlay through the shared
+  `lib/placement.ts`.
+- **Card, Paper, EmptyState, Avatar, Skeleton, Loading, Progress, Alert,
+  Banner**, ported in parallel worktrees and merged here after one gate.
+- LocaleProvider and Table (8 parts).
+- DataTable, basic only: data, columns, sorting, manual and controlled
+  sorting, getRowId, emptyMessage, loading.
 
-Demo pages with React's sections, section for section (measured in a browser,
-0 page/console errors): Welcome, Button 17, Link 4, Separator 4, Checkbox 7,
-Badge 6, Search 4, Dialog 4, Tabs 6, Icon 6. DataTable and Localization have
+Tests: **160** in 24 files, 0 unhandled errors (`bun run --cwd
+packages/angular test`, headless Chromium). Lint is 0 over 88 files.
+visual-check covers 21 routes with no runtime errors. Card's SelectableCard
+sections use a demo-only stand-in until SelectableCard is ported.
+
+Demo pages follow React's, section for section (measured in a browser, 0
+page or console errors). The first ten: Welcome, Button 17, Link 4,
+Separator 4, Checkbox 7, Badge 6, Search 4, Dialog 4, Tabs 6, Icon 6. Every
+page ported since then has all of React's sections. DataTable and Localization have
 components but no page yet, so they are not in `nav.ts`.
 
 ## Phase 0 — results (2026-12-09)
