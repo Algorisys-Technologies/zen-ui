@@ -84,8 +84,10 @@ for (const f of files) {
   // the consumer's optimiser in every app, used or not: arithmetic is not
   // provably side-effect free to it. Fold literal-only products/sums to the
   // number, which it drops. Measured: 19 B of chunk-upload.ts in a Button-only app.
-  // A term may also name an EARLIER top-level number: planning.ts's `MS_HOUR =
-  // 60 * MS_MIN` (measured: 29 B of planning.ts in a Button-only app).
+  // A term may also name an EARLIER top-level number, and literals may be in
+  // esbuild's `6e4` form: planning.ts's and gantt.ts's `MS_HOUR = 60 * MS_MIN`
+  // chains fold in source order (measured: 29 B, then ~200 B of
+  // planning.ts + gantt.ts in a Button-only app).
   let folded = 0;
   const numbers = new Map();
   const numberOf = (t) => (/^\d+(?:\.\d+)?(?:e\d+)?$/.test(t) ? Number(t) : numbers.get(t));
@@ -96,26 +98,6 @@ for (const f of files) {
     numbers.set(name, value);
     if (!/[*+]/.test(expr)) return line;
     folded++;
-  // A term is a numeric literal (`1e3`, `6e4` too — esbuild prints 1000 that
-  // way) or a constant this pass already folded, so the time-unit chains in
-  // gantt.ts and planning.ts (`MS_HOUR = 60 * MS_MIN`) fold in source order.
-  // Measured: 200 B of gantt.ts + planning.ts in a Button-only app before this.
-  let folded = 0;
-  const constants = new Map();
-  const term = String.raw`(?:\d+(?:\.\d+)?(?:e\d+)?|[A-Za-z_$][\w$]*)`;
-  const product = new RegExp(String.raw`^(var ([\w$]+) = )(${term}(?:\s*[*+]\s*${term})*);$`, "gm");
-  const valueOf = (t) => (/^\d/.test(t) ? Number(t) : constants.get(t));
-  out = out.replace(product, (whole, decl, name, expr) => {
-    const terms = expr.split(/\s*[*+]\s*/);
-    if (terms.some((t) => valueOf(t) === undefined)) return whole;
-    // A bare literal is already droppable; it is only remembered for later chains.
-    if (terms.length === 1) {
-      if (/^\d/.test(terms[0])) constants.set(name, Number(terms[0]));
-      return whole;
-    }
-    folded++;
-    const value = expr.split("+").reduce((sum, part) => sum + part.split("*").reduce((p, t) => p * valueOf(t.trim()), 1), 0);
-    constants.set(name, value);
     return `${decl}${value};`;
   });
   // The same arithmetic as a property of a module-scope object literal keeps
