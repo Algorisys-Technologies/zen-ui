@@ -64,7 +64,9 @@ function partsIn(t: number, timeZone: string | undefined) {
     formats.set(key, f);
   }
   const p = Object.fromEntries(f.formatToParts(t).map((x) => [x.type, x.value]));
-  return { y: +p.year, mo: +p.month, d: +p.day, h: +p.hour, mi: +p.minute, s: +p.second };
+  // Bracket reads: `p` is an index signature, and a stricter consumer tsconfig
+  // (Angular's noPropertyAccessFromIndexSignature) refuses `p.year`.
+  return { y: +p["year"], mo: +p["month"], d: +p["day"], h: +p["hour"], mi: +p["minute"], s: +p["second"] };
 }
 
 /** The zone's offset from UTC at instant `t`, in ms. */

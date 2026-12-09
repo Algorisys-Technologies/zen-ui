@@ -72,6 +72,17 @@ import InputDemo from "./demos/input";
 import PhoneInputDemo from "./demos/phone-input";
 import TagInputDemo from "./demos/tag-input";
 import ColorPickerDemo from "./demos/color-picker";
+import MicroChartDemo from "./demos/micro-chart";
+import StatePillDemo from "./demos/state-pill";
+import OeeGaugeDemo from "./demos/oee-gauge";
+import StateTimelineDemo from "./demos/state-timeline";
+import AndonDemo from "./demos/andon";
+import ProductionProgressDemo from "./demos/production-progress";
+import LiveIndicatorDemo from "./demos/live-indicator";
+import ShiftNavigatorDemo from "./demos/shift-navigator";
+import PlannedVsActualDemo from "./demos/planned-vs-actual";
+import RateBarsDemo from "./demos/rate-bars";
+import LineCardDemo from "./demos/line-card";
 import LazyOptionsDemo from "./demos/lazy-options";
 import VirtualizedItemsDemo from "./demos/virtualized-items";
 import ComboboxDemo from "./demos/combobox";
@@ -159,6 +170,17 @@ export const routes: Routes = [
   { path: "phone-input", component: PhoneInputDemo },
   { path: "tag-input", component: TagInputDemo },
   { path: "color-picker", component: ColorPickerDemo },
+  { path: "micro-chart", component: MicroChartDemo },
+  { path: "state-pill", component: StatePillDemo },
+  { path: "oee-gauge", component: OeeGaugeDemo },
+  { path: "state-timeline", component: StateTimelineDemo },
+  { path: "andon", component: AndonDemo },
+  { path: "production-progress", component: ProductionProgressDemo },
+  { path: "live-indicator", component: LiveIndicatorDemo },
+  { path: "shift-navigator", component: ShiftNavigatorDemo },
+  { path: "planned-vs-actual", component: PlannedVsActualDemo },
+  { path: "rate-bars", component: RateBarsDemo },
+  { path: "line-card", component: LineCardDemo },
   { path: "lazy-options", component: LazyOptionsDemo },
   { path: "virtualized-items", component: VirtualizedItemsDemo },
   { path: "combobox", component: ComboboxDemo },

@@ -80,6 +80,7 @@ export default tseslint.config(
       "@angular-eslint/template/elements-content": [
         "error",
         { allowList: ["zenCheckbox", "zenSwitch", "zenAlertClose", "zenBannerClose", "zenSkipToContent", "zenToastClose", "zenStatCard", "zenSidebarTrigger"] },
+        { allowList: ["zenCheckbox", "zenSwitch", "zenAlertClose", "zenBannerClose", "zenSkipToContent", "zenToastClose", "zenStatCard", "zenAndonTile"] },
       ],
     },
   },

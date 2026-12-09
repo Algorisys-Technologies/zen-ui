@@ -380,3 +380,81 @@ export { DynamicPage, DynamicPageTitle, DynamicPageHeader, DynamicPageFooter } f
 // ObjectPageLayout — anchored sections with a scroll-spy.
 export { ObjectPageLayout } from "./components/object-page/object-page";
 export type { ObjectPageSection, ObjectPageSubSection } from "./components/object-page/object-page";
+// Shop floor (MES) — states, OEE, the plant board and live production figures; the logic is core's.
+export { StatePill } from "./components/state-pill/state-pill";
+export type { StatePillSize } from "./components/state-pill/state-pill";
+export {
+  MACHINE_STATES,
+  isAvailabilityLoss,
+  isMachineState,
+  machineStateCategory,
+  machineStateMessageKey,
+  machineStateTone,
+} from "@algorisys/zen-ui-core/machine-state";
+export type { MachineState, MachineStateCategory, MachineStateTone } from "@algorisys/zen-ui-core/machine-state";
+export { OeeGauge } from "./components/oee-gauge/oee-gauge";
+export type { OeeGaugeSize } from "./components/oee-gauge/oee-gauge";
+export { DEFAULT_OEE_BANDS, gaugeAngle, oeeBand, oeeFromCounts } from "@algorisys/zen-ui-core/oee";
+export type { OeeBand, OeeBands, OeeFactors, OeeInputs, OeeResult } from "@algorisys/zen-ui-core/oee";
+export { StateTimeline } from "./components/state-timeline/state-timeline";
+export type { StateTimelineSize } from "./components/state-timeline/state-timeline";
+export {
+  durationMessage,
+  layoutStateTimeline,
+  layoutTimelineEvents,
+  stateTimelineTotals,
+  timelineTicks,
+} from "@algorisys/zen-ui-core/state-timeline";
+export type {
+  StateSegment,
+  StateSegmentInput,
+  StateTimelineWindow,
+  TimelineEvent,
+  TimelineEventInput,
+  TimelineTicks,
+} from "@algorisys/zen-ui-core/state-timeline";
+export { AndonBoard, AndonTile } from "./components/andon/andon";
+export type { AndonItem } from "./components/andon/andon";
+export {
+  ANDON_TONE_ORDER,
+  DEFAULT_ANDON_STALE_MS,
+  andonShowsClock,
+  boardFreshness,
+  sortAndonTiles,
+} from "@algorisys/zen-ui-core/andon";
+export type { AndonSortable } from "@algorisys/zen-ui-core/andon";
+export { ProductionProgress } from "./components/production-progress/production-progress";
+export { productionProgress, segmentFill } from "@algorisys/zen-ui-core/production-progress";
+export type { ProductionCounts, ProductionProgressResult } from "@algorisys/zen-ui-core/production-progress";
+export { LiveIndicator } from "./components/live-indicator/live-indicator";
+export { liveState } from "@algorisys/zen-ui-core/live";
+export type { LiveState } from "@algorisys/zen-ui-core/live";
+export { ShiftNavigator } from "./components/shift-navigator/shift-navigator";
+export {
+  addPlantDays,
+  nextShift,
+  plantDayOf,
+  previousShift,
+  shiftAt,
+  shiftWindow,
+  wallClockToInstant,
+} from "@algorisys/zen-ui-core/shifts";
+export type { ShiftDef, ShiftRef, ShiftWindow } from "@algorisys/zen-ui-core/shifts";
+export { PlannedVsActual } from "./components/planned-vs-actual/planned-vs-actual";
+export { planAt, plannedVsActual, readingAt } from "@algorisys/zen-ui-core/planned-vs-actual";
+export type { CountPoint, PlannedVsActualInput, PlannedVsActualResult } from "@algorisys/zen-ui-core/planned-vs-actual";
+export { RateBars } from "./components/rate-bars/rate-bars";
+export { rateBuckets } from "@algorisys/zen-ui-core/rate-bars";
+export type { RateBucket, RateBucketsInput } from "@algorisys/zen-ui-core/rate-bars";
+export { LineCard } from "./components/line-card/line-card";
+export { lineEta } from "@algorisys/zen-ui-core/line-eta";
+export type { LineEta } from "@algorisys/zen-ui-core/line-eta";
+// Micro charts — sparkline-sized SVG trend marks for a table cell or card.
+export {
+  MicroLineChart,
+  MicroBarChart,
+  MicroBulletChart,
+  MicroDeltaChart,
+  MicroRadialChart,
+} from "./components/micro-chart/micro-chart";
+export type { MicroChartColor } from "./components/micro-chart/micro-chart";

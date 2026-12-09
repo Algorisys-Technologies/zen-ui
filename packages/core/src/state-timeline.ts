@@ -151,9 +151,13 @@ export function layoutTimelineEvents(events: TimelineEventInput[], window: State
     .map((e) => ({ ...e, left: (e.at - from) / span }));
 }
 
-const MIN = 60_000;
-const HOUR = 60 * MIN;
-const TICK_STEPS = [MIN, 5 * MIN, 10 * MIN, 15 * MIN, 30 * MIN, HOUR, 2 * HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, 24 * HOUR];
+// 1, 5, 10, 15 and 30 min; 1, 2, 3, 6, 12 and 24 h. Literals, not `5 * MIN`: a
+// bundler cannot prove arithmetic on a binding pure, so the table survived into
+// every Angular consumer's app (its package is one module) whether or not it
+// used a timeline — measured by check-bundle-size's Button case.
+const TICK_STEPS = [
+  60_000, 300_000, 600_000, 900_000, 1_800_000, 3_600_000, 7_200_000, 10_800_000, 21_600_000, 43_200_000, 86_400_000,
+];
 
 const clockFormat = new Map<string, Intl.DateTimeFormat>();
 /** Milliseconds since local midnight at `t`, in `timeZone` (undefined: the browser's). */
@@ -165,7 +169,8 @@ function localMsOfDay(t: number, timeZone: string | undefined): number {
     clockFormat.set(key, fmt);
   }
   const p = Object.fromEntries(fmt.formatToParts(t).map((x) => [x.type, x.value]));
-  return ((Number(p.hour) * 60 + Number(p.minute)) * 60 + Number(p.second)) * 1000 + (t % 1000);
+  // Bracket reads: an index signature (see shifts.ts's partsIn).
+  return ((Number(p["hour"]) * 60 + Number(p["minute"])) * 60 + Number(p["second"])) * 1000 + (t % 1000);
 }
 
 export interface TimelineTicks {

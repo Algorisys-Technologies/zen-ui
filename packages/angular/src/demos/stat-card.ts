@@ -1,41 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { StatCard } from "../components/stat-card/stat-card";
 import { Icon } from "../components/icon/icon";
 import { Button } from "../components/button/button";
+import { MicroBarChart } from "../components/micro-chart/micro-chart";
 import { CodeExample } from "./demo-helpers";
-
-/**
- * STAND-IN for MicroBarChart, which the Angular binding has not ported yet:
- * the same bars on a zero baseline, at the same size, named the same way. It
- * exists to show StatCard's `chart` slot, not to be a chart component.
- */
-@Component({
-  selector: "zen-demo-bars",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <svg role="img" [attr.aria-label]="label()" [attr.width]="width()" [attr.height]="height()" [attr.viewBox]="'0 0 ' + width() + ' ' + height()" style="display: block; max-width: 100%">
-      @for (b of bars(); track $index) {
-        <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" rx="1" fill="var(--zen-color-primary)" />
-      }
-    </svg>
-  `,
-})
-class DemoBars {
-  readonly values = input.required<number[]>();
-  readonly width = input(320);
-  readonly height = input(56);
-  readonly label = input.required<string>();
-  protected readonly bars = computed(() => {
-    const v = this.values();
-    const max = Math.max(...v, 1);
-    const slot = this.width() / v.length;
-    const w = Math.max(1, slot - 3);
-    return v.map((n, i) => {
-      const h = (n / max) * this.height();
-      return { x: i * slot, y: this.height() - h, w, h };
-    });
-  });
-}
 
 const GRID = "display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); width: 100%";
 
@@ -70,7 +38,7 @@ const CODE = {
 /** StatCard demo — the same sections and examples as React's demos/stat-card.tsx. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [StatCard, Icon, Button, DemoBars, CodeExample],
+  imports: [StatCard, Icon, Button, MicroBarChart, CodeExample],
   template: `
     <div class="demo-page">
       <h1>StatCard</h1>
@@ -178,16 +146,17 @@ const CODE = {
         <h2>6. Hero figure with a chart</h2>
         <zen-code-example
           title='size="lg" and chart: the lead figure of a dashboard row'
-          description="The hero carries a larger figure and the trend behind it, under the figure and across the card; the KPIs beside it stay as they are. While loading, the chart is a skeleton too. (The bars here are a stand-in: MicroBarChart is not in the Angular binding yet.)"
+          description="The hero carries a larger figure and the trend behind it, under the figure and across the card; the KPIs beside it stay as they are. While loading, the chart is a skeleton too."
           [code]="code.hero"
         >
           <div style="display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%" data-testid="hero-row">
             <a zenStatCard size="lg" label="Revenue · trailing 12 months" value="₹4,82,10,000" [trend]="{ value: '+8.2%', direction: 'up' }" href="#revenue">
-              <zen-demo-bars
+              <zen-micro-bar-chart
                 chart
                 [values]="monthly"
                 [width]="320"
                 [height]="56"
+                baseline="zero"
                 label="Monthly revenue, last 12 months, rising from 31 to 55 lakh"
               />
             </a>
