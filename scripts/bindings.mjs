@@ -273,8 +273,8 @@ export const BINDINGS = [
      *    inline through VariantProps<typeof …>.
      */
     divergent: [
-      "DialogPortal", "DialogOverlay", "AlertDialogPortal", "AlertDialogOverlay", "DialogContainer", "TooltipPortal", "DropdownMenuPortal", "ContextMenuPortal",
-      "DialogPortal", "DialogOverlay", "AlertDialogPortal", "AlertDialogOverlay", "SheetPortal", "SheetOverlay", "DialogContainer", "TooltipPortal", "DropdownMenuPortal",
+      "DialogPortal", "DialogOverlay", "AlertDialogPortal", "AlertDialogOverlay", "SheetPortal", "SheetOverlay", "DialogContainer",
+      "TooltipPortal", "DropdownMenuPortal", "ContextMenuPortal",
       "ZEN_LOCALE", "LocaleSettings",
       "TabsListVariant", "TabsOrientation", "DialogContentVariant", "LinkSize",
       "PopoverSide", "PopoverAlign",

@@ -47,8 +47,7 @@ export class DemoErrorHandler implements ErrorHandler {
 @Component({
   selector: "zen-demo-root",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NavTag, ReleaseNotes, Search, Toaster],
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NavTag, ReleaseNotes, Search, DirectionProvider],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NavTag, ReleaseNotes, Search, Toaster, DirectionProvider],
   template: `
     <div class="app-shell">
       <header class="app-header">
