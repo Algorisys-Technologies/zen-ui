@@ -152,11 +152,20 @@ export class DropdownMenu implements MenuLayerHost, MenuRootApi {
   }
 
   private show(): void {
+    this.shown = true;
     this.interactedOutside = false;
     this.layer.show();
   }
 
+  /** Whether the menu has opened since it last closed. The effect above also
+   * runs once at creation with `open` false; a hide() then would hand focus to
+   * the trigger, because nothing is focused at page load (activeElement is
+   * <body>) — measured: RichText's format trigger took focus on load. */
+  private shown = false;
+
   private hide(): void {
+    if (!this.shown) return;
+    this.shown = false;
     const focusInside = this.layer.containsFocusTarget(document.activeElement ?? document.body);
     this.layer.hide();
     if (!this.interactedOutside && (focusInside || document.activeElement === document.body)) {

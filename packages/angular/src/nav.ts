@@ -106,6 +106,7 @@ export const NAV: NavGroup[] = [
       { to: "/tree-table", label: "TreeTable", description: "Hierarchical rows; chevron indents inside the first column, filter keeps ancestors", source: "packages/angular/src/demos/tree-table.ts" },
       { to: "/micro-chart", label: "Micro charts", description: "Sparkline-sized trend marks for a table cell or card \u2014 line, bar, bullet, delta, radial", source: "packages/angular/src/demos/micro-chart.ts" },
       { to: "/countdown", label: "TimerBadge / TestCountdownBar", description: "Exam clock from a deadline, not a decrementing number — colour thresholds, auto-expire hook, sticky bar", source: "packages/angular/src/demos/countdown.ts" },
+      { to: "/code-editor", label: "CodeEditor / IDEWindow", description: "Code surface with no Monaco: a textarea over core's own highlighter for 18 languages, Monaco's keys (auto-close, indent, Tab, Ctrl+/, undo by word), bracket matching, read-only, Ctrl+Enter run hook; file list beside it", source: "packages/angular/src/demos/code-editor.ts" },
       { to: "/spreadsheet-grid", label: "SpreadsheetGrid / SheetCalculator", description: "Editable cells with a real formula evaluator; errors render as errors, never a plausible number", source: "packages/angular/src/demos/spreadsheet-grid.ts" },
       { to: "/proctor", label: "ProctorStreamGrid / ProctorFlagOverlay", description: "Live candidate tiles with violation flags; displays streams, does not detect anything", source: "packages/angular/src/demos/proctor.ts" },
       { to: "/chunk-uploader", label: "ChunkUploader", description: "Large file in pieces — bounded retries, exponential backoff, pause and resume; the transport is an uploadChunk function you pass in", source: "packages/angular/src/demos/chunk-uploader.ts" },
@@ -191,6 +192,7 @@ export const NAV: NavGroup[] = [
       { to: "/camera", label: "Camera (webcam)", description: "Camera capture via getUserMedia; no dependency, (capture) emits a data-URL screenshot", source: "packages/angular/src/demos/camera.ts" },
       { to: "/chart", label: "Chart", description: "Line / bar / area / pie / donut as native SVG, no chart library; arrow keys walk the points, and every pie carries a screen-reader table", source: "packages/angular/src/demos/chart.ts" },
       { to: "/analytic-chart", label: "AnalyticChart", description: "Interactive business charts as native SVG, no chart library: bar, line, area, combo with two axes, pie, donut, waterfall, funnel, gauge, heatmap, scatter, treemap, Pareto, and your own types; click or Enter to drill down or filter, a table view, PNG and CSV download", source: "packages/angular/src/demos/analytic-chart.ts" },
+      { to: "/rich-text", label: "RichText", description: "WYSIWYG editor with no jodit and no peer dependency: a contenteditable surface, Range-based commands, an allow-list sanitiser on load, paste and output; Word / Google Docs paste cleaned, MathML maths preview, image upload hook", source: "packages/angular/src/demos/rich-text.ts" },
     ],
   },
   {

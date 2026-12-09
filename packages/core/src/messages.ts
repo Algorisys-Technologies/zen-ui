@@ -20,6 +20,7 @@
  */
 
 import type { CALENDAR_MESSAGES } from "./messages-calendar";
+import type { EDITOR_MESSAGES } from "./messages-editor";
 
 /** Fill a message: `{name}` is replaced, `{n, plural, one {…} other {…}}` chooses by the locale's plural rules (`#` is the number). */
 export function formatMessage(template: string, values: Record<string, string | number> = {}, locale?: string): string {
@@ -1094,5 +1095,5 @@ export const BASE_MESSAGES = {
 } as const satisfies Record<string, string>;
 
 /** Every key: the base catalogue's and every group's (see messages-all.ts for the full list as data). */
-export type MessageKey = keyof typeof BASE_MESSAGES | keyof typeof CALENDAR_MESSAGES;
+export type MessageKey = keyof typeof BASE_MESSAGES | keyof typeof CALENDAR_MESSAGES | keyof typeof EDITOR_MESSAGES;
 export type ZenMessages = { [K in MessageKey]: string };

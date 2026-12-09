@@ -151,7 +151,12 @@ eq("catalogue size", Object.keys(DEFAULT_MESSAGES).length > 100, true);
   eq("base and calendar groups do not overlap", cal.filter((k) => base.includes(k)), []);
   eq("calendar words live only in their group", base.filter((k) => GROUP.test(k)), []);
   eq("the calendar group holds only calendar words", cal.filter((k) => !GROUP.test(k)), []);
-  eq("DEFAULT_MESSAGES is the two together", Object.keys(DEFAULT_MESSAGES).length, base.length + cal.length);
+  // The editors' toolbar words (Angular's own RichText / CodeEditor; React's come from Jodit / Monaco).
+  const { EDITOR_MESSAGES } = await import("../packages/core/src/messages-editor");
+  const ed = Object.keys(EDITOR_MESSAGES);
+  eq("the editor group overlaps neither", ed.filter((k) => base.includes(k) || cal.includes(k)), []);
+  eq("the editor group holds only editor words", ed.filter((k) => !/^(richText|codeEditor)\./.test(k)), []);
+  eq("DEFAULT_MESSAGES is the three together", Object.keys(DEFAULT_MESSAGES).length, base.length + cal.length + ed.length);
   // Every module that shows these words registers them itself, with a call.
   const registering = [
     "packages/core/src/recurrence-form.ts",

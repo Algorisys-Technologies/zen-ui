@@ -146,6 +146,8 @@ import ProductionScheduleDemo from "./demos/production-schedule";
 import CountdownDemo from "./demos/countdown";
 import PivotDemo from "./demos/pivot";
 import SpreadsheetGridDemo from "./demos/spreadsheet-grid";
+import CodeEditorDemo from "./demos/code-editor";
+import RichTextDemo from "./demos/rich-text";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -292,5 +294,7 @@ export const routes: Routes = [
   { path: "countdown", component: CountdownDemo },
   { path: "pivot", component: PivotDemo },
   { path: "spreadsheet-grid", component: SpreadsheetGridDemo },
+  { path: "code-editor", component: CodeEditorDemo },
+  { path: "rich-text", component: RichTextDemo },
   { path: "**", redirectTo: "" },
 ];

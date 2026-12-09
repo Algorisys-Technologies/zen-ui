@@ -122,6 +122,11 @@ const KNOWN: Record<string, string> = {
   // owner's zero-third-party rule): no option to merge, and always SVG.
   "AnalyticChartProps.option": "angular",
   "AnalyticChartProps.renderer": "angular",
+  // Monaco's loader settings and the placeholder shown while Monaco downloads.
+  // Angular's CodeEditor is not Monaco (no third-party code, the owner's call):
+  // it has no loader to configure and is there on first render.
+  "CodeEditorProps.loaderConfig": "angular",
+  "CodeEditorProps.loading": "angular",
 };
 
 const files = (dir: string): string[] =>

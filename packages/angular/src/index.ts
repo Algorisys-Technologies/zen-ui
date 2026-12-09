@@ -882,3 +882,8 @@ export { CHART_PALETTE, arcPath, polarPoint } from "@algorisys/zen-ui-core/chart
 // What a natively drawn ChartKind returns, and the layout helpers the built-ins use.
 export type { ChartScene, SceneContext, SceneMark, ScenePoint, SceneTooltip } from "@algorisys/zen-ui-core/chart-scene";
 export { niceScale, columnLayout, linePath, monotonePath, project } from "@algorisys/zen-ui-core/chart-scene";
+// CodeEditor / IDEWindow (no Monaco: a textarea over core's tokenizer; editing rules in core/code-edit).
+export { CodeEditor, IDEWindow, CODE_LANGUAGES } from "./components/code-editor/code-editor";
+export type { CodeFile, CodeLanguage } from "./components/code-editor/code-editor";
+// RichText (no jodit: contenteditable + Range commands; allow-list sanitiser in core/html-sanitize).
+export { RichText, renderMath } from "./components/rich-text/rich-text";

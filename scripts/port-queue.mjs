@@ -47,8 +47,7 @@ export const QUEUED_COMPONENTS = {};
  * queue. Merged into QUEUED_COMPONENTS below, so every rule above applies.
  */
 export const ANGULAR_PENDING = [
-  "CODE_LANGUAGES", "CodeEditor", "CodeFile", "CodeLanguage", "DEFAULT_EMAIL_DOMAINS", "IDEWindow",
-  "RichText",
+  "DEFAULT_EMAIL_DOMAINS",
 ];
 
 for (const name of ANGULAR_PENDING) {
