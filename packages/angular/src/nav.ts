@@ -71,7 +71,10 @@ export const NAV: NavGroup[] = [
       { to: "/badge", label: "Badge", description: "Styled span with variants × colors; as an attribute on a link for clickable", source: "packages/angular/src/demos/badge.ts" },
       { to: "/search", label: "Search", description: "Search field — magnifier, clear button, sm / md / lg; [(value)] or any Angular form", source: "packages/angular/src/demos/search.ts" },
       { to: "/dialog", label: "Dialog + AlertDialog", description: "CDK-backed modal surface with lazy content, plus AlertDialog for destructive confirmations", source: "packages/angular/src/demos/dialog.ts" },
+      { to: "/empty-state", label: "EmptyState", description: "First-run / no-data / no-results surface; icon + title + description + actions", source: "packages/angular/src/demos/empty-state.ts" },
       { to: "/tabs", label: "Tabs", description: "Compound tabs with one tab stop and arrow keys; underline + pills variants, horizontal / vertical", source: "packages/angular/src/demos/tabs.ts" },
+      { to: "/card", label: "Card", description: "Surface primitive; opt-in header / title / description / content / footer parts, elevated / outlined / ghost", source: "packages/angular/src/demos/card.ts" },
+      { to: "/paper", label: "Paper", description: "Document surface — reading measure, document typography, and a paper Dialog variant", source: "packages/angular/src/demos/paper.ts" },
     ],
   },
   {

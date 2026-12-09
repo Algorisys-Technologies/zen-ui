@@ -14,6 +14,9 @@ import PopoverDemo from "./demos/popover";
 import TooltipDemo from "./demos/tooltip";
 import TabsDemo from "./demos/tabs";
 import IconDemo from "./demos/icon";
+import CardDemo from "./demos/card";
+import PaperDemo from "./demos/paper";
+import EmptyStateDemo from "./demos/empty-state";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -28,5 +31,8 @@ export const routes: Routes = [
   { path: "tooltip", component: TooltipDemo },
   { path: "tabs", component: TabsDemo },
   { path: "icon", component: IconDemo },
+  { path: "card", component: CardDemo },
+  { path: "paper", component: PaperDemo },
+  { path: "empty-state", component: EmptyStateDemo },
   { path: "**", redirectTo: "" },
 ];
