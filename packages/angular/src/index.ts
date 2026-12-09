@@ -339,6 +339,22 @@ export { VirtualizedItems } from "./components/listbox/virtualized-items";
 export { Combobox } from "./components/combobox/combobox";
 export type { ComboboxOption } from "./components/combobox/combobox";
 export { MultiCombobox } from "./components/combobox/multi-combobox";
+// Command parts — cmdk's palette as compound components (the engine Combobox's panel reproduces).
+export {
+  Command,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandSeparator,
+  CommandLoading,
+} from "./components/combobox/command";
+// QRCode + Barcode — codes drawn as SVG from core's encoder.
+export { QRCode, Barcode } from "./components/barcode/barcode";
+export type { BarcodeFormat, QrEcc } from "./components/barcode/barcode";
+// Carousel — a scroll-snap strip; every child is a slide.
+export { Carousel } from "./components/carousel/carousel";
 // Button family — ToggleButton / SegmentedButtonItem on the native <button>; SplitButton on DropdownMenu.
 export { ToggleButton, SegmentedButton, SegmentedButtonItem, SplitButton } from "./components/button/button-family";
 // FAB — a fixed container around a round Button.

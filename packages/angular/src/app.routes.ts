@@ -90,6 +90,8 @@ import ShiftNavigatorDemo from "./demos/shift-navigator";
 import PlannedVsActualDemo from "./demos/planned-vs-actual";
 import RateBarsDemo from "./demos/rate-bars";
 import LineCardDemo from "./demos/line-card";
+import CarouselDemo from "./demos/carousel";
+import BarcodeDemo from "./demos/barcode";
 import LazyOptionsDemo from "./demos/lazy-options";
 import VirtualizedItemsDemo from "./demos/virtualized-items";
 import ComboboxDemo from "./demos/combobox";
@@ -208,6 +210,8 @@ export const routes: Routes = [
   { path: "planned-vs-actual", component: PlannedVsActualDemo },
   { path: "rate-bars", component: RateBarsDemo },
   { path: "line-card", component: LineCardDemo },
+  { path: "carousel", component: CarouselDemo },
+  { path: "barcode", component: BarcodeDemo },
   { path: "lazy-options", component: LazyOptionsDemo },
   { path: "virtualized-items", component: VirtualizedItemsDemo },
   { path: "combobox", component: ComboboxDemo },

@@ -482,3 +482,24 @@ in every consumer's app, whatever they import. Rules:
   once at creation, and `hide()` hands focus back to the trigger when focus is
   on `<body>` — so the first Select of a page (PhoneInput, both pickers) was
   focused at load (found by driving React's demo beside ours).
+## Idioms added with Barcode / Carousel / Command
+
+- **"Every child becomes an X" (Carousel's slides) decorates each child IN
+  PLACE** — role, ARIA, classes and width written onto the projected element
+  from an `afterRenderEffect`, re-read by a `MutationObserver` on the strip.
+  React wraps each child in a `<div>`; here moving projected nodes into wrappers
+  breaks the first `@for` that changes (Angular inserts a new row before its
+  neighbour's node, which is no longer a child of the parent it expects).
+  Ivy's `[class]` bindings toggle only their own classes, so a child's own
+  class binding does not strip the slide's (tested on Card).
+- **A filtering compound list (Command) cannot unmount projected content**, so
+  a filtered-out part stays in the DOM with `display: none` (out of layout, the
+  accessibility tree and the keys). Ranking PERMUTES the parts among the slots
+  they already hold, so Angular's anchor comments and the caller's other nodes
+  stay put, and the written order comes back when the search clears.
+- **A top-level call in a core module ships in every Angular app** (one FESM):
+  core's `barcode.ts` tables are marked `/* @__PURE__ */`, which
+  `check-bundle-size.mjs angular` caught as "1 not its own" for a Button-only app.
+- **Tests: an event-binding expression that EVALUATES to `false` makes Angular
+  call `preventDefault()`.** `(keydown)="e.key === 'X' && e.preventDefault()"`
+  vetoes every other key; bind a void handler.
