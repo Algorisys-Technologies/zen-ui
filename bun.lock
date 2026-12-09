@@ -35,7 +35,7 @@
     },
     "packages/angular": {
       "name": "@algorisys/zen-ui-angular",
-      "version": "14.2.4",
+      "version": "14.3.0",
       "devDependencies": {
         "@algorisys/zen-ui-core": "workspace:*",
         "@angular/aria": "22.3.2",
