@@ -22,7 +22,12 @@ import {
   untracked,
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
-import { Overlay, type FlexibleConnectedPositionStrategyOrigin, type OverlayRef } from "@angular/cdk/overlay";
+import {
+  Overlay,
+  type FlexibleConnectedPositionStrategy,
+  type FlexibleConnectedPositionStrategyOrigin,
+  type OverlayRef,
+} from "@angular/cdk/overlay";
 import { ComponentPortal } from "@angular/cdk/portal";
 import { cn } from "@algorisys/zen-ui-core/cn";
 import {
@@ -98,7 +103,10 @@ export interface MenuLayerOptions {
   requestClose: () => void;
   /** Modal root: a transparent backdrop takes outside clicks, page scroll is blocked. */
   modal?: () => boolean;
-  /** An outside click / backdrop click on a root layer. */
+  /**
+   * An outside click on a root layer: a click or right-click on the modal
+   * backdrop (`viaBackdrop`), or a click outside a non-modal one.
+   */
   onOutside?: (event: MouseEvent, viaBackdrop: boolean) => void;
   /** The element(s) whose clicks are not "outside" (the trigger toggles itself). */
   insideElements?: () => (HTMLElement | null)[];
@@ -116,6 +124,7 @@ export class MenuLayer {
   child: MenuLayer | null = null;
 
   private ref: OverlayRef | null = null;
+  private strategy: FlexibleConnectedPositionStrategy | null = null;
   private search = "";
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
   private lastPointerX = 0;
@@ -165,8 +174,11 @@ export class MenuLayer {
     strategy.positionChanges.subscribe((c) => this.placedSide.set(sideOf(c.connectionPair, rtl)));
     if (this.parent) this.parent.child = this;
 
+    this.strategy = strategy;
     // A modal root's backdrop takes every outside click — and CDK reports
     // that click as an outside pointer event TOO, so only one may listen.
+    // Radix closes on a right-click outside as well; CDK's backdropClick is
+    // the primary button only.
     if (!this.parent && modal) ref.backdropClick().subscribe((e) => this.opts.onOutside?.(e, true));
     if (!this.parent && !modal) {
       ref.outsidePointerEvents().subscribe((e) => {
@@ -185,6 +197,13 @@ export class MenuLayer {
     );
     this.panel = panel.location.nativeElement as HTMLElement;
     this.shown.set(true);
+    // The backdrop exists only once attached.
+    if (!this.parent && modal) {
+      ref.backdropElement?.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        this.opts.onOutside?.(e, true);
+      });
+    }
     // Radix's hideOthers: a modal menu is all a screen reader can reach. The
     // overlay container is kept, so submenus (siblings in it) stay reachable.
     if (modal && ref.hostElement.parentElement) this.unhide = hideOthers(ref.hostElement.parentElement);
@@ -227,9 +246,29 @@ export class MenuLayer {
     this.grace = null;
     this.ref.dispose();
     this.ref = null;
+    this.strategy = null;
     this.panel = null;
     this.shown.set(false);
     if (this.parent?.child === this) this.parent.child = null;
+  }
+
+  /** Re-read the origin (a context menu's pointer moved) and re-place the panel. */
+  reposition(): void {
+    const origin = this.opts.origin();
+    if (!this.strategy || !origin) return;
+    this.strategy.setOrigin(origin);
+    this.ref?.updatePosition();
+  }
+
+  /** What is under a point, looking through the modal backdrop. */
+  elementUnderBackdrop(x: number, y: number): Element | null {
+    const bd = this.ref?.backdropElement;
+    if (!bd) return document.elementFromPoint(x, y);
+    const prev = bd.style.pointerEvents;
+    bd.style.pointerEvents = "none";
+    const el = document.elementFromPoint(x, y);
+    bd.style.pointerEvents = prev;
+    return el;
   }
 
   /** Inside this layer or any layer opened from it, or this submenu's own trigger. */
@@ -775,3 +814,24 @@ export abstract class MenuShortcutBase {
 /** Groups items (role="group"). */
 @Directive({ host: { role: "group", class: "zen-block" } })
 export abstract class MenuGroupBase {}
+
+/* ------------------------------------------------------------------------ */
+/* Row templates — one copy, used by DropdownMenu's and ContextMenu's parts  */
+/* ------------------------------------------------------------------------ */
+
+export const CHECKBOX_ITEM_TEMPLATE = `<span [class]="slotClass">
+    @if (checked() !== false) {
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+    }
+  </span>
+  <ng-content />`;
+
+export const RADIO_ITEM_TEMPLATE = `<span [class]="slotClass">
+    @if (isChecked()) {
+      <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="6" /></svg>
+    }
+  </span>
+  <ng-content />`;
+
+export const SUB_TRIGGER_TEMPLATE = `<ng-content />
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="zen-ml-auto" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>`;

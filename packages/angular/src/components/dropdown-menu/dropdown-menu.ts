@@ -20,6 +20,7 @@ import { Overlay } from "@angular/cdk/overlay";
 import { uniqueId } from "../../lib/id";
 import type { Align, Side } from "../../lib/placement";
 import {
+  CHECKBOX_ITEM_TEMPLATE,
   MENU_LAYER_HOST,
   MENU_RADIO_GROUP,
   MenuCheckboxItemBase,
@@ -35,6 +36,8 @@ import {
   MenuSubBase,
   MenuSubContentBase,
   MenuSubTriggerBase,
+  RADIO_ITEM_TEMPLATE,
+  SUB_TRIGGER_TEMPLATE,
   type MenuLayerHost,
   type MenuRootApi,
 } from "../menu/menu";
@@ -231,12 +234,7 @@ export class DropdownMenuItem extends MenuItemPartBase {}
 @Component({
   selector: "zen-dropdown-menu-checkbox-item",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<span [class]="slotClass">
-      @if (checked() !== false) {
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-      }
-    </span>
-    <ng-content />`,
+  template: CHECKBOX_ITEM_TEMPLATE,
 })
 export class DropdownMenuCheckboxItem extends MenuCheckboxItemBase {}
 
@@ -253,12 +251,7 @@ export class DropdownMenuRadioGroup extends MenuRadioGroupBase {}
 @Component({
   selector: "zen-dropdown-menu-radio-item",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<span [class]="slotClass">
-      @if (isChecked()) {
-        <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="6" /></svg>
-      }
-    </span>
-    <ng-content />`,
+  template: RADIO_ITEM_TEMPLATE,
 })
 export class DropdownMenuRadioItem extends MenuRadioItemBase {}
 
@@ -308,8 +301,7 @@ export class DropdownMenuSub extends MenuSubBase {}
 @Component({
   selector: "zen-dropdown-menu-sub-trigger",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ng-content />
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="zen-ml-auto" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>`,
+  template: SUB_TRIGGER_TEMPLATE,
 })
 export class DropdownMenuSubTrigger extends MenuSubTriggerBase {}
 

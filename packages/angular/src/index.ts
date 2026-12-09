@@ -64,6 +64,23 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuRadioGroup,
 } from "./components/dropdown-menu/dropdown-menu";
+// ContextMenu — DropdownMenu's rows, opened at the pointer / from the menu key.
+export {
+  ContextMenu,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuCheckboxItem,
+  ContextMenuRadioItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuGroup,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuRadioGroup,
+} from "./components/context-menu/context-menu";
 // Popover — CDK overlay: side/align with flip, separate anchor, modal.
 export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from "./components/popover/popover";
 export type { PopoverSide, PopoverAlign } from "./components/popover/popover";
