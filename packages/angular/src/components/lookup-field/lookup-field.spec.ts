@@ -1,4 +1,5 @@
-import { Component, signal } from "@angular/core";
+import { ApplicationRef, Component, signal } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
 import { render, screen } from "@testing-library/angular";
 import { userEvent as realUser } from "vitest/browser";
 import { LookupField, type LookupColumn } from "./lookup-field";
@@ -40,6 +41,23 @@ class Host {
   changes: (string | null)[] = [];
 }
 
+/*
+ * Real keys, then wait for Angular rather than assume it has rendered: the
+ * key round trip resolving says the browser has the events, not that change
+ * detection has run. Under a loaded full run the first assertion after a key
+ * read the previous render. (The model is form.spec.ts's settle().)
+ */
+const settle = async () => {
+  await TestBed.inject(ApplicationRef).whenStable();
+  await new Promise((r) => requestAnimationFrame(() => r(null)));
+};
+const press = async (keys: string) => {
+  await realUser.keyboard(keys);
+  await settle();
+};
+/** The first assertion after a settle, given room for a slow render. */
+const eventually = (check: () => void) => vi.waitFor(check, { timeout: 2000 });
+
 const combo = () => screen.getByRole("combobox");
 const options = () => screen.queryAllByRole("option");
 const active = () => document.getElementById(combo().getAttribute("aria-activedescendant") ?? "");
@@ -52,7 +70,8 @@ describe("LookupField", () => {
     expect(container.querySelector("zen-lookup-field")).not.toHaveAttribute("id");
     expect(screen.queryByRole("button", { name: "Search all (F4)" })).toBeNull();
     await realUser.click(combo());
-    const list = screen.getByRole("listbox");
+    await settle();
+    const list = await screen.findByRole("listbox", {}, { timeout: 2000 });
     expect(list.parentElement).toBe(document.body);
     expect(list.querySelector("[data-lookup-head]")).toHaveTextContent("CodeItemGroupIn stock");
     expect(options()).toHaveLength(6);
@@ -64,57 +83,57 @@ describe("LookupField", () => {
   it("searches every searchable column, words in any order, accents folded; marks the matches", async () => {
     await render(Host);
     combo().focus();
-    await realUser.keyboard("m8 bolt");
-    expect(options().map((o) => o.getAttribute("aria-label")!.split(",")[0])).toEqual(["ITM-0042"]);
+    await press("m8 bolt");
+    await eventually(() => expect(options().map((o) => o.getAttribute("aria-label")!.split(",")[0])).toEqual(["ITM-0042"]));
     expect(Array.from(options()[0].querySelectorAll("mark"), (m) => m.textContent)).toEqual(["Bolt", "M8"]);
-    await realUser.keyboard("{Control>}a{/Control}cafe");
-    expect(options()).toHaveLength(1);
+    await press("{Control>}a{/Control}cafe");
+    await eventually(() => expect(options()).toHaveLength(1));
     expect(options()[0]).toHaveTextContent("Café Table Top");
-    await realUser.keyboard("{Control>}a{/Control}1240");
-    expect(options()).toHaveLength(0);
+    await press("{Control>}a{/Control}1240");
+    await eventually(() => expect(options()).toHaveLength(0));
     expect(screen.getByRole("listbox")).toHaveTextContent("No matches");
   });
 
   it("keys: ↓ opens, ↓ ↑ PageDown PageUp move, Enter picks the whole row and shows its label", async () => {
     const { fixture } = await render(Host);
     combo().focus();
-    await realUser.keyboard("{ArrowDown}");
-    expect(active()).toHaveAttribute("aria-label", expect.stringContaining("ITM-0042"));
-    await realUser.keyboard("{ArrowDown}{ArrowDown}");
-    expect(active()).toHaveAttribute("aria-label", expect.stringContaining("ITM-0051"));
-    await realUser.keyboard("{PageDown}");
-    expect(active()).toHaveAttribute("aria-label", expect.stringContaining("ITM-0400"));
-    await realUser.keyboard("{PageUp}{ArrowUp}");
-    expect(active()).toHaveAttribute("aria-label", expect.stringContaining("ITM-0042"));
-    await realUser.keyboard("{ArrowDown}{Enter}");
-    expect(combo()).toHaveValue("ITM-0043 · Hex Nut M8");
+    await press("{ArrowDown}");
+    await eventually(() => expect(active()).toHaveAttribute("aria-label", expect.stringContaining("ITM-0042")));
+    await press("{ArrowDown}{ArrowDown}");
+    await eventually(() => expect(active()).toHaveAttribute("aria-label", expect.stringContaining("ITM-0051")));
+    await press("{PageDown}");
+    await eventually(() => expect(active()).toHaveAttribute("aria-label", expect.stringContaining("ITM-0400")));
+    await press("{PageUp}{ArrowUp}");
+    await eventually(() => expect(active()).toHaveAttribute("aria-label", expect.stringContaining("ITM-0042")));
+    await press("{ArrowDown}{Enter}");
+    await eventually(() => expect(combo()).toHaveValue("ITM-0043 · Hex Nut M8"));
     expect(screen.getByRole("status")).toHaveTextContent("ITM-0043");
     expect(fixture.componentInstance.changes).toEqual(["ITM-0043"]);
     expect(screen.queryByRole("listbox")).toBeNull();
     // Reopening lands on the chosen row.
-    await realUser.keyboard("{ArrowDown}");
-    expect(active()).toHaveAttribute("aria-selected", "true");
+    await press("{ArrowDown}");
+    await eventually(() => expect(active()).toHaveAttribute("aria-selected", "true"));
   });
 
   it("Tab after a search takes the likeliest row; Esc closes then undoes; blur reverts typing, an emptied field clears", async () => {
     const { fixture } = await render(Host);
     combo().focus();
-    await realUser.keyboard("sheet");
-    await realUser.keyboard("{Tab}");
-    expect(combo()).toHaveValue("ITM-0200 · MS Sheet 2mm");
+    await press("sheet");
+    await press("{Tab}");
+    await eventually(() => expect(combo()).toHaveValue("ITM-0200 · MS Sheet 2mm"));
     expect(screen.getByRole("button", { name: "after" })).toHaveFocus();
     combo().focus();
-    await realUser.keyboard("{Control>}a{/Control}nut");
-    await realUser.keyboard("{Escape}");
-    expect(screen.queryByRole("listbox")).toBeNull();
+    await press("{Control>}a{/Control}nut");
+    await press("{Escape}");
+    await eventually(() => expect(screen.queryByRole("listbox")).toBeNull());
     expect(combo()).toHaveValue("nut");
-    await realUser.keyboard("{Escape}");
-    expect(combo()).toHaveValue("ITM-0200 · MS Sheet 2mm");
-    await realUser.keyboard("bolt");
+    await press("{Escape}");
+    await eventually(() => expect(combo()).toHaveValue("ITM-0200 · MS Sheet 2mm"));
+    await press("bolt");
     combo().blur();
     await vi.waitFor(() => expect(combo()).toHaveValue("ITM-0200 · MS Sheet 2mm"));
     combo().focus();
-    await realUser.keyboard("{Control>}a{/Control}{Backspace}");
+    await press("{Control>}a{/Control}{Backspace}");
     combo().blur();
     await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("none"));
     expect(fixture.componentInstance.changes).toEqual(["ITM-0200", null]);
@@ -128,32 +147,36 @@ describe("LookupField", () => {
     );
     expect(combo()).toHaveAttribute("aria-keyshortcuts", "F4");
     combo().focus();
-    await realUser.keyboard("hex{F4}");
-    expect(asked).toEqual(["hex"]);
+    await press("hex{F4}");
+    await eventually(() => expect(asked).toEqual(["hex"]));
     expect(screen.queryByRole("listbox")).toBeNull();
     expect(combo()).toHaveValue("");
     await realUser.click(screen.getByRole("button", { name: "Search all (F4)" }));
-    expect(asked).toEqual(["hex", ""]);
+    await eventually(() => expect(asked).toEqual(["hex", ""]));
   });
 
   it("onSearch: waits for the minimum, debounces, aborts the stale request, newest wins", async () => {
     // Typing is DISPATCHED here, not real input: a real key round trip can take
     // longer than the debounce under load, which is a timing assertion's enemy.
+    // Each request answers when the TEST says, not after a timer: with a
+    // 150 ms reply, a loaded event loop could let "hex n" finish before the
+    // edit meant to abort it in flight arrived — the abort then never happens.
     const seen: string[] = [];
     const applied: string[] = [];
+    const answer = new Map<string, () => void>();
     let abortedInFlight = 0;
     const search = (q: string, signal: AbortSignal) =>
       new Promise<Item[]>((resolve, reject) => {
         seen.push(q);
         let done = false;
-        const t = setTimeout(() => {
+        answer.set(q, () => {
+          if (signal.aborted) return;
           done = true;
           applied.push(q);
           resolve(ITEMS.filter((i) => i.name.toLowerCase().includes(q.toLowerCase())));
-        }, 150);
+        });
         signal.addEventListener("abort", () => {
           if (!done) abortedInFlight++;
-          clearTimeout(t);
           reject(new DOMException("aborted", "AbortError"));
         });
       });
@@ -166,20 +189,27 @@ describe("LookupField", () => {
       combo().dispatchEvent(new Event("input", { bubbles: true }));
     };
     type("h");
-    await vi.waitFor(() => expect(screen.getByRole("listbox")).toHaveTextContent("Type 2 or more characters to search"));
+    await eventually(() => expect(screen.getByRole("listbox")).toHaveTextContent("Type 2 or more characters to search"));
     // Two edits inside the debounce, a render apart: "he" is never asked for.
+    // "A render apart" is waited for, not slept: whenStable resolves once the
+    // render that started "he"'s timer has run, typically a few ms — the
+    // 300 ms debounce is the margin, two orders of magnitude over it.
     type("he");
-    await new Promise((r) => setTimeout(r, 30));
+    await settle();
     type("hex");
-    await vi.waitFor(() => expect(options()).toHaveLength(3));
+    await eventually(() => expect(seen).toEqual(["hex"]));
+    answer.get("hex")!();
+    await eventually(() => expect(options()).toHaveLength(3));
     expect(seen).toEqual(["hex"]);
-    // "hex n" is asked for; the next edit lands while it is in flight and aborts it.
+    // "hex n" is asked for and left unanswered; the next edit lands while it
+    // is in flight and aborts it.
     type("hex n");
-    await vi.waitFor(() => expect(seen).toEqual(["hex", "hex n"]), { timeout: 2000 });
+    await eventually(() => expect(seen).toEqual(["hex", "hex n"]));
     type("hex nu");
-    await vi.waitFor(() => expect(seen).toEqual(["hex", "hex n", "hex nu"]), { timeout: 2000 });
-    await vi.waitFor(() => expect(applied).toContain("hex nu"), { timeout: 2000 });
+    await eventually(() => expect(seen).toEqual(["hex", "hex n", "hex nu"]));
     expect(abortedInFlight).toBe(1);
+    answer.get("hex nu")!();
+    await eventually(() => expect(options()).toHaveLength(1));
     expect(applied).toEqual(["hex", "hex nu"]);
     expect(options()).toHaveLength(1);
   });

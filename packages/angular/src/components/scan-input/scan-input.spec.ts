@@ -1,27 +1,47 @@
+import { ApplicationRef } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
 import { render, screen } from "@testing-library/angular";
 import { userEvent as realUser } from "vitest/browser";
 import { ScanInput, type ScanSource } from "./scan-input";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Angular has rendered everything pending (form.spec.ts's settle). */
+const settle = async () => {
+  await TestBed.inject(ApplicationRef).whenStable();
+  await new Promise((r) => requestAnimationFrame(() => r(null)));
+};
 
 /**
  * What a wedge scanner (or a person) does, with the timing under the test's
  * control: keydowns `gap` ms apart into the field (or the focused element),
  * the characters appended as typing would, then Enter. Dispatched by hand
  * because a real-input round trip can take longer than a scanner's 35 ms gap.
+ *
+ * The gap is STAMPED, not slept. ScanInput tells a scanner from a person by
+ * `KeyboardEvent.timeStamp` alone, so each event carries the time it is meant
+ * to have arrived at. A real `sleep(2)` between dispatches stretches past the
+ * 35 ms threshold on a loaded machine and turns a scan into typing — this
+ * spec failed exactly that way under a full run. The burst ends at "now", so
+ * the global listener's silence flush (which reads `performance.now()`) sees
+ * real quiet after the last key, as it would after a real scanner.
  */
 const keys = async (target: HTMLElement, text: string[], gap: number, enter = true) => {
   const field = target instanceof HTMLInputElement ? target : null;
+  const count = text.length + (enter ? 1 : 0);
+  const start = performance.now() - Math.max(count - 1, 0) * gap;
+  let n = 0;
+  const press = (key: string) => {
+    const ev = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+    Object.defineProperty(ev, "timeStamp", { value: start + n++ * gap });
+    target.dispatchEvent(ev);
+    return ev;
+  };
   for (const key of text) {
-    target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    press(key);
     if (field && key.length === 1) field.value += key;
     if (field && key === "Backspace") field.value = field.value.slice(0, -1);
-    if (gap) await sleep(gap);
   }
-  if (!enter) return null;
-  const ev = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
-  target.dispatchEvent(ev);
-  return ev;
+  return enter ? press("Enter") : null;
 };
 const chars = (s: string) => [...s];
 
@@ -108,12 +128,19 @@ describe("ScanInput", () => {
   });
 
   it("a later scan wins over a slower earlier lookup", async () => {
-    const onScan = (code: string) => new Promise<string | void>((r) => setTimeout(() => r(code === "SLOW1" ? "late error" : undefined), code === "SLOW1" ? 200 : 10));
+    // The lookups answer when the test says, not on a timer: a 200 ms "slow"
+    // reply could otherwise land before the fast one under load (the order
+    // under test silently inverted), or after the final assertion (a pass
+    // that checked nothing).
+    const answer = new Map<string, (r: string | void) => void>();
+    const onScan = (code: string) => new Promise<string | void>((r) => answer.set(code, r));
     await render(`<zen-scan-input [onScan]="onScan" />`, { imports: [ScanInput], componentProperties: { onScan } });
     await keys(field(), chars("SLOW1"), 0);
     await keys(field(), chars("FAST2"), 0);
+    answer.get("FAST2")!();
     await vi.waitFor(() => expect(status()).toHaveTextContent("Scanned FAST2"));
-    await sleep(250);
+    answer.get("SLOW1")!("late error");
+    await settle();
     expect(status()).toHaveTextContent("Scanned FAST2");
   });
 
@@ -187,6 +214,7 @@ describe("ScanInput", () => {
     await render(`<zen-scan-input [onScan]="onScan" />`, { imports: [ScanInput], componentProperties: { onScan } });
     await realUser.type(field(), "ab{Enter}");
     // The source depends on how fast the real keys arrived, so only the code is asserted.
+    await vi.waitFor(() => expect(onScan).toHaveBeenCalledTimes(1), { timeout: 2000 });
     expect(onScan.mock.calls[0][0]).toBe("ab");
   });
 });

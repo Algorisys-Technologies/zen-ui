@@ -151,6 +151,29 @@ describe("whenExitAnimationEnds()", () => {
     style.remove();
   });
 
+  it("ignores the ENTRY animation's late cancel/end on the element itself; only the exit ends the wait", async () => {
+    // Swapping probe-in for probe-out cancels probe-in, and Chrome can deliver
+    // that animationcancel after the wait has started. Dispatched by hand so
+    // the late arrival happens every run, not only under load.
+    const style = document.createElement("style");
+    style.textContent = STYLE;
+    document.head.append(style);
+    const el = document.createElement("div");
+    el.className = "probe animated";
+    el.setAttribute("data-state", "closed");
+    document.body.append(el);
+    const done = vi.fn();
+    whenExitAnimationEnds(el, done);
+    el.dispatchEvent(new AnimationEvent("animationcancel", { animationName: "probe-in" }));
+    el.dispatchEvent(new AnimationEvent("animationend", { animationName: "probe-in" }));
+    expect(done).not.toHaveBeenCalled();
+    // The real 300 ms probe-out has not ended yet: these ran synchronously.
+    await nextAnimationEnd(el);
+    expect(done).toHaveBeenCalledTimes(1);
+    el.remove();
+    style.remove();
+  });
+
   it("calls done synchronously when nothing animates", () => {
     const el = document.createElement("div");
     document.body.append(el);

@@ -152,14 +152,21 @@ describe("DropdownMenu", () => {
     screen.getByRole("button", { name: "Actions" }).focus();
     await realUser.keyboard("{Enter}");
     await settle();
-    await realUser.keyboard("s");
+    // Typeahead keys are DISPATCHED, in one task where they must share a search
+    // buffer: two real key round trips took over a second under a loaded full
+    // run, the 1 s reset fell between "b" and "p", and "p" alone matched
+    // Profile. The "s" moves prove dispatched keys reach the menu, so the
+    // stay-put assertions below are not vacuous. (The waits only need the reset
+    // to HAVE happened, which a slow machine makes surer; the last key is real.)
+    const key = (k: string) => active().dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+    key("s");
     expect(active()).toBe(item("Settings"));
-    await realUser.keyboard("s");
+    key("s");
     expect(active()).toBe(item("Sign out"));
     await settle(1100); // the search buffer resets after 1 s (Radix)
-    await realUser.keyboard("b"); // "Billing" is disabled: not a candidate
+    key("b"); // "Billing" is disabled: not a candidate
     expect(active()).toBe(item("Sign out"));
-    await realUser.keyboard("p");
+    key("p");
     expect(active()).toBe(item("Sign out")); // "bp" matches nothing: stay put
     await settle(1100);
     await realUser.keyboard("p");

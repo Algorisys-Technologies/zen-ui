@@ -43,6 +43,24 @@ const settled = (el: HTMLElement) => vi.waitFor(() => expect(el.getAnimations())
 
 const backdrop = () => document.querySelector<HTMLElement>(".cdk-overlay-backdrop");
 
+/**
+ * What the panel and overlay look like AT the close — read in the
+ * MutationObserver callback for the data-state flip, before any frame can run.
+ * A poll (vi.waitFor's 50 ms interval, stretched by a busy event loop) can
+ * first look after the 200 ms exit has already ended and removed the panel;
+ * this spec failed that way under a loaded full run.
+ */
+function whenClosed(sheet: HTMLElement, overlay: HTMLElement) {
+  return new Promise<{ connected: boolean; sheet: string; backdrop: string }>((resolve) => {
+    const mo = new MutationObserver(() => {
+      if (sheet.dataset["state"] !== "closed" || overlay.dataset["state"] !== "closed") return;
+      mo.disconnect();
+      resolve({ connected: sheet.isConnected, sheet: keyframes(sheet), backdrop: keyframes(overlay) });
+    });
+    for (const el of [sheet, overlay]) mo.observe(el, { attributes: true, attributeFilter: ["data-state"] });
+  });
+}
+
 async function openSheet(attrs = "") {
   await render(basic(attrs), { imports });
   const trigger = screen.getByRole("button", { name: "Open filters" });
@@ -144,13 +162,10 @@ describe("Sheet", () => {
     await settled(sheet);
     const ended: string[] = [];
     sheet.addEventListener("animationend", (e) => ended.push(e.animationName.replace(/^zen-/, "")));
+    const closing = whenClosed(sheet, b);
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     // Still in the document, now closed and sliding out; the overlay fades.
-    await vi.waitFor(() => expect(sheet).toHaveAttribute("data-state", "closed"));
-    expect(sheet.isConnected).toBe(true);
-    expect(keyframes(sheet)).toBe("slide-out-right");
-    expect(b).toHaveAttribute("data-state", "closed");
-    expect(keyframes(b)).toBe("fade-out");
+    expect(await closing).toEqual({ connected: true, sheet: "slide-out-right", backdrop: "fade-out" });
     await vi.waitFor(() => expect(sheet.isConnected).toBe(false), { timeout: 2000 });
     expect(ended).toContain("slide-out-right");
   });
@@ -181,12 +196,26 @@ describe("Sheet", () => {
     }
     const { fixture } = await render(Host);
     const sheet = await screen.findByRole("dialog");
+    // Re-open the moment the close lands, from the MutationObserver callback:
+    // a poll for "closed" could first look after the 200 ms exit had ended,
+    // which re-opens a NEW panel and tests nothing about mid-exit.
+    const reopened = new Promise<void>((resolve) => {
+      const mo = new MutationObserver(() => {
+        if (sheet.dataset["state"] !== "closed") return;
+        mo.disconnect();
+        fixture.componentInstance.open.set(true);
+        resolve();
+      });
+      mo.observe(sheet, { attributes: true, attributeFilter: ["data-state"] });
+    });
     fixture.componentInstance.open.set(false);
-    await vi.waitFor(() => expect(sheet).toHaveAttribute("data-state", "closed"));
-    fixture.componentInstance.open.set(true);
-    await vi.waitFor(() => expect(sheet).toHaveAttribute("data-state", "open"));
+    await reopened;
+    await vi.waitFor(() => expect(sheet).toHaveAttribute("data-state", "open"), { timeout: 2000 });
+    // Past the end of the abandoned exit: it must not remove the re-opened
+    // panel. A lower bound — a slow machine only makes the wait longer.
     await new Promise((r) => setTimeout(r, 600));
     expect(sheet.isConnected).toBe(true);
+    expect(sheet).toHaveAttribute("data-state", "open");
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
   });
 

@@ -89,7 +89,10 @@ describe("ValueHelp", () => {
       { id: "vh-0", exclude: true, operator: "EQ", value: "Nord" },
       { id: "vh-1", exclude: false, operator: "BT", value: "10", valueTo: "20" },
     ]);
-  });
+    // Thirteen real clicks and keystrokes: on a loaded machine single clicks
+    // took up to 3 s and the default 15 s budget ran out mid-test. Nothing
+    // here asserts a duration.
+  }, 30_000);
 
   it("seeds on open; Cancel throws the draft away; multiple returns ids in list order", async () => {
     const { fixture } = await render(Host, { componentProperties: { multiple: true } });

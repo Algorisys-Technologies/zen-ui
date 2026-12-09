@@ -47,15 +47,30 @@ const current = () => within(nav()).getAllByRole("button").find((b) => b.getAttr
 const scroller = () => nav().parentElement!;
 const section = (id: string) => document.getElementById(id)!;
 
-/** Waits for a (smooth) scroll to stop moving. */
-async function scrollSettled() {
+/** The gap between a section's top and the bar's bottom, in px. */
+const offBar = (id: string) => Math.abs(section(id).getBoundingClientRect().top - nav().getBoundingClientRect().bottom);
+
+/**
+ * Waits for a (smooth) scroll to ARRIVE at `id`, then to stop moving.
+ *
+ * Waiting for "two samples 50 ms apart agree" alone was a race: on a loaded
+ * machine the smooth scroll had not started by the second sample, so 0 === 0
+ * read as settled and the assertions ran against the page before the scroll.
+ * The arrival is the condition; the quiet after it (scroll position unchanged
+ * across consecutive frames, then the spy's 120 ms mute released) is what
+ * makes the reported section final.
+ */
+async function scrollSettled(id: string) {
+  await vi.waitFor(() => expect(offBar(id)).toBeLessThanOrEqual(1), { timeout: 5000 });
   let last = -1;
   for (let i = 0; i < 60; i++) {
-    await new Promise((r) => setTimeout(r, 50));
+    await settle();
     const top = scroller().scrollTop;
     if (top === last) break;
     last = top;
   }
+  // Lower bound for the component's 120 ms "scroll has gone quiet" timer;
+  // a slow machine only lengthens it.
   await new Promise((r) => setTimeout(r, 200));
   await settle();
 }
@@ -81,10 +96,9 @@ describe("ObjectPageLayout", () => {
   it("clicking an anchor scrolls that section to just under the bar and reports it once", async () => {
     const { log } = await mount();
     await realUser.click(anchor("Delivery"));
-    await scrollSettled();
+    await scrollSettled("delivery");
     expect(current()).toBe("Delivery");
-    const barBottom = nav().getBoundingClientRect().bottom;
-    expect(Math.abs(section("delivery").getBoundingClientRect().top - barBottom)).toBeLessThanOrEqual(1);
+    expect(offBar("delivery")).toBeLessThanOrEqual(1);
     // The bar stuck to the top of the scroller.
     expect(Math.abs(nav().getBoundingClientRect().top - scroller().getBoundingClientRect().top)).toBeLessThanOrEqual(1);
     expect(log).toEqual(["delivery"]);
@@ -95,20 +109,20 @@ describe("ObjectPageLayout", () => {
     const s = scroller();
     const target = section("items").offsetTop - nav().offsetHeight + 5;
     s.scrollTop = target;
-    await waitFor(() => expect(current()).toBe("Items"));
+    await waitFor(() => expect(current()).toBe("Items"), { timeout: 3000 });
     expect(log.at(-1)).toBe("items");
     s.scrollTop = 0;
-    await waitFor(() => expect(current()).toBe("General"));
+    await waitFor(() => expect(current()).toBe("General"), { timeout: 3000 });
   });
 
   it("the last section is reachable: at max scroll it is current", async () => {
     await mount();
     const s = scroller();
     s.scrollTop = s.scrollHeight;
-    await waitFor(() => expect(current()).toBe("Billing"));
+    await waitFor(() => expect(current()).toBe("Billing"), { timeout: 3000 });
     await realUser.click(anchor("Billing"));
-    await scrollSettled();
-    expect(Math.abs(section("billing").getBoundingClientRect().top - nav().getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
+    await scrollSettled("billing");
+    expect(offBar("billing")).toBeLessThanOrEqual(1);
   });
 
   it("the bar is one tab stop with arrows, Home/End; Enter navigates", async () => {
@@ -128,16 +142,16 @@ describe("ObjectPageLayout", () => {
     expect(document.activeElement).toBe(anchor("Delivery"));
     expect(current()).toBe("General");
     await realUser.keyboard("{Enter}");
-    await scrollSettled();
+    await scrollSettled("delivery");
     expect(current()).toBe("Delivery");
     expect(within(nav()).getAllByRole("button").filter((b) => b.tabIndex === 0)).toEqual([anchor("Delivery")]);
   });
 
   it("defaultSelectedSectionId starts scrolled there, without reporting", async () => {
     const { log } = await mount(`defaultSelectedSectionId="delivery"`);
-    await scrollSettled();
+    await scrollSettled("delivery");
     expect(current()).toBe("Delivery");
-    expect(Math.abs(section("delivery").getBoundingClientRect().top - nav().getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
+    expect(offBar("delivery")).toBeLessThanOrEqual(1);
     expect(log).toEqual([]);
   });
 
@@ -146,9 +160,9 @@ describe("ObjectPageLayout", () => {
     const { log, detectChanges } = await mount(`[selectedSectionId]="sel()"`, "", { sel });
     sel.set("partners");
     detectChanges();
-    await scrollSettled();
+    await scrollSettled("partners");
     expect(current()).toBe("Partners");
-    expect(Math.abs(section("partners").getBoundingClientRect().top - nav().getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
+    expect(offBar("partners")).toBeLessThanOrEqual(1);
     // The command is not echoed back as a change.
     expect(log.filter((x) => x === "partners")).toEqual([]);
   });

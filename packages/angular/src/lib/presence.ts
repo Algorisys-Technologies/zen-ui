@@ -43,10 +43,15 @@ export function whenExitAnimationEnds(el: HTMLElement, done: () => void): () => 
     done();
     return () => {};
   }
+  // The exit's own keyframes, read while the closed rule is in effect.
+  const exit = getComputedStyle(el).animationName.split(",").map((n) => n.trim());
   const onEnd = (e: AnimationEvent) => {
     // Only OUR animation: a child's animation bubbles here too, and acting on it
-    // removes the surface mid-exit.
-    if (e.target !== el) return;
+    // removes the surface mid-exit. And only the EXIT: swapping the keyframes
+    // cancels the entry animation, and Chrome can deliver that animationcancel
+    // after this listener is attached — acting on it removed the Sheet before
+    // its slide-out started. Radix's Presence matches the name for this reason.
+    if (e.target !== el || !exit.includes(e.animationName)) return;
     cancel();
     done();
   };

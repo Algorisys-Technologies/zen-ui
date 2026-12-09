@@ -121,7 +121,9 @@ describe("PivotWorkbench", () => {
     await move("Country", "Remove from layout");
     expect(live()).toHaveTextContent("Country removed from the layout.");
     expect(zones()["Available Fields"]).toEqual(["Country", "Department"]);
-  });
+    // Ten real clicks: on a loaded machine single clicks took 3-4 s each and
+    // the default 15 s budget ran out mid-test. Nothing here asserts a duration.
+  }, 30_000);
 
   it("the remove button returns a field to Available; the aggregation select edits the draft", async () => {
     const { fixture } = await render(Host);

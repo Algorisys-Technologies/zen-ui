@@ -87,7 +87,9 @@ describe("ViewSettingsDialog", () => {
     expect(fixture.componentInstance.results).toHaveLength(1);
     await openIt();
     expect(within(dialog()).getByRole("tab", { name: /Filter/ })).toHaveTextContent("3");
-  });
+    // Twelve real clicks: on a loaded machine single clicks took 2-5 s each and
+    // the default 15 s budget ran out mid-test. Nothing here asserts a duration.
+  }, 30_000);
 
   it("one section: no tab strip, the pane fills the dialog", async () => {
     await render(Host, { componentProperties: { title: "Sort", group: undefined, filters: undefined } });
