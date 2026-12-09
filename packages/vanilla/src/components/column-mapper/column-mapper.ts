@@ -1,5 +1,8 @@
 import {
   autoMap,
+  columnKeys,
+  isNewFieldTarget,
+  newFieldTarget,
   validateMapping,
   type ColumnMapping,
   type MapperField,
@@ -28,6 +31,12 @@ import { Icon } from "../icon/icon";
  * cell marked with its reason (an empty required value, a number or date that
  * does not read in the user's locale).
  *
+ * The mapping is keyed by column: a column's header, or for a header the file
+ * repeats, `columnKeys()` gives the second `Qty` the key `Qty#2`, so each one
+ * maps on its own. With `allowNewFields`, every column can also become a new
+ * field: its target is `newFieldTarget(key)`, `isNewFieldTarget()` tells it
+ * from one of yours, and the column's header is the new field's name.
+ *
  * Every change rebuilds the body; the select that made it gets its focus back
  * (found by its id, which is keyed by the column's index as in React).
  */
@@ -43,6 +52,11 @@ export interface ColumnMapperProps extends Omit<BaseProps, "children"> {
   onChange?: (mapping: ColumnMapping, validation: MappingValidation) => void;
   /** Rows shown in the preview. Default 5. */
   previewRows?: number;
+  /**
+   * Offer "New field: <header>" for every column, mapping it to
+   * `newFieldTarget(key)`. A new field takes any text. Default false.
+   */
+  allowNewFields?: boolean;
 }
 
 export type ColumnMapperHandle = ZenComponent<ColumnMapperProps, HTMLDivElement>;
@@ -78,11 +92,11 @@ export function ColumnMapper(props: ColumnMapperProps): ColumnMapperHandle {
 
   const el = document.createElement("div");
 
-  const set = (header: string, fid: string) => {
+  const set = (key: string, fid: string) => {
     const mapping = current.mapping ?? own;
     const next = { ...mapping };
-    if (fid) next[header] = fid;
-    else delete next[header];
+    if (fid) next[key] = fid;
+    else delete next[key];
     own = next;
     current.onChange?.(next, validateMapping(next, current.fields, current.rows, { locale: loc.locale }));
     render();
@@ -97,17 +111,24 @@ export function ColumnMapper(props: ColumnMapperProps): ColumnMapperHandle {
       defaultMapping: _defaultMapping,
       onChange: _onChange,
       previewRows,
+      allowNewFields,
       ...rest
     } = current;
     const mapping = mappingProp ?? own;
     const headers = rows[0] ?? [];
+    // Each column's key in the mapping: its header, or `Qty#2` for a repeat.
+    const keys = columnKeys(headers);
     const check = validateMapping(mapping, fields, rows, { locale: loc.locale });
     const fieldOf = (fid: string) => fields.find((f) => f.id === fid);
-    const errorsIn = (header: string) => check.cellErrors.filter((e) => e.column === header).length;
-    const errorAt = (row: number, header: string) => check.cellErrors.find((e) => e.row === row && e.column === header);
+    const errorsIn = (key: string) => check.cellErrors.filter((e) => e.column === key).length;
+    const errorAt = (row: number, key: string) => check.cellErrors.find((e) => e.row === row && e.column === key);
+    const nameOf = (c: number) => headers[c]?.trim() || loc.t("columnMapper.unnamed", { n: c + 1 });
+    const targetLabel = (target: string, c: number) =>
+      isNewFieldTarget(target) ? nameOf(c) : (fieldOf(target)?.label ?? target);
     const num = (n: number) => new Intl.NumberFormat(loc.locale).format(n);
     const shown = rows.slice(1, 1 + (previewRows ?? 5));
-    const mappedHeaders = headers.filter((h) => mapping[h]);
+    // The mapped columns, by position.
+    const mappedColumns = keys.flatMap((k, c) => (mapping[k] ? [c] : []));
 
     const focusedId = el.contains(document.activeElement) ? document.activeElement?.id : undefined;
     built.dispose();
@@ -127,7 +148,7 @@ export function ColumnMapper(props: ColumnMapperProps): ColumnMapperHandle {
     }
     summary.append(
       loc.t("columnMapper.summary", {
-        mapped: num(mappedHeaders.length),
+        mapped: num(mappedColumns.length),
         columns: num(headers.length),
         valid: num(check.validRows),
         rows: num(check.totalRows),
@@ -160,11 +181,12 @@ export function ColumnMapper(props: ColumnMapperProps): ColumnMapperHandle {
     thead.append(headRow);
     const tbody = node("tbody");
     headers.forEach((h, c) => {
-      const target = mapping[h] ?? "";
+      const key = keys[c];
+      const target = mapping[key] ?? "";
       // Keyed by the index: a new file can reorder the columns.
       const selectId = [id, c].join("-");
       const duplicated = !!target && check.duplicates.includes(target);
-      const problems = errorsIn(h);
+      const problems = errorsIn(key);
 
       const tr = node("tr", "zen-border-0 zen-border-t zen-border-solid zen-border-zen-border");
       if (target) tr.dataset.mapped = "";
@@ -195,12 +217,13 @@ export function ColumnMapper(props: ColumnMapperProps): ColumnMapperHandle {
         class: cn("zen-w-full zen-min-w-40", duplicated && "zen-border-zen-error"),
         options: [
           { value: "", label: loc.t("columnMapper.ignore") },
+          ...(allowNewFields ? [{ value: newFieldTarget(key), label: loc.t("columnMapper.newField", { label: nameOf(c) }) }] : []),
           ...fields.map((f) => ({
             value: f.id,
             label: f.required ? loc.t("columnMapper.required", { label: f.label }) : f.label,
           })),
         ],
-        onChange: (v) => set(h, v),
+        onChange: (v) => set(key, v),
       });
       built.add(() => select.destroy());
       selCell.append(select.el);
@@ -214,7 +237,11 @@ export function ColumnMapper(props: ColumnMapperProps): ColumnMapperHandle {
             : node(
                 "span",
                 "zen-text-zen-success-soft-fg",
-                auto[h] === target ? loc.t("columnMapper.auto") : loc.t("columnMapper.manual"),
+                isNewFieldTarget(target)
+                  ? loc.t("columnMapper.new")
+                  : auto[key] === target
+                    ? loc.t("columnMapper.auto")
+                    : loc.t("columnMapper.manual"),
               ),
       );
 
@@ -227,7 +254,7 @@ export function ColumnMapper(props: ColumnMapperProps): ColumnMapperHandle {
     const children: Node[] = [status, mapScroll];
 
     // ---- preview --------------------------------------------------------------
-    if (mappedHeaders.length > 0) {
+    if (mappedColumns.length > 0) {
       const wrap = node("div", "zen-flex zen-flex-col zen-gap-1.5");
       const heading = node("p", "zen-m-0 zen-text-sm zen-font-medium zen-text-zen-foreground", loc.t("columnMapper.preview"));
       heading.append(
@@ -242,11 +269,11 @@ export function ColumnMapper(props: ColumnMapperProps): ColumnMapperHandle {
       const pt = node("table", "zen-w-full zen-border-collapse zen-text-sm");
       const ph = node("thead");
       const phr = node("tr");
-      for (const h of mappedHeaders) {
+      for (const c of mappedColumns) {
         const th = node(
           "th",
           "zen-px-2 zen-py-1.5 zen-text-start zen-font-medium zen-text-zen-muted-fg",
-          fieldOf(mapping[h])?.label ?? mapping[h],
+          targetLabel(mapping[keys[c]], c),
         );
         th.scope = "col";
         phr.append(th);
@@ -255,9 +282,10 @@ export function ColumnMapper(props: ColumnMapperProps): ColumnMapperHandle {
       const pb = node("tbody");
       shown.forEach((row, r) => {
         const tr = node("tr", "zen-border-0 zen-border-t zen-border-solid zen-border-zen-border");
-        for (const h of mappedHeaders) {
-          const err = errorAt(r + 1, h);
-          const value = row[headers.indexOf(h)] ?? "";
+        for (const c of mappedColumns) {
+          const err = errorAt(r + 1, keys[c]);
+          // By position: `indexOf(header)` found the FIRST of two same-named columns.
+          const value = row[c] ?? "";
           const td = node(
             "td",
             cn(
