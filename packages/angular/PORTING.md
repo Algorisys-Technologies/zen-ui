@@ -555,3 +555,33 @@ in every consumer's app, whatever they import. Rules:
   `{{ x }}` on its own line keeps one space each side, which React's DOM does
   not have. Measured against React's demo on textContent (rail rows, card
   lines, button labels).
+## Idioms added with EventCalendar / PlanningCalendar
+
+- **A component whose React views share a rebuilt-per-render context object**
+  (EventCalendar's `cal`) provides ITSELF to its internal views through an
+  abstract class (`CalendarContext`, `useExisting: forwardRef(() => EventCalendar)`):
+  the views inject the class, so they need not import the root and make a
+  cycle, and every member is a signal they read reactively. The internal event
+  box is an attribute component on the `<div>` React renders
+  (`div[zenCalendarEventItem]`), so the views place it with `class` and a
+  `boxStyle` object exactly as React passes `className` / `style`.
+- **"Without `onEventChange` the calendar is read-only"** is `isListened()` read
+  in ngOnInit into a signal, for each output that switches an affordance on
+  (`eventChange`, `slotSelect`, `taskToggle`, `appointmentChange`, and
+  `appointmentClick`'s hover).
+- **State React resets in an effect keyed on part of a prop** (the month's
+  roving day, keyed on the anchor's month) is a `linkedSignal` over that prop
+  whose computation keeps `prev` while it still fits. A `set()` straight after
+  the source changed keeps the set value (measured: ArrowDown from 29 July lands
+  on 5 August, not on the old day clamped into August).
+- **A toolbar React omits when there is nothing in it, but which holds a
+  projected slot** (PlanningCalendar's `toolbarActions`) stays rendered and
+  takes `zen-hidden`: `projectedContent()` needs the wrapper in the DOM to know
+  whether the slot is filled.
+- **A top-level constant built from an earlier one** (`MS_HOUR = 60 * MS_MIN`,
+  planning.ts) is folded by `inline-core.mjs` like a literal product: 29 B of
+  planning.ts otherwise rode into a Button-only app (measured).
+- **DOM checks on fixed ports collide across worktrees**: an `angular: 4354`
+  preview server left by another checkout answers yours, and
+  check-calendar-dom reports NOT PORTED against the wrong build. Look at who
+  holds the port (`ss -ltnp`) before believing a zero.

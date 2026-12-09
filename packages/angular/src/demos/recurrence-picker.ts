@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from "@angular/core";
 import { eventCalendarRange, expandRecurrence } from "@algorisys/zen-ui-core/event-calendar";
+import { EventCalendar, type CalendarEvent } from "../components/event-calendar/event-calendar";
 import { RecurrencePicker } from "../components/recurrence-picker/recurrence-picker";
 import { CodeExample } from "./demo-helpers";
 
@@ -17,15 +18,10 @@ const CODE = {
   disabled: `<zen-recurrence-picker [start]="start" value="FREQ=DAILY;COUNT=5" disabled />`,
 };
 
-/**
- * RecurrencePicker demo — the same sections and examples as React's
- * demos/recurrence-picker.tsx. Section 3 draws React's EventCalendar month;
- * EventCalendar is not ported to Angular yet, so a list of the month's
- * occurrences from the same `expandRecurrence` call stands in for it.
- */
+/** RecurrencePicker demo — the same sections and examples as React's demos/recurrence-picker.tsx. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RecurrencePicker, CodeExample],
+  imports: [RecurrencePicker, EventCalendar, CodeExample],
   template: `
     <div class="demo-page">
       <h1>RecurrencePicker</h1>
@@ -62,19 +58,19 @@ const CODE = {
         <h2>3. With the calendar</h2>
         <zen-code-example
           title="expandRecurrence draws it"
-          description="The picker writes the rule; expandRecurrence turns it into the occurrences on screen. Change the rule and the month follows. (EventCalendar is not ported to Angular yet: the month's occurrences are listed instead.)"
+          description="The picker writes the rule; expandRecurrence turns it into the occurrences on screen. Change the rule and the month follows."
           [code]="code.calendar"
         >
           <div class="zen-grid zen-w-full zen-gap-4 md:zen-grid-cols-[18rem_1fr]">
             <zen-recurrence-picker [start]="start" [(value)]="monthlyRule" />
-            <div class="zen-rounded-zen-md zen-border zen-border-zen-border zen-p-3 zen-text-sm" data-testid="rec-occurrences">
-              <div class="zen-mb-2 zen-font-medium">July 2026 — {{ occurrences().length }} × Planning</div>
-              <ul class="zen-m-0 zen-flex zen-flex-col zen-gap-1 zen-ps-4">
-                @for (o of occurrences(); track o.getTime()) {
-                  <li>{{ o.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) }}, 09:00–09:30</li>
-                }
-              </ul>
-            </div>
+            <zen-event-calendar
+              [events]="occurrences()"
+              [now]="start"
+              [defaultDate]="start"
+              defaultView="month"
+              [views]="['month']"
+              (dateChange)="$event && range.set(monthRange($event))"
+            />
           </div>
         </zen-code-example>
       </section>
@@ -98,13 +94,18 @@ export default class RecurrencePickerDemo {
   protected readonly start = START;
   protected readonly rule = signal<string | null>("FREQ=WEEKLY;BYDAY=TU,TH");
   protected readonly monthlyRule = signal<string | null>("FREQ=MONTHLY;BYDAY=3TU");
-  private readonly range = eventCalendarRange("month", START);
-  protected readonly occurrences = computed(() => {
+  protected readonly range = signal(eventCalendarRange("month", START));
+  protected readonly monthRange = (d: Date) => eventCalendarRange("month", d);
+  protected readonly occurrences = computed<CalendarEvent[]>(() => {
     const rule = this.monthlyRule();
-    const inMonth = (d: Date) => d.getMonth() === START.getMonth();
-    if (!rule) return [START];
-    return expandRecurrence({ start: START, end: END }, rule, this.range)
-      .map((o) => o.start)
-      .filter(inMonth);
+    return rule
+      ? expandRecurrence({ start: START, end: END }, rule, this.range()).map((o, i) => ({
+          id: `o${i}`,
+          title: "Planning",
+          start: o.start,
+          end: o.end,
+          recurring: true,
+        }))
+      : [{ id: "one", title: "Planning", start: START, end: END }];
   });
 }

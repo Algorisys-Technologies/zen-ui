@@ -100,6 +100,9 @@ const KNOWN: Record<string, string> = {
   // href, `<button zenStatCard (click)>` the button's own click.
   "StatCardProps.href": "angular",
   "StatCardProps.onClick": "angular",
+  // EventCalendar's internal event box. React and Solid hand it the calendar
+  // context as a `cal` prop; Angular's injects it (DI is Angular's context).
+  "CalendarEventItemProps.cal": "angular",
 };
 
 const files = (dir: string): string[] =>

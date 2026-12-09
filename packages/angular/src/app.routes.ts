@@ -126,6 +126,8 @@ import DateTimePickerDemo from "./demos/date-time-picker";
 import DynamicDateRangeDemo from "./demos/dynamic-date-range";
 import RecurrencePickerDemo from "./demos/recurrence-picker";
 import ReminderPickerDemo from "./demos/reminder-picker";
+import EventCalendarDemo from "./demos/event-calendar";
+import PlanningCalendarDemo from "./demos/planning-calendar";
 import CountdownDemo from "./demos/countdown";
 
 export const routes: Routes = [
@@ -253,6 +255,8 @@ export const routes: Routes = [
   { path: "dynamic-date-range", component: DynamicDateRangeDemo },
   { path: "recurrence-picker", component: RecurrencePickerDemo },
   { path: "reminder-picker", component: ReminderPickerDemo },
+  { path: "event-calendar", component: EventCalendarDemo },
+  { path: "planning-calendar", component: PlanningCalendarDemo },
   { path: "countdown", component: CountdownDemo },
   { path: "**", redirectTo: "" },
 ];

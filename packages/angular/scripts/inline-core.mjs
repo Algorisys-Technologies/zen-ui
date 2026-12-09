@@ -78,10 +78,18 @@ for (const f of files) {
   // the consumer's optimiser in every app, used or not: arithmetic is not
   // provably side-effect free to it. Fold literal-only products/sums to the
   // number, which it drops. Measured: 19 B of chunk-upload.ts in a Button-only app.
+  // A term may also name an EARLIER top-level number: planning.ts's `MS_HOUR =
+  // 60 * MS_MIN` (measured: 29 B of planning.ts in a Button-only app).
   let folded = 0;
-  out = out.replace(/^(var [\w$]+ = )(\d+(?:\s*[*+]\s*\d+)+);$/gm, (_, decl, expr) => {
+  const numbers = new Map();
+  const numberOf = (t) => (/^\d+(?:\.\d+)?(?:e\d+)?$/.test(t) ? Number(t) : numbers.get(t));
+  out = out.replace(/^(var ([\w$]+) = )([\w$.]+(?:\s*[*+]\s*[\w$.]+)*);$/gm, (line, decl, name, expr) => {
+    const terms = expr.split("+").map((term) => term.split("*").map((n) => numberOf(n.trim())));
+    if (terms.flat().some((n) => n === undefined)) return line;
+    const value = terms.reduce((sum, factors) => sum + factors.reduce((p, n) => p * n, 1), 0);
+    numbers.set(name, value);
+    if (!/[*+]/.test(expr)) return line;
     folded++;
-    const value = expr.split("+").reduce((sum, term) => sum + term.split("*").reduce((p, n) => p * Number(n), 1), 0);
     return `${decl}${value};`;
   });
   // Core's module-scope lookup tables and constant dates: `var META = new

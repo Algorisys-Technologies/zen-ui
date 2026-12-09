@@ -576,6 +576,33 @@ export { RecurrencePicker, describeRecurrence } from "./components/recurrence-pi
 export type { Weekday } from "./components/recurrence-picker/recurrence-picker";
 export { ReminderPicker, describeReminder } from "./components/reminder-picker/reminder-picker";
 export { REMINDER_PRESETS } from "@algorisys/zen-ui-core/recurrence-form";
+// EventCalendar (month, week / day time grids, agenda) and PlanningCalendar (resources by time).
+export { EventCalendar } from "./components/event-calendar/event-calendar";
+export type {
+  CalendarEvent,
+  CalendarEventChange,
+  CalendarEventRenderContext,
+  CalendarEventState,
+  CalendarEventVariant,
+  CalendarSlot,
+} from "./components/event-calendar/event-calendar";
+export { expandRecurrence, parseRRule, formatRRule, RecurrenceError, eventCalendarRange } from "@algorisys/zen-ui-core/event-calendar";
+export type {
+  EventCalendarView,
+  RecurrenceRule,
+  RecurrenceByDay,
+  RecurrenceFrequency,
+  Occurrence,
+} from "@algorisys/zen-ui-core/event-calendar";
+export { PlanningCalendar } from "./components/planning-calendar/planning-calendar";
+export type {
+  PlanningView,
+  PlanningRow,
+  PlanningAppointment,
+  PlanningAppointmentState,
+  PlanningAppointmentChange,
+  PlanningAppointmentRenderContext,
+} from "./components/planning-calendar/planning-calendar";
 // TimerBadge / TestCountdownBar (a deadline, not a decrementing number; maths in core).
 export { TimerBadge, TestCountdownBar } from "./components/countdown/countdown";
 export type { CountdownLevel } from "./components/countdown/countdown";
