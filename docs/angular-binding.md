@@ -25,16 +25,16 @@ branch's state on disk (LOOPS XXV/XXX): read it first when resuming.
 | 0 | Spike: toolchain on Button, Checkbox, Tabs, Dialog, DataTable | **done** |
 | 1 | Demo site identical to React/Solid; register in `scripts/bindings.mjs`; make the Vite-assuming and hardcoded scripts drive Angular | **done** — except release-time items (publish/pack scripts, landing card) |
 | 2 | Primitives and overlays (~35) | **done** |
-| 3 | Inputs and forms (~35) | **done** — except `DEFAULT_EMAIL_DOMAINS` (in progress) |
+| 3 | Inputs and forms (~35) | **done** |
 | 4 | Shell and navigation (~20) | **done** |
-| 5 | Data (~15), incl. the rest of DataTable's ~70 props | **done** — DataTable, TreeTable, UrlDataTable on core's own engine (`table-model.ts`), no TanStack; ListReport in progress |
+| 5 | Data (~15), incl. the rest of DataTable's ~70 props | **done** — DataTable, TreeTable, UrlDataTable on core's own engine (`table-model.ts`), no TanStack; the List Report pattern route |
 | 6 | Scheduling and manufacturing (~25) | **done** |
 | 7 | Specialist and heavy (~20) | **done** — all native: Chart/AnalyticChart as SVG, RichText/CodeEditor, Map, DocumentViewer, media/capture, DiagramCanvas |
 | 8 | Release readiness | — |
 
-**State on 2026-12-09:** 146 of React's 147 nav routes; the one left is
-`/list-report` (a FilterBar + DataTable composition), and the port queue holds
-one name, `DEFAULT_EMAIL_DOMAINS` — both in progress. Tests 1592 in 155 files
+**State on 2026-12-09:** all 147 of React's nav routes; the port queue is
+empty. With it empty, `check-bundle-size`'s "every export" case enforces its
+110 kB placeholder and fails at 506 kB gzip — the real number is Phase 8's. Tests 1592 in 155 files
 (1591 pass in a full run; the one failure differs run to run — ObjectPage's
 scroll race, SkipToContent focus — and passes alone). Lint 0, `bun run check`
 0, bundle: one Button / one DropdownMenu with 0 sources not their own,
