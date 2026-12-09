@@ -32,7 +32,7 @@ branch's state on disk (LOOPS XXV/XXX): read it first when resuming.
 | 7 | Specialist and heavy (~20) | — |
 | 8 | Release readiness | — |
 
-Ported so far (118 nav routes of React's 147; the 29 left are DataTable/TreeTable, Pivot/SpreadsheetGrid, the filter family, the calendars, Gantt/ProductionSchedule, the MES graphs and the specialist set — Chart, Map, RichText, CodeEditor, Camera/QRScanner, viewers, DiagramCanvas, Proctor):
+Ported so far (127 nav routes of React's 147; the 29 left are DataTable/TreeTable, Pivot/SpreadsheetGrid, the filter family, the calendars, Gantt/ProductionSchedule, the MES graphs and the specialist set — Chart, Map, RichText, CodeEditor, Camera/QRScanner, viewers, DiagramCanvas, Proctor):
 - Button, Checkbox (with name, value and defaultChecked), Badge, Separator,
   Icon, Link, Input, Search.
 - Tabs (4 parts), Dialog (9 parts), AlertDialog (9 parts).
@@ -88,6 +88,27 @@ per round. Merges have produced two silent breakages so far, both caught by
 reading the merged file rather than the exit code: a re-added
 `TooltipPortal` in the queue and a second option object in an ESLint rule
 (ESLint reads only the first).
+
+**Zero third-party runtime dependencies (owner's decision, 2026-12-09).**
+The Angular package depends on Angular only (`@angular/core`, `common`,
+`forms`, `cdk` as peers) — for the commercial licence. Consequences:
+- clsx, class-variance-authority and tailwind-merge are bundled
+  (`scripts/inline-core.mjs`) with their types replaced in `dist/_third/`
+  (`scripts/vendor-third-types.mjs`, which also FAILS the build on any
+  non-Angular specifier in dist — parsed, 2,634 imports at the time).
+- `THIRD-PARTY-NOTICES.md` ships the licence text of everything bundled or
+  adapted (tailwind-merge, clsx, cva, react-day-picker's CSS, cmdk's
+  command-score, Angular CDK's overlay CSS).
+- DataTable / TreeTable move off TanStack onto a table engine of our own in
+  core (`check:table-model`); until it lands, `@tanstack/` is the one named
+  exception in vendor-third-types.
+- The specialist components are NATIVE: SVG charts (no echarts),
+  contenteditable RichText (no jodit), our own CodeEditor (no monaco), a
+  tile map (no leaflet), the browser's own PDF viewer (no pdfjs), no QR
+  decoding library. Each port lists the React features it could not
+  reproduce natively.
+- Proved by installing: a fresh project with only @angular/* + typescript
+  installs no other package, and a strict consumer compiles with 0 errors.
 
 Round five (six families: time pickers, shell, trees + value help, uploads,
 MES atoms, Barcode/Carousel/Command) — each driven against React's built
