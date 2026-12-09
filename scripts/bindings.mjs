@@ -271,6 +271,14 @@ export const BINDINGS = [
      *    PopoverSide / PopoverAlign:
      *    an Angular input needs its union named; React spells the same union
      *    inline through VariantProps<typeof …>.
+     *  - ColumnDef, Row, Column, CellContext, HeaderContext, the table state
+     *    types (SortingState …) and DataTableApi: React's DataTable takes these
+     *    from @tanstack/react-table, which its consumers import directly. Angular
+     *    has no third-party table library (the owner's rule), so the binding's
+     *    own engine (core table-model.ts) types them, and a consumer needs them
+     *    from the package. Renderable / DataTableCell / DataTableBulkContext /
+     *    TreeTableLoadError name shapes React spells inline (ReactNode, the
+     *    bulk-actions render prop's argument, onLoadChildrenError's two params).
      */
     divergent: [
       "DialogPortal", "DialogOverlay", "AlertDialogPortal", "AlertDialogOverlay", "SheetPortal", "SheetOverlay", "DialogContainer",
@@ -278,6 +286,10 @@ export const BINDINGS = [
       "ZEN_LOCALE", "LocaleSettings",
       "TabsListVariant", "TabsOrientation", "DialogContentVariant", "LinkSize",
       "PopoverSide", "PopoverAlign",
+      "CellContext", "Column", "ColumnDef", "ColumnFilter", "ColumnFiltersState", "ColumnMeta", "ColumnOrderState",
+      "ColumnPinningState", "ColumnSizingState", "ColumnSort", "DataTableApi", "DataTableBulkContext", "DataTableCell",
+      "ExpandedState", "GroupingState", "HeaderContext", "PaginationState", "Renderable", "Row", "RowPinningState",
+      "RowSelectionState", "SortingState", "TreeTableLoadError", "Updater", "VisibilityState",
     ],
   },
 ];

@@ -300,7 +300,13 @@ document.getElementById("root").append(document.createElement("zen-event-calenda
   {
     binding: "angular",
     name: "DataTable",
-    budgetKB: 64, // measured 54.9 — TanStack table + the Phase 0 DataTable
+    /* Measured 2026-12-09: 103,592 B gzip, 101 kB — the FULL DataTable on core's
+       own table engine, no TanStack. Was 64 for the Phase 0 spike (data, columns,
+       sorting, loading on @tanstack/angular-table, 54.9). By minified source:
+       the component 77 kB, the shared message catalogue 41, table-model.ts 21,
+       the menu engine 16, Select 13. React's is 155 and Solid's 142 for the same
+       surface. ~5 kB headroom; --report shows which source grew. */
+    budgetKB: 106,
     ng: { imports: "DataTable", template: `<zen-data-table [data]="[]" [columns]="[]" />` },
   },
   {

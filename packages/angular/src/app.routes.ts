@@ -83,6 +83,8 @@ import InputDemo from "./demos/input";
 import PhoneInputDemo from "./demos/phone-input";
 import TagInputDemo from "./demos/tag-input";
 import ColorPickerDemo from "./demos/color-picker";
+import DataTableDemo from "./demos/data-table";
+import TreeTableDemo from "./demos/tree-table";
 import MicroChartDemo from "./demos/micro-chart";
 import StatePillDemo from "./demos/state-pill";
 import OeeGaugeDemo from "./demos/oee-gauge";
@@ -225,6 +227,8 @@ export const routes: Routes = [
   { path: "phone-input", component: PhoneInputDemo },
   { path: "tag-input", component: TagInputDemo },
   { path: "color-picker", component: ColorPickerDemo },
+  { path: "data-table", component: DataTableDemo },
+  { path: "tree-table", component: TreeTableDemo },
   { path: "micro-chart", component: MicroChartDemo },
   { path: "state-pill", component: StatePillDemo },
   { path: "oee-gauge", component: OeeGaugeDemo },

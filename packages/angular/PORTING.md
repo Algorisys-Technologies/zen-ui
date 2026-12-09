@@ -686,3 +686,38 @@ in every consumer's app, whatever they import. Rules:
   arrows before the caller's new input renders otherwise both start from the
   old value (measured beside React's demo: 9 where React gives 9.1). A caller
   that rejected the edit is honoured once its render lands.
+
+## Idioms added with DataTable / TreeTable (own table engine)
+
+- **No TanStack: the engine is `core/src/table-model.ts`** (`createTable(getOptions,
+  store)`, contract `check:table-model`). It reproduces the row-model pipeline
+  React gets from TanStack (core → filtered → grouped → sorted → expanded →
+  paginated, each stage memoised on its inputs) and TanStack's method names on
+  the table, column and row (`getRowModel()`, `column.toggleSorting()`,
+  `row.getIsSelected()`…), so a React column definition ports by syntax. Its
+  `getOptions` closure reads signals, so calling an `api` method inside a
+  `computed` or template tracks exactly the inputs that stage uses.
+- **The store is the controlled/uncontrolled switch.** `getState()` is a
+  `computed` over the component's `model()`s; `setState(key, value)` writes the
+  model (which emits `xChange`) — React's `onXChange ?? setInner` in one place.
+  Slices that are not models (column order, sizing, pagination) are private
+  signals with an output where React has a callback.
+- **A column's `header` / `cell` / `footer` is a string, a function, or a
+  `TemplateRef`** (`Renderable`), rendered through one `#out` template. The
+  context objects are cached in WeakMaps keyed on the row/column (and the
+  `{ $implicit }` wrapper on the context), so `ngTemplateOutletContext` sees the
+  same object every check — a fresh literal per check re-creates the view.
+- **Types React imports from TanStack are exported here** (`ColumnDef`, `Row`,
+  `SortingState`…) and listed as Angular divergences in `bindings.mjs`.
+- **An editor that focuses itself on open does so in `afterNextRender` +
+  `queueMicrotask`**: focusing during the render tick fires focus listeners that
+  run change detection (testing-library wraps them), which throws NG0101.
+- **Typing into a freshly opened editor in a spec uses `realUser.fill`** (CDP).
+  Simulated `userEvent.type` raced the focus-on-open and typed into nothing.
+- **A tree's root paging is an engine option** (`paginateExpandedRows: false`)
+  and its search keeps ancestors (`filterFromLeafRows: true`), so TreeTable is
+  the same engine with three options, not a second implementation.
+- **UrlDataTable's `params` is a `model()`** (`[(params)]`; `paramsChange` is
+  React's `onParamsChange`). Its text drafts are `linkedSignal`s of the URL, so
+  a back-button change resyncs them, and the debounce is an `effect` whose
+  `onCleanup` clears the timer — React's effect-with-cleanup, one for one.

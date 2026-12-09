@@ -46,6 +46,61 @@ export type { Direction } from "./components/direction/direction";
 
 export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption } from "./components/data-table/table";
 export { DataTable } from "./components/data-table/data-table";
+export { TreeTable } from "./components/tree-table/tree-table";
+export {
+  UrlDataTable,
+  parseSortParam,
+  serializeSortParam,
+  parseFilterParam,
+  serializeFilterParam,
+} from "./components/url-data-table/url-data-table";
+export type {
+  UrlDataTableColumn,
+  UrlDataTableFilter,
+  UrlDataTableFilterOption,
+  UrlDataTableParamNames,
+} from "./components/url-data-table/url-data-table";
+// Keyboard movement through rows and grid cells (DataTable's keyboard rows;
+// any editable grid a consumer builds). Pure; shared by every binding.
+export { rowKeyTarget, cellKeyTarget, ownsArrowKeys, ROW_PAGE_STEP } from "@algorisys/zen-ui-core/row-keys";
+export type { GridCell } from "@algorisys/zen-ui-core/row-keys";
+export type { TreeTableLoadError } from "./components/tree-table/tree-table";
+export type {
+  CellContext,
+  CellEditPayload,
+  Column,
+  ColumnDef,
+  ColumnFilter,
+  ColumnFiltersState,
+  ColumnMeta,
+  ColumnOrderState,
+  ColumnPinningState,
+  ColumnSizingState,
+  ColumnSort,
+  DataTableApi,
+  DataTableBulkContext,
+  DataTableCell,
+  DataTableManualPagination,
+  DataTableMenuTarget,
+  EditVariant,
+  ExpandedState,
+  FilterVariant,
+  GroupingState,
+  HeaderContext,
+  NumberFilterValue,
+  NumberOp,
+  NumberRangeFilterValue,
+  PaginationState,
+  Renderable,
+  Row,
+  RowPinningState,
+  RowSelectionState,
+  SortingState,
+  TextFilterValue,
+  TextOp,
+  Updater,
+  VisibilityState,
+} from "./components/data-table/types";
 
 export {
   AlertDialog,

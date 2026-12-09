@@ -131,28 +131,31 @@ export function parseExportRequest(input: unknown): { request: ExportRequest | n
   const o = typeof input === "string" ? safeJson(input) : input;
   if (!o || typeof o !== "object" || Array.isArray(o)) return { request: null, problems: ["not an object"] };
   const r = o as Record<string, unknown>;
-  if (r.version !== 1) problems.push(`unsupported version ${JSON.stringify(r.version)}`);
-  if (!FORMATS.has(r.format as string)) problems.push(`unknown format ${JSON.stringify(r.format)}`);
-  if (typeof r.filename !== "string" || !r.filename) problems.push("no filename");
-  const cols = Array.isArray(r.columns) ? r.columns : [];
+  if (r["version"] !== 1) problems.push(`unsupported version ${JSON.stringify(r["version"])}`);
+  if (!FORMATS.has(r["format"] as string)) problems.push(`unknown format ${JSON.stringify(r["format"])}`);
+  if (typeof r["filename"] !== "string" || !r["filename"]) problems.push("no filename");
+  const cols = Array.isArray(r["columns"]) ? r["columns"] : [];
   if (!cols.length) problems.push("no columns");
   const ids = new Set<string>();
   cols.forEach((c, i) => {
     const col = c as Record<string, unknown> | null;
-    if (!col || typeof col.id !== "string" || !col.id) return problems.push(`column ${i}: no id`);
-    if (ids.has(col.id)) problems.push(`column ${i}: duplicate id ${col.id}`);
-    ids.add(col.id);
-    if (typeof col.header !== "string") problems.push(`column ${col.id}: no header`);
-    const f = col.format as Record<string, unknown> | undefined;
-    if (!f || !KINDS.has(f.kind as string)) problems.push(`column ${col.id}: unknown format`);
-    if (col.total !== undefined && !TOTALS.has(col.total as string)) problems.push(`column ${col.id}: unknown total`);
+    if (!col || typeof col["id"] !== "string" || !col["id"]) {
+      problems.push(`column ${i}: no id`);
+      return;
+    }
+    if (ids.has(col["id"])) problems.push(`column ${i}: duplicate id ${col["id"]}`);
+    ids.add(col["id"]);
+    if (typeof col["header"] !== "string") problems.push(`column ${col["id"]}: no header`);
+    const f = col["format"] as Record<string, unknown> | undefined;
+    if (!f || !KINDS.has(f["kind"] as string)) problems.push(`column ${col["id"]}: unknown format`);
+    if (col["total"] !== undefined && !TOTALS.has(col["total"] as string)) problems.push(`column ${col["id"]}: unknown total`);
   });
-  const scope = r.scope as Record<string, unknown> | undefined;
-  if (!scope || (scope.kind !== "all" && !(scope.kind === "selected" && Array.isArray(scope.ids) && scope.ids.every((x) => typeof x === "string")))) problems.push("bad scope");
-  if (!Array.isArray(r.sort) || !r.sort.every((s) => s && typeof (s as { id: unknown }).id === "string")) problems.push("bad sort");
-  const filters = r.filters as Record<string, unknown> | undefined;
-  if (!filters || !Array.isArray(filters.columns)) problems.push("bad filters");
-  if (!Array.isArray(r.grouping)) problems.push("bad grouping");
+  const scope = r["scope"] as Record<string, unknown> | undefined;
+  if (!scope || (scope["kind"] !== "all" && !(scope["kind"] === "selected" && Array.isArray(scope["ids"]) && scope["ids"].every((x) => typeof x === "string")))) problems.push("bad scope");
+  if (!Array.isArray(r["sort"]) || !r["sort"].every((s) => s && typeof (s as { id: unknown }).id === "string")) problems.push("bad sort");
+  const filters = r["filters"] as Record<string, unknown> | undefined;
+  if (!filters || !Array.isArray(filters["columns"])) problems.push("bad filters");
+  if (!Array.isArray(r["grouping"])) problems.push("bad grouping");
   return problems.length ? { request: null, problems } : { request: o as ExportRequest, problems };
 }
 

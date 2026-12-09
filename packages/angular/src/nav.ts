@@ -102,6 +102,8 @@ export const NAV: NavGroup[] = [
       { to: "/phone-input", label: "PhoneInput", description: "Composition: Select (country) + Input (number); [(value)], reactive + signal forms", source: "packages/angular/src/demos/phone-input.ts" },
       { to: "/fab", label: "FAB", description: "Fixed-position Button wrapper + DropdownMenu for speed-dial", source: "packages/angular/src/demos/fab.ts" },
       { to: "/form", label: "Form (reactive + signal forms)", description: "Angular reactive or signal forms; FormField / FormItem / FormLabel / FormMessage wire ids, descriptions and errors", source: "packages/angular/src/demos/form.ts" },
+      { to: "/data-table", label: "DataTable", description: "Own table engine + row windowing; sorting, filtering, grouping, pinning, resizing, windowing", source: "packages/angular/src/demos/data-table.ts" },
+      { to: "/tree-table", label: "TreeTable", description: "Hierarchical rows; chevron indents inside the first column, filter keeps ancestors", source: "packages/angular/src/demos/tree-table.ts" },
       { to: "/micro-chart", label: "Micro charts", description: "Sparkline-sized trend marks for a table cell or card \u2014 line, bar, bullet, delta, radial", source: "packages/angular/src/demos/micro-chart.ts" },
       { to: "/countdown", label: "TimerBadge / TestCountdownBar", description: "Exam clock from a deadline, not a decrementing number — colour thresholds, auto-expire hook, sticky bar", source: "packages/angular/src/demos/countdown.ts" },
       { to: "/spreadsheet-grid", label: "SpreadsheetGrid / SheetCalculator", description: "Editable cells with a real formula evaluator; errors render as errors, never a plausible number", source: "packages/angular/src/demos/spreadsheet-grid.ts" },

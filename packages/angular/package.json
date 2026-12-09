@@ -27,9 +27,7 @@
     "typecheck": "ngc -p tsconfig.typecheck.json",
     "lint": "eslint src"
   },
-  "dependencies": {
-    "@tanstack/angular-table": "^8.21.3"
-  },
+  "dependencies": {},
   "peerDependencies": {
     "@angular/cdk": "^22.0.0",
     "@angular/common": "^22.0.0",

@@ -49,10 +49,8 @@ export const QUEUED_COMPONENTS = {};
 export const ANGULAR_PENDING = [
   "AnalyticChart", "AnalyticChartSpec", "AnalyticSeries", "CHART_PALETTE", "CODE_LANGUAGES", "Chart",
   "ChartContext", "ChartKind", "ChartRow", "ChartSelection", "ChartSeries", "ChartTable",
-  "ChartTheme", "CodeEditor", "CodeFile", "CodeLanguage", "DEFAULT_EMAIL_DOMAINS", "DataTableManualPagination",
-  "DataTableMenuTarget", "EChartsOption", "GridCell", "IDEWindow", "ROW_PAGE_STEP", "RichText",
-  "Slice", "TreeTable", "UrlDataTable", "UrlDataTableColumn", "UrlDataTableFilter", "UrlDataTableFilterOption",
-  "UrlDataTableParamNames", "ValueFormat",
+  "ChartTheme", "CodeEditor", "CodeFile", "CodeLanguage", "DEFAULT_EMAIL_DOMAINS", "EChartsOption",
+  "IDEWindow", "RichText", "Slice", "ValueFormat",
 ];
 
 for (const name of ANGULAR_PENDING) {
@@ -80,27 +78,7 @@ export const QUEUED_PROPS = {};
  * DataTable shipped in Phase 0 as the toolchain spike (data, columns, sorting,
  * getRowId, emptyMessage, loading); the rest is Phase 5.
  */
-const ANGULAR_PENDING_PROPS = {
-  DataTableProps: [
-  "columnFilters", "columnPinning", "columnVisibility", "contextMenu",
-  "enableCellNavigation", "enableColumnFilters", "enableColumnOrdering",
-  "enableColumnPinning", "enableColumnResizing", "enableColumnSeparators",
-  "enableColumnVisibility", "enableExport", "enableFilterOperators", "enableGrouping",
-  "enableKeyboardNavigation", "enablePagination", "enablePerColumnFilters",
-  "enableRowOrdering", "enableRowPinning", "enableRowSelection", "enableRowVirtualization",
-  "enableVirtualization", "expanded", "exportContext", "exportFilename", "exportFormats",
-  "exportOnlySelected", "exportTitle", "fillHeight", "globalFilter",
-  "globalFilterPlaceholder", "grouping", "headerVariant", "initialColumnPinning",
-  "initialGrouping", "initialRowPinning", "manualFiltering", "manualPagination",
-  "maxBodyHeight", "onCellEdit", "onCellsEdit", "onColumnFiltersChange",
-  "onColumnOrderChange", "onColumnPinningChange", "onColumnVisibilityChange",
-  "onExpandedChange", "onExport", "onGlobalFilterChange", "onGroupingChange",
-  "onRowActivate", "onRowOrderChange", "onRowPinningChange", "onRowSelectionChange",
-  "pageSize", "pageSizeOptions", "persistKey", "renderBulkActions", "renderSubRow",
-  "respectColumnSizes", "rowClass", "rowEstimatedHeight", "rowLabel", "rowPinning",
-  "rowSelection", "stickyFooter", "stickyHeader", "toolbarPlacement", "totalsOver",
-  ],
-};
+const ANGULAR_PENDING_PROPS = {};
 
 for (const [iface, members] of Object.entries(ANGULAR_PENDING_PROPS)) {
   for (const m of members) {
