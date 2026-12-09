@@ -8,10 +8,9 @@
 > upgrade note ([release notes](https://github.com/Algorisys-Technologies/zen-ui/tree/dev/release-notes)); pin an exact
 > version rather than a range until this notice comes off.
 >
-> **Solid leads; this binding follows.** Each binding is versioned on its own, and
-> new work lands in `@algorisys/zen-ui-solid` first. This package's version can be a
-> few releases behind Solid's, so a component in the Solid release notes may not be
-> here yet — check the version you installed.
+> **One version for every binding.** Since 14.2.0 all zen-ui packages ship
+> together at the same version, so `14.3.0` of this package is the same release
+> as `14.3.0` of every other binding.
 
 ## Install
 
@@ -136,8 +135,15 @@ framework was never the weight; the design system is.
 
 ## Status
 
-A slice, not a finished binding: 8 component families against the other two's 76,
-marked `partial` in the registry so the parity rule stays intact for the published
-bindings. It is **not published** — a research result, not a product. Removing the
-`partial` flag is the decision to make it real, and the checks will then demand all
-76 components.
+It started as a slice — 8 component families, marked `partial` in the registry —
+and is now a full binding at parity with React and Solid, published on npm since
+13.8.2.
+
+## Licence
+
+Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE) — free
+for personal, hobby, educational, research, charity and government use.
+**Commercial use needs a separate licence**: ask through the
+[contact form](https://algorisys.com/contact/) (or by email — see
+[COMMERCIAL.md](COMMERCIAL.md)).
+This is not an open source licence.
