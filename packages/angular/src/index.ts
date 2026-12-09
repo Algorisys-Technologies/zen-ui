@@ -854,3 +854,31 @@ export { formatMediaTime, MIN_MEDIA_RANGE } from "@algorisys/zen-ui-core/media";
 export type { MediaRange, MediaRangeMode, WaveformClip } from "@algorisys/zen-ui-core/media";
 export { ProctorStreamGrid, ProctorFlagOverlay } from "./components/proctor/proctor";
 export type { ProctorFlag, ProctorFlagLevel, ProctorParticipant } from "./components/proctor/proctor";
+
+// Chart and AnalyticChart: native SVG, no chart library (core/chart-scene lays them out).
+export { Chart } from "./components/chart/chart";
+export type { ChartSeries } from "./components/chart/chart";
+export {
+  AnalyticChart,
+  registerChartKind,
+  getChartKind,
+  chartKinds,
+  selectionAt,
+} from "./components/analytic-chart/analytic-chart";
+export type { ChartKind } from "./components/analytic-chart/analytic-chart";
+export { makeFormatter, seriesOf, toNumber } from "@algorisys/zen-ui-core/analytic-chart-model";
+export type {
+  AnalyticChartSpec,
+  AnalyticSeries,
+  ChartContext,
+  ChartSelection,
+  ChartTable,
+  ChartTheme,
+  ChartRow,
+  ValueFormat,
+} from "@algorisys/zen-ui-core/analytic-chart-model";
+export type { Slice } from "@algorisys/zen-ui-core/chart";
+export { CHART_PALETTE, arcPath, polarPoint } from "@algorisys/zen-ui-core/chart";
+// What a natively drawn ChartKind returns, and the layout helpers the built-ins use.
+export type { ChartScene, SceneContext, SceneMark, ScenePoint, SceneTooltip } from "@algorisys/zen-ui-core/chart-scene";
+export { niceScale, columnLayout, linePath, monotonePath, project } from "@algorisys/zen-ui-core/chart-scene";

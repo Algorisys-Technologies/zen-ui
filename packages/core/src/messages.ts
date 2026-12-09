@@ -1088,6 +1088,9 @@ export const BASE_MESSAGES = {
   "analyticChart.value": "Value",
   "analyticChart.max": "Maximum",
   "analyticChart.target": "Target",
+  "analyticChart.legend": "Legend",
+  "analyticChart.zoomStart": "Zoom start",
+  "analyticChart.zoomEnd": "Zoom end",
 } as const satisfies Record<string, string>;
 
 /** Every key: the base catalogue's and every group's (see messages-all.ts for the full list as data). */

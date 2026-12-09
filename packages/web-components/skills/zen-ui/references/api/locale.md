@@ -976,6 +976,9 @@ SKILL.md.
 - `analyticChart.value: string`
 - `analyticChart.max: string`
 - `analyticChart.target: string`
+- `analyticChart.legend: string`
+- `analyticChart.zoomStart: string`
+- `analyticChart.zoomEnd: string`
 - `eventCalendar.calendar: string`
 - `eventCalendar.previous: string`
 - `eventCalendar.today: string`

@@ -189,6 +189,8 @@ export const NAV: NavGroup[] = [
     items: [
       { to: "/map", label: "Map", description: "A raster tile map with markers and popups, drawn by the component: drag, wheel, keys and buttons; no leaflet, no peer deps", source: "packages/angular/src/demos/map.ts" },
       { to: "/camera", label: "Camera (webcam)", description: "Camera capture via getUserMedia; no dependency, (capture) emits a data-URL screenshot", source: "packages/angular/src/demos/camera.ts" },
+      { to: "/chart", label: "Chart", description: "Line / bar / area / pie / donut as native SVG, no chart library; arrow keys walk the points, and every pie carries a screen-reader table", source: "packages/angular/src/demos/chart.ts" },
+      { to: "/analytic-chart", label: "AnalyticChart", description: "Interactive business charts as native SVG, no chart library: bar, line, area, combo with two axes, pie, donut, waterfall, funnel, gauge, heatmap, scatter, treemap, Pareto, and your own types; click or Enter to drill down or filter, a table view, PNG and CSV download", source: "packages/angular/src/demos/analytic-chart.ts" },
     ],
   },
   {

@@ -117,6 +117,11 @@ const KNOWN: Record<string, string> = {
   // for the commercial licence): its DocumentViewer frames PDFs in the
   // browser's own viewer, which has no worker to point at.
   "DocumentViewerProps.workerSrc": "angular",
+  // AnalyticChart: React's are ECharts settings (a raw option merged last, the
+  // svg/canvas renderer). Angular draws natively with no chart library (the
+  // owner's zero-third-party rule): no option to merge, and always SVG.
+  "AnalyticChartProps.option": "angular",
+  "AnalyticChartProps.renderer": "angular",
 };
 
 const files = (dir: string): string[] =>

@@ -47,10 +47,8 @@ export const QUEUED_COMPONENTS = {};
  * queue. Merged into QUEUED_COMPONENTS below, so every rule above applies.
  */
 export const ANGULAR_PENDING = [
-  "AnalyticChart", "AnalyticChartSpec", "AnalyticSeries", "CHART_PALETTE", "CODE_LANGUAGES", "Chart",
-  "ChartContext", "ChartKind", "ChartRow", "ChartSelection", "ChartSeries", "ChartTable",
-  "ChartTheme", "CodeEditor", "CodeFile", "CodeLanguage", "DEFAULT_EMAIL_DOMAINS", "EChartsOption",
-  "IDEWindow", "RichText", "Slice", "ValueFormat",
+  "CODE_LANGUAGES", "CodeEditor", "CodeFile", "CodeLanguage", "DEFAULT_EMAIL_DOMAINS", "IDEWindow",
+  "RichText",
 ];
 
 for (const name of ANGULAR_PENDING) {

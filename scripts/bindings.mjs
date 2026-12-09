@@ -279,6 +279,11 @@ export const BINDINGS = [
      *    from the package. Renderable / DataTableCell / DataTableBulkContext /
      *    TreeTableLoadError name shapes React spells inline (ReactNode, the
      *    bulk-actions render prop's argument, onLoadChildrenError's two params).
+     *  - EChartsOption: React's AnalyticChart draws with ECharts and takes a raw
+     *    option to merge last. Angular has no chart library at all (the owner's
+     *    zero-third-party rule), so there is no ECharts option to type or merge.
+     *  - ChartScene / SceneContext / SceneMark / ScenePoint / SceneTooltip: what
+     *    a natively drawn ChartKind returns instead of React's EChartsOption.
      */
     divergent: [
       "DialogPortal", "DialogOverlay", "AlertDialogPortal", "AlertDialogOverlay", "SheetPortal", "SheetOverlay", "DialogContainer",
@@ -290,6 +295,7 @@ export const BINDINGS = [
       "ColumnPinningState", "ColumnSizingState", "ColumnSort", "DataTableApi", "DataTableBulkContext", "DataTableCell",
       "ExpandedState", "GroupingState", "HeaderContext", "PaginationState", "Renderable", "Row", "RowPinningState",
       "RowSelectionState", "SortingState", "TreeTableLoadError", "Updater", "VisibilityState",
+      "EChartsOption", "ChartScene", "SceneContext", "SceneMark", "ScenePoint", "SceneTooltip",
     ],
   },
 ];

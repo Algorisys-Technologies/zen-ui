@@ -18,6 +18,8 @@
     "./date-range": "./src/date-range.ts",
     "./chart": "./src/chart.ts",
     "./analytic-chart": "./src/analytic-chart.ts",
+    "./analytic-chart-model": "./src/analytic-chart-model.ts",
+    "./chart-scene": "./src/chart-scene.ts",
     "./analytic-chart-echarts": "./src/analytic-chart-echarts.ts",
     "./pivot": "./src/pivot.ts",
     "./virtual-window": "./src/virtual-window.ts",

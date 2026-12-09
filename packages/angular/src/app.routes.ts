@@ -86,6 +86,8 @@ import ColorPickerDemo from "./demos/color-picker";
 import DataTableDemo from "./demos/data-table";
 import TreeTableDemo from "./demos/tree-table";
 import MicroChartDemo from "./demos/micro-chart";
+import ChartDemo from "./demos/chart";
+import AnalyticChartDemo from "./demos/analytic-chart";
 import StatePillDemo from "./demos/state-pill";
 import OeeGaugeDemo from "./demos/oee-gauge";
 import StateTimelineDemo from "./demos/state-timeline";
@@ -230,6 +232,8 @@ export const routes: Routes = [
   { path: "data-table", component: DataTableDemo },
   { path: "tree-table", component: TreeTableDemo },
   { path: "micro-chart", component: MicroChartDemo },
+  { path: "chart", component: ChartDemo },
+  { path: "analytic-chart", component: AnalyticChartDemo },
   { path: "state-pill", component: StatePillDemo },
   { path: "oee-gauge", component: OeeGaugeDemo },
   { path: "state-timeline", component: StateTimelineDemo },
