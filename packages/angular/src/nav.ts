@@ -67,6 +67,8 @@ export const NAV: NavGroup[] = [
       { to: "/popover", label: "Popover", description: "Anchored panel on the CDK overlay; the trigger is your own element, side/align with flip, separate anchor", source: "packages/angular/src/demos/popover.ts" },
       { to: "/link", label: "Link", description: "Styled anchor on the native <a>; routerLink works as-is, external, disabled", source: "packages/angular/src/demos/link.ts" },
       { to: "/dropdown-menu", label: "DropdownMenu", description: "Action menus on the CDK overlay \u2014 Radix's keyboard, typeahead and submenu rules; checkbox/radio items", source: "packages/angular/src/demos/dropdown-menu.ts" },
+      { to: "/stack", label: "Stack", description: "Minimal flexbox layout primitive — a <zen-stack> laying children out in a row or column with configurable alignment, wrapping, gap and padding.", source: "packages/angular/src/demos/stack.ts" },
+      { to: "/page", label: "Page + Bar", description: "The Page whole-screen container and the three-slot Bar row \u2014 the structural frame pieces, header / footer / start / middle / end as named slots", source: "packages/angular/src/demos/page.ts" },
       { to: "/separator", label: "Separator", description: "Horizontal / vertical rule; decorative by default, a real separator when it means something", source: "packages/angular/src/demos/separator.ts" },
       { to: "/checkbox", label: "Checkbox", description: "On the native <button role=checkbox>; [(checked)], indeterminate, sizes, reactive + signal forms", source: "packages/angular/src/demos/checkbox.ts" },
       { to: "/progress", label: "Progress", description: "Radix Progress semantics \u2014 sizes \u00d7 colors, accessible value, indeterminate", source: "packages/angular/src/demos/progress.ts" },
@@ -85,12 +87,19 @@ export const NAV: NavGroup[] = [
       { to: "/paper", label: "Paper", description: "Document surface — reading measure, document typography, and a paper Dialog variant", source: "packages/angular/src/demos/paper.ts" },
       { to: "/accordion", label: "Accordion", description: "Collapsible sections with heading + region wiring and arrow keys; single + multiple expand modes", source: "packages/angular/src/demos/accordion.ts" },
       { to: "/collapsible", label: "Collapsible", description: "One region that shows and hides — the single disclosure Accordion overserves", source: "packages/angular/src/demos/collapsible.ts" },
+      { to: "/breadcrumb", label: "Breadcrumb", description: "Hierarchical navigation path on the native nav / ol / li / a; collapsible ellipsis for deep trees, routerLink on the crumb", source: "packages/angular/src/demos/breadcrumb.ts" },
     ],
   },
   {
     title: "Zen-shaped",
     items: [
       { to: "/icon", label: "Icon", description: "zen-ui icon set on the native <svg>; inherits text colour, decorative by default", source: "packages/angular/src/demos/icon.ts" },
+    ],
+  },
+  {
+    title: "Zen app frame",
+    items: [
+      { to: "/skip-to-content", label: "SkipToContent", description: "Keyboard bypass — the first Tab reveals a link that jumps past the app chrome to the content (WCAG 2.4.1); works under <base href>", source: "packages/angular/src/demos/skip-to-content.ts" },
     ],
   },
 ];

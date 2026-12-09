@@ -27,6 +27,10 @@ import LoadingDemo from "./demos/loading";
 import ScrollAreaDemo from "./demos/scroll-area";
 import AccordionDemo from "./demos/accordion";
 import CollapsibleDemo from "./demos/collapsible";
+import StackDemo from "./demos/stack";
+import PageDemo from "./demos/page";
+import BreadcrumbDemo from "./demos/breadcrumb";
+import SkipToContentDemo from "./demos/skip-to-content";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -54,5 +58,9 @@ export const routes: Routes = [
   { path: "avatar", component: AvatarDemo },
   { path: "skeleton", component: SkeletonDemo },
   { path: "loading", component: LoadingDemo },
+  { path: "stack", component: StackDemo },
+  { path: "page", component: PageDemo },
+  { path: "breadcrumb", component: BreadcrumbDemo },
+  { path: "skip-to-content", component: SkipToContentDemo },
   { path: "**", redirectTo: "" },
 ];

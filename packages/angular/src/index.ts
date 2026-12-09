@@ -121,3 +121,20 @@ export type { BannerVariantProps } from "./components/banner/banner";
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "./components/accordion/accordion";
 export { Collapsible, CollapsibleTrigger, CollapsibleContent } from "./components/collapsible/collapsible";
 export { ScrollArea, ScrollBar } from "./components/scroll-area/scroll-area";
+
+// Stack — flexbox layout primitive.
+export { Stack } from "./components/stack/stack";
+// Page + Bar — the structural frame: only the content scrolls; three-slot bar.
+export { Page, Bar } from "./components/page/page";
+// Breadcrumb — every part an attribute on its native element (nav / ol / li / a / span).
+export {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  BreadcrumbEllipsis,
+} from "./components/breadcrumb/breadcrumb";
+// SkipToContent — WCAG 2.4.1 keyboard bypass.
+export { SkipToContent, SKIP_TO_CONTENT_CLASS } from "./components/skip-to-content/skip-to-content";

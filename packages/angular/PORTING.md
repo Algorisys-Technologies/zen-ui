@@ -117,6 +117,27 @@ A signal-forms checkbox must expose `checked: ModelSignal<boolean>`, so React's
   first. Vitest reports these as "unhandled errors" while every test passes —
   read the summary's `Errors` line, not just `Tests`.
 
+## Idioms added with Stack, Page, Breadcrumb, SkipToContent
+
+- **A component's host `[style.x]` binding outranks the element's static
+  `style` attribute, and a binding that goes null REMOVES the property —
+  static value included** (measured on Stack). React spreads a caller's `style`
+  last, so Stack reads the static attribute once (`HostAttributeToken("style")`)
+  and re-asserts the caller's value for the properties it binds.
+- **An optional ReactNode slot whose wrapper React omits** (Page's
+  header/footer, Bar's middle): projection cannot tell the template whether
+  anything matched, so the wrapper stays and `empty:zen-hidden` takes it out of
+  layout (a flex `gap` would otherwise count it).
+- **Default content** (a separator's "/", SkipToContent's words) is
+  `<ng-content>` fallback: `<ng-content>{{ locale.t(…) }}</ng-content>`.
+- **Same-page fragment links under `<base href>`**: `href="#main"` resolves
+  against the base, not the route, so following it leaves the page.
+  SkipToContent handles the click itself and moves focus to the target.
+- **Parts that are lists or landmarks are attributes on the native element**
+  (`nav[zenBreadcrumb]`, `ol[zenBreadcrumbList]`, `li[zenBreadcrumbItem]`): an
+  `<li>` must be a direct child of its `<ol>`, so a `zen-*` element in between
+  breaks the list for a screen reader.
+
 ## Tree-shaking: no top-level side effects, ever
 
 The Angular package is ONE module (APF's FESM), so `sideEffects` in package.json

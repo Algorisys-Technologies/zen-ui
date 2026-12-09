@@ -59,10 +59,11 @@ export default tseslint.config(
       // A zenCheckbox button renders its own indicator and takes its name from
       // the wrapping label; it is never empty in the DOM. zenAlertClose and
       // zenBannerClose render their own ✕ and localised aria-label (their specs
-      // assert the accessible name).
+      // assert the accessible name). zenSkipToContent renders its localised
+      // "Skip to main content" as ng-content fallback (spec asserts the name).
       "@angular-eslint/template/elements-content": [
         "error",
-        { allowList: ["zenCheckbox", "zenAlertClose", "zenBannerClose"] },
+        { allowList: ["zenCheckbox", "zenAlertClose", "zenBannerClose", "zenSkipToContent"] },
       ],
     },
   },
