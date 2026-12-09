@@ -81,8 +81,9 @@ const KNOWN: Record<string, string> = {
   /* INTENTIONAL — idiom, not omission. Each would be a prop that does nothing,
      or the wrong shape, in the bindings that lack it. */
   // Kobalte derives reading direction FROM a locale, so Solid needs one; Radix
-  // (React) and vanilla take `dir` directly, where a locale prop would be inert.
-  "DirectionProviderProps.locale": "react vanilla",
+  // (React), vanilla and Angular (CDK Directionality) take `dir` directly, where
+  // a locale prop would be inert.
+  "DirectionProviderProps.locale": "angular react vanilla",
   // React's way of spreading dnd-kit's drag listeners onto a handle; Solid's
   // chip wires its drag handle internally and has nothing to spread.
   "PivotFieldChipProps.dragHandleProps": "solid",

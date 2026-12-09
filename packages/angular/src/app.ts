@@ -7,6 +7,7 @@ import { NavTag } from "./demos/nav-tag";
 import { ReleaseNotes } from "./demos/release-notes";
 import { Search } from "./components/search/search";
 import { Toaster } from "./components/toast/toaster";
+import { DirectionProvider } from "./components/direction/direction";
 import { injectTheme } from "./lib/theme";
 import { BASE_URL } from "./lib/base-url";
 
@@ -47,6 +48,7 @@ export class DemoErrorHandler implements ErrorHandler {
   selector: "zen-demo-root",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, NavTag, ReleaseNotes, Search, Toaster],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NavTag, ReleaseNotes, Search, DirectionProvider],
   template: `
     <div class="app-shell">
       <header class="app-header">
@@ -121,7 +123,8 @@ export class DemoErrorHandler implements ErrorHandler {
               </div>
             </div>
           }
-          <router-outlet />
+          <!-- Follows <html dir>, as React main.tsx's root DirectionProvider does. -->
+          <zen-direction-provider><router-outlet /></zen-direction-provider>
         </main>
       </div>
       <footer class="app-footer">

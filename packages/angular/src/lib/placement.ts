@@ -12,18 +12,23 @@ export const OPPOSITE: Record<Side, Side> = { top: "bottom", bottom: "top", left
 
 /**
  * One CDK position for a physical side + align. CDK's "start"/"end" on the X
- * axis follow the overlay's direction; Radix's sides do not, so in RTL the X
- * keywords are swapped back to physical.
+ * axis follow the overlay's direction; Radix's SIDES do not, so in RTL the X
+ * keywords of a side are swapped back to physical. Radix's ALIGN does follow
+ * the direction (floating-ui flips start/end in RTL — measured against React's
+ * demo: `align="start"` under `<html dir="rtl">` lines up the RIGHT edges), so
+ * it passes through as CDK's logical keyword.
  */
 export function position(side: Side, align: Align, sideOffset: number, alignOffset: number, rtl: boolean): ConnectedPosition {
   const x = (v: "start" | "end"): "start" | "end" => (rtl ? (v === "start" ? "end" : "start") : v);
-  const crossX = align === "center" ? "center" : x(align);
+  const crossX = align;
+  // floating-ui flips the align offset with the align (and CDK offsets are physical px).
+  const ax = rtl ? -alignOffset : alignOffset;
   const crossY = align === "center" ? "center" : align === "start" ? "top" : "bottom";
   switch (side) {
     case "bottom":
-      return { originX: crossX, originY: "bottom", overlayX: crossX, overlayY: "top", offsetY: sideOffset, offsetX: alignOffset };
+      return { originX: crossX, originY: "bottom", overlayX: crossX, overlayY: "top", offsetY: sideOffset, offsetX: ax };
     case "top":
-      return { originX: crossX, originY: "top", overlayX: crossX, overlayY: "bottom", offsetY: -sideOffset, offsetX: alignOffset };
+      return { originX: crossX, originY: "top", overlayX: crossX, overlayY: "bottom", offsetY: -sideOffset, offsetX: ax };
     case "right":
       return { originX: x("end"), originY: crossY, overlayX: x("start"), overlayY: crossY, offsetX: sideOffset, offsetY: alignOffset };
     case "left":

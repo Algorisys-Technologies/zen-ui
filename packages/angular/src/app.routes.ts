@@ -5,6 +5,9 @@ import type { Routes } from "@angular/router";
 import Welcome from "./demos/welcome";
 import ButtonDemo from "./demos/button";
 import LinkDemo from "./demos/link";
+import ThemeDemo from "./demos/theme";
+import LocalizationDemo from "./demos/localization";
+import DirectionDemo from "./demos/direction";
 import SeparatorDemo from "./demos/separator";
 import CheckboxDemo from "./demos/checkbox";
 import BadgeDemo from "./demos/badge";
@@ -55,6 +58,9 @@ export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
   { path: "button", component: ButtonDemo },
   { path: "link", component: LinkDemo },
+  { path: "theme", component: ThemeDemo },
+  { path: "localization", component: LocalizationDemo },
+  { path: "direction", component: DirectionDemo },
   { path: "separator", component: SeparatorDemo },
   { path: "checkbox", component: CheckboxDemo },
   { path: "badge", component: BadgeDemo },

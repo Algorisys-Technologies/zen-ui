@@ -34,6 +34,16 @@ export type { DialogContentVariant } from "./components/dialog/dialog";
 export { LocaleProvider, injectLocale, provideLocale, ZEN_LOCALE } from "./components/locale/locale";
 export type { LocaleContextValue, LocaleSettings, MessageKey, ZenMessages } from "./components/locale/locale";
 
+// Theme — scopes a theme to a subtree. The document-wide switch is applyTheme()
+// in core; injectTheme() is React's useTheme().
+export { Theme } from "./components/theme/theme";
+export { injectTheme, applyTheme, getInitialTheme, THEMES } from "./lib/theme";
+export type { ThemeName, ThemeDescriptor } from "./lib/theme";
+
+// DirectionProvider — `dir` for the DOM-reading components, Directionality for CDK.
+export { DirectionProvider } from "./components/direction/direction";
+export type { Direction } from "./components/direction/direction";
+
 export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption } from "./components/data-table/table";
 export { DataTable } from "./components/data-table/data-table";
 

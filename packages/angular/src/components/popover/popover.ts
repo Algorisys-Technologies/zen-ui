@@ -129,6 +129,10 @@ export class Popover {
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
       hasBackdrop: modal,
       backdropClass: "cdk-overlay-transparent-backdrop",
+      // The direction positionsFor() swapped for. CDK otherwise takes the
+      // ROOT Directionality, so inside a <zen-direction-provider dir="rtl"> on
+      // an ltr page the swap was undone the wrong way and sides mirrored.
+      direction: rtl ? "rtl" : "ltr",
     });
     this.ref = ref;
     this.interactedOutside = false;

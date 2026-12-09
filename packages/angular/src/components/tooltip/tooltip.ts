@@ -236,6 +236,8 @@ export class Tooltip {
       positionStrategy: strategy,
       // Radix closes a tooltip when the page scrolls under it.
       scrollStrategy: this.overlay.scrollStrategies.close(),
+      // The direction positionsFor() swapped for, not CDK's root default (see Popover).
+      direction: rtl ? "rtl" : "ltr",
     });
     this.ref = ref;
     this.placedSide.set(content.side());

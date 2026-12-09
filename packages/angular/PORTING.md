@@ -235,6 +235,27 @@ A signal-forms checkbox must expose `checked: ModelSignal<boolean>`, so React's
 - **An output named after a DOM event** (`change`, `input`) also fires for that
   native event bubbling out of the template. React's deprecated
   `InputOTP.onChange` is therefore not ported (KNOWN in check-props).
+## Idioms added with Theme / DirectionProvider / Localization
+
+- **Direction has two readers here, so `<zen-direction-provider>` feeds both.**
+  zen-ui's own components read `getComputedStyle(host).direction` (core's
+  `directionOf()`), so the provider writes `dir` on its `display: contents`
+  host; CDK reads `Directionality` from DI, so it also provides itself as one
+  (`useExisting`, as CDK's `[dir]` does). React's renders no element because
+  Radix reads only its context. A new directional component reads the DOM; an
+  overlay reads `Directionality`.
+- **An overlay passes `direction` to `overlay.create()`.** CDK otherwise takes
+  the ROOT Directionality (the document's), so inside an rtl provider on an ltr
+  page `positionsFor(…, rtl)` swapped its keywords for a pane that was ltr and
+  the sides came out mirrored (Popover and Tooltip did; menus already passed it).
+- **Radix's `side` is physical, its `align` is logical.** floating-ui flips
+  start/end (and the align offset) in RTL: `align="start"` under `dir="rtl"`
+  lines up the RIGHT edges (measured on React's demo). `lib/placement.ts`
+  swaps only the side keywords back to physical.
+- **A static attribute that matches an input is written to the DOM too**, so
+  `<zen-direction-provider dir="rtl">` would carry `dir` with no host binding;
+  `[dir]="d()"` would not. Test the bound form, or the host binding goes
+  untested (it did, until a negative control showed it).
 
 ## Tree-shaking: no top-level side effects, ever
 
