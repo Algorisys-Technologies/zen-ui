@@ -152,6 +152,7 @@ export type { LikertOption } from "./components/survey/likert";
 
 export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, cardVariants } from "./components/card/card";
 export type { CardVariantProps } from "./components/card/card";
+export { SelectableCard, SelectableCardGroup } from "./components/card/selectable-card";
 export { Paper, PaperHeader, PaperTitle, PaperDescription, PaperContent, PaperFooter } from "./components/paper/paper";
 export type { PaperVariantProps } from "./components/paper/paper";
 export {

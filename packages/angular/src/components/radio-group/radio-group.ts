@@ -24,6 +24,19 @@ import { FORM_CONTROL } from "../../lib/form-control";
 
 export type RadioSize = "sm" | "md" | "lg";
 
+/**
+ * What a RadioGroup needs from an option: RadioGroupItem and SelectableCard
+ * both are one. Not exported from the package.
+ * @internal
+ */
+export interface RadioGroupOption {
+  readonly host: HTMLElement;
+  readonly value: () => string;
+  readonly isDisabled: () => boolean;
+  button(): HTMLButtonElement | undefined;
+  focus(): void;
+}
+
 const ITEM_SIZES: Record<RadioSize, string> = {
   sm: "zen-h-3.5 zen-w-3.5",
   md: "zen-h-4 zen-w-4",
@@ -137,8 +150,8 @@ export class RadioGroup implements OnInit, ControlValueAccessor, FormValueContro
   /** @internal */
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
-  private readonly items = signal<RadioGroupItem[]>([]);
-  private readonly lastFocused = signal<RadioGroupItem | null>(null);
+  private readonly items = signal<RadioGroupOption[]>([]);
+  private readonly lastFocused = signal<RadioGroupOption | null>(null);
   private readonly host = inject(ElementRef).nativeElement as HTMLElement;
 
   protected readonly labelId = uniqueId("zen-radio-group-label");
@@ -188,16 +201,16 @@ export class RadioGroup implements OnInit, ControlValueAccessor, FormValueContro
   }
 
   /** @internal */
-  register(item: RadioGroupItem): void {
+  register(item: RadioGroupOption): void {
     this.items.update((list) => [...list, item]);
   }
   /** @internal */
-  unregister(item: RadioGroupItem): void {
+  unregister(item: RadioGroupOption): void {
     this.items.update((list) => list.filter((i) => i !== item));
     if (this.lastFocused() === item) this.lastFocused.set(null);
   }
   /** @internal */
-  itemFocused(item: RadioGroupItem): void {
+  itemFocused(item: RadioGroupOption): void {
     this.lastFocused.set(item);
   }
 
@@ -210,7 +223,7 @@ export class RadioGroup implements OnInit, ControlValueAccessor, FormValueContro
   }
 
   /** Items in document order — registration order is creation order, not DOM order. */
-  private ordered(): RadioGroupItem[] {
+  private ordered(): RadioGroupOption[] {
     return [...this.items()].sort((a, b) =>
       a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
     );
@@ -345,7 +358,7 @@ export class RadioGroup implements OnInit, ControlValueAccessor, FormValueContro
     }
   `,
 })
-export class RadioGroupItem implements OnInit {
+export class RadioGroupItem implements OnInit, RadioGroupOption {
   protected readonly group = inject(RadioGroup);
   /** @internal */
   readonly host = inject(ElementRef).nativeElement as HTMLElement;

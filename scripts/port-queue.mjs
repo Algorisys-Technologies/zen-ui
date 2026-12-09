@@ -95,7 +95,7 @@ export const ANGULAR_PENDING = [
   "ReorderOrientation", "ReorderResult", "ResolvedRange", "RichText", "RoutingGraph", "RoutingLayout",
   "RoutingLink", "RoutingStep", "RoutingStepInput", "RoutingStepStatus", "SavedView", "ScanBuffer",
   "ScanInput", "ScanOptions", "ScanSource", "ScheduleBacklog", "SelectDialog", "SelectDialogItem",
-  "SelectableCard", "SelectableCardGroup", "SheetCalculator", "ShellBar", "ShellBarItem", "ShellBarMenuItem",
+  "SheetCalculator", "ShellBar", "ShellBarItem", "ShellBarMenuItem",
   "ShellBarProfile", "ShiftDef", "ShiftNavigator", "ShiftRef", "ShiftWindow", "Sidebar",
   "SidebarContent", "SidebarFooter", "SidebarGroup", "SidebarGroupLabel", "SidebarHeader", "SidebarHeaderLabel",
   "SidebarMenu", "SidebarMenuBadge", "SidebarMenuButton", "SidebarMenuItem", "SidebarMenuSub", "SidebarMenuSubButton",
