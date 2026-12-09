@@ -25,14 +25,14 @@ branch's state on disk (LOOPS XXV/XXX): read it first when resuming.
 | 0 | Spike: toolchain on Button, Checkbox, Tabs, Dialog, DataTable | **done** |
 | 1 | Demo site identical to React/Solid; register in `scripts/bindings.mjs`; make the Vite-assuming and hardcoded scripts drive Angular | **done** — except release-time items (publish/pack scripts, landing card) |
 | 2 | Primitives and overlays (~35) | **in progress** |
-| 3 | Inputs and forms (~35) | — |
-| 4 | Shell and navigation (~20) | — |
+| 3 | Inputs and forms (~35) | **in progress** |
+| 4 | Shell and navigation (~20) | **in progress** |
 | 5 | Data (~15), incl. the rest of DataTable's ~70 props | — |
 | 6 | Scheduling and manufacturing (~25) | — |
 | 7 | Specialist and heavy (~20) | — |
 | 8 | Release readiness | — |
 
-Ported so far (51 nav routes of React's 147):
+Ported so far (76 nav routes of React's 147):
 - Button, Checkbox (with name, value and defaultChecked), Badge, Separator,
   Icon, Link, Input, Search.
 - Tabs (4 parts), Dialog (9 parts), AlertDialog (9 parts).
@@ -61,13 +61,24 @@ Ported so far (51 nav routes of React's 147):
 - LocaleProvider and Table (8 parts).
 - DataTable, basic only: data, columns, sorting, manual and controlled
   sorting, getRowId, emptyMessage, loading.
+- **Form** primitives + **Bound\*** fields (Input, Textarea, Select,
+  Checkbox, Switch, RadioGroup, Slider) on reactive OR signal forms.
+- Input page, PhoneInput, TagInput, ColorPicker + ColorPalette, Customizing.
+- Combobox (sync, async, creatable), MultiCombobox, VirtualizedItems, the
+  lazy-options page.
+- Calendar, DatePicker, DateRangePicker; DateInput's calendar button + Alt+↓.
+- Pagination, Stepper, Splitter, StatCard, Tile, Timeline, Shortcuts.
+- ToggleButton, SegmentedButton, SplitButton, Object\* atoms, FAB, Toolbar,
+  DocumentTabs.
 
-Tests: **545** in 55 files, 0 unhandled errors (`bun run --cwd
-packages/angular test`, headless Chromium). Lint is 0 over 184 files.
-visual-check covers 51 routes with no runtime errors. Queue: 446 names.
+Tests: **802** in 79 files, 0 unhandled errors (`bun run --cwd
+packages/angular test`, headless Chromium). Lint is 0 over 265 files.
+visual-check covers 76 routes with no runtime errors. Queue: 374 names.
+Bundles: one Button 4 sources / one DropdownMenu 5, 0 not their own.
 Card's SelectableCard sections use a demo-only stand-in until SelectableCard
-is ported; amount-field and localization stand in for SegmentedButton and
-ObjectNumber until the Button-family round lands.
+is ported; Customizing's StatCard section and Stepper's onboarding (drawn
+with Form's classes) predate those ports landing in the same round and can
+now use the real components.
 
 How the parallel rounds run: each family goes to its own worktree agent with
 the shared brief (step 0 resets the worktree to `angular`, because worktrees
@@ -79,7 +90,42 @@ reading the merged file rather than the exit code: a re-added
 `TooltipPortal` in the queue and a second option object in an ESLint rule
 (ESLint reads only the first).
 
-Decisions this round:
+Decisions, round four (Form, five families merged):
+- **Form is Angular's forms, not a port of react-hook-form.** `zenForm`,
+  `<zen-form-field name>` (reactive, via ControlContainer) or `[field]`
+  (signal forms). The id / describedby / invalid wiring goes through a token
+  in its own file (`lib/form-control.ts`), so Select, Checkbox, Switch and
+  RadioGroup can take it without pulling Form into a one-Button app. Built-in
+  validators carry no message, so FormField takes `[messages]`; a string
+  error value is its own message. Bound\* `rules` are RHF's RegisterOptions,
+  turned into a validator added on init and removed on destroy.
+- **Fixed rather than copied from React:** BoundInput's
+  `aria-describedby` points at `${id}-msg`, which React never renders; the
+  Bound slider is named by its label (React's is unnamed).
+- **`[id]="id() ?? null"` wrote `id="null"`** on Search, NumberField,
+  PasswordInput, AmountField and RadioGroupItem with no id (a property
+  binding, and `el.id = null` stringifies). Now `[attr.id]`; spec fails
+  without. RadioGroupItem also registered before its `value` input was set
+  (NG0950 inside another component's @for) — now in ngOnInit.
+- **Merges, round four:** keeping both sides of a PopoverContent conflict
+  dropped a `/**`; that ONE parse error made typecheck fail and the test
+  build report no tests at all. The pick script now parses every staged file
+  first. Typecheck is judged by exit code: its output is ANSI-coloured, so a
+  grep for errors read 0 on a failing run in earlier gates.
+- **A spec that passes alone and fails in the full run** (Tooltip): the real
+  pointer stays where the previous spec file left it. Pointer-sensitive specs
+  park it first.
+- Port agents' deliberate fixes of React bugs (all measured on React's built
+  demo): PhoneInput's doubled "+" (React/Solid/vanilla list "++93", and a
+  "+91" value matches no option); ColorPicker's hex field rewriting itself
+  mid-typing ("#3b8" → "#33bb88"); Toolbar squeezing its leading title to
+  0px; Combobox's `aria-activedescendant` missing until the first arrow key;
+  Calendar's chevrons not mirroring under an inherited RTL. Each belongs in
+  the other bindings too — listed, not fixed there.
+- Known Angular-only gap: Popover lets Tab leave the panel (Radix keeps it
+  in); only the combobox list cycles Tab itself.
+
+Decisions, round three:
 - **Modal menus hide the page from assistive tech** (`lib/hide-others.ts`),
   as Radix's `hideOthers` does. Found only by driving React's demo: the
   trigger dropped out of the accessibility tree there and not here.
