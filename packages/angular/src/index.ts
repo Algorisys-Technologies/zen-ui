@@ -310,3 +310,22 @@ export { VirtualizedItems } from "./components/listbox/virtualized-items";
 export { Combobox } from "./components/combobox/combobox";
 export type { ComboboxOption } from "./components/combobox/combobox";
 export { MultiCombobox } from "./components/combobox/multi-combobox";
+// Button family — ToggleButton / SegmentedButtonItem on the native <button>; SplitButton on DropdownMenu.
+export { ToggleButton, SegmentedButton, SegmentedButtonItem, SplitButton } from "./components/button/button-family";
+// FAB — a fixed container around a round Button.
+export { FAB } from "./components/fab/fab";
+// Object atoms — ObjectStatus / Number / Identifier / Marker.
+export {
+  ObjectStatus,
+  ObjectNumber,
+  ObjectIdentifier,
+  ObjectMarker,
+  objectStatusVariants,
+} from "./components/object/object";
+export type { ObjectState, ObjectMarkerType } from "./components/object/object";
+// Toolbar — actions collapse into an overflow menu.
+export { Toolbar } from "./components/toolbar/toolbar";
+export type { ToolbarAction } from "./components/toolbar/toolbar";
+// DocumentTabs — a workspace's open documents; the panels are the app's.
+export { DocumentTabs } from "./components/document-tabs/document-tabs";
+export type { DocumentTab } from "./components/document-tabs/document-tabs";

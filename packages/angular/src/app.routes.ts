@@ -73,6 +73,11 @@ import LazyOptionsDemo from "./demos/lazy-options";
 import VirtualizedItemsDemo from "./demos/virtualized-items";
 import ComboboxDemo from "./demos/combobox";
 import MultiComboboxDemo from "./demos/multi-combobox";
+import ButtonFamilyDemo from "./demos/button-family";
+import ObjectDemo from "./demos/object";
+import FABDemo from "./demos/fab";
+import ToolbarDemo from "./demos/toolbar";
+import DocumentTabsDemo from "./demos/document-tabs";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -146,5 +151,10 @@ export const routes: Routes = [
   { path: "virtualized-items", component: VirtualizedItemsDemo },
   { path: "combobox", component: ComboboxDemo },
   { path: "multi-combobox", component: MultiComboboxDemo },
+  { path: "button-family", component: ButtonFamilyDemo },
+  { path: "object", component: ObjectDemo },
+  { path: "fab", component: FABDemo },
+  { path: "toolbar", component: ToolbarDemo },
+  { path: "document-tabs", component: DocumentTabsDemo },
   { path: "**", redirectTo: "" },
 ];

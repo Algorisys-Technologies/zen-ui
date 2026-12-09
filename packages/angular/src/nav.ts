@@ -98,6 +98,7 @@ export const NAV: NavGroup[] = [
       { to: "/otp", label: "InputOTP", description: "one input per digit, zero-dep; paste / autocomplete / a11y; [(value)], (complete), reactive + signal forms", source: "packages/angular/src/demos/otp.ts" },
       { to: "/mask-input", label: "MaskInput", description: "Fixed-template input on the native <input> — 99-9999, aa-99; the mask decides what may be typed", source: "packages/angular/src/demos/mask-input.ts" },
       { to: "/phone-input", label: "PhoneInput", description: "Composition: Select (country) + Input (number); [(value)], reactive + signal forms", source: "packages/angular/src/demos/phone-input.ts" },
+      { to: "/fab", label: "FAB", description: "Fixed-position Button wrapper + DropdownMenu for speed-dial", source: "packages/angular/src/demos/fab.ts" },
       { to: "/form", label: "Form (reactive + signal forms)", description: "Angular reactive or signal forms; FormField / FormItem / FormLabel / FormMessage wire ids, descriptions and errors", source: "packages/angular/src/demos/form.ts" },
       { to: "/splitter", label: "Splitter", description: "Resizable panes — drag the divider, or arrow it; percentages, collapse, full WAI-ARIA separator; [(sizes)] and (sizesCommit)", source: "packages/angular/src/demos/splitter.ts" },
       { to: "/timeline", label: "Timeline", description: "Ordered list of events with a rail, markers, timestamps and date groups; an item’s body is a TemplateRef", source: "packages/angular/src/demos/timeline.ts" },
@@ -136,6 +137,10 @@ export const NAV: NavGroup[] = [
     title: "Zen-shaped",
     items: [
       { to: "/icon", label: "Icon", description: "zen-ui icon set on the native <svg>; inherits text colour, decorative by default", source: "packages/angular/src/demos/icon.ts" },
+      { to: "/object", label: "Object atoms", description: "ObjectStatus / ObjectNumber / ObjectIdentifier / ObjectMarker", source: "packages/angular/src/demos/object.ts" },
+      { to: "/button-family", label: "Button family", description: "ToggleButton, SegmentedButton, SplitButton", source: "packages/angular/src/demos/button-family.ts" },
+      { to: "/document-tabs", label: "Document tabs", description: "A workspace's open documents as closable, pinnable tabs with an all-tabs menu", source: "packages/angular/src/demos/document-tabs.ts" },
+      { to: "/toolbar", label: "Toolbar", description: "Actions that collapse into an overflow menu when they do not fit", source: "packages/angular/src/demos/toolbar.ts" },
     ],
   },
   {

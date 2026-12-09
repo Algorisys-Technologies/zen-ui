@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from "@an
 import type { ZenMessages } from "@algorisys/zen-ui-core/messages";
 import { injectLocale, LocaleProvider } from "../components/locale/locale";
 import { Loading } from "../components/loading/loading";
-import { RadioGroup, RadioGroupItem } from "../components/radio-group/radio-group";
+import { SegmentedButton, SegmentedButtonItem } from "../components/button/button-family";
 import { Search } from "../components/search/search";
 import { NPS } from "../components/survey/nps";
 import { CodeExample } from "./demo-helpers";
@@ -109,7 +109,7 @@ const hindi: Partial<ZenMessages> = {
 /** Localization demo — the same sections and examples as React's demos/localization.tsx. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LocaleProvider, RadioGroup, RadioGroupItem, Controls, CodeExample],
+  imports: [LocaleProvider, SegmentedButton, SegmentedButtonItem, Controls, CodeExample],
   template: `
     <div class="demo-page">
       <h1>Localization</h1>
@@ -123,14 +123,14 @@ const hindi: Partial<ZenMessages> = {
         <h2>1. Translating the built-in strings</h2>
         <zen-code-example
           title="A partial Hindi translation, through LocaleProvider"
-          description="Switch the language. The score's end labels, the search box's clear button, the spinner's announced label and the results count — with the plural form the locale's rules choose — all come from the catalogue. (React shows an AmountField here, which the Angular binding has not ported yet; and a SegmentedButton for the switch, for which a RadioGroup stands in.) Strings a translation leaves out fall back to English, so a translation can be done a screen at a time."
+          description="Switch the language. The score's end labels, the search box's clear button, the spinner's announced label and the results count — with the plural form the locale's rules choose — all come from the catalogue. (React shows an AmountField here, which the Angular binding has not ported yet.) Strings a translation leaves out fall back to English, so a translation can be done a screen at a time."
           [code]="code.provider"
         >
           <div class="zen-flex zen-w-full zen-flex-col zen-gap-4">
-            <zen-radio-group aria-label="Language" orientation="horizontal" [(value)]="lang" style="display: flex; flex-direction: row; gap: 1rem">
-              <zen-radio-group-item value="hi" label="हिन्दी" />
-              <zen-radio-group-item value="en" label="English" />
-            </zen-radio-group>
+            <zen-segmented-button [(value)]="lang" aria-label="Language">
+              <button zenSegmentedButtonItem value="hi">हिन्दी</button>
+              <button zenSegmentedButtonItem value="en">English</button>
+            </zen-segmented-button>
             <zen-locale-provider [locale]="lang() === 'hi' ? 'hi-IN' : 'en-IN'" [messages]="lang() === 'hi' ? hindi : undefined">
               <zen-demo-locale-controls suffix="a" />
             </zen-locale-provider>
@@ -154,5 +154,5 @@ const hindi: Partial<ZenMessages> = {
 export default class LocalizationDemo {
   protected readonly code = CODE;
   protected readonly hindi = HINDI;
-  protected readonly lang = signal<string>("hi");
+  protected readonly lang = signal<string | undefined>("hi");
 }

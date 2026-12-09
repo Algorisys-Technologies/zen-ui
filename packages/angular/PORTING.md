@@ -359,3 +359,35 @@ in every consumer's app, whatever they import. Rules:
   already in the DOM: Enter typed straight after an arrow otherwise lands on the
   old day before the render (a dispatched-keydown spec pins it). A `blur` from a
   button leaving the DOM must not clear the state the key just set.
+## Idioms added with the Button family / FAB / Toolbar / DocumentTabs
+
+- **A component that is "Button plus a state" is a SUBCLASS of Button on the
+  same native `<button>`** (ToggleButton, SegmentedButtonItem): Ivy inherits
+  Button's inputs and host bindings, the subclass overrides `classes` (its
+  variant default, its pressed/selected classes). The template is not
+  inherited, so it is written out — spinner, icon slots and all — as a literal:
+  `${…}` in a template breaks the lint's inline-template parser, and a template
+  held in a constant hides its `<ng-content select>` slots from check-props.
+- **"A caller's `(click)` runs first and may `preventDefault()`"** (React's
+  `onClick`, then `if (!e.defaultPrevented)`): the component's listener is
+  added in ngOnInit (Renderer2.listen), after the template's `(click)` exists.
+  A host `(click)` listener ran FIRST there, so the veto never landed (measured).
+- **A wrapper whose `(click)` stands for an inner button's** (FAB, SplitButton):
+  a disabled zen button has `pointer-events: none`, so clicking it lands on the
+  wrapper and the caller's `(click)` fires anyway (measured). `swallowOwnClicks()`
+  (`lib/own-click.ts`) stops clicks whose target is the wrapper itself, from a
+  capture listener so the order of Angular's listeners does not matter.
+  SplitButton's arrow stops its own click from bubbling, so opening the menu
+  never runs the default action.
+- **React's "was `onX` passed?"** (DocumentTabs draws close / pin buttons only
+  with `onClose` / `onPinChange`) is `isListened(output)` (`lib/listened.ts`),
+  read in ngOnInit — a template's `(close)` has subscribed by then.
+- **A ReactNode of menu rows** (SplitButton's `menu`) is a `TemplateRef` input
+  rendered inside the component's own DropdownMenu content, with
+  `ngTemplateOutletInjector` providing `MENU_LAYER_HOST`: the rows' declaration
+  site is the caller's template, which has no menu above it.
+- **A `class` React puts on an INNER element** (FAB's button, not its fixed
+  container): the host binds `[attr.class]`, which replaces the static class
+  Angular would otherwise also write on the host.
+- **A `title` input on an element host** (ObjectIdentifier) would become the
+  browser's tooltip: the host binds `[attr.title]="null"`.

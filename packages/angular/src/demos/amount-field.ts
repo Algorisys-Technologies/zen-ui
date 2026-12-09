@@ -3,7 +3,8 @@ import { formatAmount, formatNumber, formatPercent } from "@algorisys/zen-ui-cor
 import { LocaleProvider } from "../components/locale/locale";
 import { AmountField, QuantityField } from "../components/amount-field/amount-field";
 import { Label } from "../components/label/label";
-import { Button } from "../components/button/button";
+import { SegmentedButton, SegmentedButtonItem } from "../components/button/button-family";
+import { ObjectNumber } from "../components/object/object";
 import { CodeExample } from "./demo-helpers";
 
 const LOCALES = [
@@ -33,15 +34,10 @@ formatPercent(18, { locale: "de-DE" })                      // 18 %`,
 /**
  * AmountField and QuantityField demo — the same sections and examples as
  * React's demos/amount-field.tsx.
- *
- * Stand-ins for components not yet ported to Angular: React's SegmentedButton
- * (the locale picker) is a radiogroup of zenButtons here, and ObjectNumber is
- * its markup written out (a number span plus a smaller unit span, the same
- * classes). Both go when those components land.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LocaleProvider, AmountField, QuantityField, Label, Button, CodeExample],
+  imports: [LocaleProvider, AmountField, QuantityField, Label, SegmentedButton, SegmentedButtonItem, ObjectNumber, CodeExample],
   template: `
     <div class="demo-page">
       <h1>AmountField and QuantityField</h1>
@@ -59,19 +55,11 @@ formatPercent(18, { locale: "de-DE" })                      // 18 %`,
           [code]="code.invoice"
         >
           <div class="zen-flex zen-w-full zen-flex-col zen-gap-4">
-            <!-- Stand-in for SegmentedButton (not yet ported). -->
-            <div role="radiogroup" aria-label="Locale" class="zen-inline-flex zen-flex-wrap zen-gap-1 zen-self-start">
+            <zen-segmented-button [(value)]="loc" aria-label="Locale">
               @for (l of locales; track l.value) {
-                <button
-                  zenButton
-                  size="sm"
-                  role="radio"
-                  [variant]="loc() === l.value ? 'solid' : 'outline'"
-                  [attr.aria-checked]="loc() === l.value"
-                  (click)="loc.set(l.value)"
-                >{{ l.label }}</button>
+                <button zenSegmentedButtonItem [value]="l.value">{{ l.label }}</button>
               }
-            </div>
+            </zen-segmented-button>
             <zen-locale-provider [locale]="loc()" [currency]="current().currency">
               <div class="zen-grid zen-max-w-3xl zen-grid-cols-1 zen-gap-4 md:zen-grid-cols-3">
                 <div class="zen-flex zen-flex-col zen-gap-1.5">
@@ -89,11 +77,7 @@ formatPercent(18, { locale: "de-DE" })                      // 18 %`,
               </div>
               <div class="zen-flex zen-items-baseline zen-gap-3">
                 <span class="zen-text-sm zen-text-zen-muted-fg">Line total</span>
-                <!-- Stand-in for ObjectNumber (not yet ported): its markup, emphasized. -->
-                <span class="zen-inline-flex zen-items-baseline zen-gap-1 zen-tabular-nums zen-text-lg zen-font-semibold" data-testid="total">
-                  <span>{{ totalText() }}</span>
-                  <span class="zen-text-xs zen-font-normal zen-opacity-80">{{ current().currency }}</span>
-                </span>
+                <zen-object-number [number]="total()" [currency]="current().currency" emphasized data-testid="total" />
               </div>
             </zen-locale-provider>
             <p class="zen-m-0 zen-text-sm zen-text-zen-muted-fg" aria-live="polite">
@@ -140,17 +124,9 @@ formatPercent(18, { locale: "de-DE" })                      // 18 %`,
         >
           <dl class="zen-m-0 zen-grid zen-grid-cols-[auto_1fr] zen-gap-x-6 zen-gap-y-2 zen-text-sm" data-testid="formats">
             <dt class="zen-text-zen-muted-fg">ObjectNumber number=</dt>
-            <dd class="zen-m-0">
-              <span class="zen-inline-flex zen-items-baseline zen-gap-1 zen-tabular-nums zen-text-sm zen-font-medium">
-                <span>{{ f.objectNumber }}</span><span class="zen-text-xs zen-font-normal zen-opacity-80">INR</span>
-              </span>
-            </dd>
+            <dd class="zen-m-0"><zen-object-number [number]="125000" currency="INR" locale="en-IN" /></dd>
             <dt class="zen-text-zen-muted-fg">ObjectNumber value= (unchanged)</dt>
-            <dd class="zen-m-0">
-              <span class="zen-inline-flex zen-items-baseline zen-gap-1 zen-tabular-nums zen-text-sm zen-font-medium">
-                <span>1,25,000.00</span><span class="zen-text-xs zen-font-normal zen-opacity-80">INR</span>
-              </span>
-            </dd>
+            <dd class="zen-m-0"><zen-object-number value="1,25,000.00" unit="INR" /></dd>
             <dt class="zen-text-zen-muted-fg">formatAmount, en-IN</dt>
             <dd class="zen-m-0 zen-tabular-nums">{{ f.inr }}</dd>
             <dt class="zen-text-zen-muted-fg">formatAmount, de-DE</dt>
@@ -170,19 +146,17 @@ formatPercent(18, { locale: "de-DE" })                      // 18 %`,
 export default class AmountFieldDemo {
   protected readonly code = CODE;
   protected readonly locales = LOCALES;
-  protected readonly loc = signal("en-IN");
+  protected readonly loc = signal<string | undefined>("en-IN");
   protected readonly current = computed(() => LOCALES.find((l) => l.value === this.loc())!);
   protected readonly rate = signal<number | null>(1250.5);
   protected readonly qty = signal<number | null>(12.5);
   protected readonly tax = signal<number | null>(18);
   protected readonly rejected = signal("");
   protected readonly total = computed(() => (this.rate() ?? 0) * (this.qty() ?? 0) * (1 + (this.tax() ?? 0) / 100));
-  protected readonly totalText = computed(() => formatAmount(this.total(), this.current().currency, { locale: this.loc(), display: "none" }));
   protected readonly inr = signal<number | null>(1.005);
   protected readonly jpy = signal<number | null>(125000);
   protected readonly kwd = signal<number | null>(12.3456);
   protected readonly f = {
-    objectNumber: formatAmount(125000, "INR", { locale: "en-IN", display: "none" }),
     inr: formatAmount(12345678.9, "INR", { locale: "en-IN" }),
     eur: formatAmount(12345678.9, "EUR", { locale: "de-DE" }),
     accounting: formatAmount(-1250, "USD", { locale: "en-US", accounting: true }),
