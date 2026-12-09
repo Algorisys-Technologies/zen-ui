@@ -137,6 +137,24 @@ A signal-forms checkbox must expose `checked: ModelSignal<boolean>`, so React's
   (`nav[zenBreadcrumb]`, `ol[zenBreadcrumbList]`, `li[zenBreadcrumbItem]`): an
   `<li>` must be a direct child of its `<ol>`, so a `zen-*` element in between
   breaks the list for a screen reader.
+## Idioms added with Label / Textarea / Switch / NativeSelect
+
+- **`defaultValue` on a native-element directive** (Textarea, NativeSelect)
+  writes the element's DEFAULT (`textarea.defaultValue`, `option.defaultSelected`)
+  in ngOnInit, so a form reset returns to it. A `<select>`'s `@for` options do
+  not exist yet at ngOnInit, so NativeSelect seeds again in `afterNextRender`.
+- **Detect "a form owns this element" by TOKEN, not directive class**:
+  `inject(NG_VALUE_ACCESSOR, { self: true, optional: true })` for
+  reactive/template forms, `inject(FORM_FIELD, …)` for signal forms. Importing
+  the `FormField` class put signal forms' runtime into the package-import
+  bundle (+5 kB gzip, measured by `check-bundle-size.mjs angular`).
+- **Host `[style.x]` bindings outrank the caller's static `style` attribute**
+  (measured: NativeSelect's `background-size` beat `style="background-size: 2rem"`).
+  To let a caller win as React's `{ ...style }` spread does, read the element's
+  own inline style once (static attributes exist before the directive does)
+  and bind that value when present.
+- **A switch is a native `<button role="switch">`**: Space and Enter both click
+  it, as Radix's does — no key handler (Checkbox swallows Enter; Switch must not).
 
 ## Tree-shaking: no top-level side effects, ever
 

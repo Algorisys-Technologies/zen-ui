@@ -31,6 +31,10 @@ import StackDemo from "./demos/stack";
 import PageDemo from "./demos/page";
 import BreadcrumbDemo from "./demos/breadcrumb";
 import SkipToContentDemo from "./demos/skip-to-content";
+import LabelDemo from "./demos/label";
+import TextareaDemo from "./demos/textarea";
+import SwitchDemo from "./demos/switch";
+import NativeSelectDemo from "./demos/native-select";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -62,5 +66,9 @@ export const routes: Routes = [
   { path: "page", component: PageDemo },
   { path: "breadcrumb", component: BreadcrumbDemo },
   { path: "skip-to-content", component: SkipToContentDemo },
+  { path: "label", component: LabelDemo },
+  { path: "textarea", component: TextareaDemo },
+  { path: "switch", component: SwitchDemo },
+  { path: "native-select", component: NativeSelectDemo },
   { path: "**", redirectTo: "" },
 ];

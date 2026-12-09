@@ -66,6 +66,11 @@ export type { PopoverSide, PopoverAlign } from "./components/popover/popover";
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./components/tooltip/tooltip";
 
 export { Input } from "./components/input/input";
+export { Textarea } from "./components/textarea/textarea";
+export { NativeSelect } from "./components/native-select/native-select";
+export { Label, labelVariants } from "./components/label/label";
+export { Switch } from "./components/switch/switch";
+export type { SwitchSize } from "./components/switch/switch";
 export { Badge, badgeVariants } from "./components/badge/badge";
 export type { BadgeVariantProps } from "./components/badge/badge";
 export { Separator } from "./components/separator/separator";
