@@ -276,6 +276,7 @@ export class PopoverContent {
    * `style` on an `<ng-template>` is dropped like `class`, hence the name.
    */
   readonly panelStyle = input<Record<string, string> | null>(null);
+  /**
    * Radix's `onOpenAutoFocus`: fired once the panel is rendered, before focus
    * moves into it. Call `preventDefault()` to place focus yourself
    * (`event.target` is the role="dialog" panel).

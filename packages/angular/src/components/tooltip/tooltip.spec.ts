@@ -25,6 +25,18 @@ const basic = (provider = `[delayDuration]="80"`) => `
   </zen-tooltip-provider>`;
 
 describe("Tooltip", () => {
+  // The real (Playwright) pointer stays wherever the previous spec FILE left
+  // it. If a button renders under it, a real pointerenter opens that tooltip,
+  // and the skip window then opens Save instantly — failing only in the full
+  // run, never alone. Park the pointer on an element of our own first.
+  beforeEach(async () => {
+    const park = document.createElement("div");
+    park.style.cssText = "position:fixed;right:0;bottom:0;width:4px;height:4px";
+    document.body.append(park);
+    await realUser.hover(park);
+    park.remove();
+  });
+
   it("opens on hover only after the delay, as delayed-open, described by role=tooltip", async () => {
     await render(basic(), { imports });
     const save = screen.getByRole("button", { name: "Save" });
