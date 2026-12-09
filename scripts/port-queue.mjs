@@ -46,9 +46,7 @@ export const QUEUED_COMPONENTS = {};
  * summary line in every check run, not a page of noise in front of the real
  * queue. Merged into QUEUED_COMPONENTS below, so every rule above applies.
  */
-export const ANGULAR_PENDING = [
-  "DEFAULT_EMAIL_DOMAINS",
-];
+export const ANGULAR_PENDING = [];
 
 for (const name of ANGULAR_PENDING) {
   const q = (QUEUED_COMPONENTS[name] ??= { lacking: [], from: "angular port (in progress)", bulk: true });

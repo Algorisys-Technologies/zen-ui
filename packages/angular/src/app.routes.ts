@@ -123,6 +123,7 @@ import ViewSettingsDemo from "./demos/view-settings";
 import FilterBuilderDemo from "./demos/filter-builder";
 import ViewManagerDemo from "./demos/view-manager";
 import FilterBarDemo from "./demos/filter-bar";
+import ListReportDemo from "./demos/list-report";
 import ButtonFamilyDemo from "./demos/button-family";
 import ObjectDemo from "./demos/object";
 import FABDemo from "./demos/fab";
@@ -282,6 +283,7 @@ export const routes: Routes = [
   { path: "filter-builder", component: FilterBuilderDemo },
   { path: "view-manager", component: ViewManagerDemo },
   { path: "filter-bar", component: FilterBarDemo },
+  { path: "list-report", component: ListReportDemo },
   { path: "time-picker", component: TimePickerDemo },
   { path: "date-time-picker", component: DateTimePickerDemo },
   { path: "dynamic-date-range", component: DynamicDateRangeDemo },

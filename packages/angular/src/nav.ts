@@ -229,4 +229,14 @@ export const NAV: NavGroup[] = [
       { to: "/object-page", label: "ObjectPageLayout", description: "Anchored sections with scroll-spy navigation; section content is a template", source: "packages/angular/src/demos/object-page.ts" },
     ],
   },
+  {
+    // Screens, not components — assembled from what is already in the sidebar
+    // above, as React's "Patterns" group is, so they do not count toward the
+    // component tally.
+    title: "Patterns",
+    components: false,
+    items: [
+      { to: "/list-report", label: "List Report", description: "FilterBar + DataTable — filter a set, read the result, act on a row", source: "packages/angular/src/demos/list-report.ts" },
+    ],
+  },
 ];

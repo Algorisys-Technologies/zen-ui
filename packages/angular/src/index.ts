@@ -177,6 +177,7 @@ export type { Notification } from "./components/notifications-inbox/notification
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./components/tooltip/tooltip";
 
 export { Input } from "./components/input/input";
+export { DEFAULT_EMAIL_DOMAINS } from "./components/input/input.constants";
 export { Textarea } from "./components/textarea/textarea";
 export { NativeSelect } from "./components/native-select/native-select";
 export { Label, labelVariants } from "./components/label/label";
