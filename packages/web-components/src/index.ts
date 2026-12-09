@@ -243,8 +243,8 @@ export {
   stepRunnerState, LiveIndicator, liveState, StatusBar, statusBarCollapse, statusBarSides, ShiftNavigator, addPlantDays, nextShift, plantDayOf,
   previousShift, shiftAt, shiftWindow, wallClockToInstant, PlannedVsActual, planAt,
   plannedVsActual, readingAt, RateBars, rateBuckets, LineCard, lineEta, CapacityHeatmap,
-  capacityCell, capacityGrid, ColumnMapper, autoMap, detectDelimiter, parseDelimited,
-  parseImportDate, validateMapping, GenealogyGraph, traceGenealogy, RoutingGraph, canAddLink,
+  capacityCell, capacityGrid, ColumnMapper, autoMap, columnKeys, detectDelimiter, isNewFieldTarget,
+  newFieldTarget, parseDelimited, parseImportDate, validateMapping, GenealogyGraph, traceGenealogy, RoutingGraph, canAddLink,
   effectiveLinks, routingLayout, startableSteps, wouldCreateCycle,
 } from "@algorisys/zen-ui-vanilla";
 export type {
