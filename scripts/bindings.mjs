@@ -206,6 +206,12 @@ export const BINDINGS = [
      * out of releases, the agent guides, the landing page and the deploy; the
      * readers of that flag still exist for the next binding.
      */
+    /**
+     * Angular and its CDK only, by the owner's decision (licence): no
+     * third-party runtime code, so nothing to lazy-load. check:package asserts
+     * the dist has NO dynamic import of a package.
+     */
+    noLazyImports: true,
     /** Not published until the owner says so (see `npm` on the solid entry). */
     npm: false,
     /**

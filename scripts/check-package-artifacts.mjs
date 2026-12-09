@@ -222,15 +222,27 @@ for (const { id: pkg, dir: base, publishRoot } of targets) {
       lazy.add(spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]);
     }
   }
-  // A zero denominator is not a pass: every binding lazy-loads something. A
-  // binding still being ported (bindings.mjs `inProgress`) may not have reached
-  // its heavy components yet — it still needs dist files to have been scanned.
-  const inProgress = BINDINGS.find((b) => b.dir === base)?.inProgress;
-  t(
-    lazy.size > 0 || (inProgress && jsFiles.length > 0),
-    `found ${lazy.size} lazily imported package(s) in ${jsFiles.length} dist files${lazy.size === 0 && inProgress ? " (in progress)" : ""}`,
-    "scanned nothing",
-  );
+  // A zero denominator is not a pass: a binding that wraps third-party
+  // libraries lazy-loads some of them. A binding still being ported
+  // (bindings.mjs `inProgress`) may not have reached its heavy components yet
+  // — it still needs dist files to have been scanned. A binding that depends
+  // on its framework alone (`noLazyImports`, Angular) is held to the opposite:
+  // it must have NONE, so a third-party import that creeps in fails here.
+  const entry = BINDINGS.find((b) => b.dir === base);
+  const inProgress = entry?.inProgress;
+  if (entry?.noLazyImports) {
+    t(
+      lazy.size === 0 && jsFiles.length > 0,
+      `no lazily imported package in ${jsFiles.length} dist files (framework-only binding)`,
+      jsFiles.length === 0 ? "scanned nothing" : `found ${[...lazy].join(", ")}`,
+    );
+  } else {
+    t(
+      lazy.size > 0 || (inProgress && jsFiles.length > 0),
+      `found ${lazy.size} lazily imported package(s) in ${jsFiles.length} dist files${lazy.size === 0 && inProgress ? " (in progress)" : ""}`,
+      "scanned nothing",
+    );
+  }
 
   /* The STATIC imports too. The lazy rule above was the only import rule, so a
      bare `import … from "x"` that package.json does not declare went unseen —

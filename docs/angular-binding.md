@@ -30,7 +30,16 @@ branch's state on disk (LOOPS XXV/XXX): read it first when resuming.
 | 5 | Data (~15), incl. the rest of DataTable's ~70 props | **done** — DataTable, TreeTable, UrlDataTable on core's own engine (`table-model.ts`), no TanStack; the List Report pattern route |
 | 6 | Scheduling and manufacturing (~25) | **done** |
 | 7 | Specialist and heavy (~20) | **done** — all native: Chart/AnalyticChart as SVG, RichText/CodeEditor, Map, DocumentViewer, media/capture, DiagramCanvas |
-| 8 | Release readiness | — |
+| 8 | Release readiness | **ready** — every ship:check step after `check` passes; the release note, CHANGELOG and footer entry are written with the release (14.4.0), and npm's first publish needs the owner's yes |
+
+**Phase 8 (2026-12-09):** `inProgress` is off. Measured on the full
+catalogue: typecheck of all five bindings, lint, demo build, visual-check,
+schedule-dom, table-dom and calendar-dom, build:lib, check:package (Angular
+must have NO lazily imported package — a planted `import("echarts")` fails it)
+and check:size (whole package 506 kB, budget 530) all pass. The packed tarball
+(300 files, with AGENTS.md and the skill) installs into an empty project with
+no dependency of its own, and a strict consumer (`skipLibCheck: false`)
+compiles against its 66 declaration files with 0 errors.
 
 **State on 2026-12-09:** all 147 of React's nav routes; the port queue is
 empty. With it empty, `check-bundle-size`'s "every export" case enforces its

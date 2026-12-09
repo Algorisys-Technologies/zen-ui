@@ -22,7 +22,7 @@
     "prepublishOnly": "echo \"Publish with scripts/publish-npm.sh \u2014 it publishes the checked dist-pkg tarball, never this directory.\" >&2 && exit 1",
     "dev": "ng serve --serve-path /builder-angular/",
     "build": "ng build",
-    "build:lib": "ng-packagr -p ng-package.json -c tsconfig.lib.json && node scripts/inline-core.mjs && tsc -p ../core/tsconfig.types.json && node ../../scripts/vendor-core-types.mjs angular && node scripts/vendor-third-types.mjs && unocss --config uno.config.ts && cat ../core/styles/tokens.css node_modules/@angular/cdk/overlay-prebuilt.css dist/uno.css > dist/style.css && rm dist/uno.css && cp ../core/styles/preflight.css dist/preflight.css && cp src/styles.d.ts dist/styles.d.ts && cp COMMERCIAL.md dist/COMMERCIAL.md && cp THIRD-PARTY-NOTICES.md dist/THIRD-PARTY-NOTICES.md",
+    "build:lib": "ng-packagr -p ng-package.json -c tsconfig.lib.json && node scripts/inline-core.mjs && tsc -p ../core/tsconfig.types.json && node ../../scripts/vendor-core-types.mjs angular && node scripts/vendor-third-types.mjs && unocss --config uno.config.ts && cat ../core/styles/tokens.css node_modules/@angular/cdk/overlay-prebuilt.css dist/uno.css > dist/style.css && rm dist/uno.css && cp ../core/styles/preflight.css dist/preflight.css && cp src/styles.d.ts dist/styles.d.ts && cp COMMERCIAL.md dist/COMMERCIAL.md && cp THIRD-PARTY-NOTICES.md dist/THIRD-PARTY-NOTICES.md && cp AGENTS.md dist/AGENTS.md && rm -rf dist/skills && cp -r skills dist/skills",
     "test": "ng test --watch=false",
     "typecheck": "ngc -p tsconfig.typecheck.json",
     "lint": "eslint src"
