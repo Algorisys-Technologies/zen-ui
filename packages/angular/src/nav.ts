@@ -104,6 +104,7 @@ export const NAV: NavGroup[] = [
       { to: "/micro-chart", label: "Micro charts", description: "Sparkline-sized trend marks for a table cell or card \u2014 line, bar, bullet, delta, radial", source: "packages/angular/src/demos/micro-chart.ts" },
       { to: "/chunk-uploader", label: "ChunkUploader", description: "Large file in pieces — bounded retries, exponential backoff, pause and resume; the transport is an uploadChunk function you pass in", source: "packages/angular/src/demos/chunk-uploader.ts" },
       { to: "/splitter", label: "Splitter", description: "Resizable panes — drag the divider, or arrow it; percentages, collapse, full WAI-ARIA separator; [(sizes)] and (sizesCommit)", source: "packages/angular/src/demos/splitter.ts" },
+      { to: "/sortable-list", label: "SortableList", description: "Reorder a list by dragging or entirely by keyboard; the app owns the order", source: "packages/angular/src/demos/sortable-list.ts" },
       { to: "/timeline", label: "Timeline", description: "Ordered list of events with a rail, markers, timestamps and date groups; an item’s body is a TemplateRef", source: "packages/angular/src/demos/timeline.ts" },
       { to: "/upload-collection", label: "UploadCollection", description: "The list of uploaded files — progress, rename, delete, retry; each action appears only when its output is bound", source: "packages/angular/src/demos/upload-collection.ts" },
       { to: "/state-pill", label: "StatePill", description: "A machine\u2019s state as a labelled pill \u2014 running, stopped, setup, planned stops and no data, from one shared vocabulary that also says how OEE counts the time", source: "packages/angular/src/demos/state-pill.ts" },
@@ -123,6 +124,8 @@ export const NAV: NavGroup[] = [
       { to: "/lazy-options", label: "Lazy options", description: "VirtualizedItems — drop-in windowing for huge option lists inside a Popover or DropdownMenu", source: "packages/angular/src/demos/lazy-options.ts" },
       { to: "/virtualized-items", label: "Virtualized items", description: "A windowed scrolling viewport that mounts only the visible rows of a huge list — dense array or server-paged sparse mode", source: "packages/angular/src/demos/virtualized-items.ts" },
       { to: "/combobox", label: "Combobox + Async", description: "cmdk's fuzzy filter and keyboard on the Popover; sync `options` or async `onSearch` with debounced loading", source: "packages/angular/src/demos/combobox.ts" },
+      { to: "/tree-select", label: "TreeSelect", description: "Pick one node from a hierarchy (accounts, item groups): type to search, matches shown under their ancestors", source: "packages/angular/src/demos/tree-select.ts" },
+      { to: "/lookup-field", label: "LookupField", description: "Pick a row from a table of choices (items, customers): column headers, search across the columns in any order, server results, the chosen row returned whole; F4 opens the full search", source: "packages/angular/src/demos/lookup-field.ts" },
       { to: "/alert", label: "Alert", description: "Inline semantic callout; compound Icon / Title / Description / Actions API", source: "packages/angular/src/demos/alert.ts" },
       { to: "/dialog", label: "Dialog + AlertDialog", description: "CDK-backed modal surface with lazy content, plus AlertDialog for destructive confirmations", source: "packages/angular/src/demos/dialog.ts" },
       { to: "/shortcuts", label: "Shortcuts", description: "Kbd key caps, injectShortcut with scopes, and a ? overlay listing every key: one chord string, spelled per platform", source: "packages/angular/src/demos/shortcuts.ts" },
@@ -162,6 +165,15 @@ export const NAV: NavGroup[] = [
       { to: "/button-family", label: "Button family", description: "ToggleButton, SegmentedButton, SplitButton", source: "packages/angular/src/demos/button-family.ts" },
       { to: "/document-tabs", label: "Document tabs", description: "A workspace's open documents as closable, pinnable tabs with an all-tabs menu", source: "packages/angular/src/demos/document-tabs.ts" },
       { to: "/toolbar", label: "Toolbar", description: "Actions that collapse into an overflow menu when they do not fit", source: "packages/angular/src/demos/toolbar.ts" },
+      { to: "/tree", label: "Tree", description: "Hierarchical expandable list with full ARIA keyboard navigation", source: "packages/angular/src/demos/tree.ts" },
+    ],
+  },
+  {
+    title: "Zen table ecosystem",
+    items: [
+      { to: "/select-dialog", label: "SelectDialog", description: "Searchable list picker — single commits on click, multi commits on OK", source: "packages/angular/src/demos/select-dialog.ts" },
+      { to: "/value-help", label: "ValueHelp", description: "F4 lookup dialog — the list picker plus a condition builder", source: "packages/angular/src/demos/value-help.ts" },
+      { to: "/view-settings", label: "ViewSettingsDialog", description: "Sort / group / filter settings; commits on OK", source: "packages/angular/src/demos/view-settings.ts" },
     ],
   },
   {

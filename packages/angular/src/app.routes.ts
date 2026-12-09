@@ -94,6 +94,13 @@ import LazyOptionsDemo from "./demos/lazy-options";
 import VirtualizedItemsDemo from "./demos/virtualized-items";
 import ComboboxDemo from "./demos/combobox";
 import MultiComboboxDemo from "./demos/multi-combobox";
+import TreeDemo from "./demos/tree";
+import TreeSelectDemo from "./demos/tree-select";
+import SortableListDemo from "./demos/sortable-list";
+import LookupFieldDemo from "./demos/lookup-field";
+import SelectDialogDemo from "./demos/select-dialog";
+import ValueHelpDemo from "./demos/value-help";
+import ViewSettingsDemo from "./demos/view-settings";
 import ButtonFamilyDemo from "./demos/button-family";
 import ObjectDemo from "./demos/object";
 import FABDemo from "./demos/fab";
@@ -210,5 +217,12 @@ export const routes: Routes = [
   { path: "flexible-column-layout", component: FlexibleColumnLayoutDemo },
   { path: "dynamic-page", component: DynamicPageDemo },
   { path: "object-page", component: ObjectPageDemo },
+  { path: "tree", component: TreeDemo },
+  { path: "tree-select", component: TreeSelectDemo },
+  { path: "sortable-list", component: SortableListDemo },
+  { path: "lookup-field", component: LookupFieldDemo },
+  { path: "select-dialog", component: SelectDialogDemo },
+  { path: "value-help", component: ValueHelpDemo },
+  { path: "view-settings", component: ViewSettingsDemo },
   { path: "**", redirectTo: "" },
 ];

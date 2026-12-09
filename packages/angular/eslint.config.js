@@ -77,9 +77,11 @@ export default tseslint.config(
       // "Skip to main content" as ng-content fallback (spec asserts the name).
       // zenToastClose renders its own ✕ and the localised common.close (toast.spec asserts it).
       // zenStatCard renders its own label and value from inputs (stat-card.spec reads the link's text).
+      // zenSortableListHandle draws its own grip as ng-content fallback and takes its localised
+      // "Reorder" (or its label input) as aria-label (sortable-list.spec asserts the name).
       "@angular-eslint/template/elements-content": [
         "error",
-        { allowList: ["zenCheckbox", "zenSwitch", "zenAlertClose", "zenBannerClose", "zenSkipToContent", "zenToastClose", "zenStatCard", "zenSidebarTrigger", "zenAndonTile"] },
+        { allowList: ["zenCheckbox", "zenSwitch", "zenAlertClose", "zenBannerClose", "zenSkipToContent", "zenToastClose", "zenStatCard", "zenSidebarTrigger", "zenAndonTile", "zenSortableListHandle"] },
       ],
     },
   },

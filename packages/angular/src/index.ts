@@ -495,3 +495,30 @@ export type { MeasurementJudgement, MeasurementScale, MeasurementSpec, Measureme
 export { ColumnMapper } from "./components/column-mapper/column-mapper";
 export { autoMap, detectDelimiter, parseDelimited, parseImportDate, validateMapping } from "@algorisys/zen-ui-core/column-mapper";
 export type { CellErrorKind, ColumnMapping, MapperField, MappingValidation } from "@algorisys/zen-ui-core/column-mapper";
+// Tree — hierarchical, expandable list on the native <ul> (WAI-ARIA tree pattern, plus type-ahead).
+export { Tree } from "./components/tree/tree";
+export type { TreeNode } from "./components/tree/tree";
+// TreeSelect — pick one node from a hierarchy; tree logic in core.
+export { TreeSelect } from "./components/tree-select/tree-select";
+export type { TreeSelectNode } from "./components/tree-select/tree-select";
+// LookupField — pick a row from a table of choices; search and ranking in core.
+export { LookupField } from "./components/lookup-field/lookup-field";
+export type { LookupColumn } from "./components/lookup-field/lookup-field";
+// SortableList — CDK DragDrop for the pointer, core's keyboard model and announcements.
+export { SortableList, SortableListItem, SortableListHandle } from "./components/sortable-list/sortable-list";
+export { moveItem, reduceReorder, keyToReorderAction, DEFAULT_REORDER_ANNOUNCEMENTS } from "@algorisys/zen-ui-core/sortable";
+export type {
+  PickedUp,
+  ReorderAction,
+  ReorderIntent,
+  ReorderResult,
+  ReorderOrientation,
+  ReorderAnnouncements,
+} from "@algorisys/zen-ui-core/sortable";
+// SelectDialog / ValueHelp / ViewSettingsDialog — the pickers, on Dialog (+ Tabs).
+export { SelectDialog } from "./components/select-dialog/select-dialog";
+export type { SelectDialogItem } from "./components/select-dialog/select-dialog";
+export { ValueHelp } from "./components/value-help/value-help";
+export type { ValueHelpCondition, ValueHelpOperator, ValueHelpResult } from "./components/value-help/value-help";
+export { ViewSettingsDialog } from "./components/view-settings/view-settings-dialog";
+export type { ViewSettingsValue, ViewSettingsItem, ViewSettingsFilterGroup } from "./components/view-settings/view-settings-dialog";
