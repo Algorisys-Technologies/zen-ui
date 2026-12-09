@@ -1,15 +1,18 @@
 {
   "name": "@algorisys/zen-ui-angular",
-  "version": "14.3.0",
+  "version": "14.4.0",
   "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
-  "private": true,
   "description": "zen-ui for Angular: standalone signal components on Angular CDK, mirroring the React API.",
   "repository": {
     "type": "git",
     "url": "https://github.com/Algorisys-Technologies/zen-ui.git"
   },
   "homepage": "https://algorisys-technologies.github.io/zen-ui/",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "sideEffects": [
     "**/*.css"
   ],

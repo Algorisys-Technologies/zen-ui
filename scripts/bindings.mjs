@@ -212,8 +212,8 @@ export const BINDINGS = [
      * the dist has NO dynamic import of a package.
      */
     noLazyImports: true,
-    /** Not published until the owner says so (see `npm` on the solid entry). */
-    npm: false,
+    /** On npm since 14.4.0 (the owner's decision, 2026-12-09). */
+    npm: true,
     /**
      * ng-packagr publishes dist/, with its own generated package.json (paths
      * relative to dist/). Everything that reads "the published manifest" reads

@@ -1,11 +1,11 @@
 # zen-ui
 
-An accessible component suite built once and shipped as four framework
-bindings — **React, Solid, vanilla JS, and native Web Components** —
+An accessible component suite built once and shipped as five framework
+bindings — **React, Solid, Angular, vanilla JS, and native Web Components** —
 that share a single design core. One set of design tokens, one visual
 language, one API shape; pick the binding that fits your stack.
 
-**[Live demo →](https://algorisys-technologies.github.io/zen-ui/)** — every component in every binding: [Solid](https://algorisys-technologies.github.io/zen-ui/builder-solid/) · [React](https://algorisys-technologies.github.io/zen-ui/builder/) · [vanilla](https://algorisys-technologies.github.io/zen-ui/builder-vanilla/) · [Web Components](https://algorisys-technologies.github.io/zen-ui/builder-wc/)
+**[Live demo →](https://algorisys-technologies.github.io/zen-ui/)** — every component in every binding: [Solid](https://algorisys-technologies.github.io/zen-ui/builder-solid/) · [React](https://algorisys-technologies.github.io/zen-ui/builder/) · [vanilla](https://algorisys-technologies.github.io/zen-ui/builder-vanilla/) · [Web Components](https://algorisys-technologies.github.io/zen-ui/builder-wc/) · [Angular](https://algorisys-technologies.github.io/zen-ui/builder-angular/)
 
 | Package | For | npm |
 |---|---|---|
@@ -13,6 +13,7 @@ language, one API shape; pick the binding that fits your stack.
 | `@algorisys/zen-ui-react` | React apps (Radix-backed) | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-react)](https://www.npmjs.com/package/@algorisys/zen-ui-react) |
 | `@algorisys/zen-ui-vanilla` | No framework — data-driven factories into the light DOM | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-vanilla)](https://www.npmjs.com/package/@algorisys/zen-ui-vanilla) |
 | `@algorisys/zen-ui-web-components` | Native custom elements (`<zen-button>`, …) usable anywhere | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-web-components)](https://www.npmjs.com/package/@algorisys/zen-ui-web-components) |
+| `@algorisys/zen-ui-angular` | Angular 22 apps — standalone components on Angular and its CDK only | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-angular)](https://www.npmjs.com/package/@algorisys/zen-ui-angular) |
 
 > **Beta — in active development and internal testing.** zen-ui is used in
 > production in our own applications, but it is not yet a stable public release.
@@ -23,12 +24,12 @@ language, one API shape; pick the binding that fits your stack.
 > until this notice comes off.
 >
 > **One version for every binding.** Since 14.2.0 all zen-ui packages ship
-> together at the same version: `14.3.0` of one binding is the same release as
-> `14.3.0` of every other.
+> together at the same version: `14.4.0` of one binding is the same release as
+> `14.4.0` of every other.
 
 > **Every binding is on npm**: `npm i @algorisys/zen-ui-solid`,
-> `npm i @algorisys/zen-ui-react`, `npm i @algorisys/zen-ui-vanilla` or
-> `npm i @algorisys/zen-ui-web-components`. A [prebuilt tarball](#distribution--sharing-this-library-with-other-projects)
+> `npm i @algorisys/zen-ui-react`, `npm i @algorisys/zen-ui-vanilla`,
+> `npm i @algorisys/zen-ui-web-components` or `npm i @algorisys/zen-ui-angular`. A [prebuilt tarball](#distribution--sharing-this-library-with-other-projects)
 > of each also works with no registry at all.
 
 > **Source-available, free for noncommercial use.** zen-ui is licensed under
@@ -99,9 +100,9 @@ framework-agnostic — design tokens (`tokens.css`), the preflight
 reset, the `cn` helper, the UnoCSS theme + rem-rescale postprocess,
 and the pure DOM-level theme primitives (`THEMES`, `applyTheme`,
 `getInitialTheme`). Every binding depends on it via `workspace:*`, so
-all four render from the same tokens and stay visually identical.
+all five render from the same tokens and stay visually identical.
 
-The four bindings render the same design in four different ways:
+The five bindings render the same design in five different ways:
 
 - **React** (`@algorisys/zen-ui-react`) wraps Radix UI primitives and
   is the **reference implementation** of the API — where two bindings
@@ -114,6 +115,11 @@ The four bindings render the same design in four different ways:
 - **Web Components** (`@algorisys/zen-ui-web-components`) is a
   declarative custom-element layer (`<zen-button>`, `<zen-dialog>`, …)
   over the vanilla factories, re-exporting their surface verbatim.
+- **Angular** (`@algorisys/zen-ui-angular`) is native Angular 22:
+  standalone components and directives with signal inputs, on Angular
+  and its CDK only — no third-party runtime code. Where React renders one
+  native element, Angular puts a directive on it (`button[zenButton]`);
+  where React takes a render prop, Angular takes an `<ng-template>`.
 
 Parity between bindings is enforced, not aspirational: a component that
 exists in one binding and not the others is treated as a bug. React and
@@ -402,7 +408,7 @@ an `items` array instead of compound children).
 
 ## Distribution — sharing this library with other projects
 
-**npm.** All four bindings are on the public npm registry under `@algorisys`,
+**npm.** All five bindings are on the public npm registry under `@algorisys`,
 no auth needed:
 
 ```bash
@@ -410,6 +416,7 @@ npm i @algorisys/zen-ui-solid           # + solid-js
 npm i @algorisys/zen-ui-react           # + react react-dom
 npm i @algorisys/zen-ui-vanilla         # no framework
 npm i @algorisys/zen-ui-web-components  # custom elements, no framework
+npm i @algorisys/zen-ui-angular         # + @angular/cdk (Angular 22)
 ```
 
 Web components can be loaded one element at a time:
@@ -443,7 +450,7 @@ For anything else, pick the channel that matches the stage of adoption:
 Every binding publishes the same way. The steps below use the React
 package as the example — for the others, swap in the package you want
 (`packages/solid`, `packages/vanilla`, `packages/web-components`) and its
-`build:lib:*` script. All four publish to public npm under the
+`build:lib:*` script. All five publish to public npm under the
 `@algorisys` scope (`packages/<binding>/package.json` → `publishConfig`, and
 `npm: true` in `scripts/bindings.mjs`). `files` is
 `["LICENSE", "COMMERCIAL.md", "dist", "AGENTS.md", "skills"]` — the built
@@ -518,15 +525,21 @@ auth.
 ### 3. Public npm
 
 `@algorisys/zen-ui-solid`, `@algorisys/zen-ui-react`,
-`@algorisys/zen-ui-vanilla` and `@algorisys/zen-ui-web-components` are on the
-public registry. Anyone can install them with no auth:
+`@algorisys/zen-ui-vanilla`, `@algorisys/zen-ui-web-components` and
+`@algorisys/zen-ui-angular` are on the public registry. Anyone can install them with no auth:
 
 ```bash
 npm i @algorisys/zen-ui-solid
 npm i @algorisys/zen-ui-react
 npm i @algorisys/zen-ui-vanilla
 npm i @algorisys/zen-ui-web-components
+npm i @algorisys/zen-ui-angular
 ```
+
+Angular publishes ng-packagr's output (`packages/angular/dist`, its own
+manifest) rather than its package folder: `build:lib` there writes the
+publishable package, and `pack-dist-pkg.sh` packs from `publishRoot` in
+`scripts/bindings.mjs`.
 
 **Every released version stays on npm**, so a project can pin one and upgrade
 when it chooses. Pin an exact version while the library is in beta (see the
@@ -658,7 +671,7 @@ Four things about this route are load-bearing:
 
 ### Versioning conventions
 
-`core` and all four bindings carry **one shared version** and are
+`core` and all five bindings carry **one shared version** and are
 released together, so a given version number means the same thing across
 the whole suite — you never have to reconcile a React version against a
 Solid one.

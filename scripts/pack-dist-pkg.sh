@@ -3,7 +3,7 @@
 # Rebuild dist-pkg/zen-ui-<binding>.tgz — the installable tarballs consumers
 # pull straight off this branch.
 #
-#   ./scripts/pack-dist-pkg.sh              # all four (the default set)
+#   ./scripts/pack-dist-pkg.sh              # all five (the default set)
 #   ./scripts/pack-dist-pkg.sh solid        # just one — what "ship solid" runs
 #   ./scripts/pack-dist-pkg.sh vanilla web-components
 #
@@ -58,7 +58,7 @@ root=$(pwd)
 
 bindings=("$@")
 if [ ${#bindings[@]} -eq 0 ]; then
-  bindings=(react solid vanilla web-components)
+  bindings=(react solid vanilla web-components angular)
 fi
 # vanilla before web-components (see above), keeping every other binding's order.
 if printf '%s\n' "${bindings[@]}" | grep -qx web-components && printf '%s\n' "${bindings[@]}" | grep -qx vanilla; then
@@ -81,8 +81,13 @@ for binding in "${bindings[@]}"; do
   (cd "$pkgdir" && npm run build:lib)
 
   echo "==> $binding: packing"
+  # A binding whose build writes its own publishable manifest (Angular:
+  # ng-packagr's dist/package.json) is packed from there — bindings.mjs
+  # `publishRoot`. Everything else packs its package folder.
+  publish_root=$(B="$binding" node --input-type=module -e 'import { BINDINGS } from "./scripts/bindings.mjs"; process.stdout.write(BINDINGS.find((b) => b.id === process.env.B)?.publishRoot ?? "")')
+  packdir="$pkgdir${publish_root:+/$publish_root}"
   tmp=$(mktemp -d)
-  (cd "$pkgdir" && npm pack --pack-destination "$tmp" >/dev/null)
+  (cd "$packdir" && npm pack --pack-destination "$tmp" >/dev/null)
 
   mkdir -p "$root/dist-pkg"
   out="$root/dist-pkg/zen-ui-$binding.tgz"
@@ -141,9 +146,14 @@ for binding in "${bindings[@]}"; do
 
   # The entry the manifest promises must actually be in the archive. Both
   # bindings once shipped a `types` pointing at a file the build never wrote.
-  for field in main types; do
-    target=$(node -p "((require('$root/$pkgdir/package.json').$field)||'').replace(/^\.\//,'')" 2>/dev/null || echo "")
+  # Read from the PACKED manifest: Angular's names `module` and `typings`
+  # (ng-packagr), the others `main` and `types`. At least one entry must be
+  # found, or the check examined nothing.
+  entries=0
+  for field in main module types typings; do
+    target=$(node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(String(JSON.parse(s)[process.argv[1]]||"").replace(/^\.\//,"")))' "$field" <<<"$manifest")
     if [ -z "$target" ]; then continue; fi
+    entries=$((entries + 1))
     if grep -qx "package/$target" <<<"$contents"; then
       echo "   ok   $field -> $target is present"
     else
@@ -151,6 +161,11 @@ for binding in "${bindings[@]}"; do
       fail=1
     fi
   done
+
+  if [ "$entries" -lt 2 ]; then
+    echo "   FAIL: the manifest names $entries entry point(s) (want a JS entry and its types)" >&2
+    fail=1
+  fi
 
   version=$(node -p "require('$root/$pkgdir/package.json').version")
   size=$(du -h "$out" | cut -f1)

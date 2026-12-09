@@ -15,6 +15,46 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.4.0] [react 14.4.0] [vanilla 14.4.0] [web-components 14.4.0] [angular 14.4.0] - 2026-12-09
+
+Notes: `release-notes/<binding>/14.4.0.md`.
+
+### Added
+
+- **The Angular binding, `@algorisys/zen-ui-angular` (first release).**
+  Native Angular 22 — standalone components and directives, signal inputs,
+  zoneless — at full parity with React: all 147 nav routes, an empty port
+  queue. Depends on Angular and `@angular/cdk` only; DataTable/TreeTable run
+  on core's own `table-model.ts` (no TanStack), and Chart, RichText,
+  CodeEditor, Map and the viewers are native. 1598 component tests (Vitest
+  browser mode). Built on branch `angular`; the full record is
+  `docs/angular-binding.md` and `packages/angular/PORTING.md`.
+- **Release plumbing for a binding that publishes a built manifest.**
+  `pack-dist-pkg.sh` packs from bindings.mjs `publishRoot` (ng-packagr's
+  `dist/`) and checks the entry points the PACKED manifest names (`module` /
+  `typings` as well as `main` / `types`, at least two found);
+  `publish-npm.sh` does the same instead of hard-coding `dist/index.js`.
+  Angular is in pack-dist-pkg's default set.
+- **check:package `noLazyImports`**: a framework-only binding (Angular) must
+  have NO dynamic import of a package; a planted `import("echarts")` fails it.
+- **Bundle budgets for Angular**: whole package 530 kB (measured 506),
+  DataTable 106 (101).
+- Core: 41 message keys for the Angular-built editors and charts
+  (`analyticChart.legend`/`zoomStart`/`zoomEnd`, the rich-text and code
+  editor strings).
+
+### Changed
+
+- **Commercial licences are asked for through https://algorisys.com/contact/**,
+  email second — COMMERCIAL.md (all copies), READMEs, the generated agent
+  guides.
+- READMEs: vanilla's said "not published, 8 of 76 families"; react, vanilla,
+  web-components and the root said each binding is versioned on its own;
+  Solid's called itself "usually the newest version". All corrected. The
+  root README, landing page and agent guides list Angular.
+- `gen-agent-guide`: an Angular idiom; five renderers; the stale "versions
+  differ per binding" divergence replaced.
+
 ## [solid 14.3.0] [react 14.3.0] [vanilla 14.3.0] [web-components 14.3.0] - 2026-12-09
 
 Notes: `release-notes/<binding>/14.3.0.md`.

@@ -81,10 +81,14 @@ GOT_REGISTRY="$(node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>
 ok "tarball is $GOT_NAME@$GOT_VERSION, publishConfig -> registry.npmjs.org"
 
 contents="$(tar tzf "$TGZ")"
-for f in LICENSE COMMERCIAL.md README.md dist/index.js dist/index.d.ts; do
+# The JS entry and its types, as the packed manifest names them: `main` and
+# `types` for most bindings, `module` and `typings` for Angular (ng-packagr).
+ENTRIES="$(node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);process.stdout.write([j.main||j.module,j.types||j.typings].filter(Boolean).map((x)=>x.replace(/^\.\//,"")).join(" "))})' <<<"$manifest")"
+[ "$(wc -w <<<"$ENTRIES")" = 2 ] || die "the manifest names no JS entry and types pair (got: '${ENTRIES}')"
+for f in LICENSE COMMERCIAL.md README.md $ENTRIES; do
   grep -qx "package/$f" <<<"$contents" || die "$f is missing from the tarball"
 done
-ok "LICENSE, COMMERCIAL.md, README.md, dist/index.js, dist/index.d.ts present ($(wc -l <<<"$contents") files, $(du -h "$TGZ" | cut -f1))"
+ok "LICENSE, COMMERCIAL.md, README.md, $ENTRIES present ($(wc -l <<<"$contents") files, $(du -h "$TGZ" | cut -f1))"
 
 # --- npm side ---------------------------------------------------------------
 if npm view "$PKG@$WANT_VERSION" version >/dev/null 2>&1; then

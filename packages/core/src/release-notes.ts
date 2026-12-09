@@ -50,6 +50,29 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.4.0",
+    date: "2026-12-09",
+    kind: "new",
+    title: "zen-ui for Angular: the first release",
+    detail: "Every component, native Angular 22 (standalone, signals, zoneless), on Angular and its CDK only. npm i @algorisys/zen-ui-angular.",
+    bindings: ["angular"],
+  },
+  {
+    version: "14.4.0",
+    date: "2026-12-09",
+    kind: "new",
+    title: "A fifth binding: Angular",
+    detail: "@algorisys/zen-ui-angular ships at this version. Nothing in this package's code changed.",
+    bindings: ["solid", "react", "vanilla", "web-components"],
+  },
+  {
+    version: "14.4.0",
+    date: "2026-12-09",
+    kind: "improved",
+    title: "Commercial licences: ask through algorisys.com/contact",
+    detail: "The contact form is the first way to ask; email still works. See COMMERCIAL.md.",
+  },
+  {
     version: "14.3.0",
     date: "2026-12-09",
     kind: "new",
