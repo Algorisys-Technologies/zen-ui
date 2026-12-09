@@ -17,6 +17,10 @@ import IconDemo from "./demos/icon";
 import CardDemo from "./demos/card";
 import PaperDemo from "./demos/paper";
 import EmptyStateDemo from "./demos/empty-state";
+import ProgressDemo from "./demos/progress";
+import AvatarDemo from "./demos/avatar";
+import SkeletonDemo from "./demos/skeleton";
+import LoadingDemo from "./demos/loading";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -34,5 +38,9 @@ export const routes: Routes = [
   { path: "card", component: CardDemo },
   { path: "paper", component: PaperDemo },
   { path: "empty-state", component: EmptyStateDemo },
+  { path: "progress", component: ProgressDemo },
+  { path: "avatar", component: AvatarDemo },
+  { path: "skeleton", component: SkeletonDemo },
+  { path: "loading", component: LoadingDemo },
   { path: "**", redirectTo: "" },
 ];

@@ -72,3 +72,9 @@ export {
   emptyStateVariants,
 } from "./components/empty-state/empty-state";
 export type { EmptyStateVariantProps } from "./components/empty-state/empty-state";
+export { Avatar, AvatarImage, AvatarFallback, AvatarGroup } from "./components/avatar/avatar";
+export type { AvatarSize } from "./components/avatar/avatar";
+export { Progress } from "./components/progress/progress";
+export type { ProgressSize, ProgressColor } from "./components/progress/progress";
+export { Loading, spinnerVariants } from "./components/loading/loading";
+export { Skeleton } from "./components/skeleton/skeleton";
