@@ -85,8 +85,9 @@ const KNOWN: Record<string, string> = {
   // a locale prop would be inert.
   "DirectionProviderProps.locale": "angular react vanilla",
   // React's way of spreading dnd-kit's drag listeners onto a handle; Solid's
-  // chip wires its drag handle internally and has nothing to spread.
-  "PivotFieldChipProps.dragHandleProps": "solid",
+  // chip wires its drag handle internally and has nothing to spread. Neither
+  // has Angular's: CDK's cdkDrag is a directive on the workbench's wrapper.
+  "PivotFieldChipProps.dragHandleProps": "angular solid",
   // Vanilla dialogs open through their handle (`.open()`), not a prop.
   "SelectDialogProps.open": "vanilla",
   "ViewSettingsDialogProps.open": "vanilla",

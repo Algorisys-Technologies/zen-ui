@@ -129,6 +129,8 @@ import ReminderPickerDemo from "./demos/reminder-picker";
 import EventCalendarDemo from "./demos/event-calendar";
 import PlanningCalendarDemo from "./demos/planning-calendar";
 import CountdownDemo from "./demos/countdown";
+import PivotDemo from "./demos/pivot";
+import SpreadsheetGridDemo from "./demos/spreadsheet-grid";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -258,5 +260,7 @@ export const routes: Routes = [
   { path: "event-calendar", component: EventCalendarDemo },
   { path: "planning-calendar", component: PlanningCalendarDemo },
   { path: "countdown", component: CountdownDemo },
+  { path: "pivot", component: PivotDemo },
+  { path: "spreadsheet-grid", component: SpreadsheetGridDemo },
   { path: "**", redirectTo: "" },
 ];

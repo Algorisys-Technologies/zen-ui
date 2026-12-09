@@ -613,3 +613,56 @@ export {
   crossedThresholds,
   DEFAULT_COUNTDOWN_THRESHOLDS,
 } from "@algorisys/zen-ui-core/countdown";
+// Pivot — PivotWorkbench (CDK DragDrop + a menu per chip as the keyboard path) and PivotGrid (windowed both ways); the model from core.
+export { PivotWorkbench } from "./components/pivot/pivot-workbench";
+export { PivotGrid } from "./components/pivot/pivot-grid";
+export { PivotDropZone } from "./components/pivot/pivot-drop-zone";
+export { PivotFieldChip } from "./components/pivot/pivot-field-chip";
+export { PivotFilterMenu } from "./components/pivot/pivot-filter-menu";
+export {
+  createEmptyLayout,
+  moveFieldToZone,
+  removeFieldFromLayout,
+  updateValueAggregation,
+  zoneOf,
+  zoneLabel,
+  fieldLabel,
+  availableFields,
+  isLayoutRenderable,
+  defaultAggregationForField,
+  normalizeFilterSelection,
+  isFilterActive,
+  isValueSelected,
+  hasActiveFilters,
+  describeFilterSelection,
+  describeMove,
+  PIVOT_ZONES,
+  PIVOT_AGGREGATIONS,
+} from "@algorisys/zen-ui-core/pivot";
+export type {
+  PivotLayout,
+  PivotField,
+  PivotFieldType,
+  PivotValueField,
+  PivotZone,
+  PivotAggregation,
+  PivotFilters,
+  PivotFilterSelection,
+  PivotFilterOptionsBody,
+  PivotMembersRequest,
+  PivotMembersResult,
+  PivotSort,
+  SortDirection,
+} from "@algorisys/zen-ui-core/pivot";
+// SpreadsheetGrid / SheetCalculator — editable cells over core's formula evaluator.
+export { SpreadsheetGrid, SheetCalculator } from "./components/spreadsheet-grid/spreadsheet-grid";
+export {
+  parseRef,
+  formatRef,
+  expandRange,
+  evaluateFormula,
+  formatCellValue,
+  isCellError,
+  CELL_ERRORS,
+} from "@algorisys/zen-ui-core/spreadsheet";
+export type { CellMap, CellValue, CellFormat, CellRef, CellError } from "@algorisys/zen-ui-core/spreadsheet";

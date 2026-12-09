@@ -47,9 +47,8 @@ export const QUEUED_COMPONENTS = {};
  * queue. Merged into QUEUED_COMPONENTS below, so every rule above applies.
  */
 export const ANGULAR_PENDING = [
-  "AnalyticChart", "AnalyticChartSpec", "AnalyticSeries", "ArchitectureDraw", "BacklogItem", "CELL_ERRORS",
-  "CHART_PALETTE", "CODE_LANGUAGES", "Camera", "CellError", "CellFormat", "CellMap",
-  "CellRef", "CellValue", "Chart", "ChartContext", "ChartKind", "ChartRow",
+  "AnalyticChart", "AnalyticChartSpec", "AnalyticSeries", "ArchitectureDraw", "BacklogItem", "CHART_PALETTE",
+  "CODE_LANGUAGES", "Camera", "Chart", "ChartContext", "ChartKind", "ChartRow",
   "ChartSelection", "ChartSeries", "ChartTable", "ChartTheme", "CodeEditor", "CodeFile",
   "CodeLanguage", "DEFAULT_DIAGRAM_EMBED_URL", "DEFAULT_EMAIL_DOMAINS", "DEFAULT_YAPPYDRAW_EMBED_URL", "DOCUMENT_ZOOM_MAX", "DOCUMENT_ZOOM_MIN",
   "DataTableManualPagination", "DataTableMenuTarget", "DiagramCanvas", "DiagramProvider", "DiffKind", "DiffOptions",
@@ -59,18 +58,14 @@ export const ANGULAR_PENDING = [
   "GanttDependency", "GanttDependencyStyle", "GanttFitOptions", "GanttFlattenOptions", "GanttPaneColumn", "GanttRow",
   "GanttSegmentOptions", "GanttSpan", "GanttTask", "GanttTaskNode", "GanttTaskStatus", "GanttView",
   "GanttWorkingPeriod", "GridCell", "IDEWindow", "MIN_MEDIA_RANGE", "Map", "MapMarker",
-  "MediaRange", "MediaRangeMode", "MediaTimeline", "PIVOT_AGGREGATIONS", "PIVOT_ZONES", "PRODUCTION_DRAG_TYPE",
-  "PivotAggregation", "PivotDropZone", "PivotField", "PivotFieldChip", "PivotFilterMenu", "PivotFilterOptionsBody",
-  "PivotFilterSelection", "PivotFilters", "PivotGrid", "PivotLayout", "PivotMembersRequest", "PivotMembersResult",
-  "PivotSort", "PivotValueField", "PivotWorkbench", "PivotZone", "ProctorFlag", "ProctorFlagLevel",
+  "MediaRange", "MediaRangeMode", "MediaTimeline", "PRODUCTION_DRAG_TYPE", "ProctorFlag", "ProctorFlagLevel",
   "ProctorFlagOverlay", "ProctorParticipant", "ProctorStreamGrid", "ProductionConflict", "ProductionConflictKind", "ProductionCriticalPath",
   "ProductionCriticalPathOptions", "ProductionFlatten", "ProductionFlattenOptions", "ProductionFloat", "ProductionLoadBucket", "ProductionLoadOptions",
   "ProductionMove", "ProductionOperation", "ProductionOperationNode", "ProductionPaneColumn", "ProductionPlacement", "ProductionPlacementOptions",
   "ProductionProposal", "ProductionRescheduleOptions", "ProductionResource", "ProductionResourceNode", "ProductionRow", "ProductionSchedule",
   "ProductionSetupMatrix", "ProductionShift", "QRScanner", "QRScannerScan", "ROW_PAGE_STEP", "RichText",
-  "ScheduleBacklog", "SheetCalculator", "Slice", "SortDirection", "SpreadsheetGrid", "TreeTable",
-  "UrlDataTable", "UrlDataTableColumn", "UrlDataTableFilter", "UrlDataTableFilterOption", "UrlDataTableParamNames", "ValueFormat",
-  "Waveform", "WaveformClip",
+  "ScheduleBacklog", "Slice", "TreeTable", "UrlDataTable", "UrlDataTableColumn", "UrlDataTableFilter",
+  "UrlDataTableFilterOption", "UrlDataTableParamNames", "ValueFormat", "Waveform", "WaveformClip",
 ];
 
 for (const name of ANGULAR_PENDING) {
