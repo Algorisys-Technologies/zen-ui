@@ -45,6 +45,9 @@ export {
 export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from "./components/popover/popover";
 export type { PopoverSide, PopoverAlign } from "./components/popover/popover";
 
+// Tooltip — CDK overlay: Radix's delays, skip window, hoverable content, arrow.
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./components/tooltip/tooltip";
+
 export { Input } from "./components/input/input";
 export { Badge, badgeVariants } from "./components/badge/badge";
 export type { BadgeVariantProps } from "./components/badge/badge";

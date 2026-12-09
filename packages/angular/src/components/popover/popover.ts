@@ -23,10 +23,11 @@ import { NgTemplateOutlet } from "@angular/common";
 import { Directionality } from "@angular/cdk/bidi";
 import { FocusTrap, FocusTrapFactory } from "@angular/cdk/a11y";
 import { hasModifierKey } from "@angular/cdk/keycodes";
-import { type ConnectedPosition, Overlay, type OverlayRef } from "@angular/cdk/overlay";
+import { Overlay, type OverlayRef } from "@angular/cdk/overlay";
 import { ComponentPortal } from "@angular/cdk/portal";
 import { cn } from "@algorisys/zen-ui-core/cn";
 import { uniqueId } from "../../lib/id";
+import { type Align, type Side, positionsFor, sideOf } from "../../lib/placement";
 
 /**
  * Popover — the Angular port of React's Radix-backed Popover, on
@@ -52,39 +53,9 @@ import { uniqueId } from "../../lib/id";
  * Angular drops a static `class` on an `<ng-template>` (see DialogContent).
  */
 
-export type PopoverSide = "top" | "right" | "bottom" | "left";
-export type PopoverAlign = "start" | "center" | "end";
-
-const OPPOSITE: Record<PopoverSide, PopoverSide> = { top: "bottom", bottom: "top", left: "right", right: "left" };
-
-/**
- * One CDK position for a physical side + align. CDK's "start"/"end" on the X
- * axis follow the overlay's direction; Radix's sides do not, so in RTL the X
- * keywords are swapped back to physical.
- */
-function position(side: PopoverSide, align: PopoverAlign, sideOffset: number, alignOffset: number, rtl: boolean): ConnectedPosition {
-  const x = (v: "start" | "end"): "start" | "end" => (rtl ? (v === "start" ? "end" : "start") : v);
-  const crossX = align === "center" ? "center" : x(align);
-  const crossY = align === "center" ? "center" : align === "start" ? "top" : "bottom";
-  switch (side) {
-    case "bottom":
-      return { originX: crossX, originY: "bottom", overlayX: crossX, overlayY: "top", offsetY: sideOffset, offsetX: alignOffset };
-    case "top":
-      return { originX: crossX, originY: "top", overlayX: crossX, overlayY: "bottom", offsetY: -sideOffset, offsetX: alignOffset };
-    case "right":
-      return { originX: x("end"), originY: crossY, overlayX: x("start"), overlayY: crossY, offsetX: sideOffset, offsetY: alignOffset };
-    case "left":
-      return { originX: x("start"), originY: crossY, overlayX: x("end"), overlayY: crossY, offsetX: -sideOffset, offsetY: alignOffset };
-  }
-}
-
-/** The side a CDK position puts the panel on, read back from the pair it chose. */
-function sideOf(p: ConnectedPosition, rtl: boolean): PopoverSide {
-  if (p.originY === "bottom" && p.overlayY === "top") return "bottom";
-  if (p.originY === "top" && p.overlayY === "bottom") return "top";
-  const physicalEnd = rtl ? "start" : "end";
-  return p.originX === physicalEnd ? "right" : "left";
-}
+/** Kept under Popover's names for its public API; the same union as lib/placement. */
+export type PopoverSide = Side;
+export type PopoverAlign = Align;
 
 @Component({
   selector: "zen-popover",
@@ -145,14 +116,10 @@ export class Popover {
     const align = content.align();
     const so = content.sideOffset();
     const ao = content.alignOffset();
-    // Radix (floating-ui's flip + shift): the preferred side, else its OPPOSITE,
-    // never a perpendicular side; overflow along the other axis is shifted back
-    // into view (CDK's push), not answered by moving the panel round the corner.
-    const sides: PopoverSide[] = content.avoidCollisions() ? [side, OPPOSITE[side]] : [side];
     const strategy = this.overlay
       .position()
       .flexibleConnectedTo(origin)
-      .withPositions(sides.map((s) => position(s, align, so, ao, rtl)))
+      .withPositions(positionsFor(side, align, so, ao, rtl, content.avoidCollisions()))
       .withFlexibleDimensions(false)
       .withPush(content.avoidCollisions())
       .withViewportMargin(8);

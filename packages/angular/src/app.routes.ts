@@ -11,6 +11,7 @@ import BadgeDemo from "./demos/badge";
 import SearchDemo from "./demos/search";
 import DialogDemo from "./demos/dialog";
 import PopoverDemo from "./demos/popover";
+import TooltipDemo from "./demos/tooltip";
 import TabsDemo from "./demos/tabs";
 import IconDemo from "./demos/icon";
 
@@ -24,6 +25,7 @@ export const routes: Routes = [
   { path: "search", component: SearchDemo },
   { path: "dialog", component: DialogDemo },
   { path: "popover", component: PopoverDemo },
+  { path: "tooltip", component: TooltipDemo },
   { path: "tabs", component: TabsDemo },
   { path: "icon", component: IconDemo },
   { path: "**", redirectTo: "" },
