@@ -44,6 +44,15 @@ for (const f of files) {
     // `\u0275\u0275ngDeclareComponent` — keep the file byte-for-byte what the linker
     // (and this script's own assertion) look for.
     charset: "utf8",
+    // APF ships ONE module per entry point, so package.json `sideEffects` cannot
+    // drop anything (it works per module) and every top-level call survives into
+    // every app: measured, a Button-only consumer carried Tabs', Link's and
+    // StatusBar's variant tables and all 8 kB of icons (`Object.keys(ZEN_ICONS)`).
+    // These are pure; saying so lets the consumer's optimizer drop the unused ones.
+    // check-bundle-size's Angular Button case asserts nothing else gets in.
+    // esbuild's `pure` covers globals only — the imported cva/cn are annotated by
+    // the text pass below.
+    pure: ["Object.keys", "Object.entries", "Object.fromEntries"],
     // Resolve core the way the workspace does (its exports point at src/*.ts).
     conditions: ["import", "default"],
     mainFields: ["module", "main"],
@@ -59,7 +68,14 @@ for (const f of files) {
     ],
     logLevel: "warning",
   });
-  const out = readFileSync(file, "utf8");
+  // Top-level `var x = cva(…)` / `var x = cn(…)` — or `cva2(`, esbuild's rename
+  // when two modules import the same name. esbuild prints module scope at
+  // column 0, so the anchor cannot match a call inside a function body.
+  let out = readFileSync(file, "utf8");
+  let annotated = 0;
+  out = out.replace(/^(var [\w$]+ = )((?:cva|cn)\d*)\(/gm, (_, decl, fn) => (annotated++, `${decl}/* @__PURE__ */ ${fn}(`));
+  writeFileSync(file, out);
+  console.log(`  ok   ${f}: ${annotated} top-level cva()/cn() call(s) marked pure`);
   const leaks = out.match(/from\s*["']@algorisys\/zen-ui-core[^"']*["']|import\(["']@algorisys\/zen-ui-core/g) ?? [];
   const declsAfter = (out.match(/ɵɵngDeclare\w+/g) ?? []).length;
   const ok = leaks.length === 0 && declsAfter === declsBefore && declsAfter > 0;

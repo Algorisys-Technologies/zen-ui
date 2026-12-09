@@ -25,10 +25,11 @@
  *
  * Usage: node scripts/check-bundle-size.mjs [--report]
  * Usage: node scripts/check-bundle-size.mjs solid   # one binding's cases only
+ * Usage: node scripts/check-bundle-size.mjs angular # Angular: real `ng build` consumers
  * Requires: bun run build:lib && bun run build:lib:solid
  */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { join, resolve } from "node:path";
 
@@ -280,6 +281,33 @@ document.getElementById("root").append(document.createElement("zen-button"));`,
     code: `import "@algorisys/zen-ui-web-components/elements/event-calendar";
 document.getElementById("root").append(document.createElement("zen-event-calendar"));`,
   },
+  /* Angular: a real `ng build` consumer (see buildNg below). The number is zen-ui's
+     SHARE — the case minus an empty Angular app built in the same run — because an
+     Angular app cannot externalise its framework the way the vite cases do. */
+  {
+    binding: "angular",
+    name: "one Button",
+    budgetKB: 22, // measured 17.6 (2026-12-09), after the pure-annotation fix; was 20.7
+    ng: { imports: "Button", template: "<button zenButton>hi</button>" },
+    /* The guard that matters more than the number. APF ships ONE module, so
+       `sideEffects` cannot drop anything and any non-pure top-level statement in
+       ANY component lands in every app. That shipped: a Button-only app carried
+       Tabs, Link, Badge and StatusBar variant tables and all 8 kB of icons. A
+       budget with headroom could not see it; this list can. */
+    onlySources: ["components/button/button.ts", "core/src/variants.ts", "core/src/cn.ts", "core/src/uno-preset.ts"],
+  },
+  {
+    binding: "angular",
+    name: "DataTable",
+    budgetKB: 64, // measured 54.9 — TanStack table + the Phase 0 DataTable
+    ng: { imports: "DataTable", template: `<zen-data-table [data]="[]" [columns]="[]" />` },
+  },
+  {
+    binding: "angular",
+    name: "every export (the package import)",
+    budgetKB: 110, // measured 91; grows with every ported family — re-measure, do not just raise
+    ng: { namespace: true },
+  },
 ];
 
 const EXTERNAL = {
@@ -315,7 +343,9 @@ if (RUN.length === 0) {
   process.exit(2);
 }
 for (const b of [...new Set(RUN.map((c) => c.binding))]) {
-  if (!existsSync(join(ROOT, `packages/${b}/dist/index.js`))) {
+  // ng-packagr writes an APF tree (dist/fesm2022/*.mjs), not dist/index.js.
+  const built = b === "angular" ? `packages/${b}/dist/package.json` : `packages/${b}/dist/index.js`;
+  if (!existsSync(join(ROOT, built))) {
     console.error(`\n  packages/${b}/dist is missing — run: bun run build:lib for ${b}\n`);
     process.exit(1);
   }
@@ -330,6 +360,7 @@ const dir = mkdtempSync(join(ROOT, ".zen-size-"));
 console.log("");
 
 for (const [i, c] of RUN.entries()) {
+  if (c.ng) continue; // built by buildNg below
   // .jsx for the JSX bindings; the vanilla case is plain JS and esbuild would
   // still parse .jsx fine, but naming it honestly keeps the failure legible.
   const entry = join(dir, `e${i}.${c.binding === "vanilla" || c.binding === "web-components" ? "js" : "jsx"}`);
@@ -403,5 +434,124 @@ export default defineConfig({
 }
 
 rmSync(dir, { recursive: true, force: true });
+
+/* ---- Angular: a real `ng build` consumer ------------------------------------
+ * The dist is partially compiled (ɵɵngDeclare*): only the Angular linker turns it
+ * into runnable code, and Angular's static component fields only tree-shake under
+ * the CLI's own optimizer. A vite consumer would measure neither, so this builds
+ * what an Angular app builds: @angular/build:application, optimisation on.
+ * The scratch app lives in packages/angular so it resolves that package's
+ * TypeScript 6 and @angular/build (the root has TS 5.9, which Angular 22 refuses).
+ * The library is reached through a tsconfig path to dist/, the published root. */
+const NG = RUN.filter((c) => c.ng);
+if (NG.length) {
+  const ngDir = mkdtempSync(join(ROOT, "packages/angular/.zen-size-"));
+  const NG_BIN = join(ROOT, "packages/angular/node_modules/@angular/cli/bin/ng.js");
+  writeFileSync(
+    join(ngDir, "angular.json"),
+    JSON.stringify({
+      version: 1,
+      newProjectRoot: ".",
+      projects: {
+        c: {
+          projectType: "application",
+          root: "",
+          sourceRoot: "src",
+          architect: {
+            build: {
+              builder: "@angular/build:application",
+              options: {
+                browser: "src/main.ts", tsConfig: "tsconfig.json", outputPath: "out", index: false,
+                optimization: true, sourceMap: true, outputHashing: "none", extractLicenses: false, budgets: [],
+              },
+            },
+          },
+        },
+      },
+    }),
+  );
+  writeFileSync(
+    join(ngDir, "tsconfig.json"),
+    JSON.stringify({
+      compilerOptions: {
+        target: "ES2022", module: "ES2022", moduleResolution: "bundler", strict: true, skipLibCheck: true,
+        paths: { "@algorisys/zen-ui-angular": ["../dist"] },
+      },
+      files: ["src/main.ts"],
+    }),
+  );
+  const app = ({ imports, template, namespace } = {}) =>
+    `import { Component } from "@angular/core";
+import { bootstrapApplication } from "@angular/platform-browser";
+${namespace ? `import * as Z from "@algorisys/zen-ui-angular";` : imports ? `import { ${imports} } from "@algorisys/zen-ui-angular";` : ""}
+@Component({ selector: "app-root", ${imports ? `imports: [${imports}], ` : ""}template: \`${template ?? "<p>x</p>"}\` })
+class App { ${namespace ? "all = Z;" : ""} }
+bootstrapApplication(App);
+`;
+  /** Build one app; returns { bytes (gzip, all chunks), by (minified bytes per zen-ui source) } or null. */
+  const buildNg = async (spec) => {
+    rmSync(join(ngDir, "src"), { recursive: true, force: true });
+    rmSync(join(ngDir, "out"), { recursive: true, force: true });
+    mkdirSync(join(ngDir, "src"));
+    writeFileSync(join(ngDir, "src/main.ts"), app(spec));
+    try {
+      execFileSync(process.execPath, [NG_BIN, "build"], { cwd: ngDir, stdio: "pipe", env: { ...process.env, NG_CLI_ANALYTICS: "false" } });
+    } catch (e) {
+      console.log(`  FAIL angular build failed`);
+      console.log(String(e.stdout ?? "").split("\n").filter((l) => /error|Error/.test(l)).slice(0, 6).map((l) => `       ${l}`).join("\n"));
+      return null;
+    }
+    const out = join(ngDir, "out/browser");
+    const chunks = readdirSync(out).filter((n) => n.endsWith(".js")).sort();
+    const bytes = gzipSync(Buffer.concat(chunks.map((n) => readFileSync(join(out, n))))).length;
+    // Attribute minified bytes to sources by walking the mappings: a source map
+    // LISTS a module even when 0 bytes of it survive, so the list alone proves nothing.
+    const { SourceMapConsumer } = await import("source-map-js");
+    const by = {};
+    for (const n of chunks) {
+      const code = readFileSync(join(out, n), "utf8").split("\n");
+      const map = new SourceMapConsumer(JSON.parse(readFileSync(join(out, `${n}.map`), "utf8")));
+      let prev = null;
+      map.eachMapping((e) => {
+        if (prev && prev.s && /src\/components\/|core\/src\//.test(prev.s)) {
+          const len = (e.generatedLine === prev.l ? e.generatedColumn : code[prev.l - 1].length) - prev.c;
+          const k = prev.s.replace(/^.*?((?:components|core\/src)\/)/, "$1");
+          by[k] = (by[k] ?? 0) + Math.max(0, len);
+        }
+        prev = { l: e.generatedLine, c: e.generatedColumn, s: e.source };
+      });
+    }
+    return { bytes, by };
+  };
+
+  console.log("");
+  const base = await buildNg({});
+  if (!base) f++;
+  else {
+    console.log(`  info angular: empty app (the baseline)  ${String(Math.round(base.bytes / 1024)).padStart(4)} kB gzip  (${base.bytes.toLocaleString("en")} B)`);
+    for (const c of NG) {
+      const r = await buildNg(c.ng);
+      if (!r) { f++; continue; }
+      const share = r.bytes - base.bytes;
+      const gz = Math.round(share / 1024);
+      const ok = gz <= c.budgetKB;
+      if (!ok) f++;
+      console.log(`  ${ok ? "ok  " : "FAIL"} ${`${c.binding}: ${c.name}`.padEnd(30)} ${String(gz).padStart(4)} kB gzip over the baseline  (budget ${c.budgetKB}; ${share.toLocaleString("en")} B)`);
+      const zen = Object.entries(r.by).filter(([, n]) => n > 0);
+      if (c.onlySources) {
+        const extra = zen.filter(([k]) => !c.onlySources.includes(k));
+        if (extra.length) f++;
+        console.log(
+          `  ${extra.length ? "FAIL" : "ok  "} ${`${c.binding}: ${c.name}`.padEnd(30)} ${zen.length} zen-ui source(s), ${extra.length} not its own${extra.length ? `: ${extra.map(([k, n]) => `${k} (${n} B)`).join(", ")}` : ""}`,
+        );
+        // A zero denominator: the attribution found nothing, so it checked nothing.
+        if (zen.length === 0) { f++; console.log("  FAIL attributed 0 bytes to zen-ui — the source-map walk is broken"); }
+      }
+      if (REPORT) zen.sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([k, n]) => console.log(`         ${String(n).padStart(7)} B  ${k}`));
+    }
+  }
+  rmSync(ngDir, { recursive: true, force: true });
+}
+
 console.log(f ? `\n${f} FAILED\n` : "\nall passed\n");
 process.exit(f ? 1 : 0);

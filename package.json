@@ -99,7 +99,7 @@
     "check:calendar-dom:all": "node scripts/check-calendar-dom.mjs all",
     "check:table-dom:all": "node scripts/check-table-dom.mjs all",
     "check:schedule-parity": "node scripts/check-schedule-parity.mjs",
-    "check:dist": "bun run build:lib && bun run build:lib:solid && bun run build:lib:vanilla && bun run build:lib:wc && bun run check:package && bun run check:size",
+    "check:dist": "bun run build:lib && bun run build:lib:solid && bun run build:lib:vanilla && bun run build:lib:wc && bun run build:lib:angular && bun run check:package && bun run check:size",
     "dev": "bun --filter @algorisys/zen-ui-react dev",
     "build": "bun --filter @algorisys/zen-ui-react build",
     "build:lib": "bun --filter @algorisys/zen-ui-react build:lib",
@@ -135,6 +135,7 @@
     "jodit": "^4.13.3",
     "playwright": "^1.61.1",
     "repograph": "github:algorisys-oss/repograph",
+    "source-map-js": "^1.2.1",
     "typescript": "~5.9.3",
     "zxing-wasm": "^3.1.6"
   },

@@ -21,7 +21,7 @@ export const linkVariants = cva(
   [
     "zen-rounded-zen-sm zen-transition-colors",
     "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring focus-visible:zen-ring-offset-2",
-  ].join(" "),
+  ],
   {
     variants: {
       size: { sm: "zen-text-xs", md: "zen-text-sm", lg: "zen-text-base" },

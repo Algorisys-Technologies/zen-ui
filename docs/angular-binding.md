@@ -161,6 +161,23 @@ The list came from exploring every place a binding is named or Vite is assumed
   (`[attr.aria-label]="'…'"`), a literal in an interpolation, and words beside
   an interpolation. A control with 5 planted strings caught all 5. The other
   bindings' results did not change.
+- **`check-bundle-size angular`** (part of `check:dist`) builds real
+  `ng build` consumers. The budgets apply to zen-ui's share: each case minus an
+  empty Angular app, 31 kB. Measured: Button 17.5 kB, DataTable 53 kB, every
+  export 91 kB.
+  - Its first measurement found a tree-shaking leak. APF ships one module, so
+    `sideEffects` drops nothing, and a Button-only app carried the variant
+    tables of Tabs, Link, Badge and StatusBar plus all 8 kB of icons.
+  - Two fixes:
+    - `inline-core.mjs` marks top-level `cva()`, `cn()` and `Object.keys()`
+      calls as pure.
+    - Class lists go to `cva()` as arrays, not `[…].join(" ")`. A method call
+      in the arguments survives a pure annotation. This changed core's
+      `variants.ts`; all 3838 class-string combinations are byte-identical,
+      and every other binding's size check still passes.
+  - The Button case now asserts which sources it contains, not just its size.
+    The negative control (a planted top-level `.join` in Tabs) failed that
+    assertion while passing the size budget.
 - **`tsconfig.uno.json`** includes `packages/angular/uno.config.ts`;
   `--listFiles` confirms it is in the program.
 - **Lint** uses `angular-eslint` in a flat config. Run it with
@@ -195,8 +212,6 @@ The list came from exploring every place a binding is named or Vite is assumed
     `ANGULAR_PENDING_PROPS` for Phase 5.
 
 **Open**
-- `check-bundle-size`: needs an Angular consumer case. The consumer app must
-  build with `@angular/build`, not Vite.
 - `publish-npm.sh` and `pack-dist-pkg.sh`: the publish root is `dist/`, and
   ng-packagr drops `scripts`, so the `prepublishOnly` guard does not reach
   the tarball. This is not needed until release, because `npm: false`.

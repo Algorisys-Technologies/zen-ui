@@ -116,3 +116,19 @@ A signal-forms checkbox must expose `checked: ModelSignal<boolean>`, so React's
   testing-library's event wrapper re-enters change detection (NG0101). Blur
   first. Vitest reports these as "unhandled errors" while every test passes —
   read the summary's `Errors` line, not just `Tests`.
+
+## Tree-shaking: no top-level side effects, ever
+
+The Angular package is ONE module (APF's FESM), so `sideEffects` in package.json
+cannot drop anything. Any top-level statement a bundler cannot prove pure ships
+in every consumer's app, whatever they import. Rules:
+
+- `export const xVariants = cva([...], {...})`: pass ARRAYS, never
+  `[...].join(" ")`. The build marks top-level `cva()`/`cn()` calls pure
+  (`scripts/inline-core.mjs`), but a method call in the arguments is still kept.
+- No top-level `Object.keys(...)` of anything big that isn't marked pure (the
+  build marks `Object.keys/entries/fromEntries`), no top-level `new Map(...)`
+  populated by loops, and no registration calls at module scope.
+- `node scripts/check-bundle-size.mjs angular` asserts that a Button-only app
+  contains only Button's sources. If it names a component of yours, look for
+  module-scope code in it.

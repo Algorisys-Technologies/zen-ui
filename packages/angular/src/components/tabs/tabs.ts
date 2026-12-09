@@ -70,7 +70,7 @@ export const tabsTriggerVariants = cva(
     "zen-transition-colors",
     "disabled:zen-opacity-50 disabled:zen-cursor-not-allowed",
     "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring focus-visible:zen-ring-inset",
-  ].join(" "),
+  ],
   {
     variants: {
       variant: {
@@ -79,12 +79,12 @@ export const tabsTriggerVariants = cva(
           "zen-border-b-2 zen-border-transparent",
           "hover:zen-text-zen-foreground",
           "data-[state=active]:zen-text-zen-primary data-[state=active]:zen-border-zen-primary",
-        ].join(" "),
+        ],
         pills: [
           "zen-px-3 zen-py-1.5 zen-rounded-zen-sm zen-text-zen-muted-fg",
           "hover:zen-text-zen-foreground",
           "data-[state=active]:zen-bg-zen-background data-[state=active]:zen-text-zen-foreground data-[state=active]:zen-shadow-zen-xs",
-        ].join(" "),
+        ],
       },
     },
     defaultVariants: { variant: "underline" },
