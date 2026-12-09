@@ -22,11 +22,9 @@ language, one API shape; pick the binding that fits your stack.
 > [release-notes/](release-notes/) — but pin an exact version rather than a range
 > until this notice comes off.
 >
-> **The bindings are versioned independently, and Solid leads.** New work lands in
-> `@algorisys/zen-ui-solid` first; React, vanilla and Web Components follow once
-> it settles, so their version numbers can be a few releases behind Solid's. A
-> component in the Solid release notes may not be in your binding yet — check the
-> version you installed.
+> **One version for every binding.** Since 14.2.0 all zen-ui packages ship
+> together at the same version: `14.3.0` of one binding is the same release as
+> `14.3.0` of every other.
 
 > **Every binding is on npm**: `npm i @algorisys/zen-ui-solid`,
 > `npm i @algorisys/zen-ui-react`, `npm i @algorisys/zen-ui-vanilla` or
@@ -36,7 +34,8 @@ language, one API shape; pick the binding that fits your stack.
 > **Source-available, free for noncommercial use.** zen-ui is licensed under
 > the [PolyForm Noncommercial License 1.0.0](LICENSE) — free for personal
 > projects, learning, research, schools and nonprofits; **commercial use needs
-> a separate license**, which is easy to get: see [COMMERCIAL.md](COMMERCIAL.md).
+> a separate license**, which is easy to get: ask through the
+> [contact form](https://algorisys.com/contact/), or see [COMMERCIAL.md](COMMERCIAL.md).
 > This is deliberately *not* an open source license. See
 > [Licence](#licence) below.
 
@@ -834,8 +833,9 @@ these explicitly, and does so regardless of how the organisation is funded.
 
 **Needs a license first:** anything commercial. That includes internal tools at
 a for-profit company, client work, and a free product that exists to support a
-paid one. Asking is a short email and the answer is usually yes —
-[COMMERCIAL.md](COMMERCIAL.md) says what to include.
+paid one. Asking takes a minute — use the
+[contact form](https://algorisys.com/contact/), or email if you prefer — and the
+answer is usually yes. [COMMERCIAL.md](COMMERCIAL.md) says what to include.
 
 **This is source-available, not open source**, and the distinction is worth
 being precise about rather than blurring. The Open Source Definition forbids

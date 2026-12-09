@@ -32,13 +32,14 @@ in as many words, and it does not try to narrow them.
 
 ## Asking for a commercial license
 
-Email **pillai.rajesh@gmail.com** with:
+Use the contact form at **<https://algorisys.com/contact/>**, or email
+**pillai.rajesh@gmail.com** if you prefer. Either way, include:
 
 1. Who you are — company or individual, and roughly how big.
 2. What you want to build with it.
 3. Which bindings you need (`react`, `solid`, `vanilla`, `web-components`).
 
-There is no form and no minimum. Small teams, single products, and internal
+There is no minimum. Small teams, single products, and internal
 tools are all straightforward. The point of the license is to know who is
 building on this and to keep the door open for the cases that should be paid,
 not to make the common case difficult.
