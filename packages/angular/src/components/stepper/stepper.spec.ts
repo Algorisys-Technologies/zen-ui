@@ -93,6 +93,36 @@ describe("Stepper", () => {
     expect(screen.getByText("Welcome screen")).toBeVisible();
   });
 
+  it("linear: goTo() from code refuses a step ahead, and goes back to a completed one", async () => {
+    // The header buttons are already disabled, so only a programmatic goTo
+    // (injectStepper().goTo, or a viewChild) can reach the guard.
+    @Component({
+      selector: "zen-test-jumper",
+      template: `<button type="button" (click)="s.goTo('c')">Jump to c</button><button type="button" (click)="s.goTo('a')">Jump to a</button>`,
+    })
+    class Jumper {
+      protected readonly s = injectStepper();
+    }
+    const changed = vi.fn();
+    await render(
+      `<zen-stepper [steps]="steps" (valueChange)="changed($event)">
+        <zen-stepper-panel value="a"><zen-test-jumper /><zen-stepper-navigation /></zen-stepper-panel>
+        <zen-stepper-panel value="b"><zen-test-jumper /></zen-stepper-panel>
+        <zen-stepper-panel value="c"><p>Final screen</p></zen-stepper-panel>
+      </zen-stepper>`,
+      { imports: [...imports, Jumper], componentProperties: { steps: STEPS, changed } },
+    );
+    await realUser.click(screen.getByRole("button", { name: "Jump to c" }));
+    expect(changed).not.toHaveBeenCalled();
+    expect(screen.queryByText("Final screen")).toBeNull();
+    await realUser.click(screen.getByRole("button", { name: "Continue" }));
+    expect(changed).toHaveBeenLastCalledWith("b");
+    await realUser.click(screen.getByRole("button", { name: "Jump to c" }));
+    expect(changed).toHaveBeenCalledTimes(1);
+    await realUser.click(screen.getByRole("button", { name: "Jump to a" }));
+    expect(changed).toHaveBeenLastCalledWith("a");
+  });
+
   it("defaultValue seeds without emitting; a later move emits once", async () => {
     const changed = vi.fn();
     await render(markup(`defaultValue="b" (valueChange)="changed($event)"`), {

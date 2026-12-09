@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { Card, CardContent } from "../components/card/card";
 import { Button } from "../components/button/button";
+import { StatCard } from "../components/stat-card/stat-card";
 import { Badge } from "../components/badge/badge";
 import { CodeExample } from "./demo-helpers";
 
@@ -55,14 +56,10 @@ zen--mt-2                    ✗   same`,
  * demos/customizing.tsx, in Angular syntax: React's `className` is `class`
  * here, merged through the same `cn()`, and a `style` object is a style
  * attribute. Everything claimed is demonstrated live rather than described.
- *
- * StatCard is not ported to Angular yet: section 5's preview is a plain-HTML
- * stand-in carrying the classes React's StatCard renders with that class
- * override (measured), so the override is shown on the same markup.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, CardContent, Button, Badge, CodeExample],
+  imports: [Card, CardContent, Button, Badge, StatCard, CodeExample],
   styles: `
     .row {
       display: flex;
@@ -178,17 +175,11 @@ zen--mt-2                    ✗   same`,
         >
           <div class="row">
             <button zenButton class="hover:zen-bg-zen-error hover:zen-text-zen-error-fg" size="sm">Hover me</button>
-            <!-- Stand-in for React's <StatCard label="With a class override" value="42" className="…" /> (not ported yet): its markup, with the override merged. -->
-            <div
-              class="zen-border zen-bg-zen-background zen-text-zen-foreground zen-p-zen-card zen-block zen-w-full zen-text-start zen-no-underline zen-max-w-56 zen-rounded-zen-full zen-border-zen-primary"
-            >
-              <div class="zen-flex zen-items-start zen-justify-between zen-gap-3">
-                <div class="zen-flex zen-min-w-0 zen-flex-col zen-gap-1.5">
-                  <span class="zen-truncate zen-text-sm zen-text-zen-muted-fg">With a class override</span>
-                  <span class="zen-text-2xl zen-font-semibold zen-leading-none zen-text-zen-foreground">42</span>
-                </div>
-              </div>
-            </div>
+            <zen-stat-card
+              label="With a class override"
+              value="42"
+              class="zen-max-w-56 zen-rounded-zen-full zen-border-zen-primary"
+            />
           </div>
         </zen-code-example>
       </section>

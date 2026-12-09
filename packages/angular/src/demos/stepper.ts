@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, signal } from "@angular/core";
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { FormControl as NgFormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import {
   Stepper,
   StepperList,
@@ -9,11 +9,17 @@ import {
   type StepperStep,
 } from "../components/stepper/stepper";
 import { Input } from "../components/input/input";
-import { Label } from "../components/label/label";
+import {
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "../components/form-builder/form";
 import { Checkbox } from "../components/checkbox/checkbox";
 import { Select, type SelectOption } from "../components/select/select";
 import { Alert, AlertDescription, AlertTitle } from "../components/alert/alert";
-import { uniqueId } from "../lib/id";
 import { CodeExample } from "./demo-helpers";
 
 const STEPS: StepperStep[] = [
@@ -48,9 +54,8 @@ class StepCaption {
 
 /**
  * The onboarding flow. React's demo composes react-hook-form + zod with its
- * Form parts; Angular's own forms are the idiom here (reactive forms), and the
- * Form family is not in the Angular binding yet — so each field is a Label, the
- * control and a message, drawn with Form's classes.
+ * Form parts; here the same Form parts sit on Angular's reactive forms, and
+ * Zod's messages are each FormField's [messages].
  */
 @Component({
   selector: "zen-demo-onboarding",
@@ -63,37 +68,43 @@ class StepCaption {
     StepperNavigation,
     StepCaption,
     Input,
-    Label,
     Checkbox,
     Select,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormControl,
+    FormDescription,
+    FormMessage,
     Alert,
     AlertTitle,
     AlertDescription,
   ],
   host: { style: "display: block; width: 100%" },
   template: `
-    <form [formGroup]="form">
+    <!-- React wraps no <form> (its Form is a context provider): [formGroup] on a div. -->
+    <div [formGroup]="form">
       <zen-stepper [steps]="steps" [(value)]="step" [orientation]="orientation()">
         <ol zenStepperList></ol>
 
         <zen-stepper-panel value="basic">
           <h3 class="zen-text-base zen-font-semibold zen-mb-3">Basic info</h3>
           <div class="zen-grid zen-gap-4">
-            <div class="zen-space-y-1.5">
-              <label zenLabel [for]="id('name')" [class]="labelClass('name')">Full name</label>
-              <input zenInput [id]="id('name')" placeholder="Ada Lovelace" formControlName="name" [attr.aria-invalid]="bad('name')" />
-              @if (bad("name")) {
-                <p class="zen-text-xs zen-font-medium zen-text-zen-error">Name is required</p>
-              }
-            </div>
-            <div class="zen-space-y-1.5">
-              <label zenLabel [for]="id('email')" [class]="labelClass('email')">Email</label>
-              <input zenInput [id]="id('email')" type="email" placeholder="you@algorisys.com" formControlName="email" [attr.aria-invalid]="bad('email')" />
-              <p class="zen-text-xs zen-text-zen-muted-fg">We'll send your account verification here.</p>
-              @if (bad("email")) {
-                <p class="zen-text-xs zen-font-medium zen-text-zen-error">Enter a valid email</p>
-              }
-            </div>
+            <zen-form-field name="name" [messages]="messages.name">
+              <zen-form-item>
+                <label zenFormLabel>Full name</label>
+                <input zenInput zenFormControl placeholder="Ada Lovelace" formControlName="name" />
+                <zen-form-message />
+              </zen-form-item>
+            </zen-form-field>
+            <zen-form-field name="email" [messages]="messages.email">
+              <zen-form-item>
+                <label zenFormLabel>Email</label>
+                <input zenInput zenFormControl type="email" placeholder="you@algorisys.com" formControlName="email" />
+                <p zenFormDescription>We'll send your account verification here.</p>
+                <zen-form-message />
+              </zen-form-item>
+            </zen-form-field>
           </div>
           <zen-stepper-navigation [onBeforeNext]="checks.basic" />
           <zen-demo-step-caption />
@@ -102,29 +113,28 @@ class StepCaption {
         <zen-stepper-panel value="address">
           <h3 class="zen-text-base zen-font-semibold zen-mb-3">Address</h3>
           <div class="zen-grid zen-gap-4">
-            <div class="zen-space-y-1.5">
-              <label zenLabel [for]="id('street')" [class]="labelClass('street')">Street</label>
-              <input zenInput [id]="id('street')" placeholder="221B Baker Street" formControlName="street" [attr.aria-invalid]="bad('street')" />
-              @if (bad("street")) {
-                <p class="zen-text-xs zen-font-medium zen-text-zen-error">Street is required</p>
-              }
-            </div>
+            <zen-form-field name="street" [messages]="messages.street">
+              <zen-form-item>
+                <label zenFormLabel>Street</label>
+                <input zenInput zenFormControl placeholder="221B Baker Street" formControlName="street" />
+                <zen-form-message />
+              </zen-form-item>
+            </zen-form-field>
             <div class="zen-grid zen-grid-cols-2 zen-gap-4">
-              <div class="zen-space-y-1.5">
-                <label zenLabel [for]="id('city')" [class]="labelClass('city')">City</label>
-                <input zenInput [id]="id('city')" placeholder="Mumbai" formControlName="city" [attr.aria-invalid]="bad('city')" />
-                @if (bad("city")) {
-                  <p class="zen-text-xs zen-font-medium zen-text-zen-error">City is required</p>
-                }
-              </div>
-              <zen-select
-                label="Country"
-                placeholder="Pick one"
-                [options]="countries"
-                formControlName="country"
-                [invalid]="bad('country')"
-                [errorMessage]="bad('country') ? 'Pick a country' : undefined"
-              />
+              <zen-form-field name="city" [messages]="messages.city">
+                <zen-form-item>
+                  <label zenFormLabel>City</label>
+                  <input zenInput zenFormControl placeholder="Mumbai" formControlName="city" />
+                  <zen-form-message />
+                </zen-form-item>
+              </zen-form-field>
+              <zen-form-field name="country" [messages]="messages.country">
+                <zen-form-item>
+                  <label zenFormLabel>Country</label>
+                  <zen-select zenFormControl placeholder="Pick one" [options]="countries" formControlName="country" />
+                  <zen-form-message />
+                </zen-form-item>
+              </zen-form-field>
             </div>
           </div>
           <zen-stepper-navigation [onBeforeNext]="checks.address" />
@@ -133,22 +143,21 @@ class StepCaption {
         <zen-stepper-panel value="identity">
           <h3 class="zen-text-base zen-font-semibold zen-mb-3">Government ID</h3>
           <div class="zen-grid zen-gap-4">
-            <zen-select
-              label="ID type"
-              placeholder="Pick one"
-              [options]="idTypes"
-              formControlName="idType"
-              [invalid]="bad('idType')"
-              [errorMessage]="bad('idType') ? 'Pick an ID type' : undefined"
-            />
-            <div class="zen-space-y-1.5">
-              <label zenLabel [for]="id('idNumber')" [class]="labelClass('idNumber')">ID number</label>
-              <input zenInput [id]="id('idNumber')" placeholder="A1234567" formControlName="idNumber" [attr.aria-invalid]="bad('idNumber')" />
-              <p class="zen-text-xs zen-text-zen-muted-fg">Stored only after you submit on the final step.</p>
-              @if (bad("idNumber")) {
-                <p class="zen-text-xs zen-font-medium zen-text-zen-error">ID number must be 4 to 40 characters</p>
-              }
-            </div>
+            <zen-form-field name="idType" [messages]="messages.idType">
+              <zen-form-item>
+                <label zenFormLabel>ID type</label>
+                <zen-select zenFormControl placeholder="Pick one" [options]="idTypes" formControlName="idType" />
+                <zen-form-message />
+              </zen-form-item>
+            </zen-form-field>
+            <zen-form-field name="idNumber" [messages]="messages.idNumber">
+              <zen-form-item>
+                <label zenFormLabel>ID number</label>
+                <input zenInput zenFormControl placeholder="A1234567" formControlName="idNumber" />
+                <p zenFormDescription>Stored only after you submit on the final step.</p>
+                <zen-form-message />
+              </zen-form-item>
+            </zen-form-field>
           </div>
           <zen-stepper-navigation [onBeforeNext]="checks.identity" />
         </zen-stepper-panel>
@@ -171,13 +180,13 @@ class StepCaption {
               <dt class="zen-text-zen-muted-fg">ID</dt>
               <dd>{{ form.value.idType ? form.value.idType + " · " + (form.value.idNumber || "—") : "—" }}</dd>
             </dl>
-            <div style="display: flex; align-items: center; gap: 8px; margin-top: 16px">
-              <button zenCheckbox [id]="id('agree')" formControlName="agree"></button>
-              <label zenLabel [for]="id('agree')" style="margin: 0" [class]="labelClass('agree')">I confirm the details above are accurate.</label>
-              @if (bad("agree")) {
-                <p class="zen-text-xs zen-font-medium zen-text-zen-error">You must accept to continue</p>
-              }
-            </div>
+            <zen-form-field name="agree" [messages]="messages.agree">
+              <zen-form-item style="display: flex; align-items: center; gap: 8px; margin-top: 16px">
+                <button zenCheckbox zenFormControl formControlName="agree"></button>
+                <label zenFormLabel style="margin: 0">I confirm the details above are accurate.</label>
+                <zen-form-message />
+              </zen-form-item>
+            </zen-form-field>
           }
           <zen-stepper-navigation
             [submitLabel]="submitted() ? 'Submitted ✓' : 'Submit application'"
@@ -186,7 +195,7 @@ class StepCaption {
           />
         </zen-stepper-panel>
       </zen-stepper>
-    </form>
+    </div>
   `,
 })
 class Onboarding {
@@ -196,35 +205,32 @@ class Onboarding {
   protected readonly idTypes = ID_TYPES;
   protected readonly step = signal<string | undefined>("basic");
   protected readonly submitted = signal(false);
-  private readonly uid = uniqueId("onboarding");
 
   protected readonly form = new FormGroup({
-    name: new FormControl("", { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
-    email: new FormControl("", { nonNullable: true, validators: [Validators.required, Validators.email] }),
-    street: new FormControl("", { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
-    city: new FormControl("", { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
-    country: new FormControl<string | null>(null, { validators: [Validators.required] }),
-    idType: new FormControl<string | null>(null, { validators: [Validators.required] }),
-    idNumber: new FormControl("", {
+    name: new NgFormControl("", { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
+    email: new NgFormControl("", { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    street: new NgFormControl("", { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
+    city: new NgFormControl("", { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
+    country: new NgFormControl<string | null>(null, { validators: [Validators.required] }),
+    idType: new NgFormControl<string | null>(null, { validators: [Validators.required] }),
+    idNumber: new NgFormControl("", {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(4), Validators.maxLength(40)],
     }),
-    agree: new FormControl(false, { nonNullable: true, validators: [Validators.requiredTrue] }),
+    agree: new NgFormControl(false, { nonNullable: true, validators: [Validators.requiredTrue] }),
   });
 
-  /** A field shows its error once touched, as react-hook-form's `mode: "onTouched"`. */
-  protected bad(name: keyof Onboarding["form"]["controls"]): boolean {
-    const c = this.form.controls[name];
-    return c.touched && c.invalid;
-  }
-
-  protected labelClass(name: keyof Onboarding["form"]["controls"]): string {
-    return this.bad(name) ? "zen-text-zen-error" : "";
-  }
-
-  protected id(name: string): string {
-    return `${this.uid}-${name}`;
-  }
+  /** Zod's messages from React's schema, keyed by the Angular validator that fails. */
+  protected readonly messages = {
+    name: { required: "Name is required", minlength: "Name is required" },
+    email: { required: "Enter a valid email", email: "Enter a valid email" },
+    street: { required: "Street is required", minlength: "Street is required" },
+    city: { required: "City is required", minlength: "City is required" },
+    country: { required: "Pick a country" },
+    idType: { required: "Invalid input" },
+    idNumber: { required: "ID number must be at least 4 characters", minlength: "ID number must be at least 4 characters", maxlength: "Too long" },
+    agree: { required: "You must accept to continue" },
+  };
 
   /** React's `form.trigger([...])`: mark the step's fields touched, and pass only if they are valid. */
   protected validate(...names: (keyof Onboarding["form"]["controls"])[]): () => boolean {
@@ -259,17 +265,23 @@ const CODE = {
   <zen-stepper-panel value="b">…<zen-stepper-navigation /></zen-stepper-panel>
   <zen-stepper-panel value="c">…<zen-stepper-navigation submitLabel="Finish" /></zen-stepper-panel>
 </zen-stepper>`,
-  onboarding: `<form [formGroup]="form">
+  onboarding: `<div [formGroup]="form">
   <zen-stepper [steps]="steps" [(value)]="step">
     <ol zenStepperList></ol>
     <zen-stepper-panel value="basic">
-      <input zenInput formControlName="name" />
-      <input zenInput formControlName="email" />
+      <zen-form-field name="name" [messages]="{ required: 'Name is required', minlength: 'Name is required' }">
+        <zen-form-item>
+          <label zenFormLabel>Full name</label>
+          <input zenInput zenFormControl formControlName="name" />
+          <zen-form-message />
+        </zen-form-item>
+      </zen-form-field>
+      <!-- …email… -->
       <zen-stepper-navigation [onBeforeNext]="basicValid" />
     </zen-stepper-panel>
     <!-- …address, identity, review… -->
   </zen-stepper>
-</form>
+</div>
 
 // mark the step's fields touched; continue only if they are valid
 basicValid = () => {
