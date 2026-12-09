@@ -32,7 +32,7 @@ branch's state on disk (LOOPS XXV/XXX): read it first when resuming.
 | 7 | Specialist and heavy (~20) | — |
 | 8 | Release readiness | — |
 
-Ported so far (39 nav routes of React's 147):
+Ported so far (51 nav routes of React's 147):
 - Button, Checkbox (with name, value and defaultChecked), Badge, Separator,
   Icon, Link, Input, Search.
 - Tabs (4 parts), Dialog (9 parts), AlertDialog (9 parts).
@@ -49,14 +49,25 @@ Ported so far (39 nav routes of React's 147):
 - Label, Textarea, Switch, NativeSelect.
 - RadioGroup, Slider.
 - Rating, NPS, Likert.
+- **Select** (the converged data-driven form) on the menu engine as a
+  listbox; driven against React's section 8: 49 values, 1 differs (list gap
+  4 vs 3.9 px, React's subpixel transform).
+- Sheet / Drawer (on Dialog, with exit animations), Toast (+ Toaster,
+  `toast()`, `useToast`).
+- Theme, DirectionProvider, the Localization page.
+- PasswordInput, NumberField, AmountField, QuantityField.
+- InputOTP, MaskInput, DateInput (its calendar button is queued for the
+  Calendar port).
 - LocaleProvider and Table (8 parts).
 - DataTable, basic only: data, columns, sorting, manual and controlled
   sorting, getRowId, emptyMessage, loading.
 
-Tests: **391** in 43 files, 0 unhandled errors (`bun run --cwd
-packages/angular test`, headless Chromium). Lint is 0 over 147 files.
-visual-check covers 38 routes with no runtime errors. Card's SelectableCard
-sections use a demo-only stand-in until SelectableCard is ported.
+Tests: **545** in 55 files, 0 unhandled errors (`bun run --cwd
+packages/angular test`, headless Chromium). Lint is 0 over 184 files.
+visual-check covers 51 routes with no runtime errors. Queue: 446 names.
+Card's SelectableCard sections use a demo-only stand-in until SelectableCard
+is ported; amount-field and localization stand in for SegmentedButton and
+ObjectNumber until the Button-family round lands.
 
 How the parallel rounds run: each family goes to its own worktree agent with
 the shared brief (step 0 resets the worktree to `angular`, because worktrees
@@ -77,12 +88,37 @@ Decisions this round:
   reports kB per value export (0.86 at 147 exports). The leak guards are the
   per-component source lists ("one Button", "one DropdownMenu"). Phase 8
   sets the real budget.
+- **`defaultValue` writes the model itself** (`lib/seed-model.ts`, through
+  Angular's `primitives/signals` node, falling back to `model.set`). Seeding a
+  `linkedSignal` copy left the model at its pre-seed value, so clearing a
+  seeded Search / Rating / DateInput / MaskInput reported nothing; Select's
+  `value.set` reported a change React does not. `lib/seed-model.spec.ts` — 5
+  cases, all 5 fail on the old code.
+- **Placement under RTL**: only the SIDE stays physical; `align` follows the
+  direction (measured on React's demo), and overlays take the nearest
+  DirectionProvider's direction, not the page's.
+- **Sheet / Dialog close through presence()**: CDK's `disableClose` is always
+  on and Dialog handles Esc / backdrop itself, or CDK removes the panel before
+  its exit animation runs.
+- **Toast** fixes a Radix bug rather than port it: a `toast.loading` replaced
+  by `toast.success` never auto-closed after the pointer had hovered the
+  viewport (a stale sticky timer). Angular resets the timer when a toast's
+  duration changes.
+- Merge hygiene this round: two `imports:` keys in app.ts (the second wins
+  silently), Angular's `divergent` list doubled, nav order drifted — all
+  found by reading the merged files. nav.ts is now re-sorted to React's order
+  after every merge.
 - Findings in OTHER bindings, reported by the port agents and not fixed here
   (they belong in all bindings at once): React/Solid Rating uses unprefixed
   `gap-*` (no CSS, so its stars have no gap); React's range Slider thumbs
   have no accessible name (`aria-label={undefined}` overrides Radix's);
   React's Slider `disabled:` classes never match a span; React's vertical
-  ScrollArea bar runs into the corner (vanilla stops it).
+  ScrollArea bar runs into the corner (vanilla stops it). This round: React
+  and Solid NumberField step 0.1 + 0.2 to 0.30000000000000004 (Angular rounds
+  to the step's decimals); Radix Toast's sticky-timer bug above.
+- Known gaps, Angular only: Slider and ScrollArea read an inherited `dir` once
+  (a provider whose `dir` changes at runtime is not followed);
+  `align="end"` with an align offset moves outward where React moves inward.
 
 Demo pages follow React's, section for section (measured in a browser, 0
 page or console errors). The first ten: Welcome, Button 17, Link 4,
