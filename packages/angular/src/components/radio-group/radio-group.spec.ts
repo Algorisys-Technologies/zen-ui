@@ -290,4 +290,35 @@ describe("RadioGroup", () => {
       expect(container.querySelectorAll("input").length).toBe(0);
     });
   });
+
+  it("items from a loop inside another component's template: no item is read before its value is set", async () => {
+    // A group whose host bindings refresh before the @for items' inputs are
+    // set read an item's required `value` too early (NG0950) — found on the
+    // Bound* fields page. Angular's ErrorHandler logs it; it does not throw.
+    @Component({
+      selector: "zen-test-choices",
+      imports: [RadioGroup, RadioGroupItem],
+      template: `
+        <zen-radio-group aria-label="Priority" [value]="value">
+          @for (o of opts; track o) { <zen-radio-group-item [value]="o" /> }
+        </zen-radio-group>
+      `,
+    })
+    class Choices {
+      opts = ["low", "medium", "high"];
+      value = "medium";
+    }
+    const errors: unknown[] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((...a: unknown[]) => void errors.push(a.join(" ")));
+    try {
+      await render(Choices);
+      await new Promise((r) => setTimeout(r, 50));
+    } finally {
+      spy.mockRestore();
+    }
+    expect(errors.filter((e) => String(e).includes("NG0950"))).toEqual([]);
+    expect(document.querySelector('[role="radio"][value="medium"]')!.getAttribute("tabindex")).toBe("0");
+    // No id given: no id attribute — a property binding of null writes the string "null".
+    expect([...document.querySelectorAll('[role="radio"]')].map((r) => r.getAttribute("id"))).toEqual([null, null, null]);
+  });
 });

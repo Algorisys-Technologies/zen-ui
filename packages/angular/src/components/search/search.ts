@@ -57,7 +57,7 @@ const SIZES: Record<SearchSize, { field: string; pad: string; icon: string }> = 
     <input
       #field
       type="search"
-      [id]="id() ?? null"
+      [attr.id]="id() ?? null"
       [attr.name]="name() || null"
       [attr.placeholder]="placeholder() ?? null"
       [attr.aria-label]="ariaLabel() ?? null"

@@ -65,7 +65,7 @@ const optionalNumber = (v: unknown): number | undefined => (v === undefined || v
     <input
       #field
       [type]="visible() ? 'text' : 'password'"
-      [id]="id() ?? null"
+      [attr.id]="id() ?? null"
       [attr.name]="name() || null"
       [attr.placeholder]="placeholder() ?? null"
       [attr.autocomplete]="autocomplete() ?? null"

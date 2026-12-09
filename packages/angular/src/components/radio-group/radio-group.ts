@@ -20,6 +20,7 @@ import type { FormValueControl } from "@angular/forms/signals";
 import { cn } from "@algorisys/zen-ui-core/cn";
 import { provideValueAccessor } from "../../lib/value-accessor";
 import { uniqueId } from "../../lib/id";
+import { FORM_CONTROL } from "../../lib/form-control";
 
 export type RadioSize = "sm" | "md" | "lg";
 
@@ -74,7 +75,7 @@ const ARROW_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
     "[attr.aria-orientation]": "orientation() ?? null",
     "[attr.data-orientation]": "orientation() ?? null",
     "[attr.data-disabled]": "isDisabled() ? '' : null",
-    "[attr.aria-invalid]": "invalid() || null",
+    "[attr.aria-invalid]": "ariaInvalid()",
     "[attr.dir]": "dir() ?? null",
     "[attr.aria-labelledby]": "labelledBy()",
     "[attr.aria-describedby]": "describedBy()",
@@ -109,6 +110,12 @@ export class RadioGroup implements OnInit, ControlValueAccessor, FormValueContro
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly required = input(false, { transform: booleanAttribute });
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** `zenFormControl` on this element: invalid and describedby join ours, and it leaves both to us. */
+  private readonly formControl = inject(FORM_CONTROL, { self: true, optional: true });
+  protected readonly isInvalid = computed(() => this.invalid() || !!this.formControl?.invalid());
+  /** Under zenFormControl, "false" as well as "true" — React's FormControl writes aria-invalid={!!error}. */
+  protected readonly ariaInvalid = computed(() => (this.isInvalid() ? "true" : this.formControl ? "false" : null));
+  private readonly claimed = this.formControl?.claim(["invalid", "describedBy"]);
   readonly touched = model(false);
   /** Unset (Radix's default): every arrow key navigates. Set, only that axis's. */
   readonly orientation = input<"horizontal" | "vertical">();
@@ -141,7 +148,10 @@ export class RadioGroup implements OnInit, ControlValueAccessor, FormValueContro
     () => [this.ariaLabelledby(), this.label() !== undefined ? this.labelId : undefined].filter(Boolean).join(" ") || null,
   );
   protected readonly describedBy = computed(
-    () => [this.ariaDescribedby(), this.description() !== undefined ? this.descriptionId : undefined].filter(Boolean).join(" ") || null,
+    () =>
+      [this.ariaDescribedby(), this.description() !== undefined ? this.descriptionId : undefined, this.formControl?.describedBy()]
+        .filter(Boolean)
+        .join(" ") || null,
   );
   protected readonly classes = computed(() =>
     cn(this.framed() ? "zen-flex zen-flex-col zen-gap-2" : "zen-grid zen-gap-2", this.userClass()),
@@ -287,7 +297,7 @@ export class RadioGroup implements OnInit, ControlValueAccessor, FormValueContro
         #btn
         type="button"
         role="radio"
-        [id]="id() ?? null"
+        [attr.id]="id() ?? null"
         [attr.aria-label]="ariaLabel() ?? null"
         [attr.aria-labelledby]="ariaLabelledby() ?? null"
         [attr.aria-checked]="checked()"
@@ -335,7 +345,7 @@ export class RadioGroup implements OnInit, ControlValueAccessor, FormValueContro
     }
   `,
 })
-export class RadioGroupItem {
+export class RadioGroupItem implements OnInit {
   protected readonly group = inject(RadioGroup);
   /** @internal */
   readonly host = inject(ElementRef).nativeElement as HTMLElement;
@@ -370,9 +380,13 @@ export class RadioGroupItem {
   protected readonly bubbleClasses = computed(() => ITEM_SIZES[this.size()]);
 
   constructor() {
-    this.group.register(this);
     inject(DestroyRef).onDestroy(() => this.group.unregister(this));
     afterNextRender(() => this.isFormControl.set(!!this.host.closest("form")));
+  }
+
+  /** Registered once its inputs are set: the group reads `value()` (NG0950 otherwise). */
+  ngOnInit(): void {
+    this.group.register(this);
   }
 
   /** @internal */

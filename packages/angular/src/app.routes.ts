@@ -52,6 +52,8 @@ import NpsDemo from "./demos/nps";
 import LikertDemo from "./demos/likert";
 import RadioGroupDemo from "./demos/radio-group";
 import SelectDemo from "./demos/select";
+import FormDemo from "./demos/form";
+import BoundFieldsDemo from "./demos/bound-fields";
 import SliderDemo from "./demos/slider";
 
 export const routes: Routes = [
@@ -105,6 +107,8 @@ export const routes: Routes = [
   { path: "likert", component: LikertDemo },
   { path: "radio-group", component: RadioGroupDemo },
   { path: "select", component: SelectDemo },
+  { path: "form", component: FormDemo },
+  { path: "bound-fields", component: BoundFieldsDemo },
   { path: "slider", component: SliderDemo },
   { path: "**", redirectTo: "" },
 ];

@@ -225,3 +225,27 @@ export type { ToastDescriptor, ToastInput, ToastOptions, ToastPromiseMessages } 
 export { PasswordInput } from "./components/password-input/password-input";
 export { NumberField } from "./components/number-field/number-field";
 export { AmountField, QuantityField } from "./components/amount-field/amount-field";
+
+// Form primitives — React's shadcn pattern, on Angular's reactive or signal forms.
+export {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormDescription,
+  FormMessage,
+  useFormField,
+} from "./components/form-builder/form";
+
+// Bound* fields — name, label, rules; the frame drawn for you.
+export {
+  BoundInput,
+  BoundTextarea,
+  BoundSelect,
+  BoundCheckbox,
+  BoundSwitch,
+  BoundRadioGroup,
+  BoundSlider,
+} from "./components/form-builder/bound-fields";
+export type { SelectOption as BoundSelectOption } from "./components/select/select";

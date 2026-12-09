@@ -28,6 +28,7 @@ import { uniqueId } from "../../lib/id";
 import { provideValueAccessor } from "../../lib/value-accessor";
 import type { Align, Side } from "../../lib/placement";
 import { seedModel } from "../../lib/seed-model";
+import { FORM_CONTROL } from "../../lib/form-control";
 import { MenuLayer, type MenuContentSpec, type MenuRootApi } from "../menu/menu";
 
 /** One choice. */
@@ -110,8 +111,8 @@ const SCROLL_TICK_MS = 50;
       [attr.aria-label]="ariaLabel() ?? null"
       [attr.aria-expanded]="isOpen()"
       [attr.aria-controls]="isOpen() ? layer.contentId : null"
-      [attr.aria-describedby]="errorMessage() ? errorId : null"
-      [attr.aria-invalid]="isInvalid() ? 'true' : null"
+      [attr.aria-describedby]="describedBy()"
+      [attr.aria-invalid]="isInvalid() ? 'true' : formControl ? 'false' : null"
       [attr.data-state]="isOpen() ? 'open' : 'closed'"
       [attr.data-placeholder]="chosen() ? null : ''"
       [attr.data-disabled]="isDisabled() ? '' : null"
@@ -235,10 +236,16 @@ export class Select implements OnInit, MenuRootApi, ControlValueAccessor, FormVa
 
   protected readonly errorId = uniqueId("zen-select-error");
   private readonly autoId = uniqueId("zen-select-trigger");
-  protected readonly triggerId = computed(() => this.id() ?? this.autoId);
+  /** `zenFormControl` on <zen-select>: its id, description and state land on the trigger. */
+  protected readonly formControl = inject(FORM_CONTROL, { self: true, optional: true });
+  private readonly claimed = this.formControl?.claim(["id", "describedBy", "invalid"]);
+  protected readonly triggerId = computed(() => this.formControl?.id() ?? this.id() ?? this.autoId);
   private readonly formDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-  protected readonly isInvalid = computed(() => !!this.errorMessage() || this.invalid());
+  protected readonly isInvalid = computed(() => !!this.errorMessage() || this.invalid() || !!this.formControl?.invalid());
+  protected readonly describedBy = computed(
+    () => [this.errorMessage() ? this.errorId : null, this.formControl?.describedBy()].filter(Boolean).join(" ") || null,
+  );
   /** The value shown: a value no option has shows the placeholder (React). */
   protected readonly current = computed(() => {
     const v = this.value();

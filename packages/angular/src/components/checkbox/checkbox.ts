@@ -7,11 +7,13 @@ import {
   model,
   signal,
   type OnInit,
+  inject,
 } from "@angular/core";
 import type { ControlValueAccessor } from "@angular/forms";
 import type { FormCheckboxControl } from "@angular/forms/signals";
 import { cn } from "@algorisys/zen-ui-core/cn";
 import { provideValueAccessor } from "../../lib/value-accessor";
+import { FORM_CONTROL } from "../../lib/form-control";
 
 export type CheckboxSize = "sm" | "md" | "lg";
 
@@ -55,7 +57,7 @@ const BOX_SIZES: Record<CheckboxSize, string> = {
     "[attr.disabled]": "isDisabled() ? '' : null",
     "[attr.data-disabled]": "isDisabled() ? '' : null",
     "[attr.aria-required]": "required() || null",
-    "[attr.aria-invalid]": "invalid() || null",
+    "[attr.aria-invalid]": "ariaInvalid()",
     "(click)": "toggle()",
     "(blur)": "touched.set(true); onTouched()",
     // Radix: Enter does not toggle a checkbox (WAI-ARIA says Space only).
@@ -87,6 +89,12 @@ export class Checkbox implements OnInit, ControlValueAccessor, FormCheckboxContr
   readonly required = input(false, { transform: booleanAttribute });
   /** Bound by signal forms from the field's validity; settable directly too. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** `zenFormControl` on this element: its invalid state joins ours, and it leaves aria-invalid to us. */
+  private readonly formControl = inject(FORM_CONTROL, { self: true, optional: true });
+  protected readonly isInvalid = computed(() => this.invalid() || !!this.formControl?.invalid());
+  /** Under zenFormControl, "false" as well as "true" — React's FormControl writes aria-invalid={!!error}. */
+  protected readonly ariaInvalid = computed(() => (this.isInvalid() ? "true" : this.formControl ? "false" : null));
+  private readonly claimed = this.formControl?.claim(["invalid"]);
   readonly touched = model(false);
   readonly userClass = input<string>("", { alias: "class" });
   /** Seeds `checked` once for an uncontrolled box — React's defaultChecked. */

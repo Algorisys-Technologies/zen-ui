@@ -80,7 +80,7 @@ function places(n: number): number {
       #field
       type="number"
       inputmode="decimal"
-      [id]="id() ?? null"
+      [attr.id]="id() ?? null"
       [attr.name]="name() || null"
       [attr.placeholder]="placeholder() ?? null"
       [required]="required()"

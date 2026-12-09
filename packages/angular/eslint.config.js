@@ -60,9 +60,15 @@ export default tseslint.config(
       // label names and toggles it. Matched by tag name, which is all the rule
       // reads; zen-search wraps a native <input> of its own, zen-radio-group-item
       // a <button role="radio"> (its spec asserts the label names and checks it).
+      // `<label zenFormLabel>` gets its `for` from the FormItem it sits in (DI,
+      // as React's FormLabel takes htmlFor from context); form.spec.ts asserts
+      // the label names its control. Counted as an association like `for`.
       "@angular-eslint/template/label-has-associated-control": [
         "error",
-        { controlComponents: ["button", "zen-search", "zen-radio-group-item"] },
+        {
+          controlComponents: ["button", "zen-search", "zen-radio-group-item"],
+          labelComponents: [{ selector: "label", inputs: ["for", "htmlFor", "zenFormLabel"] }],
+        },
       ],
       // A zenCheckbox / zenSwitch button renders its own indicator (thumb) and
       // takes its name from the wrapping label; it is never empty in the DOM. zenAlertClose and
