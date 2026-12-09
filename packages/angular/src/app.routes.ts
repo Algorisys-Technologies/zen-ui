@@ -38,6 +38,8 @@ import NativeSelectDemo from "./demos/native-select";
 import RatingDemo from "./demos/rating";
 import NpsDemo from "./demos/nps";
 import LikertDemo from "./demos/likert";
+import RadioGroupDemo from "./demos/radio-group";
+import SliderDemo from "./demos/slider";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -76,5 +78,7 @@ export const routes: Routes = [
   { path: "rating", component: RatingDemo },
   { path: "nps", component: NpsDemo },
   { path: "likert", component: LikertDemo },
+  { path: "radio-group", component: RadioGroupDemo },
+  { path: "slider", component: SliderDemo },
   { path: "**", redirectTo: "" },
 ];

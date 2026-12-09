@@ -34,8 +34,15 @@ export default tseslint.config(
       ],
       // Aliases ARE the API here, not drift: `class` is React's `className`
       // (merged through cn()), `aria-label` and a checkbox's submitted `value`
-      // are the DOM names a consumer already writes. Any other alias still fails.
-      "@angular-eslint/no-input-rename": ["error", { allowedNames: ["class", "aria-label", "value"] }],
+      // are the DOM names a consumer already writes. `aria-labelledby` /
+      // `aria-describedby` likewise, forwarded to the element they name.
+      // Slider's `min` / `max` are React's prop names on members called
+      // minValue / maxValue, because signal forms reserve `min` / `max` for a
+      // bound of the VALUE's type (number[] there). Any other alias still fails.
+      "@angular-eslint/no-input-rename": [
+        "error",
+        { allowedNames: ["class", "aria-label", "aria-labelledby", "aria-describedby", "value", "min", "max"] },
+      ],
       // Same marker as the other bindings: `_x` is declared-but-unused on purpose.
       "@typescript-eslint/no-unused-vars": [
         "error",
@@ -51,10 +58,11 @@ export default tseslint.config(
       // same pattern as React's demos. A <button> IS a labelable element in HTML
       // (the rule's default list omits it), and the checkbox spec asserts the
       // label names and toggles it. Matched by tag name, which is all the rule
-      // reads; zen-search wraps a native <input> of its own.
+      // reads; zen-search wraps a native <input> of its own, zen-radio-group-item
+      // a <button role="radio"> (its spec asserts the label names and checks it).
       "@angular-eslint/template/label-has-associated-control": [
         "error",
-        { controlComponents: ["button", "zen-search"] },
+        { controlComponents: ["button", "zen-search", "zen-radio-group-item"] },
       ],
       // A zenCheckbox / zenSwitch button renders its own indicator (thumb) and
       // takes its name from the wrapping label; it is never empty in the DOM. zenAlertClose and

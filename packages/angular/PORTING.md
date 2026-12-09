@@ -50,6 +50,20 @@ A numeric input signal forms may bind (Rating's `max`) is typed
 **A value control seeds `defaultValue` into a `linkedSignal` of `value`**, not
 `value.set()`: setting the model emits `valueChange`, and React's
 `defaultValue` does not fire `onValueChange` (Search, Rating, NPS, Likert).
+`min`/`max` are typed as the control's VALUE (`InputSignal<TValue | undefined>`),
+so a control whose value is not a number keeps React's prop names as ALIASES on
+other members: Slider's value is `number[]`, so its bounds are
+`minValue = input(0, { alias: "min" })` / `maxValue`. With a CVA present, signal
+forms bind through the CVA and write `min`/`max` only when the field has those
+validators, so the alias is never overwritten with `undefined`.
+
+A part that must forward `id` / `aria-label` to a native control it renders,
+AND optionally wrap that control (RadioGroupItem's `label` puts it inside a
+`<label>`), is an element host with `display: contents` whose template renders
+the control once from an `<ng-template>` through `ngTemplateOutlet` in either
+branch. The same trick projects `<ng-content>` into one of two places (RadioGroup
+with or without its label/description frame): content can be projected once, so
+it goes into a template.
 
 A signal-forms checkbox must expose `checked: ModelSignal<boolean>`, so React's
 `checked: boolean | "indeterminate"` becomes `[(checked)]` plus an
