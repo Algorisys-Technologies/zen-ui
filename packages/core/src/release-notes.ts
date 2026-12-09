@@ -50,6 +50,36 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.3.0",
+    date: "2026-12-09",
+    kind: "new",
+    title: "ColumnMapper: make a new field from any column",
+    detail: "With allowNewFields, each column's select offers \"New field: <header>\". isNewFieldTarget() tells those targets from your own fields.",
+  },
+  {
+    version: "14.3.0",
+    date: "2026-12-09",
+    kind: "fixed",
+    title: "ColumnMapper: two columns with the same header no longer clash",
+    detail: "The second \"Qty\" is keyed Qty#2 and maps, validates and previews on its own. Files without repeated headers map as before.",
+  },
+  {
+    version: "14.3.0",
+    date: "2026-12-09",
+    kind: "fixed",
+    title: "DataTable: a data change redraws only the rows that changed",
+    detail: "Editing one cell used to rebuild every visible row, losing focus and any open menu inside them.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.3.0",
+    date: "2026-12-09",
+    kind: "fixed",
+    title: "DataTable: key presses no longer leak reactive computations",
+    detail: "Each key press logged a createRoot warning and left a computation that was never cleaned up.",
+    bindings: ["solid"],
+  },
+  {
     version: "14.2.4",
     date: "2026-12-07",
     kind: "improved",
