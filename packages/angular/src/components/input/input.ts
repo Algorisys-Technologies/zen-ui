@@ -1,4 +1,4 @@
-import { Directive, computed, input } from "@angular/core";
+import { Directive, ElementRef, type OnInit, computed, inject, input } from "@angular/core";
 import { cn } from "@algorisys/zen-ui-core/cn";
 
 /**
@@ -12,13 +12,22 @@ import { cn } from "@algorisys/zen-ui-core/cn";
  * on it — Angular's own value accessors and signal forms' native-input support
  * do the binding; nothing here re-implements them. No label / error / icon
  * scaffolding, as in React: compose those at the call site.
+ *
+ * `defaultValue` is React's uncontrolled seed (`<Input disabled
+ * defaultValue="Disabled" />`): written to the element's DEFAULT once in
+ * ngOnInit, as Textarea does, so a form reset returns to it and a form that
+ * owns the value always wins.
  */
 @Directive({
   selector: "input[zenInput]",
   host: { "[class]": "classes()" },
 })
-export class Input {
+export class Input implements OnInit {
   readonly userClass = input<string>("", { alias: "class" });
+  /** Seeds the value once for an uncontrolled field. */
+  readonly defaultValue = input<string>();
+
+  private readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef);
   protected readonly classes = computed(() =>
     cn(
       "zen-flex zen-h-zen-control zen-w-full zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-px-zen-control-x zen-py-2 zen-text-sm",
@@ -32,4 +41,11 @@ export class Input {
       this.userClass(),
     ),
   );
+
+  ngOnInit(): void {
+    const d = this.defaultValue();
+    // The value ATTRIBUTE (the default), not `value`: an Angular form writes
+    // `value`, which marks the input dirty, after which the default no longer shows.
+    if (d !== undefined) this.el.nativeElement.defaultValue = d;
+  }
 }

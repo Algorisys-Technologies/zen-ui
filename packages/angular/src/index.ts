@@ -286,3 +286,15 @@ export type { StatCardTrend, StatCardColor } from "./components/stat-card/stat-c
 export { Tile, TileGrid } from "./components/tile/tile";
 // Pagination — standalone page navigator on the caller's <nav>.
 export { Pagination, usePaginationRange } from "./components/pagination/pagination";
+// PhoneInput — composes the data-driven Select (dial code) with Input (number).
+export { PhoneInput } from "./components/phone-input/phone-input";
+export type { PhoneValue } from "./components/phone-input/phone-input";
+export { COUNTRY_CODES, COUNTRY_NAMES } from "./components/phone-input/phone-input.constants";
+
+// TagInput — type + Enter chip input.
+export { TagInput } from "./components/tag-input/tag-input";
+
+// ColorPicker + ColorPalette (swatch grid + the platform's own picker; colour maths in core).
+export { ColorPicker } from "./components/color-picker/color-picker";
+export { ColorPalette } from "./components/color-picker/color-palette";
+export type { ColorOption } from "@algorisys/zen-ui-core/color";

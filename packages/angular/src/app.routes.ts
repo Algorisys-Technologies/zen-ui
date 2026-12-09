@@ -62,6 +62,11 @@ import StatCardDemo from "./demos/stat-card";
 import TileDemo from "./demos/tile";
 import TimelineDemo from "./demos/timeline";
 import ShortcutsDemo from "./demos/shortcuts";
+import CustomizingDemo from "./demos/customizing";
+import InputDemo from "./demos/input";
+import PhoneInputDemo from "./demos/phone-input";
+import TagInputDemo from "./demos/tag-input";
+import ColorPickerDemo from "./demos/color-picker";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -124,5 +129,10 @@ export const routes: Routes = [
   { path: "tile", component: TileDemo },
   { path: "timeline", component: TimelineDemo },
   { path: "shortcuts", component: ShortcutsDemo },
+  { path: "customizing", component: CustomizingDemo },
+  { path: "input", component: InputDemo },
+  { path: "phone-input", component: PhoneInputDemo },
+  { path: "tag-input", component: TagInputDemo },
+  { path: "color-picker", component: ColorPickerDemo },
   { path: "**", redirectTo: "" },
 ];

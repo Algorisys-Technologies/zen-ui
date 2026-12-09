@@ -87,6 +87,10 @@ const SCROLL_TICK_MS = 50;
  * (`[formField]`, via `value = model()`). React's `onChange(value | null)` is
  * `(change)`; `[(value)]` is the two-way form. `id` and `aria-label` land on the
  * trigger, so `<label for>` names the control.
+ *
+ * Options are tracked by POSITION, not value: two options may share a value
+ * (PhoneInput's "+1" for the United States, Canada and 11 others), and a
+ * duplicated `track` key is NG0955 in dev mode.
  */
 @Component({
   selector: "zen-select",
@@ -136,7 +140,7 @@ const SCROLL_TICK_MS = 50;
       (change)="onNativeChange($event)"
     >
       <option value=""></option>
-      @for (o of options(); track o.value) {
+      @for (o of options(); track $index) {
         <option [value]="o.value" [selected]="o.value === current()">{{ o.label }}</option>
       }
     </select>
@@ -159,7 +163,7 @@ const SCROLL_TICK_MS = 50;
         [style.min-width.px]="triggerWidth()"
         (scroll)="measureScroll()"
       >
-        @for (o of options(); track o.value; let i = $index) {
+        @for (o of options(); track $index; let i = $index) {
           <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -- the panel's keydown (MenuLayer.onKeydown) turns Enter/Space on an option into this click -->
           <div
             role="option"

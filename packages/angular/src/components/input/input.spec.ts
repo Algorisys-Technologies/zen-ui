@@ -56,4 +56,29 @@ describe("Input", () => {
     expect(getComputedStyle(box).borderTopColor).toBe(getComputedStyle(probe).color);
     probe.remove();
   });
+
+  // React's demo: <Input disabled defaultValue="Disabled" /> / <Input readOnly defaultValue="Read-only" />.
+  it("defaultValue seeds an uncontrolled field, survives a form reset, and loses to a form", async () => {
+    const control = new FormControl("owned", { nonNullable: true });
+    @Component({
+      imports: [Input, ReactiveFormsModule],
+      template: `<form><input zenInput name="e" aria-label="e" defaultValue="invalid@" /></form>
+        <input zenInput aria-label="ro" readonly defaultValue="Read-only" />
+        <input zenInput aria-label="f" defaultValue="ignored" [formControl]="control" />`,
+    })
+    class Host {
+      control = control;
+    }
+    const { container } = await render(Host);
+    const box = screen.getByRole("textbox", { name: "e" }) as HTMLInputElement;
+    expect(box).toHaveValue("invalid@");
+    await userEvent.type(box, "x");
+    expect(new FormData(container.querySelector("form")!).get("e")).toBe("invalid@x");
+    container.querySelector("form")!.reset();
+    expect(box).toHaveValue("invalid@");
+    const ro = screen.getByRole("textbox", { name: "ro" });
+    await userEvent.type(ro, "x");
+    expect(ro).toHaveValue("Read-only");
+    expect(screen.getByRole("textbox", { name: "f" })).toHaveValue("owned");
+  });
 });

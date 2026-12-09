@@ -291,3 +291,21 @@ in every consumer's app, whatever they import. Rules:
   so `inject(Toast)` inside it finds the toast, not the template's declaration site.
 - **Radix's portal into a sibling** (each Toast into the Viewport's `<ol>`) is
   the host moving itself with `appendChild` once the viewport exists.
+
+## Idioms added with TagInput / PhoneInput / ColorPicker
+
+- **A reserved name on a control whose value is not a number** (TagInput's
+  `max`, a tag COUNT on a `string[]` control): signal forms type `max` as the
+  control's value, so the member is `maxTags = input<number | undefined,
+  unknown>(undefined, { alias: "max", transform })`. The `unknown` write type is
+  what lets `[formField]` compile; the transform reads anything but a number as
+  "no cap". (Slider's `numberAttribute` aliases work for the same reason.)
+- **Select tracks its options by position**, not value: PhoneInput's list has
+  13 countries on "+1", and a duplicated `track` key is NG0955 in dev mode.
+- **A composite whose React root is a Popover** (ColorPicker) has a
+  `display: contents` host with `[attr.class]="null"`, and `class` goes to the
+  trigger, where React's `className` lands.
+- **A text field that commits only parsed values** (ColorPicker's hex) keeps a
+  draft signal and resyncs it from the value only when the value came from
+  somewhere else; a field that re-renders from every commit rewrites the
+  user's typing mid-word.
