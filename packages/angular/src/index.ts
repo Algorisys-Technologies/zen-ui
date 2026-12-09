@@ -101,3 +101,6 @@ export {
   bannerVariants,
 } from "./components/banner/banner";
 export type { BannerVariantProps } from "./components/banner/banner";
+export { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "./components/accordion/accordion";
+export { Collapsible, CollapsibleTrigger, CollapsibleContent } from "./components/collapsible/collapsible";
+export { ScrollArea, ScrollBar } from "./components/scroll-area/scroll-area";

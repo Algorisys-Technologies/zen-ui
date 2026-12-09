@@ -23,6 +23,9 @@ import ProgressDemo from "./demos/progress";
 import AvatarDemo from "./demos/avatar";
 import SkeletonDemo from "./demos/skeleton";
 import LoadingDemo from "./demos/loading";
+import ScrollAreaDemo from "./demos/scroll-area";
+import AccordionDemo from "./demos/accordion";
+import CollapsibleDemo from "./demos/collapsible";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -31,6 +34,7 @@ export const routes: Routes = [
   { path: "separator", component: SeparatorDemo },
   { path: "checkbox", component: CheckboxDemo },
   { path: "badge", component: BadgeDemo },
+  { path: "scroll-area", component: ScrollAreaDemo },
   { path: "search", component: SearchDemo },
   { path: "alert", component: AlertDemo },
   { path: "dialog", component: DialogDemo },
@@ -38,6 +42,8 @@ export const routes: Routes = [
   { path: "tooltip", component: TooltipDemo },
   { path: "banner", component: BannerDemo },
   { path: "tabs", component: TabsDemo },
+  { path: "accordion", component: AccordionDemo },
+  { path: "collapsible", component: CollapsibleDemo },
   { path: "icon", component: IconDemo },
   { path: "card", component: CardDemo },
   { path: "paper", component: PaperDemo },

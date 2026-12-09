@@ -73,6 +73,7 @@ export const NAV: NavGroup[] = [
       { to: "/badge", label: "Badge", description: "Styled span with variants × colors; as an attribute on a link for clickable", source: "packages/angular/src/demos/badge.ts" },
       { to: "/skeleton", label: "Skeleton", description: "Animated muted-box placeholder", source: "packages/angular/src/demos/skeleton.ts" },
       { to: "/loading", label: "Loading", description: "Animated spinner with sr-only label, color=current for buttons", source: "packages/angular/src/demos/loading.ts" },
+      { to: "/scroll-area", label: "ScrollArea", description: "Custom scrollbars over native scrolling, both axes; hover / scroll / auto / always", source: "packages/angular/src/demos/scroll-area.ts" },
       { to: "/search", label: "Search", description: "Search field — magnifier, clear button, sm / md / lg; [(value)] or any Angular form", source: "packages/angular/src/demos/search.ts" },
       { to: "/alert", label: "Alert", description: "Inline semantic callout; compound Icon / Title / Description / Actions API", source: "packages/angular/src/demos/alert.ts" },
       { to: "/dialog", label: "Dialog + AlertDialog", description: "CDK-backed modal surface with lazy content, plus AlertDialog for destructive confirmations", source: "packages/angular/src/demos/dialog.ts" },
@@ -81,6 +82,8 @@ export const NAV: NavGroup[] = [
       { to: "/tabs", label: "Tabs", description: "Compound tabs with one tab stop and arrow keys; underline + pills variants, horizontal / vertical", source: "packages/angular/src/demos/tabs.ts" },
       { to: "/card", label: "Card", description: "Surface primitive; opt-in header / title / description / content / footer parts, elevated / outlined / ghost", source: "packages/angular/src/demos/card.ts" },
       { to: "/paper", label: "Paper", description: "Document surface — reading measure, document typography, and a paper Dialog variant", source: "packages/angular/src/demos/paper.ts" },
+      { to: "/accordion", label: "Accordion", description: "Collapsible sections with heading + region wiring and arrow keys; single + multiple expand modes", source: "packages/angular/src/demos/accordion.ts" },
+      { to: "/collapsible", label: "Collapsible", description: "One region that shows and hides — the single disclosure Accordion overserves", source: "packages/angular/src/demos/collapsible.ts" },
     ],
   },
   {
