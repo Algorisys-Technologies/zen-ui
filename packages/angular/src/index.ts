@@ -8,6 +8,8 @@ export { Checkbox } from "./components/checkbox/checkbox";
 export type { CheckboxSize } from "./components/checkbox/checkbox";
 
 export { RadioGroup, RadioGroupItem } from "./components/radio-group/radio-group";
+export { Select } from "./components/select/select";
+export type { SelectOption } from "./components/select/select";
 export type { RadioSize } from "./components/radio-group/radio-group";
 
 export { Slider } from "./components/slider/slider";

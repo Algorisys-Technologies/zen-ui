@@ -112,6 +112,12 @@ export interface MenuLayerOptions {
   insideElements?: () => (HTMLElement | null)[];
   /** The content registered: show now if the menu is already meant to be open. */
   requestOpenIfPending?: () => void;
+  /** The panel's role — "listbox" for Select, which runs on this same engine. */
+  panelRole?: "menu" | "listbox";
+  /** What counts as an item for keys and typeahead. Default: the three menuitem roles. */
+  itemSelector?: string;
+  /** Focused on open instead of the default (Select: the chosen option). */
+  initialFocus?: () => HTMLElement | null;
 }
 
 export class MenuLayer {
@@ -225,7 +231,11 @@ export class MenuLayer {
     afterNextRender(
       () => {
         if (!this.panel) return;
-        if (keyboard) this.focusEdge("first");
+        const initial = this.opts.initialFocus?.();
+        if (initial) {
+          initial.focus({ preventScroll: true });
+          initial.scrollIntoView?.({ block: "nearest" });
+        } else if (keyboard) this.focusEdge("first");
         // A submenu opened by hover leaves focus on its trigger (Radix).
         else if (!this.parent) this.panel.focus({ preventScroll: true });
       },
@@ -279,9 +289,13 @@ export class MenuLayer {
     return origin instanceof HTMLElement && this.parent !== null && origin.contains(node);
   }
 
+  get itemSelector(): string {
+    return this.opts.itemSelector ?? ITEM_SELECTOR;
+  }
+
   items(): HTMLElement[] {
     if (!this.panel) return [];
-    return Array.from(this.panel.querySelectorAll<HTMLElement>(ITEM_SELECTOR)).filter((el) => !el.hasAttribute("data-disabled"));
+    return Array.from(this.panel.querySelectorAll<HTMLElement>(this.itemSelector)).filter((el) => !el.hasAttribute("data-disabled"));
   }
 
   focusEdge(edge: "first" | "last"): void {
@@ -356,7 +370,7 @@ export class MenuLayer {
       if (origin instanceof HTMLElement) origin.focus();
       return;
     }
-    const item = target.closest<HTMLElement>(ITEM_SELECTOR);
+    const item = target.closest<HTMLElement>(this.itemSelector);
     const onItem = !!item && item !== this.panel && !!this.panel?.contains(item);
     if (onItem && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
@@ -401,9 +415,9 @@ export class MenuLayer {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet],
   host: {
-    role: "menu",
     tabindex: "-1",
-    "aria-orientation": "vertical",
+    "[attr.role]": "layer.opts.panelRole ?? 'menu'",
+    "[attr.aria-orientation]": "(layer.opts.panelRole ?? 'menu') === 'menu' ? 'vertical' : null",
     "[attr.id]": "layer.contentId",
     "[attr.aria-labelledby]": "layer.labelledBy()",
     "[attr.data-state]": "'open'",

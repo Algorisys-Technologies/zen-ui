@@ -40,6 +40,7 @@ import RatingDemo from "./demos/rating";
 import NpsDemo from "./demos/nps";
 import LikertDemo from "./demos/likert";
 import RadioGroupDemo from "./demos/radio-group";
+import SelectDemo from "./demos/select";
 import SliderDemo from "./demos/slider";
 
 export const routes: Routes = [
@@ -81,6 +82,7 @@ export const routes: Routes = [
   { path: "nps", component: NpsDemo },
   { path: "likert", component: LikertDemo },
   { path: "radio-group", component: RadioGroupDemo },
+  { path: "select", component: SelectDemo },
   { path: "slider", component: SliderDemo },
   { path: "**", redirectTo: "" },
 ];

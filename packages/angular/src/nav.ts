@@ -79,6 +79,7 @@ export const NAV: NavGroup[] = [
       { to: "/badge", label: "Badge", description: "Styled span with variants × colors; as an attribute on a link for clickable", source: "packages/angular/src/demos/badge.ts" },
       { to: "/skeleton", label: "Skeleton", description: "Animated muted-box placeholder", source: "packages/angular/src/demos/skeleton.ts" },
       { to: "/loading", label: "Loading", description: "Animated spinner with sr-only label, color=current for buttons", source: "packages/angular/src/demos/loading.ts" },
+      { to: "/select", label: "Select", description: "Radix Select \u2014 keyboard nav, groups, form submission", source: "packages/angular/src/demos/select.ts" },
       { to: "/scroll-area", label: "ScrollArea", description: "Custom scrollbars over native scrolling, both axes; hover / scroll / auto / always", source: "packages/angular/src/demos/scroll-area.ts" },
       { to: "/textarea", label: "Textarea", description: "Plain styled <textarea> directive, all native attrs; Angular forms bind it as-is", source: "packages/angular/src/demos/textarea.ts" },
       { to: "/slider", label: "Slider", description: "Radix Slider \u2014 single + range, vertical, keyboard control", source: "packages/angular/src/demos/slider.ts" },
