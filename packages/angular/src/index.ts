@@ -81,6 +81,12 @@ export type { LinkSize } from "./components/link/link";
 export { Search } from "./components/search/search";
 export type { SearchSize } from "./components/search/search";
 
+// Survey primitives: Rating (stars), NPS (0–10), Likert (agree/disagree scale).
+export { Rating } from "./components/survey/rating";
+export { NPS } from "./components/survey/nps";
+export { Likert } from "./components/survey/likert";
+export type { LikertOption } from "./components/survey/likert";
+
 export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, cardVariants } from "./components/card/card";
 export type { CardVariantProps } from "./components/card/card";
 export { Paper, PaperHeader, PaperTitle, PaperDescription, PaperContent, PaperFooter } from "./components/paper/paper";

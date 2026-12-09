@@ -92,6 +92,9 @@ export const NAV: NavGroup[] = [
       { to: "/accordion", label: "Accordion", description: "Collapsible sections with heading + region wiring and arrow keys; single + multiple expand modes", source: "packages/angular/src/demos/accordion.ts" },
       { to: "/collapsible", label: "Collapsible", description: "One region that shows and hides — the single disclosure Accordion overserves", source: "packages/angular/src/demos/collapsible.ts" },
       { to: "/breadcrumb", label: "Breadcrumb", description: "Hierarchical navigation path on the native nav / ol / li / a; collapsible ellipsis for deep trees, routerLink on the crumb", source: "packages/angular/src/demos/breadcrumb.ts" },
+      { to: "/rating", label: "Rating", description: "5-star rating input; hover preview, arrow-key nav, sm / md / lg, customizable max", source: "packages/angular/src/demos/rating.ts" },
+      { to: "/nps", label: "NPS", description: "Net Promoter Score 0-10 strip with detractor / passive / promoter color buckets", source: "packages/angular/src/demos/nps.ts" },
+      { to: "/likert", label: "Likert", description: "n-point attitudinal scale; segmented + stacked layouts, custom option sets", source: "packages/angular/src/demos/likert.ts" },
     ],
   },
   {

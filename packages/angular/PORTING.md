@@ -41,6 +41,16 @@ Signal forms RESERVE some member names with fixed types (`FormUiControl`):
 (e.g. `name = input("")`, not `input<string>()`), or it stops compiling as a
 `FormValueControl`.
 
+**React's "no value yet" `undefined` is `null` here** (NPS, Likert). Signal
+forms reject a field whose type includes `undefined` (`MaybeFieldTree` cannot
+bind to `[formField]`, measured), and `null` is what a `FormControl` resets to.
+A numeric input signal forms may bind (Rating's `max`) is typed
+`number | undefined` and falls back to React's default when unbound.
+
+**A value control seeds `defaultValue` into a `linkedSignal` of `value`**, not
+`value.set()`: setting the model emits `valueChange`, and React's
+`defaultValue` does not fire `onValueChange` (Search, Rating, NPS, Likert).
+
 A signal-forms checkbox must expose `checked: ModelSignal<boolean>`, so React's
 `checked: boolean | "indeterminate"` becomes `[(checked)]` plus an
 `indeterminate` input (as on a native checkbox).

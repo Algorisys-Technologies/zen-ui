@@ -35,6 +35,9 @@ import LabelDemo from "./demos/label";
 import TextareaDemo from "./demos/textarea";
 import SwitchDemo from "./demos/switch";
 import NativeSelectDemo from "./demos/native-select";
+import RatingDemo from "./demos/rating";
+import NpsDemo from "./demos/nps";
+import LikertDemo from "./demos/likert";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -70,5 +73,8 @@ export const routes: Routes = [
   { path: "textarea", component: TextareaDemo },
   { path: "switch", component: SwitchDemo },
   { path: "native-select", component: NativeSelectDemo },
+  { path: "rating", component: RatingDemo },
+  { path: "nps", component: NpsDemo },
+  { path: "likert", component: LikertDemo },
   { path: "**", redirectTo: "" },
 ];
