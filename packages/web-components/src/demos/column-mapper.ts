@@ -1,4 +1,11 @@
-import { parseDelimited, type ColumnMapping, type MapperField, type MappingValidation } from "@algorisys/zen-ui-vanilla";
+import {
+  columnKeys,
+  isNewFieldTarget,
+  parseDelimited,
+  type ColumnMapping,
+  type MapperField,
+  type MappingValidation,
+} from "@algorisys/zen-ui-vanilla";
 import { DemoPage } from "./demo-helpers";
 
 /**
@@ -61,6 +68,42 @@ function germanExport(): Node {
   return wrap;
 }
 
+// A stock count with two "Qty" columns, and columns the app has no field for.
+const stockFields: MapperField[] = [
+  { id: "sku", label: "SKU", required: true },
+  { id: "qty", label: "Quantity", type: "number", aliases: ["qty"] },
+];
+const export2 = parseDelimited(`SKU,Qty,Bin,Qty,Counted by
+BR-4471,500,A-01,498,Asha
+HP-2210,120,B-07,120,Ravi`);
+
+function newFields(): Node {
+  const wrap = document.createElement("div");
+  wrap.className = "zen-flex zen-w-full zen-flex-col zen-gap-4";
+  const keys = columnKeys(export2[0]);
+  const out = document.createElement("p");
+  out.className = "zen-m-0 zen-text-sm";
+  out.dataset.testid = "plan";
+  out.textContent = "Import plan: — (change a mapping)";
+  const mapper = document.createElement("zen-column-mapper") as HTMLElement & Record<string, unknown>;
+  mapper.dataset.testid = "mapper-new";
+  mapper.setAttribute("allow-new-fields", "");
+  Object.assign(mapper, { rows: export2, fields: stockFields });
+  mapper.addEventListener("zen-change", (e) => {
+    const [m] = (e as CustomEvent<[ColumnMapping, MappingValidation]>).detail;
+    // Controlled, as everywhere in this binding: hand the mapping back.
+    mapper.mapping = m;
+    // What an import would do with each column, by position.
+    const plan = export2[0].map((h, c) => {
+      const to = m[keys[c]];
+      return !to ? `${h}: ignored` : isNewFieldTarget(to) ? `${h}: new field` : `${h}: ${to}`;
+    });
+    out.textContent = "Import plan: " + (Object.keys(m).length ? plan.join(" · ") : "— (change a mapping)");
+  });
+  wrap.append(mapper, out);
+  return wrap;
+}
+
 export default function ColumnMapperDemo(): HTMLElement {
   return DemoPage({
     title: "ColumnMapper",
@@ -84,6 +127,27 @@ export default function ColumnMapperDemo(): HTMLElement {
   });
 </script>`,
         render: germanExport,
+      },
+      {
+        title: "2. Repeated headers, and new fields",
+        codeTitle: "allow-new-fields, columnKeys, isNewFieldTarget",
+        codeDescription: `The file has two "Qty" columns. Each maps on its own: the second is keyed "Qty#2" (columnKeys() gives every column its key), and only the first is matched by name, so one field never gets two columns by accident. With allow-new-fields, any column can become a new field named after its header: its target is newFieldTarget(key), which isNewFieldTarget() tells apart from your own fields.`,
+        code: `<zen-column-mapper id="mapper" allow-new-fields></zen-column-mapper>
+<script>
+  const mapper = document.getElementById("mapper");
+  Object.assign(mapper, { rows, fields });
+  mapper.addEventListener("zen-change", (e) => (mapper.mapping = e.detail[0]));
+
+  // On import, walk the columns by position:
+  const keys = columnKeys(rows[0]);
+  rows[0].forEach((header, c) => {
+    const to = mapper.mapping[keys[c]];
+    if (!to) return;                                   // ignored
+    if (isNewFieldTarget(to)) createField(header, c);  // a new field
+    else importInto(to, c);                            // one of yours
+  });
+</script>`,
+        render: newFields,
       },
     ],
   });

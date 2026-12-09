@@ -19,6 +19,7 @@ SKILL.md.
 - `defaultMapping?: ColumnMapping | undefined` — Defaults to the automatic match.
 - `onChange?: ((mapping: ColumnMapping, validation: MappingValidation) => void) | undefined`
 - `previewRows?: number | undefined` — Rows shown in the preview. Default 5.
+- `allowNewFields?: boolean | undefined` — Offer "New field: <header>" for every column, mapping it to `newFieldTarget(key)`. A new field takes any text. Default false.
 - …plus the underlying element's standard props (278 inherited).
 
 ### Types

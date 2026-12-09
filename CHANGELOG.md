@@ -15,6 +15,43 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.3.0] [react 14.3.0] [vanilla 14.3.0] [web-components 14.3.0] - 2026-12-09
+
+Notes: `release-notes/<binding>/14.3.0.md`.
+
+### Added
+
+- **ColumnMapper `allowNewFields` (all four; wc `allow-new-fields`).** Every
+  column's select offers "New field: <header>", targeting
+  `newFieldTarget(key)`; `isNewFieldTarget()` tells it from the app's fields.
+  Duplicate and type checks skip new-field targets. New core messages
+  `columnMapper.newField`, `columnMapper.new`, `columnMapper.unnamed`.
+- **`columnKeys`, `newFieldTarget`, `isNewFieldTarget`** exported from every
+  binding.
+- **core `row-reuse`** (`createRowReuser`) and its contract
+  `check:row-reuse`; `check:column-mapper` gains 13 cases. Both were proven
+  against planted bugs.
+
+### Fixed
+
+- **ColumnMapper keyed its mapping by header text (all four).** Two "Qty"
+  columns shared one entry; the second was validated and previewed as the
+  first (`indexOf(header)`), and the duplicate warning never fired.
+  `columnKeys()` names repeats `Qty#2`, `Qty#3` … (unique headers are their
+  own keys, so existing mappings are unchanged); validation and the preview
+  go by position; cell errors carry `index`.
+- **DataTable (solid) remounted every visible row on any data change.**
+  TanStack builds new Row objects and `<For>` keys by identity. The body now
+  runs rows through `createRowReuser`, which returns the previous Row when
+  id, `original`, sub-row count and every cell value are unchanged (values
+  too, since an in-place edit keeps identity; grouped rows are never reused).
+  Measured: editing one cell of 8 rows kept 7 rows and all 5 headers (was
+  0/8). React was already keyed by id and keeps all 8; unchanged.
+- **DataTable (solid) leaked a computation per key press.** The compound
+  `rowPinning={a && !b}` prop compiled to a getter calling `memo()`; the key
+  handlers read it outside any owner — 11 presses, 29 "computations created
+  outside a `createRoot`" warnings. It is a memo in the parent now; 0.
+
 ## [solid 14.2.4] [react 14.2.4] [vanilla 14.2.4] [web-components 14.2.4] - 2026-12-07
 
 Notes: `release-notes/<binding>/14.2.4.md`.

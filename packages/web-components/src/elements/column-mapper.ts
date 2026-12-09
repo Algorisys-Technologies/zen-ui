@@ -15,6 +15,12 @@ import { defineZenElement } from "../lib/define";
  * element keeps its own, starting from `default-mapping` or the automatic
  * match. `validation.ok` is the "can import" answer.
  *
+ * Two columns with the same header map on their own: the second "Qty" is
+ * keyed "Qty#2" (`columnKeys(headers)` gives every column its key). With
+ * `allow-new-fields`, any column can become a new field named after its
+ * header; its target is `newFieldTarget(key)`, and `isNewFieldTarget()` tells
+ * it from your own fields.
+ *
  * Numbers and dates in the preview are read in the locale of the
  * <zen-locale-provider> around the element — a German export's "1.200,5" is a
  * number only under de-DE.
@@ -28,6 +34,7 @@ defineZenElement<ColumnMapperProps>({
     mapping: "json",
     "default-mapping": "json",
     "preview-rows": "number",
+    "allow-new-fields": "boolean",
   },
   props: ["rows", "fields", "mapping", "defaultMapping"],
   events: { onChange: "zen-change" },

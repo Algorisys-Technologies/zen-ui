@@ -1,6 +1,9 @@
 import { type JSX, For, Show, createMemo, createSignal, createUniqueId, splitProps, untrack } from "solid-js";
 import {
   autoMap,
+  columnKeys,
+  isNewFieldTarget,
+  newFieldTarget,
   validateMapping,
   type ColumnMapping,
   type MapperField,
@@ -27,6 +30,12 @@ import { Icon } from "../icon/icon";
  * field. Below, a preview of the first rows as they will import, every bad
  * cell marked with its reason (an empty required value, a number or date that
  * does not read in the user's locale).
+ *
+ * The mapping is keyed by column: a column's header, or for a header the file
+ * repeats, `columnKeys()` gives the second `Qty` the key `Qty#2`, so each one
+ * maps on its own. With `allowNewFields`, every column can also become a new
+ * field: its target is `newFieldTarget(key)`, `isNewFieldTarget()` tells it
+ * from one of yours, and the column's header is the new field's name.
  */
 
 export type ColumnMapperProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "children" | "onChange"> & {
@@ -39,6 +48,11 @@ export type ColumnMapperProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "childr
   onChange?: (mapping: ColumnMapping, validation: MappingValidation) => void;
   /** Rows shown in the preview. Default 5. */
   previewRows?: number;
+  /**
+   * Offer "New field: <header>" for every column, mapping it to
+   * `newFieldTarget(key)`. A new field takes any text. Default false.
+   */
+  allowNewFields?: boolean;
 };
 
 const CELL_KEY = {
@@ -48,29 +62,35 @@ const CELL_KEY = {
 } as const;
 
 export const ColumnMapper = (props: ColumnMapperProps) => {
-  const [local, rest] = splitProps(props, ["rows", "fields", "mapping", "defaultMapping", "onChange", "previewRows", "class"]);
+  const [local, rest] = splitProps(props, ["rows", "fields", "mapping", "defaultMapping", "onChange", "previewRows", "allowNewFields", "class"]);
   const loc = useLocale();
   const id = createUniqueId();
   const headers = () => local.rows[0] ?? [];
+  // Each column's key in the mapping: its header, or `Qty#2` for a repeat.
+  const keys = createMemo(() => columnKeys(headers()));
   // The first automatic match, remembered so the status can say "matched by name".
   const auto = untrack(() => autoMap(local.rows[0] ?? [], local.fields));
   const [own, setOwn] = createSignal<ColumnMapping>(untrack(() => local.defaultMapping ?? auto));
   const mapping = () => local.mapping ?? own();
   const check = createMemo(() => validateMapping(mapping(), local.fields, local.rows, { locale: loc.locale() }));
   const fieldOf = (fid: string) => local.fields.find((f) => f.id === fid);
-  const errorsIn = (header: string) => check().cellErrors.filter((e) => e.column === header).length;
+  const errorsIn = (key: string) => check().cellErrors.filter((e) => e.column === key).length;
+  const nameOf = (c: number) => headers()[c]?.trim() || loc.t("columnMapper.unnamed", { n: c + 1 });
+  const targetLabel = (target: string, c: number) =>
+    isNewFieldTarget(target) ? nameOf(c) : (fieldOf(target)?.label ?? target);
 
-  const set = (header: string, fid: string) => {
+  const set = (key: string, fid: string) => {
     const next = { ...mapping() };
-    if (fid) next[header] = fid;
-    else delete next[header];
+    if (fid) next[key] = fid;
+    else delete next[key];
     setOwn(next);
     local.onChange?.(next, validateMapping(next, local.fields, local.rows, { locale: loc.locale() }));
   };
 
   const shown = () => local.rows.slice(1, 1 + (local.previewRows ?? 5));
-  const mappedHeaders = () => headers().filter((h) => mapping()[h]);
-  const errorAt = (row: number, header: string) => check().cellErrors.find((e) => e.row === row && e.column === header);
+  // The mapped columns, by position.
+  const mappedColumns = createMemo(() => keys().flatMap((k, c) => (mapping()[k] ? [c] : [])));
+  const errorAt = (row: number, key: string) => check().cellErrors.find((e) => e.row === row && e.column === key);
   const num = (n: number) => new Intl.NumberFormat(loc.locale()).format(n);
 
   return (
@@ -81,7 +101,7 @@ export const ColumnMapper = (props: ColumnMapperProps) => {
             <Icon name="check-circle" size={16} class="zen-text-zen-success-soft-fg" />
           </Show>
           {loc.t("columnMapper.summary", {
-            mapped: num(mappedHeaders().length),
+            mapped: num(mappedColumns().length),
             columns: num(headers().length),
             valid: num(check().validRows),
             rows: num(check().totalRows),
@@ -116,11 +136,12 @@ export const ColumnMapper = (props: ColumnMapperProps) => {
           <tbody>
             <For each={headers()}>
               {(h, c) => {
-                const target = () => mapping()[h] ?? "";
+                const key = () => keys()[c()];
+                const target = () => mapping()[key()] ?? "";
                 // Tracks the index: a new file can reorder the columns.
                 const selectId = () => [id, c()].join("-");
                 const duplicated = () => !!target() && check().duplicates.includes(target());
-                const problems = () => errorsIn(h);
+                const problems = () => errorsIn(key());
                 return (
                   <tr class="zen-border-0 zen-border-t zen-border-solid zen-border-zen-border" data-mapped={target() ? "" : undefined}>
                     <th scope="row" class="zen-px-2 zen-py-2 zen-text-start zen-font-medium zen-text-zen-foreground">
@@ -135,9 +156,12 @@ export const ColumnMapper = (props: ColumnMapperProps) => {
                         value={target()}
                         aria-invalid={duplicated() ? true : undefined}
                         class={cn("zen-w-full zen-min-w-40", duplicated() && "zen-border-zen-error")}
-                        onChange={(e) => set(h, e.currentTarget.value)}
+                        onChange={(e) => set(key(), e.currentTarget.value)}
                       >
                         <option value="">{loc.t("columnMapper.ignore")}</option>
+                        <Show when={local.allowNewFields}>
+                          <option value={newFieldTarget(key())}>{loc.t("columnMapper.newField", { label: nameOf(c()) })}</option>
+                        </Show>
                         <For each={local.fields}>
                           {(f) => (
                             <option value={f.id}>
@@ -157,7 +181,11 @@ export const ColumnMapper = (props: ColumnMapperProps) => {
                           fallback={<span class="zen-font-medium zen-text-zen-error">{loc.t("columnMapper.problems", { count: problems() })}</span>}
                         >
                           <span class="zen-text-zen-success-soft-fg">
-                            {auto[h] === target() ? loc.t("columnMapper.auto") : loc.t("columnMapper.manual")}
+                            {isNewFieldTarget(target())
+                              ? loc.t("columnMapper.new")
+                              : auto[key()] === target()
+                                ? loc.t("columnMapper.auto")
+                                : loc.t("columnMapper.manual")}
                           </span>
                         </Show>
                       </Show>
@@ -170,7 +198,7 @@ export const ColumnMapper = (props: ColumnMapperProps) => {
         </table>
       </div>
 
-      <Show when={mappedHeaders().length > 0}>
+      <Show when={mappedColumns().length > 0}>
         <div class="zen-flex zen-flex-col zen-gap-1.5">
           <p class="zen-m-0 zen-text-sm zen-font-medium zen-text-zen-foreground">
             {loc.t("columnMapper.preview")}{" "}
@@ -182,10 +210,10 @@ export const ColumnMapper = (props: ColumnMapperProps) => {
             <table class="zen-w-full zen-border-collapse zen-text-sm">
               <thead>
                 <tr>
-                  <For each={mappedHeaders()}>
-                    {(h) => (
+                  <For each={mappedColumns()}>
+                    {(c) => (
                       <th scope="col" class="zen-px-2 zen-py-1.5 zen-text-start zen-font-medium zen-text-zen-muted-fg">
-                        {fieldOf(mapping()[h])?.label ?? mapping()[h]}
+                        {targetLabel(mapping()[keys()[c]], c)}
                       </th>
                     )}
                   </For>
@@ -195,10 +223,11 @@ export const ColumnMapper = (props: ColumnMapperProps) => {
                 <For each={shown()}>
                   {(row, r) => (
                     <tr class="zen-border-0 zen-border-t zen-border-solid zen-border-zen-border">
-                      <For each={mappedHeaders()}>
-                        {(h) => {
-                          const err = () => errorAt(r() + 1, h);
-                          const value = () => row[headers().indexOf(h)] ?? "";
+                      <For each={mappedColumns()}>
+                        {(c) => {
+                          const err = () => errorAt(r() + 1, keys()[c]);
+                          // By position: `indexOf(header)` found the FIRST of two same-named columns.
+                          const value = () => row[c] ?? "";
                           return (
                             <td
                               data-error={err()?.kind}

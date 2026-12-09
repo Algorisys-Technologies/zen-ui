@@ -20,8 +20,45 @@ export interface MapperField {
   aliases?: string[];
 }
 
-/** Source header → field id. Headers absent from it are ignored. */
+/**
+ * Column key → field id. A column's key is its header, or, for a header the
+ * file repeats, the header with `#2`, `#3` … (see `columnKeys`). Columns
+ * absent from it are ignored.
+ */
 export type ColumnMapping = Record<string, string>;
+
+/**
+ * Each column's key: its header, the first time a header appears; after that
+ * `#2`, `#3` …, skipping any key a real header already uses. Unique headers
+ * are their own keys, so a mapping written against them reads the same.
+ */
+export function columnKeys(headers: readonly string[]): string[] {
+  const taken = new Set(headers);
+  const seen = new Set<string>();
+  return headers.map((h) => {
+    if (!seen.has(h)) {
+      seen.add(h);
+      return h;
+    }
+    let n = 2;
+    while (taken.has(`${h}#${n}`) || seen.has(`${h}#${n}`)) n++;
+    const key = `${h}#${n}`;
+    seen.add(key);
+    return key;
+  });
+}
+
+const NEW_FIELD = "new:";
+
+/** The mapping target meaning "make a new field from this column". */
+export function newFieldTarget(columnKey: string): string {
+  return NEW_FIELD + columnKey;
+}
+
+/** Whether a mapping target is a new field rather than one of the app's. */
+export function isNewFieldTarget(target: string): boolean {
+  return target.startsWith(NEW_FIELD);
+}
 
 const DELIMITERS = [",", ";", "\t", "|"] as const;
 
@@ -102,14 +139,15 @@ const norm = (s: string) =>
 export function autoMap(headers: readonly string[], fields: readonly MapperField[]): ColumnMapping {
   const used = new Set<string>();
   const out: ColumnMapping = {};
-  for (const h of headers) {
+  const keys = columnKeys(headers);
+  for (const [i, h] of headers.entries()) {
     const n = norm(h);
     if (!n) continue;
     const field = fields.find(
       (f) => !used.has(f.id) && [f.id, f.label, ...(f.aliases ?? [])].some((name) => norm(name) === n),
     );
     if (field) {
-      out[h] = field.id;
+      out[keys[i]] = field.id;
       used.add(field.id);
     }
   }
@@ -123,8 +161,11 @@ export interface MappingValidation {
   missing: string[];
   /** Field ids more than one column is mapped to. */
   duplicates: string[];
-  /** Row is 1-based over the data (the header row is not counted). */
-  cellErrors: { row: number; column: string; field: string; kind: CellErrorKind; value: string }[];
+  /**
+   * Row is 1-based over the data (the header row is not counted); `column`
+   * is the column's key, `index` its 0-based position in the file.
+   */
+  cellErrors: { row: number; column: string; index: number; field: string; kind: CellErrorKind; value: string }[];
   validRows: number;
   totalRows: number;
   ok: boolean;
@@ -150,14 +191,17 @@ export function validateMapping(
   options: { locale?: string } = {},
 ): MappingValidation {
   const [header = [], ...data] = rows;
-  const targets = Object.values(mapping);
+  const keys = columnKeys(header);
+  // A new field is made from one column, so it cannot be a duplicate, and
+  // takes any text: it has no type to break.
+  const targets = Object.values(mapping).filter((id) => !isNewFieldTarget(id));
   const missing = fields.filter((f) => f.required && !targets.includes(f.id)).map((f) => f.id);
   const duplicates = [...new Set(targets.filter((id, i) => targets.indexOf(id) !== i))];
   const cellErrors: MappingValidation["cellErrors"] = [];
   const bad = new Set<number>();
   data.forEach((cells, r) => {
-    header.forEach((h, c) => {
-      const field = fields.find((f) => f.id === mapping[h]);
+    keys.forEach((key, c) => {
+      const field = fields.find((f) => f.id === mapping[key]);
       if (!field) return;
       const value = (cells[c] ?? "").trim();
       let kind: CellErrorKind | null = null;
@@ -165,7 +209,7 @@ export function validateMapping(
       else if (field.type === "number" && typeof parseNumber(value, { locale: options.locale }) !== "number") kind = "number";
       else if (field.type === "date" && !parseImportDate(value, options.locale)) kind = "date";
       if (kind) {
-        cellErrors.push({ row: r + 1, column: h, field: field.id, kind, value });
+        cellErrors.push({ row: r + 1, column: key, index: c, field: field.id, kind, value });
         bad.add(r);
       }
     });
