@@ -9,9 +9,11 @@ import SeparatorDemo from "./demos/separator";
 import CheckboxDemo from "./demos/checkbox";
 import BadgeDemo from "./demos/badge";
 import SearchDemo from "./demos/search";
+import AlertDemo from "./demos/alert";
 import DialogDemo from "./demos/dialog";
 import PopoverDemo from "./demos/popover";
 import TooltipDemo from "./demos/tooltip";
+import BannerDemo from "./demos/banner";
 import TabsDemo from "./demos/tabs";
 import IconDemo from "./demos/icon";
 import CardDemo from "./demos/card";
@@ -30,9 +32,11 @@ export const routes: Routes = [
   { path: "checkbox", component: CheckboxDemo },
   { path: "badge", component: BadgeDemo },
   { path: "search", component: SearchDemo },
+  { path: "alert", component: AlertDemo },
   { path: "dialog", component: DialogDemo },
   { path: "popover", component: PopoverDemo },
   { path: "tooltip", component: TooltipDemo },
+  { path: "banner", component: BannerDemo },
   { path: "tabs", component: TabsDemo },
   { path: "icon", component: IconDemo },
   { path: "card", component: CardDemo },
