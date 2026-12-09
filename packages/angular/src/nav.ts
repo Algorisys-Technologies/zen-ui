@@ -105,6 +105,7 @@ export const NAV: NavGroup[] = [
       { to: "/micro-chart", label: "Micro charts", description: "Sparkline-sized trend marks for a table cell or card \u2014 line, bar, bullet, delta, radial", source: "packages/angular/src/demos/micro-chart.ts" },
       { to: "/countdown", label: "TimerBadge / TestCountdownBar", description: "Exam clock from a deadline, not a decrementing number — colour thresholds, auto-expire hook, sticky bar", source: "packages/angular/src/demos/countdown.ts" },
       { to: "/spreadsheet-grid", label: "SpreadsheetGrid / SheetCalculator", description: "Editable cells with a real formula evaluator; errors render as errors, never a plausible number", source: "packages/angular/src/demos/spreadsheet-grid.ts" },
+      { to: "/proctor", label: "ProctorStreamGrid / ProctorFlagOverlay", description: "Live candidate tiles with violation flags; displays streams, does not detect anything", source: "packages/angular/src/demos/proctor.ts" },
       { to: "/chunk-uploader", label: "ChunkUploader", description: "Large file in pieces — bounded retries, exponential backoff, pause and resume; the transport is an uploadChunk function you pass in", source: "packages/angular/src/demos/chunk-uploader.ts" },
       { to: "/diagram-canvas", label: "DiagramCanvas / ArchitectureDraw", description: "Embedded diagrams.net (or YappyDraw) editor in an <iframe> over postMessage; draw.io XML in and out", source: "packages/angular/src/demos/diagram-canvas.ts" },
       { to: "/diff-view", label: "DiffView", description: "What changed between two snapshots — added / removed / changed rows for an audit payload or a revision", source: "packages/angular/src/demos/diff-view.ts" },
@@ -138,6 +139,8 @@ export const NAV: NavGroup[] = [
       { to: "/genealogy-graph", label: "GenealogyGraph", description: "Trace a lot, order or unit both ways \u2014 what it was made from and what it went into, each step a column, click any item to trace from it, and a trace cut short says so", source: "packages/angular/src/demos/genealogy-graph.ts" },
       { to: "/routing-graph", label: "RoutingGraph", description: "A process\u2019s steps and which must finish before which \u2014 laid out by longest path, step status for the operator, and editing by keyboard or pointer that refuses any link closing a loop", source: "packages/angular/src/demos/routing-graph.ts" },
       { to: "/pivot", label: "Pivot", description: "Drag-and-drop pivot builder; fields into zones, 2D-windowed grid", source: "packages/angular/src/demos/pivot.ts" },
+      { to: "/media-timeline", label: "MediaTimeline", description: "Filmstrip trim track — draggable ranges over thumbnails, playhead, hover scrub, zoom; the app owns the state", source: "packages/angular/src/demos/media-timeline.ts" },
+      { to: "/waveform", label: "Waveform", description: "Audio peaks lane with a draggable, trimmable clip window; shares a zoom with MediaTimeline so lanes align", source: "packages/angular/src/demos/waveform.ts" },
       { to: "/lazy-options", label: "Lazy options", description: "VirtualizedItems — drop-in windowing for huge option lists inside a Popover or DropdownMenu", source: "packages/angular/src/demos/lazy-options.ts" },
       { to: "/virtualized-items", label: "Virtualized items", description: "A windowed scrolling viewport that mounts only the visible rows of a huge list — dense array or server-paged sparse mode", source: "packages/angular/src/demos/virtualized-items.ts" },
       { to: "/combobox", label: "Combobox + Async", description: "cmdk's fuzzy filter and keyboard on the Popover; sync `options` or async `onSearch` with debounced loading", source: "packages/angular/src/demos/combobox.ts" },
@@ -172,6 +175,7 @@ export const NAV: NavGroup[] = [
       { to: "/time-picker", label: "TimePicker", description: "Segmented HH:MM(:SS) input, 12h / 24h, AM/PM, auto-advance + arrow stepping", source: "packages/angular/src/demos/time-picker.ts" },
       { to: "/date-time-picker", label: "DateTimePicker", description: "Calendar + TimePicker in one Popover; preserves time-of-day on day changes", source: "packages/angular/src/demos/date-time-picker.ts" },
       { to: "/barcode", label: "QRCode and Barcode", description: "Draw codes as SVG for screens and print: QR (the e-invoice's signed QR, gate passes; error correction L to H), Code 128, EAN-13 and Code 39, dark on light in every theme", source: "packages/angular/src/demos/barcode.ts" },
+      { to: "/qr-scanner", label: "QRScanner", description: "Camera-based QR / barcode scanner; native BarcodeDetector + custom-decoder escape hatch", source: "packages/angular/src/demos/qr-scanner.ts" },
       { to: "/notifications-inbox", label: "NotificationsInbox", description: "Bell icon + popover panel; day-grouped feed with unread badge + per-row action templates", source: "packages/angular/src/demos/notifications-inbox.ts" },
       { to: "/breadcrumb", label: "Breadcrumb", description: "Hierarchical navigation path on the native nav / ol / li / a; collapsible ellipsis for deep trees, routerLink on the crumb", source: "packages/angular/src/demos/breadcrumb.ts" },
       { to: "/pagination", label: "Pagination", description: "Page navigation with truncated ranges on your own <nav>; [(page)], and usePaginationRange for your own markup", source: "packages/angular/src/demos/pagination.ts" },
@@ -182,6 +186,7 @@ export const NAV: NavGroup[] = [
     title: "Heavy / optional (lazy peer deps)",
     items: [
       { to: "/map", label: "Map", description: "A raster tile map with markers and popups, drawn by the component: drag, wheel, keys and buttons; no leaflet, no peer deps", source: "packages/angular/src/demos/map.ts" },
+      { to: "/camera", label: "Camera (webcam)", description: "Camera capture via getUserMedia; no dependency, (capture) emits a data-URL screenshot", source: "packages/angular/src/demos/camera.ts" },
     ],
   },
   {

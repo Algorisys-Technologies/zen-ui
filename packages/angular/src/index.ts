@@ -786,3 +786,16 @@ export type { DiagramProvider } from "./components/diagram-canvas/diagram-canvas
 // Map (a raster tile map drawn by the component; tile maths in core's map-tiles, no leaflet).
 export { Map } from "./components/map/map";
 export type { MapMarker } from "./components/map/map";
+
+// Media and capture — Camera and QRScanner on getUserMedia / BarcodeDetector
+// (no third-party code); MediaTimeline and Waveform on core's media math
+// (check:media); the proctor grid displays streams it is given.
+export { Camera } from "./components/camera/camera";
+export { QRScanner } from "./components/qr-scanner/qr-scanner";
+export type { QRScannerScan } from "./components/qr-scanner/qr-scanner";
+export { MediaTimeline } from "./components/media-timeline/media-timeline";
+export { Waveform } from "./components/waveform/waveform";
+export { formatMediaTime, MIN_MEDIA_RANGE } from "@algorisys/zen-ui-core/media";
+export type { MediaRange, MediaRangeMode, WaveformClip } from "@algorisys/zen-ui-core/media";
+export { ProctorStreamGrid, ProctorFlagOverlay } from "./components/proctor/proctor";
+export type { ProctorFlag, ProctorFlagLevel, ProctorParticipant } from "./components/proctor/proctor";

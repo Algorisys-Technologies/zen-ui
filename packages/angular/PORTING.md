@@ -646,3 +646,43 @@ in every consumer's app, whatever they import. Rules:
   its frame) at page load.
 - **A ReactNode returned by a formatter** (DiffView's `format`) is a function
   returning text OR a `TemplateRef` given `$implicit: value` and `key`.
+
+## Idioms added with Camera / QRScanner / MediaTimeline / Waveform / Proctor
+
+- **A React component built on a third-party React wrapper** (Camera on
+  react-webcam) talks to the browser API directly (`getUserMedia`), as Solid
+  and vanilla already do. Where React's screenshot had a defined shape
+  (react-webcam: the displayed width, the stream's aspect, mirrored), the port
+  reproduces that shape rather than the stream's native size.
+- **`<video muted>` must be a PROPERTY binding** (`[muted]="true"`). On an
+  element Angular creates, the static attribute sets only `defaultMuted`; the
+  element stays unmuted (measured: `video.muted === false`), and an unmuted
+  video can be refused autoplay. React sets the property.
+- **A controlled-only component** (React's "the app owns `ranges`") takes
+  `input()` + an `xChange` `output()`, not `model()`: a model would change its
+  own value when the caller bound only `[x]`. `[(x)]="signal"` still works —
+  Angular's two-way sugar needs only the pair.
+- **React's `onA ?? onB` fallback** (`onRangesInput ?? onRangesChange`) is
+  `isListened(a)` read in ngOnInit, choosing which output a drag emits on.
+- **A slider nested in a slider** (an independent range's edge handles inside
+  its focusable bar): the inner key handler stops propagation. React's does
+  not, so an arrow on an edge also reached the bar, which moved the range from
+  the stale value and won — the edge never trimmed.
+- **`setPointerCapture` throws for a pointer the browser does not know** — a
+  synthetic `PointerEvent` in a spec. The drag components guard it; the drag
+  itself runs on the track's own move/up listeners, so specs dispatch events.
+- **Media specs use fake devices, not flags:** `vi.spyOn(navigator.mediaDevices,
+  "getUserMedia")` resolving to a painted `<canvas>.captureStream()` (a
+  half-red, half-blue frame proves mirroring by pixel), and
+  `vi.stubGlobal("BarcodeDetector", …)` both removed and faked. Linux Chromium
+  has no BarcodeDetector at all, so the native path is only testable faked.
+- **`[class.zen-hidden]` on an element whose static class has a display
+  utility does nothing**: `.zen-flex` comes after `.zen-hidden` in the
+  generated sheet, at the same specificity (measured on QRScanner: "Scanner
+  idle." stayed visible over the live camera). Take the element out with
+  `@if`, as React's conditional render does.
+- **A key handler on a controlled-only component** nudges from the value it
+  last emitted until the next render (`afterEveryRender` clears it): two
+  arrows before the caller's new input renders otherwise both start from the
+  old value (measured beside React's demo: 9 where React gives 9.1). A caller
+  that rejected the edit is honoured once its render lands.

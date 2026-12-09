@@ -47,14 +47,12 @@ export const QUEUED_COMPONENTS = {};
  * queue. Merged into QUEUED_COMPONENTS below, so every rule above applies.
  */
 export const ANGULAR_PENDING = [
-  "AnalyticChart", "AnalyticChartSpec", "AnalyticSeries", "CHART_PALETTE", "CODE_LANGUAGES", "Camera",
-  "Chart", "ChartContext", "ChartKind", "ChartRow", "ChartSelection", "ChartSeries",
-  "ChartTable", "ChartTheme", "CodeEditor", "CodeFile", "CodeLanguage", "DEFAULT_EMAIL_DOMAINS",
-  "DataTableManualPagination", "DataTableMenuTarget", "EChartsOption", "GridCell", "IDEWindow", "MIN_MEDIA_RANGE",
-  "MediaRange", "MediaRangeMode", "MediaTimeline", "ProctorFlag", "ProctorFlagLevel", "ProctorFlagOverlay",
-  "ProctorParticipant", "ProctorStreamGrid", "QRScanner", "QRScannerScan", "ROW_PAGE_STEP", "RichText",
+  "AnalyticChart", "AnalyticChartSpec", "AnalyticSeries", "CHART_PALETTE", "CODE_LANGUAGES", "Chart",
+  "ChartContext", "ChartKind", "ChartRow", "ChartSelection", "ChartSeries", "ChartTable",
+  "ChartTheme", "CodeEditor", "CodeFile", "CodeLanguage", "DEFAULT_EMAIL_DOMAINS", "DataTableManualPagination",
+  "DataTableMenuTarget", "EChartsOption", "GridCell", "IDEWindow", "ROW_PAGE_STEP", "RichText",
   "Slice", "TreeTable", "UrlDataTable", "UrlDataTableColumn", "UrlDataTableFilter", "UrlDataTableFilterOption",
-  "UrlDataTableParamNames", "ValueFormat", "Waveform", "WaveformClip",
+  "UrlDataTableParamNames", "ValueFormat",
 ];
 
 for (const name of ANGULAR_PENDING) {

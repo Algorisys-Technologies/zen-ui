@@ -100,6 +100,11 @@ import GenealogyGraphDemo from "./demos/genealogy-graph";
 import RoutingGraphDemo from "./demos/routing-graph";
 import CarouselDemo from "./demos/carousel";
 import BarcodeDemo from "./demos/barcode";
+import MediaTimelineDemo from "./demos/media-timeline";
+import WaveformDemo from "./demos/waveform";
+import QRScannerDemo from "./demos/qr-scanner";
+import ProctorDemo from "./demos/proctor";
+import CameraDemo from "./demos/camera";
 import LazyOptionsDemo from "./demos/lazy-options";
 import VirtualizedItemsDemo from "./demos/virtualized-items";
 import ComboboxDemo from "./demos/combobox";
@@ -237,6 +242,11 @@ export const routes: Routes = [
   { path: "routing-graph", component: RoutingGraphDemo },
   { path: "carousel", component: CarouselDemo },
   { path: "barcode", component: BarcodeDemo },
+  { path: "media-timeline", component: MediaTimelineDemo },
+  { path: "waveform", component: WaveformDemo },
+  { path: "qr-scanner", component: QRScannerDemo },
+  { path: "proctor", component: ProctorDemo },
+  { path: "camera", component: CameraDemo },
   { path: "lazy-options", component: LazyOptionsDemo },
   { path: "virtualized-items", component: VirtualizedItemsDemo },
   { path: "combobox", component: ComboboxDemo },
