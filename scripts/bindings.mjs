@@ -201,17 +201,11 @@ export const BINDINGS = [
     pkg: "@algorisys/zen-ui-angular",
     dir: "packages/angular",
     base: "/builder-angular",
-    /**
-     * IN PROGRESS: the port is being built on the `angular` branch toward full
-     * parity before its first release (docs/angular-binding.md). While set:
-     *  - the internal checks run on it, with every gap listed in port-queue.mjs
-     *    (ANGULAR_PENDING) and the "full surface" floors relaxed;
-     *  - public outputs (AGENTS.md, the skill API docs, the landing page) skip it;
-     *  - it cannot ship: `check:release angular` and `ship:check angular` fail.
-     * Delete the flag in the release that ships it — that is the decision to
-     * hold it to everything above.
+    /*
+     * Released at 14.3.0. It was `inProgress` through the port, which kept it
+     * out of releases, the agent guides, the landing page and the deploy; the
+     * readers of that flag still exist for the next binding.
      */
-    inProgress: true,
     /** Not published until the owner says so (see `npm` on the solid entry). */
     npm: false,
     /**

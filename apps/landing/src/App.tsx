@@ -77,6 +77,20 @@ const WEB_COMPONENTS_LOGO = (
   </svg>
 );
 
+/** A shield and an A, drawn in the same stroke style as the two marks above. */
+const ANGULAR_LOGO = (
+  <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden>
+    <path
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      d="M12 2 3.5 5l1.3 11.3L12 22l7.2-5.7L20.5 5 12 2ZM8.5 16 12 7l3.5 9M9.7 13h4.6"
+    />
+  </svg>
+);
+
 const VUE_LOGO = (
   <svg viewBox="0 0 261.76 226.69" width="44" height="44">
     <path
@@ -169,6 +183,23 @@ const BINDINGS: Binding[] = [
     repoHref: "https://github.com/Algorisys-Technologies/zen-ui/tree/main/packages/web-components",
     accent: "var(--zen-color-primary)",
     logo: WEB_COMPONENTS_LOGO,
+  },
+  {
+    name: "Angular",
+    package: "@algorisys/zen-ui-angular",
+    status: "alpha",
+    blurb:
+      "Native Angular 22 — standalone components, signals, zoneless — at full parity with React. Nothing but Angular and its CDK underneath: the DataTable, charts, rich text and code editor are written here, not wrapped.",
+    features: [
+      "Standalone components + signal inputs",
+      "Attribute selectors on native elements: button[zenButton]",
+      "Template outlets where React takes render props",
+      "Same tokens and themes as every binding",
+    ],
+    demoHref: demo("builder-angular"),
+    repoHref: "https://github.com/Algorisys-Technologies/zen-ui/tree/main/packages/angular",
+    accent: "var(--zen-color-accent-orange)",
+    logo: ANGULAR_LOGO,
   },
   {
     name: "Vue",
@@ -309,7 +340,7 @@ const Card = (props: { binding: Binding }) => {
           `npm install` while nothing was on the registry, then a tarball recipe
           that said "not on a public registry". Since 2026-12-01 every binding is
           on npm, so the command is the real one. Gated on repoHref, which only
-          the four bindings that EXIST have, so the planned Vue and Svelte cards
+          the five bindings that EXIST have, so the planned Vue and Svelte cards
           show no install line for a package that is not there. */}
       <Show when={b().repoHref}>
         <pre class="m-0 mb-2 px-3 py-2 text-xs bg-zen-muted/60 rounded-zen-sm overflow-x-auto">

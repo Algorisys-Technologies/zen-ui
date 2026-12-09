@@ -6,9 +6,9 @@
 
 The **Vanilla** binding of zen-ui. Framework-free factories. Each factory takes a props object and returns a handle whose `.el` is the DOM node. No JSX, no compound child components — a family is one data-driven factory.
 
-zen-ui ships four bindings that share one API and one design core; this file is
+zen-ui ships five bindings that share one API and one design core; this file is
 for agents targeting **Vanilla**. The other bindings —
-`@algorisys/zen-ui-react`, `@algorisys/zen-ui-solid`, `@algorisys/zen-ui-web-components` — expose the same catalogue with their own idiom.
+`@algorisys/zen-ui-react`, `@algorisys/zen-ui-solid`, `@algorisys/zen-ui-web-components`, `@algorisys/zen-ui-angular` — expose the same catalogue with their own idiom.
 
 ```ts
 import { Button } from "@algorisys/zen-ui-vanilla";
@@ -214,13 +214,14 @@ description, then import the name from your binding's package.
 
 ## Binding divergences an agent must know
 
-The bindings are one API with four renderers, but three differences are
+The bindings are one API with five renderers, but three differences are
 structural — reaching for the React shape in another binding is a bug, not a
 missing export:
 
-- **Compound parts exist only in React and Solid.** `DialogContent`,
+- **Compound parts exist only in React, Solid and Angular.** `DialogContent`,
   `TabsList`, `AccordionItem`, `SelectTrigger` and the like are child
-  components you compose. The **vanilla** and **web-components** bindings expose
+  components you compose (in **Angular** they are directives and
+  `<ng-template>`s: `<ng-template zenDialogContent>`). The **vanilla** and **web-components** bindings expose
   each family as ONE factory (or one `<zen-*>` element) that takes data — there
   is nothing to name the parts. Do not import `DialogContent` from
   `@algorisys/zen-ui-vanilla`; it does not exist by design.
@@ -235,11 +236,11 @@ missing export:
   `toast.dismiss(id)`, plus a `<Toaster position>`. Write those. React and
   vanilla also take `toast({ title, description, variant })`, which Solid
   does not.
-- **Versions differ per binding.** Each package is versioned on its own:
-  **Solid** ships first and the others follow. A component or prop new in
-  `@algorisys/zen-ui-solid` may not exist yet in React, vanilla or
-  web-components. Check the installed package's version and exports before
-  using a recent addition in a binding other than Solid.
+- **All bindings share one version** (since 14.2.0): `14.3.0` of every
+  package is the same release. Rarely, a component new in
+  `@algorisys/zen-ui-solid` reaches the other bindings a release later; check
+  the installed package's exports before using a very recent addition outside
+  Solid.
 
 ## Styling your own markup — do not write `zen-` classes by default
 

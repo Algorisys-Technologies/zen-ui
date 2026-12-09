@@ -302,7 +302,9 @@ Exports: ${f.names.map((n) => `\`${n}\``).join(", ")}
 
 Solid mirrors these props. Vanilla takes the same props as a factory argument
 (handle out, \`.el\` is the node); web-components as \`<zen-${f.slug}>\`-style
-attributes/properties. Divergences (Select, Toast, data-driven families) are in
+attributes/properties; Angular as the same-named signal inputs and outputs
+(\`onChange\` becomes a \`(change)\`-style output, and a node prop an
+\`<ng-template>\`). Divergences (Select, Toast, data-driven families) are in
 SKILL.md.
 
 ${sections.join("\n\n")}
@@ -331,7 +333,7 @@ apiFiles.set("index.md", indexDoc(familyList));
 const apiDirs = [
   resolve(root, "skills/zen-ui/references/api"),
   // Released bindings only — an in-progress port (bindings.mjs) ships no docs yet.
-  ...BINDINGS.filter((b: { inProgress?: boolean }) => !b.inProgress).map((b: { dir: string }) => resolve(root, b.dir, "skills/zen-ui/references/api")),
+  ...BINDINGS.filter((b) => !(b as { inProgress?: boolean }).inProgress).map((b: { dir: string }) => resolve(root, b.dir, "skills/zen-ui/references/api")),
 ];
 
 const check = process.argv.includes("--check");

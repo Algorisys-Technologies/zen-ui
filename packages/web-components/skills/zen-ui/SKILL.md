@@ -1,6 +1,6 @@
 ---
 name: zen-ui
-description: Build UI with the zen-ui design system (@algorisys/zen-ui-react, -solid, -vanilla, -web-components). Use when adding or modifying ANY user interface in a project that depends on a zen-ui package — forms, dialogs, tables, date/time pickers, navigation, dashboards, app shells — or when theming or styling such a project. Covers picking the right component, required style imports, theming via --zen-* tokens, and the API differences between the four bindings.
+description: Build UI with the zen-ui design system (@algorisys/zen-ui-react, -solid, -vanilla, -web-components, -angular). Use when adding or modifying ANY user interface in a project that depends on a zen-ui package — forms, dialogs, tables, date/time pickers, navigation, dashboards, app shells — or when theming or styling such a project. Covers picking the right component, required style imports, theming via --zen-* tokens, and the API differences between the five bindings.
 ---
 
 <!-- GENERATED FILE — do not edit by hand.
@@ -81,13 +81,14 @@ noncommercial condition disqualifies it regardless of the source being public.
 
 ## Binding divergences an agent must know
 
-The bindings are one API with four renderers, but three differences are
+The bindings are one API with five renderers, but three differences are
 structural — reaching for the React shape in another binding is a bug, not a
 missing export:
 
-- **Compound parts exist only in React and Solid.** `DialogContent`,
+- **Compound parts exist only in React, Solid and Angular.** `DialogContent`,
   `TabsList`, `AccordionItem`, `SelectTrigger` and the like are child
-  components you compose. The **vanilla** and **web-components** bindings expose
+  components you compose (in **Angular** they are directives and
+  `<ng-template>`s: `<ng-template zenDialogContent>`). The **vanilla** and **web-components** bindings expose
   each family as ONE factory (or one `<zen-*>` element) that takes data — there
   is nothing to name the parts. Do not import `DialogContent` from
   `@algorisys/zen-ui-vanilla`; it does not exist by design.
@@ -102,11 +103,11 @@ missing export:
   `toast.dismiss(id)`, plus a `<Toaster position>`. Write those. React and
   vanilla also take `toast({ title, description, variant })`, which Solid
   does not.
-- **Versions differ per binding.** Each package is versioned on its own:
-  **Solid** ships first and the others follow. A component or prop new in
-  `@algorisys/zen-ui-solid` may not exist yet in React, vanilla or
-  web-components. Check the installed package's version and exports before
-  using a recent addition in a binding other than Solid.
+- **All bindings share one version** (since 14.2.0): `14.3.0` of every
+  package is the same release. Rarely, a component new in
+  `@algorisys/zen-ui-solid` reaches the other bindings a release later; check
+  the installed package's exports before using a very recent addition outside
+  Solid.
 
 Same component, all four idioms:
 

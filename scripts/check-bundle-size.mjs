@@ -332,16 +332,14 @@ document.getElementById("root").append(document.createElement("zen-event-calenda
   {
     binding: "angular",
     name: "every export (the package import)",
-    /* No fixed budget while the port is in progress. The catalogue grows ~7x
-       before release, so a total sized for today fails on every family and
-       teaches the next person to raise it — which is exactly what a budget
-       must not teach. While ANGULAR_PENDING is non-empty this case REPORTS (and
-       prints kB per root export, the number that would show a family that is
-       unusually heavy); the leak guard is "one Button"'s onlySources above.
-       Phase 8 sets the real budget from the measured full catalogue.
-       Measured: 91 kB at 72 exports, 113 kB at ~110 (2026-12-09). */
-    budgetKB: 110,
-    reportOnlyWhilePorting: true,
+    /* Set from the full catalogue (Phase 8, owner-approved 2026-12-09):
+       measured 506 kB gzip, 517,753 B, at full parity with React — ~5%
+       headroom, as the other budgets carry. History: 91 kB at 72 exports,
+       113 kB at ~110; the 110 placeholder only reported while the port queue
+       was non-empty (`reportOnlyWhilePorting`, which still exists for a future
+       port). If it trips, `--report` prints kB per root export: find the
+       family that grew rather than raising the number. */
+    budgetKB: 530,
     ng: { namespace: true },
   },
 ];

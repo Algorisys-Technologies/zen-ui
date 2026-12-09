@@ -22,7 +22,7 @@
  *     Claude Code skill. AGENTS.md is the passive layer (read if the agent
  *     looks in node_modules); the skill is the active one — its description
  *     triggers loading whenever the agent builds UI in a consuming project.
- *     One skill for all four bindings: picking the binding is step 1 inside it.
+ *     One skill for all five bindings: picking the binding is step 1 inside it.
  *     The catalogue is a lazy-loaded reference so SKILL.md stays token-cheap.
  *   - packages/<binding>/skills/zen-ui/* — the SAME two skill files, copied
  *     into each binding so they publish (each package's `files` lists
@@ -92,6 +92,20 @@ import "@algorisys/zen-ui-web-components/styles";
 
 <zen-button variant="solid" color="primary">Save</zen-button>`,
   },
+  angular: {
+    renderer:
+      "Native Angular 22 standalone components and directives (signal inputs, zoneless-ready). Depends on Angular and its CDK only. Where React renders one native element, Angular uses an attribute selector on that element (`button[zenButton]`); where React takes a render prop, Angular takes an `<ng-template>`.",
+    example: `// angular.json → "styles": ["node_modules/@algorisys/zen-ui-angular/style.css", "src/styles.css"]
+import { Component } from "@angular/core";
+import { Button } from "@algorisys/zen-ui-angular";
+
+@Component({
+  selector: "app-save",
+  imports: [Button],
+  template: \`<button zenButton variant="solid" color="primary">Save</button>\`,
+})
+export class SaveButton {}`,
+  },
 };
 
 /** Groups that describe components a consumer picks from. `catalogue: false` is
@@ -119,13 +133,14 @@ const renderCatalogue = (): string => {
 
 const DIVERGENCES = `## Binding divergences an agent must know
 
-The bindings are one API with four renderers, but three differences are
+The bindings are one API with five renderers, but three differences are
 structural — reaching for the React shape in another binding is a bug, not a
 missing export:
 
-- **Compound parts exist only in React and Solid.** \`DialogContent\`,
+- **Compound parts exist only in React, Solid and Angular.** \`DialogContent\`,
   \`TabsList\`, \`AccordionItem\`, \`SelectTrigger\` and the like are child
-  components you compose. The **vanilla** and **web-components** bindings expose
+  components you compose (in **Angular** they are directives and
+  \`<ng-template>\`s: \`<ng-template zenDialogContent>\`). The **vanilla** and **web-components** bindings expose
   each family as ONE factory (or one \`<zen-*>\` element) that takes data — there
   is nothing to name the parts. Do not import \`DialogContent\` from
   \`@algorisys/zen-ui-vanilla\`; it does not exist by design.
@@ -140,11 +155,11 @@ missing export:
   \`toast.dismiss(id)\`, plus a \`<Toaster position>\`. Write those. React and
   vanilla also take \`toast({ title, description, variant })\`, which Solid
   does not.
-- **Versions differ per binding.** Each package is versioned on its own:
-  **Solid** ships first and the others follow. A component or prop new in
-  \`@algorisys/zen-ui-solid\` may not exist yet in React, vanilla or
-  web-components. Check the installed package's version and exports before
-  using a recent addition in a binding other than Solid.`;
+- **All bindings share one version** (since 14.2.0): \`14.3.0\` of every
+  package is the same release. Rarely, a component new in
+  \`@algorisys/zen-ui-solid\` reaches the other bindings a release later; check
+  the installed package's exports before using a very recent addition outside
+  Solid.`;
 
 /**
  * The licence, stated where an agent will actually read it.
@@ -218,7 +233,7 @@ const RULES = `## Rules that apply in every binding
  */
 const skillDoc = (): string => `---
 name: zen-ui
-description: Build UI with the zen-ui design system (@algorisys/zen-ui-react, -solid, -vanilla, -web-components). Use when adding or modifying ANY user interface in a project that depends on a zen-ui package — forms, dialogs, tables, date/time pickers, navigation, dashboards, app shells — or when theming or styling such a project. Covers picking the right component, required style imports, theming via --zen-* tokens, and the API differences between the four bindings.
+description: Build UI with the zen-ui design system (@algorisys/zen-ui-react, -solid, -vanilla, -web-components, -angular). Use when adding or modifying ANY user interface in a project that depends on a zen-ui package — forms, dialogs, tables, date/time pickers, navigation, dashboards, app shells — or when theming or styling such a project. Covers picking the right component, required style imports, theming via --zen-* tokens, and the API differences between the five bindings.
 ---
 
 ${GENERATED_NOTICE("packages/react/src/nav.ts (via scripts/gen-agent-guide.ts)")}
@@ -427,7 +442,7 @@ const GENERATED_NOTICE = (from: string) =>
      Source: ${from}
      Regenerate: bun run gen:agent-guide  (checked by \`bun run check\`) -->`;
 
-/** The repo-root copy: all four bindings, for an agent working in this repo. */
+/** The repo-root copy: all five bindings, for an agent working in this repo. */
 const rootDoc = (): string => {
   const bindingRows = BINDINGS.map(
     (b) => `| **${b.label}** | \`${b.pkg}\` | ${IDIOM[b.id]?.renderer ?? ""} |`,
@@ -499,14 +514,14 @@ package root still registers every element, as before.
 /** A per-binding copy: that binding's idiom on top, then the shared body. */
 const bindingDoc = (b: (typeof BINDINGS)[number]): string => {
   const idiom = IDIOM[b.id];
-  const lang = b.id === "vanilla" ? "ts" : "tsx";
+  const lang = b.id === "vanilla" || b.id === "angular" ? "ts" : "tsx";
   return `${GENERATED_NOTICE("../../packages/react/src/nav.ts (via scripts/gen-agent-guide.ts)")}
 
 # ${b.pkg} — for AI coding agents
 
 The **${b.label}** binding of zen-ui. ${idiom?.renderer ?? ""}
 
-zen-ui ships four bindings that share one API and one design core; this file is
+zen-ui ships five bindings that share one API and one design core; this file is
 for agents targeting **${b.label}**. The other bindings —
 ${BINDINGS.filter((o) => o.id !== b.id)
   .map((o) => `\`${o.pkg}\``)
