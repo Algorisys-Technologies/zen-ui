@@ -129,9 +129,15 @@ export type { LinkSize } from "./components/link/link";
 export { Search } from "./components/search/search";
 export type { SearchSize } from "./components/search/search";
 
-// DateInput — a typed date in the locale's order (the calendar button waits for Calendar).
+// Calendar + DatePicker — react-day-picker's grid, keys and stylesheet, written out; the picker in a Popover.
+export { Calendar } from "./components/calendar/calendar";
+export { DatePicker } from "./components/date-picker/date-picker";
+// DateInput — a typed date in the locale's order; the calendar as a second way in.
 export { DateInput, isTypedDate } from "./components/date-input/date-input";
 export type { DateOrder } from "./components/date-input/date-input";
+// DateRangePicker — a range Calendar (two months) in a Popover, applied with Done.
+export { DateRangePicker } from "./components/date-range-picker/date-range-picker";
+export type { DateRange } from "./components/date-range-picker/date-range-picker";
 // InputOTP — one <input> per digit, zero-dependency.
 export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from "./components/otp/otp";
 // MaskInput — fixed-template input; engine shared via core.

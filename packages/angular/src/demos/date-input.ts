@@ -29,16 +29,16 @@ noSundays = (d: Date) => d.getDay() === 0;`,
     <div class="demo-page">
       <h1>DateInput</h1>
       <p class="lede">
-        A date you type, read in the locale's order. Built for data entry: 150326 is 15 March 2026, t is today, +7 is a
-        week ahead. A date that does not exist (31/02) is kept as typed and marked, never rolled over into March. (React's
-        calendar button, the second way in, arrives with the Angular Calendar.)
+        A date you type, read in the locale's order, with the calendar as a second way in. Built for data entry: 150326
+        is 15 March 2026, t is today, +7 is a week ahead. A date that does not exist (31/02) is kept as typed and marked,
+        never rolled over into March.
       </p>
 
       <section class="demo-section">
         <h2>1. Typing a date</h2>
         <zen-code-example
           title="Day first (en-IN)"
-          description="Try 150326, 15-3, 1503, 15, 2026-03-15, t, y, +7, -1, +2w, +1m. Enter or Tab reads it; ↑ and ↓ move a day (Shift: a month); Esc undoes what you typed. Try 31/02/2026: it stays, marked invalid."
+          description="Try 150326, 15-3, 1503, 15, 2026-03-15, t, y, +7, -1, +2w, +1m. Enter or Tab reads it; ↑ and ↓ move a day (Shift: a month); Alt+↓ opens the calendar; Esc undoes what you typed. Try 31/02/2026: it stays, marked invalid."
           [code]="code.typing"
         >
           <div class="zen-flex zen-flex-col zen-gap-2">
@@ -74,7 +74,7 @@ noSundays = (d: Date) => d.getDay() === 0;`,
         <h2>3. Limits</h2>
         <zen-code-example
           title="Only this month, no Sundays"
-          description="min, max and isDateDisabled apply to typed dates. A date outside them is kept and marked, so the clerk sees what they typed."
+          description="min, max and isDateDisabled apply to typed dates and the calendar alike. A date outside them is kept and marked, so the clerk sees what they typed."
           [code]="code.limits"
         >
           <div class="zen-flex zen-flex-col zen-gap-2">

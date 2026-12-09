@@ -11,6 +11,8 @@ import {
   model,
   output,
   signal,
+  afterNextRender,
+  inject,
   untracked,
   viewChild,
 } from "@angular/core";
@@ -26,7 +28,9 @@ import {
   patternFor,
   type DateOrder,
 } from "@algorisys/zen-ui-core/date-input";
+import { Calendar, focusableDay } from "../calendar/calendar";
 import { injectLocale } from "../locale/locale";
+import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
 import { uniqueId } from "../../lib/id";
 import { provideValueAccessor } from "../../lib/value-accessor";
 import { seedModel } from "../../lib/seed-model";
@@ -47,24 +51,26 @@ const sameDay = (a: Date | null | undefined, b: Date | null | undefined) =>
  * Read in the locale's order (day first for en-IN): 15/03/2026, 15-3-26,
  * 150326, 1503 (this year), 15 (this month), or ISO 2026-03-15. Shortcuts:
  * t today, y yesterday, +7 / -1 days, +2w, +1m, +1y. ↑ ↓ move a day (with
- * Shift, a month); Esc undoes what was typed. Text that is not a date, or a
- * date outside min / max / isDateDisabled, is kept as typed and marked
- * aria-invalid, never silently changed. The reading is
+ * Shift, a month); Alt+↓ opens the calendar; Esc undoes what was typed. Text
+ * that is not a date, or a date outside min / max / isDateDisabled, is kept as
+ * typed and marked aria-invalid, never silently changed. The reading is
  * `@algorisys/zen-ui-core/date-input` (check:date-input), shared with every
  * binding.
+ *
+ * The calendar is the second way in: the button at the end (out of the tab
+ * order, as in React) or Alt+↓ opens it on the chosen day, else today, with
+ * focus on that day; min / max / isDateDisabled disable days in it too.
+ * Choosing a day, or Escape, closes it and puts focus back in the field — not
+ * on the button: the field is the control.
  *
  * The host is the field's frame (React's PopoverAnchor <div>), so `id`,
  * `aria-label` and `aria-labelledby` are forwarded to the <input> and removed
  * from the host — `<label for>` names the input.
- *
- * NOT YET PORTED: React's calendar button and Alt+↓ ("the calendar as a second
- * way in") need Calendar, which Angular does not have yet. Every prop is here;
- * the typed half is complete. The button arrives with the Calendar port rather
- * than as a control that opens nothing.
  */
 @Component({
   selector: "zen-date-input",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Popover, PopoverTrigger, PopoverContent, Calendar],
   providers: [provideValueAccessor(DateInput)],
   host: {
     "[class]": "hostClasses()",
@@ -97,6 +103,38 @@ const sameDay = (a: Date | null | undefined, b: Date | null | undefined) =>
       (keydown)="onKeyDown($event)"
     />
     <span [id]="hintId" class="zen-sr-only">{{ hint() }}</span>
+    <zen-popover [(open)]="open">
+      <button
+        type="button"
+        tabindex="-1"
+        zenPopoverTrigger
+        [disabled]="isDisabled()"
+        [attr.aria-label]="loc.t('dateInput.chooseDate')"
+        class="zen-flex zen-shrink-0 zen-cursor-pointer zen-items-center zen-border-0 zen-bg-transparent zen-p-0.5 zen-text-zen-muted-fg hover:zen-text-zen-foreground"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      </button>
+      <ng-template
+        zenPopoverContent
+        panelClass="zen-w-auto zen-p-0"
+        align="start"
+        (openAutoFocus)="onOpenAutoFocus($event)"
+        (closeAutoFocus)="onCloseAutoFocus($event)"
+      >
+        <zen-calendar
+          mode="single"
+          [selected]="current() ?? undefined"
+          [defaultMonth]="current() ?? undefined"
+          [disabled]="notAcceptable"
+          (selectedChange)="pick($event)"
+        />
+      </ng-template>
+    </zen-popover>
   `,
 })
 export class DateInput implements OnInit, ControlValueAccessor, FormValueControl<Date | null> {
@@ -132,10 +170,15 @@ export class DateInput implements OnInit, ControlValueAccessor, FormValueControl
   readonly invalidInput = output<string>();
 
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>("field");
-  private readonly loc = injectLocale();
+  private readonly popover = viewChild.required(Popover);
+  protected readonly loc = injectLocale();
+  /** The calendar is open. */
+  protected readonly open = signal(false);
+  /** For the calendar: the days the field would refuse. */
+  protected readonly notAcceptable = (d: Date): boolean => !this.acceptable(d);
   protected readonly hintId = uniqueId("zen-date-input-hint");
   /** The value: the bound one, or what the user committed since. */
-  private readonly current = linkedSignal(() => this.value());
+  protected readonly current = linkedSignal(() => this.value());
   protected readonly resolvedOrder = computed<DateOrder>(() => this.order() ?? orderForLocale(this.locale()));
   protected readonly patternText = computed(() => patternFor(this.resolvedOrder()));
   protected readonly hint = computed(() => this.loc.t("dateInput.hint", { pattern: this.patternText() }));
@@ -163,6 +206,9 @@ export class DateInput implements OnInit, ControlValueAccessor, FormValueControl
   private onTouched: () => void = () => {};
 
   constructor() {
+    // The popover hangs from the whole field (React's PopoverAnchor), not the button.
+    const frame = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
+    afterNextRender(() => (this.popover().anchor = frame));
     // A value set from outside (or a new order) shows, unless the user is
     // mid-edit. Keyed on the day, not the Date object's identity.
     effect(() => {
@@ -227,7 +273,8 @@ export class DateInput implements OnInit, ControlValueAccessor, FormValueControl
   }
 
   protected onBlur(): void {
-    this.commit();
+    // Alt+↓ moved focus into the calendar: what was typed is not finished.
+    if (!this.open()) this.commit();
     this.touched.set(true);
     this.onTouched();
   }
@@ -244,6 +291,11 @@ export class DateInput implements OnInit, ControlValueAccessor, FormValueControl
       this.bad.set(false);
       return;
     }
+    if (e.key === "ArrowDown" && e.altKey) {
+      e.preventDefault();
+      this.open.set(true);
+      return;
+    }
     if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.altKey && !e.ctrlKey && !e.metaKey) {
       // Step from what is typed if it is a date, else from the value, else today.
       const typed = parseDateInput(this.text(), this.resolvedOrder(), new Date());
@@ -253,6 +305,27 @@ export class DateInput implements OnInit, ControlValueAccessor, FormValueControl
       e.preventDefault();
       if (this.acceptable(next)) this.set(next);
     }
+  }
+
+  /** A day chosen in the calendar. */
+  protected pick(d: unknown): void {
+    if (d instanceof Date && this.acceptable(d)) this.set(d);
+    this.open.set(false);
+  }
+
+  /** Open on the chosen day (else today), not on "Previous month": the dates are what the keys are for. */
+  protected onOpenAutoFocus(e: Event): void {
+    const day = focusableDay(e.target as HTMLElement);
+    if (day) {
+      e.preventDefault();
+      day.focus();
+    }
+  }
+
+  /** Back to the field, not the calendar button: the field is the control. */
+  protected onCloseAutoFocus(e: Event): void {
+    e.preventDefault();
+    this.field().nativeElement.focus();
   }
 
   /** Focus the field. */

@@ -16,6 +16,7 @@ import {
   linkedSignal,
   model,
   numberAttribute,
+  output,
   signal,
   untracked,
 } from "@angular/core";
@@ -165,11 +166,14 @@ export class Popover {
       this.setOpen(false);
     });
 
-    // Radix focuses the first tabbable inside, else the panel itself.
+    // Radix focuses the first tabbable inside, else the panel itself — unless
+    // the content's (openAutoFocus) handler called preventDefault() and put
+    // focus somewhere itself (Radix's onOpenAutoFocus).
     afterNextRender(
       () => {
         this.trap = this.focusTrapFactory.create(el);
         this.trap.enabled = modal;
+        if (autoFocusPrevented(content.openAutoFocus, el)) return;
         void this.trap.focusFirstTabbableElementWhenReady().then((moved) => {
           if (!moved) el.focus({ preventScroll: true });
         });
@@ -179,7 +183,11 @@ export class Popover {
   }
 
   private hide(): void {
-    this.dispose(!this.interactedOutside);
+    const el = this.ref?.overlayElement.querySelector<HTMLElement>("zen-popover-panel");
+    // (closeAutoFocus) runs on every close, before focus is restored, as Radix's
+    // onCloseAutoFocus does; preventDefault() keeps focus where the handler put it.
+    const prevented = !!el && !!this.content && autoFocusPrevented(this.content.closeAutoFocus, el);
+    this.dispose(!this.interactedOutside && !prevented);
   }
 
   private dispose(restoreFocus: boolean): void {
@@ -193,6 +201,14 @@ export class Popover {
       this.trigger?.focus({ preventScroll: true });
     }
   }
+}
+
+/** Emit a cancelable focus event (target: `at`) and report whether it was prevented. */
+function autoFocusPrevented(out: { emit(e: Event): void }, at: HTMLElement): boolean {
+  const e = new Event("autofocus", { cancelable: true });
+  at.dispatchEvent(e);
+  out.emit(e);
+  return e.defaultPrevented;
 }
 
 /** The role="dialog" element in the overlay; renders the content template. */
@@ -260,6 +276,16 @@ export class PopoverContent {
    * `style` on an `<ng-template>` is dropped like `class`, hence the name.
    */
   readonly panelStyle = input<Record<string, string> | null>(null);
+   * Radix's `onOpenAutoFocus`: fired once the panel is rendered, before focus
+   * moves into it. Call `preventDefault()` to place focus yourself
+   * (`event.target` is the role="dialog" panel).
+   */
+  readonly openAutoFocus = output<Event>();
+  /**
+   * Radix's `onCloseAutoFocus`: fired as the panel closes, before focus goes
+   * back to the trigger. `preventDefault()` keeps it from going there.
+   */
+  readonly closeAutoFocus = output<Event>();
 
   /** @internal */
   readonly template = inject(TemplateRef<unknown>);

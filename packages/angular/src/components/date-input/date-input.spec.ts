@@ -157,6 +157,84 @@ describe("DateInput", () => {
     expect(host).toHaveClass("zen-border-zen-error", "zen-opacity-50", "zen-mt-2");
     expect(host.getBoundingClientRect().width).toBe(200);
     expect(host).not.toHaveAttribute("aria-label");
+    expect(screen.getByRole("button", { name: "Choose a date" })).toBeDisabled();
+  });
+
+  describe("the calendar, the second way in", () => {
+    const settle = () => new Promise((r) => setTimeout(r, 60));
+    const day = (iso: string) =>
+      document.querySelector<HTMLButtonElement>(`zen-popover-panel td[data-day="${iso}"]:not([data-outside]) button`)!;
+
+    it("the button (out of the tab order) opens it under the field, on the chosen day; a click chooses and focus returns to the field", async () => {
+      const { container } = await render(Host);
+      const button = screen.getByRole("button", { name: "Choose a date" });
+      expect(button).toHaveAttribute("tabindex", "-1");
+      expect(button).toHaveAttribute("aria-haspopup", "dialog");
+      await realUser.click(button);
+      await settle();
+      expect(screen.getByRole("grid")).toHaveAccessibleName("March 2026");
+      expect(document.activeElement).toBe(day("2026-03-15"));
+      // Anchored to the whole field, aligned to its start: React's PopoverAnchor.
+      const frame = container.querySelector("zen-date-input")!.getBoundingClientRect();
+      const panel = screen.getByRole("dialog").getBoundingClientRect();
+      expect(Math.round(panel.left)).toBe(Math.round(frame.left));
+      expect(Math.round(panel.top - frame.bottom)).toBe(4);
+      await realUser.click(day("2026-03-20"));
+      await settle();
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(screen.getByRole("status").textContent).toBe("2026-3-20");
+      expect(box()).toHaveValue("20/03/2026");
+      expect(document.activeElement).toBe(box());
+    });
+
+    it("Alt+↓ opens it with focus on the chosen day; the keys and Enter choose; Escape closes back to the field", async () => {
+      await render(Host);
+      box().focus();
+      await realUser.keyboard("{Alt>}{ArrowDown}{/Alt}");
+      await settle();
+      expect(document.activeElement).toBe(day("2026-03-15"));
+      // Leaving the field for the calendar does not read the field.
+      expect(box()).not.toHaveAttribute("aria-invalid");
+      await realUser.keyboard("{ArrowRight}{Enter}");
+      await settle();
+      expect(screen.getByRole("status").textContent).toBe("2026-3-16");
+      expect(document.activeElement).toBe(box());
+      await realUser.keyboard("{Alt>}{ArrowDown}{/Alt}");
+      await settle();
+      await realUser.keyboard("{ArrowRight}{Escape}");
+      await settle();
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(screen.getByRole("status").textContent).toBe("2026-3-16");
+      expect(document.activeElement).toBe(box());
+    });
+
+    it("text being typed is not read when Alt+↓ moves focus into the calendar", async () => {
+      await render(Host);
+      await realUser.clear(box());
+      await realUser.type(box(), "31/02");
+      await realUser.keyboard("{Alt>}{ArrowDown}{/Alt}");
+      await settle();
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(box()).not.toHaveAttribute("aria-invalid");
+      expect(screen.getByTestId("rej").textContent).toBe("");
+      expect(box()).toHaveValue("31/02");
+    });
+
+    it("min, max and isDateDisabled disable days in the calendar too", async () => {
+      const { fixture } = await render(Host);
+      fixture.componentInstance.min = new Date(2026, 2, 10);
+      fixture.componentInstance.max = new Date(2026, 2, 25);
+      fixture.componentInstance.noSundays = (d) => d.getDay() === 0;
+      fixture.componentRef.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      await realUser.click(screen.getByRole("button", { name: "Choose a date" }));
+      await settle();
+      expect(day("2026-03-09")).toBeDisabled();
+      expect(day("2026-03-26")).toBeDisabled();
+      expect(day("2026-03-22")).toBeDisabled(); // a Sunday
+      expect(day("2026-03-23")).toBeEnabled();
+      expect(day("2026-03-15").closest("td")).toHaveAttribute("aria-selected", "true");
+    });
   });
 
   describe("forms", () => {

@@ -81,6 +81,41 @@ describe("Popover", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it("(openAutoFocus) / (closeAutoFocus) can place focus themselves with preventDefault (Radix's onOpenAutoFocus / onCloseAutoFocus)", async () => {
+    const seen: string[] = [];
+    await render(
+      `<zen-popover>
+        <button zenButton zenPopoverTrigger>Open popover</button>
+        <ng-template zenPopoverContent (openAutoFocus)="opened($event)" (closeAutoFocus)="closed($event)">
+          <button zenButton>First</button><button zenButton data-testid="second">Second</button>
+        </ng-template>
+      </zen-popover>
+      <input aria-label="field" />`,
+      {
+        imports,
+        componentProperties: {
+          opened: (e: Event) => {
+            seen.push(`open:${(e.target as HTMLElement).getAttribute("role")}`);
+            e.preventDefault();
+            screen.getByTestId("second").focus();
+          },
+          closed: (e: Event) => {
+            seen.push("close");
+            e.preventDefault();
+            screen.getByRole("textbox", { name: "field" }).focus();
+          },
+        },
+      },
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Open popover" }));
+    await settle();
+    expect(document.activeElement).toBe(screen.getByTestId("second"));
+    await realUser.keyboard("{Escape}");
+    await settle();
+    expect(seen).toEqual(["open:dialog", "close"]);
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "field" }));
+  });
+
   it("clicking the trigger again closes it (toggle)", async () => {
     await render(basic, { imports });
     const trigger = screen.getByRole("button", { name: "Open popover" });

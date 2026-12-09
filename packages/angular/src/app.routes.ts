@@ -13,6 +13,8 @@ import CheckboxDemo from "./demos/checkbox";
 import BadgeDemo from "./demos/badge";
 import SearchDemo from "./demos/search";
 import DateInputDemo from "./demos/date-input";
+import DatePickerDemo from "./demos/date-picker";
+import DateRangePickerDemo from "./demos/date-range-picker";
 import OTPDemo from "./demos/otp";
 import MaskInputDemo from "./demos/mask-input";
 import PasswordInputDemo from "./demos/password-input";
@@ -85,6 +87,8 @@ export const routes: Routes = [
   { path: "scroll-area", component: ScrollAreaDemo },
   { path: "search", component: SearchDemo },
   { path: "date-input", component: DateInputDemo },
+  { path: "date-picker", component: DatePickerDemo },
+  { path: "date-range-picker", component: DateRangePickerDemo },
   { path: "otp", component: OTPDemo },
   { path: "mask-input", component: MaskInputDemo },
   { path: "password-input", component: PasswordInputDemo },

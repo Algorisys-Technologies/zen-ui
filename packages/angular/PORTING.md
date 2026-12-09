@@ -334,3 +334,28 @@ in every consumer's app, whatever they import. Rules:
 - **Radix's PopoverContent loops Tab inside the panel even when not modal**
   (measured on React's Combobox). The Angular Popover lets focus leave; the
   combobox list loops Tab itself. Popover in general still differs here.
+## Idioms added with Calendar / DatePicker / DateRangePicker
+
+- **A React component built on a third-party React widget** (Calendar on
+  react-day-picker) is written out to that widget's DOM, classes, ARIA and
+  keys, and its stylesheet ships as the component's `styles`
+  (`ViewEncapsulation.None`), cut to what the DOM uses. React's demo and ours
+  then compare number for number (`rdp-*` hooks, 44px cells).
+- **A shipped stylesheet's variable DEFAULTS go in `:where(…)`.** A component
+  sheet is injected after the library's, so at equal specificity
+  `.rdp-root { --rdp-accent-color: blue }` beat the
+  `zen-[--rdp-accent-color:…]` utility theming it (measured: blue days).
+- **Radix's `onOpenAutoFocus` / `onCloseAutoFocus`** are PopoverContent's
+  `(openAutoFocus)` / `(closeAutoFocus)`: a cancelable `Event` whose target is
+  the panel; `preventDefault()` and place focus yourself (DatePicker's
+  `initialFocus="selected"`, DateInput's "back to the field").
+- **A `disabled` that is also a Matcher** (`boolean | Matcher`) cannot be
+  signal forms' reserved `disabled: InputSignal<boolean>`, so the pickers do not
+  declare `FormValueControl`; `[formField]` binds them through the CVA
+  (measured: value and the field's disabled both arrive). Under `[formField]`
+  the field's boolean is written into `disabled`, replacing a Matcher.
+- **Focus that follows state** (the grid's focused day) moves in an
+  `afterRenderEffect` when the page turns, but synchronously when the target is
+  already in the DOM: Enter typed straight after an arrow otherwise lands on the
+  old day before the render (a dispatched-keydown spec pins it). A `blur` from a
+  button leaving the DOM must not clear the state the key just set.
