@@ -391,3 +391,25 @@ in every consumer's app, whatever they import. Rules:
   Angular would otherwise also write on the host.
 - **A `title` input on an element host** (ObjectIdentifier) would become the
   browser's tooltip: the host binds `[attr.title]="null"`.
+## Idioms added with ShellBar / StatusBar / PageHeader
+
+- **A React prop and its callback that share a name** (ShellBar's `search` slot
+  and `onSearch`): the slot is the `search` input (a `TemplateRef` given
+  `{ compact }`), the callback an output under an alias,
+  `searchSubmit = output<string>({ alias: "search" })` — `[search]` and
+  `(search)` bind separately. `search` is also a native event (Chrome fires it
+  from `<input type="search">` on Enter, and it bubbles), so the field stops it,
+  or a caller's `(search)` received an `Event` as well as the query (a spec
+  pins it).
+- **A component whose React root is a landmark element** (ShellBar's
+  `<header>`) renders that element inside a `display: contents` host, with
+  `[attr.class]` and `[attr.aria-label]` null on the host so a caller's static
+  attributes land only on the `<header>`.
+- **A template of menu rows declared in the component's OWN template but
+  outside the menu** cannot find `MENU_LAYER_HOST` (NG0201, logged). Write the
+  rows inline inside each `zenDropdownMenuContent`; a CALLER's template
+  (ShellBarProfile's `menu`) gets the injector, as SplitButton's does.
+- **Measuring rendered slots** (StatusBar): `viewChildren` + one
+  ResizeObserver; an `afterRenderEffect` observes slots as they come and
+  unobserves the ones that left. Slots are tracked by `$index`, as React keys
+  them, so an `announce` live region changes in place rather than re-mounting.

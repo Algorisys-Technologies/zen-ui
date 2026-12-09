@@ -110,6 +110,14 @@ export {
 export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from "./components/popover/popover";
 export type { PopoverSide, PopoverAlign } from "./components/popover/popover";
 
+// MessagePopover — aggregated validation summary on the Popover; a message with a targetId lands on its field.
+export { MessagePopover } from "./components/message-popover/message-popover";
+export type { Message, MessageType } from "./components/message-popover/message-popover";
+
+// NotificationsInbox — bell + Popover panel, grouped by day, unread badge, per-row action templates.
+export { NotificationsInbox } from "./components/notifications-inbox/notifications-inbox";
+export type { Notification } from "./components/notifications-inbox/notifications-inbox";
+
 // Tooltip — CDK overlay: Radix's delays, skip window, hoverable content, arrow.
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./components/tooltip/tooltip";
 
@@ -293,6 +301,26 @@ export type { StatCardTrend, StatCardColor } from "./components/stat-card/stat-c
 export { Tile, TileGrid } from "./components/tile/tile";
 // Pagination — standalone page navigator on the caller's <nav>.
 export { Pagination, usePaginationRange } from "./components/pagination/pagination";
+export {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarHeaderLabel,
+  SidebarMenuBadge,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
+  SidebarMenuSubLabel,
+  SidebarTrigger,
+  useSidebar,
+} from "./components/sidebar/sidebar";
 // PhoneInput — composes the data-driven Select (dial code) with Input (number).
 export { PhoneInput } from "./components/phone-input/phone-input";
 export type { PhoneValue } from "./components/phone-input/phone-input";
@@ -330,3 +358,25 @@ export type { ToolbarAction } from "./components/toolbar/toolbar";
 // DocumentTabs — a workspace's open documents; the panels are the app's.
 export { DocumentTabs } from "./components/document-tabs/document-tabs";
 export type { DocumentTab } from "./components/document-tabs/document-tabs";
+// PageHeader — a heading with a back affordance and one action.
+export { PageHeader } from "./components/page-header/page-header";
+// ShellBar — the global application header.
+export { ShellBar } from "./components/shellbar/shellbar";
+export type { ShellBarItem, ShellBarMenuItem, ShellBarProfile } from "./components/shellbar/shellbar";
+// StatusBar — the strip along the bottom of an app; items give way by priority.
+export { StatusBar } from "./components/status-bar/status-bar";
+export type { StatusBarItem, StatusBarColor } from "./components/status-bar/status-bar";
+export { statusBarCollapse, statusBarSides } from "@algorisys/zen-ui-core/status-bar";
+export type { StatusBarAlign, StatusBarLayoutItem } from "@algorisys/zen-ui-core/status-bar";
+// FlexibleColumnLayout — 1–3 column master-detail; the arithmetic is core's (check:flexible-column-layout).
+export { FlexibleColumnLayout } from "./components/flexible-column-layout/flexible-column-layout";
+export type {
+  FlexibleColumnLayoutType,
+  FlexibleColumnLayoutChangeDetail,
+  FlexibleColumnName,
+} from "./components/flexible-column-layout/flexible-column-layout";
+// DynamicPage — the header snaps away as the page's own scroller scrolls.
+export { DynamicPage, DynamicPageTitle, DynamicPageHeader, DynamicPageFooter } from "./components/dynamic-page/dynamic-page";
+// ObjectPageLayout — anchored sections with a scroll-spy.
+export { ObjectPageLayout } from "./components/object-page/object-page";
+export type { ObjectPageSection, ObjectPageSubSection } from "./components/object-page/object-page";

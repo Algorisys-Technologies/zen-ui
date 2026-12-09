@@ -71,6 +71,7 @@ export const NAV: NavGroup[] = [
       { to: "/localization", label: "Localization", description: "Translate every built-in string through <zen-locale-provider> or provideLocale() (any subset; the rest stays English), with plural rules per language; set the locale and currency numbers and dates use", source: "packages/angular/src/demos/localization.ts" },
       { to: "/direction", label: "DirectionProvider", description: "Right-to-left support — dir for the DOM-reading components and CDK Directionality for overlays, so menus, tabs, sliders and tooltips agree", source: "packages/angular/src/demos/direction.ts" },
       { to: "/stack", label: "Stack", description: "Minimal flexbox layout primitive — a <zen-stack> laying children out in a row or column with configurable alignment, wrapping, gap and padding.", source: "packages/angular/src/demos/stack.ts" },
+      { to: "/message-popover", label: "MessagePopover", description: "Aggregated form validation grouped by severity on the Popover; click a message to land on the field", source: "packages/angular/src/demos/message-popover.ts" },
       { to: "/page", label: "Page + Bar", description: "The Page whole-screen container and the three-slot Bar row \u2014 the structural frame pieces, header / footer / start / middle / end as named slots", source: "packages/angular/src/demos/page.ts" },
       { to: "/color-picker", label: "ColorPicker", description: "Swatch palette + the platform picker in a Popover; hex in, hex out; [(value)], reactive + signal forms", source: "packages/angular/src/demos/color-picker.ts" },
       { to: "/dropdown-menu", label: "DropdownMenu", description: "Action menus on the CDK overlay \u2014 Radix's keyboard, typeahead and submenu rules; checkbox/radio items", source: "packages/angular/src/demos/dropdown-menu.ts" },
@@ -129,8 +130,10 @@ export const NAV: NavGroup[] = [
       { to: "/rating", label: "Rating", description: "5-star rating input; hover preview, arrow-key nav, sm / md / lg, customizable max", source: "packages/angular/src/demos/rating.ts" },
       { to: "/nps", label: "NPS", description: "Net Promoter Score 0-10 strip with detractor / passive / promoter color buckets", source: "packages/angular/src/demos/nps.ts" },
       { to: "/likert", label: "Likert", description: "n-point attitudinal scale; segmented + stacked layouts, custom option sets", source: "packages/angular/src/demos/likert.ts" },
+      { to: "/notifications-inbox", label: "NotificationsInbox", description: "Bell icon + popover panel; day-grouped feed with unread badge + per-row action templates", source: "packages/angular/src/demos/notifications-inbox.ts" },
       { to: "/breadcrumb", label: "Breadcrumb", description: "Hierarchical navigation path on the native nav / ol / li / a; collapsible ellipsis for deep trees, routerLink on the crumb", source: "packages/angular/src/demos/breadcrumb.ts" },
       { to: "/pagination", label: "Pagination", description: "Page navigation with truncated ranges on your own <nav>; [(page)], and usePaginationRange for your own markup", source: "packages/angular/src/demos/pagination.ts" },
+      { to: "/sidebar", label: "Sidebar", description: "Collapsible navigation shell; provider + trigger + grouped menu, an icon rail or hidden when collapsed, and an overlay on narrow containers", source: "packages/angular/src/demos/sidebar.ts" },
     ],
   },
   {
@@ -146,7 +149,13 @@ export const NAV: NavGroup[] = [
   {
     title: "Zen app frame",
     items: [
+      { to: "/page-header", label: "PageHeader", description: "A heading with a back affordance and one action — the light one", source: "packages/angular/src/demos/page-header.ts" },
       { to: "/skip-to-content", label: "SkipToContent", description: "Keyboard bypass — the first Tab reveals a link that jumps past the app chrome to the content (WCAG 2.4.1); works under <base href>", source: "packages/angular/src/demos/skip-to-content.ts" },
+      { to: "/shellbar", label: "ShellBar", description: "Top-level app header — branding, search, actions, profile menu", source: "packages/angular/src/demos/shellbar.ts" },
+      { to: "/status-bar", label: "StatusBar", description: "The strip along the bottom of an app or editor \u2014 text and clickable items on two sides, coloured chips for problems, and the least important items giving way first when it is narrow", source: "packages/angular/src/demos/status-bar.ts" },
+      { to: "/flexible-column-layout", label: "FlexibleColumnLayout", description: "1–3 column master-detail frame with responsive collapse, measured on the container; columns are startColumn / midColumn / endColumn slots", source: "packages/angular/src/demos/flexible-column-layout.ts" },
+      { to: "/dynamic-page", label: "DynamicPage", description: "Title + header that snaps away on scroll; pinnable header, floating footer", source: "packages/angular/src/demos/dynamic-page.ts" },
+      { to: "/object-page", label: "ObjectPageLayout", description: "Anchored sections with scroll-spy navigation; section content is a template", source: "packages/angular/src/demos/object-page.ts" },
     ],
   },
 ];

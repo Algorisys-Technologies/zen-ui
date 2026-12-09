@@ -52,12 +52,15 @@ import NativeSelectDemo from "./demos/native-select";
 import RatingDemo from "./demos/rating";
 import NpsDemo from "./demos/nps";
 import LikertDemo from "./demos/likert";
+import MessagePopoverDemo from "./demos/message-popover";
+import NotificationsInboxDemo from "./demos/notifications-inbox";
 import RadioGroupDemo from "./demos/radio-group";
 import SelectDemo from "./demos/select";
 import FormDemo from "./demos/form";
 import BoundFieldsDemo from "./demos/bound-fields";
 import SliderDemo from "./demos/slider";
 import PaginationDemo from "./demos/pagination";
+import SidebarDemo from "./demos/sidebar";
 import StepperDemo from "./demos/stepper";
 import SplitterDemo from "./demos/splitter";
 import StatCardDemo from "./demos/stat-card";
@@ -78,6 +81,12 @@ import ObjectDemo from "./demos/object";
 import FABDemo from "./demos/fab";
 import ToolbarDemo from "./demos/toolbar";
 import DocumentTabsDemo from "./demos/document-tabs";
+import PageHeaderDemo from "./demos/page-header";
+import ShellBarDemo from "./demos/shellbar";
+import StatusBarDemo from "./demos/status-bar";
+import FlexibleColumnLayoutDemo from "./demos/flexible-column-layout";
+import DynamicPageDemo from "./demos/dynamic-page";
+import ObjectPageDemo from "./demos/object-page";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -120,6 +129,7 @@ export const routes: Routes = [
   { path: "skeleton", component: SkeletonDemo },
   { path: "loading", component: LoadingDemo },
   { path: "stack", component: StackDemo },
+  { path: "message-popover", component: MessagePopoverDemo },
   { path: "page", component: PageDemo },
   { path: "breadcrumb", component: BreadcrumbDemo },
   { path: "skip-to-content", component: SkipToContentDemo },
@@ -130,12 +140,14 @@ export const routes: Routes = [
   { path: "rating", component: RatingDemo },
   { path: "nps", component: NpsDemo },
   { path: "likert", component: LikertDemo },
+  { path: "notifications-inbox", component: NotificationsInboxDemo },
   { path: "radio-group", component: RadioGroupDemo },
   { path: "select", component: SelectDemo },
   { path: "form", component: FormDemo },
   { path: "bound-fields", component: BoundFieldsDemo },
   { path: "slider", component: SliderDemo },
   { path: "pagination", component: PaginationDemo },
+  { path: "sidebar", component: SidebarDemo },
   { path: "stepper", component: StepperDemo },
   { path: "splitter", component: SplitterDemo },
   { path: "stat-card", component: StatCardDemo },
@@ -156,5 +168,11 @@ export const routes: Routes = [
   { path: "fab", component: FABDemo },
   { path: "toolbar", component: ToolbarDemo },
   { path: "document-tabs", component: DocumentTabsDemo },
+  { path: "page-header", component: PageHeaderDemo },
+  { path: "shellbar", component: ShellBarDemo },
+  { path: "status-bar", component: StatusBarDemo },
+  { path: "flexible-column-layout", component: FlexibleColumnLayoutDemo },
+  { path: "dynamic-page", component: DynamicPageDemo },
+  { path: "object-page", component: ObjectPageDemo },
   { path: "**", redirectTo: "" },
 ];
