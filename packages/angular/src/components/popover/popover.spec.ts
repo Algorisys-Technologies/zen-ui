@@ -53,6 +53,21 @@ describe("Popover", () => {
     expect(cls).toContain("extra");
   });
 
+  it("panelStyle lands on the panel as inline style (React's style on PopoverContent)", async () => {
+    await render(
+      `<zen-popover>
+        <button zenButton zenPopoverTrigger>Open popover</button>
+        <ng-template zenPopoverContent [panelStyle]="{ width: '240px' }">x</ng-template>
+      </zen-popover>`,
+      { imports },
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Open popover" }));
+    await settle();
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.style.width).toBe("240px");
+    expect(dialog.getBoundingClientRect().width).toBe(240);
+  });
+
   it("moves focus into the panel, and Escape closes it and returns focus to the trigger", async () => {
     await render(basic, { imports });
     const trigger = screen.getByRole("button", { name: "Open popover" });

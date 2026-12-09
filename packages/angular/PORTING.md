@@ -309,3 +309,28 @@ in every consumer's app, whatever they import. Rules:
   draft signal and resyncs it from the value only when the value came from
   somewhere else; a field that re-renders from every commit rewrites the
   user's typing mid-word.
+## Idioms added with Combobox / MultiCombobox / VirtualizedItems
+
+- **An overlay whose focus stays in an input (aria-activedescendant) runs on
+  Popover, not the menu engine.** The menu engine moves focus onto each item;
+  Combobox's search input keeps it and names the highlighted row instead, which
+  is Radix Popover + cmdk in React. Popover already gives the trigger ARIA,
+  placement, dismissal and focus return; the list is a plain component.
+- **React's `style` on PopoverContent is `panelStyle`** (an object, as
+  `panelClass` is `className`): a static `style` on an `<ng-template>` is
+  dropped too. Combobox sizes its panel to the trigger with it.
+- **A ReactNode inside DATA** (`ComboboxOption.content`) is a `TemplateRef` in
+  the data, given the item as `$implicit`: projection cannot be per-item.
+- **State a key handler reads must not lag a render behind the keystroke.** An
+  input handed down from the parent, or a signal an `effect` resets, is stale
+  between the `input` event and the next render, and Enter typed straight
+  after a letter (Playwright does this; so do fast typists) acted on the old
+  list. Compute it where the keystroke lands (the list owns its query), and
+  derive "reset on change" with `linkedSignal`, not an effect.
+- **A render-prop child** (VirtualizedItems' `children`) is a projected
+  `<ng-template let-item let-index="index">` read with `contentChild(TemplateRef)`.
+  A sparse list's `getItem` that reads a signal re-renders the rows by itself
+  when the signal changes — no version counter.
+- **Radix's PopoverContent loops Tab inside the panel even when not modal**
+  (measured on React's Combobox). The Angular Popover lets focus leave; the
+  combobox list loops Tab itself. Popover in general still differs here.

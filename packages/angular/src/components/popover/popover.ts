@@ -209,6 +209,7 @@ export class Popover {
     "[attr.data-align]": "popover.content?.align()",
     "[attr.aria-modal]": "popover.modal() || null",
     "[class]": "popover.content?.classes()",
+    "[style]": "popover.content?.panelStyle() ?? null",
   },
   template: `<ng-container [ngTemplateOutlet]="popover.content?.template ?? null" />`,
 })
@@ -253,6 +254,12 @@ export class PopoverContent {
   readonly avoidCollisions = input(true, { transform: booleanAttribute });
   /** Classes for the panel — React's `className` on PopoverContent (see the header). */
   readonly panelClass = input<string>("");
+  /**
+   * Inline styles for the panel — React's `style` on PopoverContent, which
+   * Radix forwards (Combobox sizes its panel to the trigger with it). A static
+   * `style` on an `<ng-template>` is dropped like `class`, hence the name.
+   */
+  readonly panelStyle = input<Record<string, string> | null>(null);
 
   /** @internal */
   readonly template = inject(TemplateRef<unknown>);

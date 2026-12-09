@@ -67,6 +67,10 @@ import InputDemo from "./demos/input";
 import PhoneInputDemo from "./demos/phone-input";
 import TagInputDemo from "./demos/tag-input";
 import ColorPickerDemo from "./demos/color-picker";
+import LazyOptionsDemo from "./demos/lazy-options";
+import VirtualizedItemsDemo from "./demos/virtualized-items";
+import ComboboxDemo from "./demos/combobox";
+import MultiComboboxDemo from "./demos/multi-combobox";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -134,5 +138,9 @@ export const routes: Routes = [
   { path: "phone-input", component: PhoneInputDemo },
   { path: "tag-input", component: TagInputDemo },
   { path: "color-picker", component: ColorPickerDemo },
+  { path: "lazy-options", component: LazyOptionsDemo },
+  { path: "virtualized-items", component: VirtualizedItemsDemo },
+  { path: "combobox", component: ComboboxDemo },
+  { path: "multi-combobox", component: MultiComboboxDemo },
   { path: "**", redirectTo: "" },
 ];

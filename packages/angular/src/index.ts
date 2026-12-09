@@ -298,3 +298,9 @@ export { TagInput } from "./components/tag-input/tag-input";
 export { ColorPicker } from "./components/color-picker/color-picker";
 export { ColorPalette } from "./components/color-picker/color-palette";
 export type { ColorOption } from "@algorisys/zen-ui-core/color";
+// Listbox helpers (windowed rendering for large option lists).
+export { VirtualizedItems } from "./components/listbox/virtualized-items";
+// Combobox + MultiCombobox (cmdk's filter and keyboard on the Popover; sync or async option loading).
+export { Combobox } from "./components/combobox/combobox";
+export type { ComboboxOption } from "./components/combobox/combobox";
+export { MultiCombobox } from "./components/combobox/multi-combobox";
