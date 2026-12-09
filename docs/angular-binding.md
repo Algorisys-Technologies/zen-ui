@@ -32,22 +32,57 @@ branch's state on disk (LOOPS XXV/XXX): read it first when resuming.
 | 7 | Specialist and heavy (~20) | — |
 | 8 | Release readiness | — |
 
-Ported so far:
+Ported so far (39 nav routes of React's 147):
 - Button, Checkbox (with name, value and defaultChecked), Badge, Separator,
   Icon, Link, Input, Search.
 - Tabs (4 parts), Dialog (9 parts), AlertDialog (9 parts).
 - **Popover** and **Tooltip**, both on the CDK overlay through the shared
   `lib/placement.ts`.
-- **Card, Paper, EmptyState, Avatar, Skeleton, Loading, Progress, Alert,
-  Banner**, ported in parallel worktrees and merged here after one gate.
+- **DropdownMenu** and **ContextMenu** on one menu engine
+  (`components/menu/menu.ts`: overlay layers + abstract part bases; the pure
+  rules in core `menu-nav` with `check:menu-nav`). Both were driven side by
+  side with React's built demo and measure identically.
+- Card, Paper, EmptyState, Avatar, Skeleton, Loading, Progress, Alert, Banner.
+- Collapsible, Accordion, ScrollArea, plus `lib/presence.ts` (exit
+  animations, collapsible height).
+- Stack, Page + Bar, Breadcrumb, SkipToContent.
+- Label, Textarea, Switch, NativeSelect.
+- RadioGroup, Slider.
+- Rating, NPS, Likert.
 - LocaleProvider and Table (8 parts).
 - DataTable, basic only: data, columns, sorting, manual and controlled
   sorting, getRowId, emptyMessage, loading.
 
-Tests: **160** in 24 files, 0 unhandled errors (`bun run --cwd
-packages/angular test`, headless Chromium). Lint is 0 over 88 files.
-visual-check covers 21 routes with no runtime errors. Card's SelectableCard
+Tests: **391** in 43 files, 0 unhandled errors (`bun run --cwd
+packages/angular test`, headless Chromium). Lint is 0 over 147 files.
+visual-check covers 38 routes with no runtime errors. Card's SelectableCard
 sections use a demo-only stand-in until SelectableCard is ported.
+
+How the parallel rounds run: each family goes to its own worktree agent with
+the shared brief (step 0 resets the worktree to `angular`, because worktrees
+are cut from `main`); results are cherry-picked here, the additive conflicts
+in nav/routes/index/queue resolved by keeping both sides, `ANGULAR_PENDING`
+rebuilt from what `index.ts` actually exports, and the whole gate rerun once
+per round. Merges have produced two silent breakages so far, both caught by
+reading the merged file rather than the exit code: a re-added
+`TooltipPortal` in the queue and a second option object in an ESLint rule
+(ESLint reads only the first).
+
+Decisions this round:
+- **Modal menus hide the page from assistive tech** (`lib/hide-others.ts`),
+  as Radix's `hideOthers` does. Found only by driving React's demo: the
+  trigger dropped out of the accessibility tree there and not here.
+- **"Every export" has no fixed budget while the port queue is non-empty.**
+  A total sized for today fails on every family and teaches raising it. It
+  reports kB per value export (0.86 at 147 exports). The leak guards are the
+  per-component source lists ("one Button", "one DropdownMenu"). Phase 8
+  sets the real budget.
+- Findings in OTHER bindings, reported by the port agents and not fixed here
+  (they belong in all bindings at once): React/Solid Rating uses unprefixed
+  `gap-*` (no CSS, so its stars have no gap); React's range Slider thumbs
+  have no accessible name (`aria-label={undefined}` overrides Radix's);
+  React's Slider `disabled:` classes never match a span; React's vertical
+  ScrollArea bar runs into the corner (vanilla stops it).
 
 Demo pages follow React's, section for section (measured in a browser, 0
 page or console errors). The first ten: Welcome, Button 17, Link 4,
