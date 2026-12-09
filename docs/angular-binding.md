@@ -32,7 +32,7 @@ branch's state on disk (LOOPS XXV/XXX): read it first when resuming.
 | 7 | Specialist and heavy (~20) | — |
 | 8 | Release readiness | — |
 
-Ported so far (76 nav routes of React's 147):
+Ported so far (118 nav routes of React's 147; the 29 left are DataTable/TreeTable, Pivot/SpreadsheetGrid, the filter family, the calendars, Gantt/ProductionSchedule, the MES graphs and the specialist set — Chart, Map, RichText, CodeEditor, Camera/QRScanner, viewers, DiagramCanvas, Proctor):
 - Button, Checkbox (with name, value and defaultChecked), Badge, Separator,
   Icon, Link, Input, Search.
 - Tabs (4 parts), Dialog (9 parts), AlertDialog (9 parts).
@@ -71,9 +71,8 @@ Ported so far (76 nav routes of React's 147):
 - ToggleButton, SegmentedButton, SplitButton, Object\* atoms, FAB, Toolbar,
   DocumentTabs.
 
-Tests: **808** in 80 files, 0 unhandled errors (`bun run --cwd
-packages/angular test`, headless Chromium). Lint is 0 over 267 files.
-visual-check covers 76 routes with no runtime errors. Queue: 372 names.
+Tests: **1208** in 123 files, 0 unhandled errors. Lint is 0 over 399 files.
+visual-check covers 118 routes with no runtime errors. Queue: 195 names.
 Bundles: one Button 4 sources / one DropdownMenu 5, 0 not their own.
 No demo stand-ins remain: SelectableCard (+ Group, on RadioGroup through a
 `RadioGroupOption` interface) replaced Card's; Customizing uses the real
@@ -89,6 +88,39 @@ per round. Merges have produced two silent breakages so far, both caught by
 reading the merged file rather than the exit code: a re-added
 `TooltipPortal` in the queue and a second option object in an ESLint rule
 (ESLint reads only the first).
+
+Round five (six families: time pickers, shell, trees + value help, uploads,
+MES atoms, Barcode/Carousel/Command) — each driven against React's built
+demo by its agent (e.g. Sidebar 171/171 values at three widths; MES 555
+elements; time pickers 2,776 values; Barcode paths identical character for
+character). Decisions and findings:
+- **Bundle leaks from core's module scope** were the round's recurring
+  failure: arithmetic constants (`5 * 1024 * 1024`), `new Map(…)` tables, an
+  import-time `registerMessages`. The Angular build cannot prove them pure,
+  so a one-Button app carried them. `scripts/inline-core.mjs` now folds and
+  annotates those shapes at build time; three core files changed instead
+  (flexible-column-layout tables → functions; state-timeline literal
+  `TICK_STEPS`; barcode `@__PURE__` comments) — values unchanged, `bun run
+  check` and all four other bindings' typechecks green.
+- **Angular renders a task after a key event; React synchronously.** Fast
+  key sequences hit stale DOM (SortableList's Escape scrambled the list;
+  Tree's ArrowDown after expand focused the wrong row). Those handlers call
+  `ApplicationRef.tick()`; specs press keys back to back.
+- **Select focused itself on page load** (its open/close effect ran `hide()`
+  once on creation) — found on three pages, fixed with a spec.
+- Merge damage this round, all caught before commit: a doubled ESLint
+  allowList object (second silently ignored — twice), duplicated nav lines,
+  inline-core writing twice, the `**` route above new routes. The pick
+  script now refuses two allowList objects and drops identical duplicate
+  nav lines.
+- form.spec's fixed 60 ms settle failed under load; it now waits for
+  `whenStable()` and retries the first assertion (5/5 under four CPU hogs).
+- More React-side findings (not fixed there): cmdk names no active item
+  until the first key; React's notifications demo adds two absolute times.
+- Angular-only gaps noted by agents: Popover keeps an 8 px edge margin
+  where Radix is flush; TreeSelect's activedescendant trails one key after
+  expand; Combobox's list and Command duplicate cmdk's behaviour (Combobox
+  should be rebuilt on Command, as React's is).
 
 Decisions, round four (Form, five families merged):
 - **Form is Angular's forms, not a port of react-hook-form.** `zenForm`,
