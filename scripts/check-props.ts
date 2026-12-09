@@ -104,6 +104,15 @@ const KNOWN: Record<string, string> = {
   // EventCalendar's internal event box. React and Solid hand it the calendar
   // context as a `cal` prop; Angular's injects it (DI is Angular's context).
   "CalendarEventItemProps.cal": "angular",
+  // The INTERNAL schedule renderer behind Gantt and ProductionSchedule (not in
+  // any index). React and Solid hand it the caller's scroller ref and metrics
+  // setter so the caller can measure the scroller it resolves its axis from;
+  // Angular's grid owns its scroller (a viewChild) and writes the measurements
+  // into the caller's `ScrollerMetrics` object (`[metrics]`), so there is no
+  // ref or setter to pass.
+  "ScheduleGridProps.scroller": "angular",
+  "ScheduleGridProps.scrollerRef": "angular",
+  "ScheduleGridProps.setMetrics": "angular",
 };
 
 const files = (dir: string): string[] =>

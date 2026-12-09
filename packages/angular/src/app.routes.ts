@@ -128,6 +128,8 @@ import RecurrencePickerDemo from "./demos/recurrence-picker";
 import ReminderPickerDemo from "./demos/reminder-picker";
 import EventCalendarDemo from "./demos/event-calendar";
 import PlanningCalendarDemo from "./demos/planning-calendar";
+import GanttDemo from "./demos/gantt";
+import ProductionScheduleDemo from "./demos/production-schedule";
 import CountdownDemo from "./demos/countdown";
 import PivotDemo from "./demos/pivot";
 import SpreadsheetGridDemo from "./demos/spreadsheet-grid";
@@ -259,6 +261,8 @@ export const routes: Routes = [
   { path: "reminder-picker", component: ReminderPickerDemo },
   { path: "event-calendar", component: EventCalendarDemo },
   { path: "planning-calendar", component: PlanningCalendarDemo },
+  { path: "gantt", component: GanttDemo },
+  { path: "production-schedule", component: ProductionScheduleDemo },
   { path: "countdown", component: CountdownDemo },
   { path: "pivot", component: PivotDemo },
   { path: "spreadsheet-grid", component: SpreadsheetGridDemo },

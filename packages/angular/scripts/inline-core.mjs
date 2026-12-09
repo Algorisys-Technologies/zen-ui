@@ -56,7 +56,9 @@ for (const f of files) {
     // check-bundle-size's Angular Button case asserts nothing else gets in.
     // esbuild's `pure` covers globals only — the imported cva/cn are annotated by
     // the text pass below.
-    pure: ["Object.keys", "Object.entries", "Object.fromEntries"],
+    // Array.from builds gantt.ts's GANTT_CALENDAR_24_7 week (136 B of gantt.ts
+    // in a Button-only app, measured, once the schedule charts were ported).
+    pure: ["Object.keys", "Object.entries", "Object.fromEntries", "Array.from"],
     // Resolve core the way the workspace does (its exports point at src/*.ts).
     conditions: ["import", "default"],
     mainFields: ["module", "main"],
@@ -94,7 +96,36 @@ for (const f of files) {
     numbers.set(name, value);
     if (!/[*+]/.test(expr)) return line;
     folded++;
+  // A term is a numeric literal (`1e3`, `6e4` too — esbuild prints 1000 that
+  // way) or a constant this pass already folded, so the time-unit chains in
+  // gantt.ts and planning.ts (`MS_HOUR = 60 * MS_MIN`) fold in source order.
+  // Measured: 200 B of gantt.ts + planning.ts in a Button-only app before this.
+  let folded = 0;
+  const constants = new Map();
+  const term = String.raw`(?:\d+(?:\.\d+)?(?:e\d+)?|[A-Za-z_$][\w$]*)`;
+  const product = new RegExp(String.raw`^(var ([\w$]+) = )(${term}(?:\s*[*+]\s*${term})*);$`, "gm");
+  const valueOf = (t) => (/^\d/.test(t) ? Number(t) : constants.get(t));
+  out = out.replace(product, (whole, decl, name, expr) => {
+    const terms = expr.split(/\s*[*+]\s*/);
+    if (terms.some((t) => valueOf(t) === undefined)) return whole;
+    // A bare literal is already droppable; it is only remembered for later chains.
+    if (terms.length === 1) {
+      if (/^\d/.test(terms[0])) constants.set(name, Number(terms[0]));
+      return whole;
+    }
+    folded++;
+    const value = expr.split("+").reduce((sum, part) => sum + part.split("*").reduce((p, t) => p * valueOf(t.trim()), 1), 0);
+    constants.set(name, value);
     return `${decl}${value};`;
+  });
+  // The same arithmetic as a property of a module-scope object literal keeps
+  // the whole object: gantt.ts's `UNIT_MS = { week: 7 * 864e5, … }` was 60 B in a
+  // Button-only app (measured). Two-space indent is module scope: esbuild prints
+  // a function body's object one level deeper. Literal products only.
+  const num = String.raw`\d+(?:\.\d+)?(?:e\d+)?`;
+  out = out.replace(new RegExp(String.raw`^(  [\w$"-]+: )(${num}(?:\s*\*\s*${num})+)(,?)$`, "gm"), (_, key, expr, comma) => {
+    folded++;
+    return `${key}${expr.split("*").reduce((p, t) => p * Number(t.trim()), 1)}${comma}`;
   });
   // Core's module-scope lookup tables and constant dates: `var META = new
   // Map(DATE_RANGE_OPERATORS.map(…))` (date-range), `new Set(…)`, `new

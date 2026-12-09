@@ -585,3 +585,34 @@ in every consumer's app, whatever they import. Rules:
   preview server left by another checkout answers yours, and
   check-calendar-dom reports NOT PORTED against the wrong build. Look at who
   holds the port (`ss -ltnp`) before believing a zero.
+
+## Idioms added with Gantt / ProductionSchedule
+
+- **A keyboard move focuses its cell NOW when the cell is mounted.** React
+  flushes a keydown's render synchronously and its layout effect focuses the
+  next cell before the next key; a zoneless render lands a frame later, so
+  `check-schedule-dom`'s back-to-back keys read focus on the OLD cell. The grid
+  focuses a mounted target inside the handler and leaves only a row that has to
+  be windowed in to the `afterEveryRender` hook (`schedule-grid.ts` `moveTo`).
+- **A windowed scroller sets `overflow-anchor: none`.** Between the scrollTop
+  write and the render that mounts the new rows there is a layout, and Chrome
+  anchors to one of the OLD rows; when the spacers change it pulls scrollTop
+  back toward it — measured, Ctrl+End to row 80 ended at row 70 with focus on
+  `<body>`. React never shows a layout in between, so it never needed this.
+- **Renderer callbacks become templates plus a non-exported track component.**
+  React's `render`/`renderTrack`/`renderFooter` functions are `TemplateRef`
+  inputs on the internal ScheduleGrid; each chart's per-row track is a
+  `display: contents` component that `inject()`s its chart for the settings,
+  so bars position against the timeline cell exactly as React's fragment does.
+  Only `export class` is compared by `check:props`, so internal parts stay
+  unexported; the shared grid IS exported (another file imports it) and its
+  three React-only plumbing props are KNOWN in `check-props.ts`.
+- **Pointer drags write their offset once per frame** (LOOPS XXXIX): the
+  pointermove handler stores the latest x and schedules ONE `requestAnimationFrame`
+  that sets the signal; `setPointerCapture` is in a try/catch, since it throws
+  for a pointer the browser no longer tracks.
+- **Arithmetic at core's module scope survives in every Angular app.**
+  `MS_HOUR = 60 * MS_MIN` and `UNIT_MS = { week: 7 * 864e5 }` (gantt.ts,
+  planning.ts) were "not its own" in a Button-only app; `inline-core.mjs` now
+  folds literal and already-folded constant chains, and literal products in
+  module-scope object properties, and marks `Array.from` pure.

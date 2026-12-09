@@ -666,3 +666,96 @@ export {
   CELL_ERRORS,
 } from "@algorisys/zen-ui-core/spreadsheet";
 export type { CellMap, CellValue, CellFormat, CellRef, CellError } from "@algorisys/zen-ui-core/spreadsheet";
+// Gantt and ProductionSchedule — the schedule charts, on one shared ScheduleGrid
+// (axis, frozen pane, row windowing, connectors, treegrid keyboard). Maths in core.
+export { Gantt } from "./components/gantt/gantt";
+export type { GanttTask, GanttAssignee } from "./components/gantt/gantt";
+export type {
+  GanttAnchoredView,
+  GanttBarAnchor,
+  GanttCalendar,
+  GanttCalendarException,
+  GanttColumnUnit,
+  GanttConnector,
+  GanttDependency,
+  GanttDependencyStyle,
+  GanttDependencyType,
+  GanttFitOptions,
+  GanttFlattenOptions,
+  GanttPaneColumn,
+  GanttRow,
+  GanttSegmentOptions,
+  GanttSpan,
+  GanttTaskNode,
+  GanttTaskStatus,
+  GanttView,
+  GanttWorkingPeriod,
+} from "@algorisys/zen-ui-core/gantt";
+export {
+  GANTT_CALENDAR_24_7,
+  GANTT_PANE_COLUMNS,
+  ganttAddWorkingMs,
+  ganttFitRange,
+  ganttFitUnit,
+  ganttIsWorking,
+  ganttSubWorkingMs,
+  ganttPaneColumns,
+  ganttRangeColumns,
+  ganttSpanLabel,
+  ganttWorkingMs,
+  ganttWorkingPeriodsOn,
+  ganttWorkingSegments,
+} from "@algorisys/zen-ui-core/gantt";
+export { ProductionSchedule } from "./components/production-schedule/production-schedule";
+export type {
+  ProductionResource,
+  ProductionOperation,
+  ProductionPaneColumn,
+} from "./components/production-schedule/production-schedule";
+export type {
+  ProductionConflict,
+  ProductionConflictKind,
+  ProductionFlatten,
+  ProductionFlattenOptions,
+  ProductionLoadBucket,
+  ProductionLoadOptions,
+  ProductionOperationNode,
+  ProductionPlacement,
+  ProductionPlacementOptions,
+  ProductionResourceNode,
+  ProductionRow,
+  ProductionSetupMatrix,
+} from "@algorisys/zen-ui-core/production";
+export {
+  flattenProductionResources,
+  packProductionLanes,
+  productionConflicts,
+  productionLoad,
+  productionPeakLoad,
+  productionPlacement,
+  productionSequenceConflicts,
+  productionSetupMinutes,
+  productionSetupPlan,
+  productionLateMs,
+} from "@algorisys/zen-ui-core/production";
+export {
+  productionReschedule,
+  productionPlaceProposal,
+  productionNextFreeStart,
+  snapToMinutes,
+  PRODUCTION_DRAG_TYPE,
+} from "@algorisys/zen-ui-core/reschedule";
+export type {
+  ProductionMove,
+  ProductionProposal,
+  ProductionRescheduleOptions,
+  ProductionShift,
+} from "@algorisys/zen-ui-core/reschedule";
+export { productionCriticalPath } from "@algorisys/zen-ui-core/critical-path";
+export type {
+  ProductionCriticalPath,
+  ProductionCriticalPathOptions,
+  ProductionFloat,
+} from "@algorisys/zen-ui-core/critical-path";
+export { ScheduleBacklog } from "./components/schedule-backlog/schedule-backlog";
+export type { BacklogItem } from "./components/schedule-backlog/schedule-backlog";

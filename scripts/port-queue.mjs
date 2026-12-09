@@ -47,25 +47,17 @@ export const QUEUED_COMPONENTS = {};
  * queue. Merged into QUEUED_COMPONENTS below, so every rule above applies.
  */
 export const ANGULAR_PENDING = [
-  "AnalyticChart", "AnalyticChartSpec", "AnalyticSeries", "ArchitectureDraw", "BacklogItem", "CHART_PALETTE",
-  "CODE_LANGUAGES", "Camera", "Chart", "ChartContext", "ChartKind", "ChartRow",
-  "ChartSelection", "ChartSeries", "ChartTable", "ChartTheme", "CodeEditor", "CodeFile",
-  "CodeLanguage", "DEFAULT_DIAGRAM_EMBED_URL", "DEFAULT_EMAIL_DOMAINS", "DEFAULT_YAPPYDRAW_EMBED_URL", "DOCUMENT_ZOOM_MAX", "DOCUMENT_ZOOM_MIN",
-  "DataTableManualPagination", "DataTableMenuTarget", "DiagramCanvas", "DiagramProvider", "DiffKind", "DiffOptions",
-  "DiffRow", "DiffSnapshot", "DiffView", "DocumentFit", "DocumentKind", "DocumentSize",
-  "DocumentViewer", "EChartsOption", "GANTT_CALENDAR_24_7", "GANTT_PANE_COLUMNS", "Gantt", "GanttAnchoredView",
-  "GanttAssignee", "GanttBarAnchor", "GanttCalendar", "GanttCalendarException", "GanttColumnUnit", "GanttConnector",
-  "GanttDependency", "GanttDependencyStyle", "GanttFitOptions", "GanttFlattenOptions", "GanttPaneColumn", "GanttRow",
-  "GanttSegmentOptions", "GanttSpan", "GanttTask", "GanttTaskNode", "GanttTaskStatus", "GanttView",
-  "GanttWorkingPeriod", "GridCell", "IDEWindow", "MIN_MEDIA_RANGE", "Map", "MapMarker",
-  "MediaRange", "MediaRangeMode", "MediaTimeline", "PRODUCTION_DRAG_TYPE", "ProctorFlag", "ProctorFlagLevel",
-  "ProctorFlagOverlay", "ProctorParticipant", "ProctorStreamGrid", "ProductionConflict", "ProductionConflictKind", "ProductionCriticalPath",
-  "ProductionCriticalPathOptions", "ProductionFlatten", "ProductionFlattenOptions", "ProductionFloat", "ProductionLoadBucket", "ProductionLoadOptions",
-  "ProductionMove", "ProductionOperation", "ProductionOperationNode", "ProductionPaneColumn", "ProductionPlacement", "ProductionPlacementOptions",
-  "ProductionProposal", "ProductionRescheduleOptions", "ProductionResource", "ProductionResourceNode", "ProductionRow", "ProductionSchedule",
-  "ProductionSetupMatrix", "ProductionShift", "QRScanner", "QRScannerScan", "ROW_PAGE_STEP", "RichText",
-  "ScheduleBacklog", "Slice", "TreeTable", "UrlDataTable", "UrlDataTableColumn", "UrlDataTableFilter",
-  "UrlDataTableFilterOption", "UrlDataTableParamNames", "ValueFormat", "Waveform", "WaveformClip",
+  "AnalyticChart", "AnalyticChartSpec", "AnalyticSeries", "ArchitectureDraw", "CHART_PALETTE", "CODE_LANGUAGES",
+  "Camera", "Chart", "ChartContext", "ChartKind", "ChartRow", "ChartSelection",
+  "ChartSeries", "ChartTable", "ChartTheme", "CodeEditor", "CodeFile", "CodeLanguage",
+  "DEFAULT_DIAGRAM_EMBED_URL", "DEFAULT_EMAIL_DOMAINS", "DEFAULT_YAPPYDRAW_EMBED_URL", "DOCUMENT_ZOOM_MAX", "DOCUMENT_ZOOM_MIN", "DataTableManualPagination",
+  "DataTableMenuTarget", "DiagramCanvas", "DiagramProvider", "DiffKind", "DiffOptions", "DiffRow",
+  "DiffSnapshot", "DiffView", "DocumentFit", "DocumentKind", "DocumentSize", "DocumentViewer",
+  "EChartsOption", "GridCell", "IDEWindow", "MIN_MEDIA_RANGE", "Map", "MapMarker",
+  "MediaRange", "MediaRangeMode", "MediaTimeline", "ProctorFlag", "ProctorFlagLevel", "ProctorFlagOverlay",
+  "ProctorParticipant", "ProctorStreamGrid", "QRScanner", "QRScannerScan", "ROW_PAGE_STEP", "RichText",
+  "Slice", "TreeTable", "UrlDataTable", "UrlDataTableColumn", "UrlDataTableFilter", "UrlDataTableFilterOption",
+  "UrlDataTableParamNames", "ValueFormat", "Waveform", "WaveformClip",
 ];
 
 for (const name of ANGULAR_PENDING) {
