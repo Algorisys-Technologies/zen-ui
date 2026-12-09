@@ -66,6 +66,13 @@ import SplitterDemo from "./demos/splitter";
 import StatCardDemo from "./demos/stat-card";
 import TileDemo from "./demos/tile";
 import TimelineDemo from "./demos/timeline";
+import FileUploadDemo from "./demos/file-upload";
+import ChunkUploaderDemo from "./demos/chunk-uploader";
+import UploadCollectionDemo from "./demos/upload-collection";
+import ReasonCodePickerDemo from "./demos/reason-code-picker";
+import ScanInputDemo from "./demos/scan-input";
+import MeasurementInputDemo from "./demos/measurement-input";
+import ColumnMapperDemo from "./demos/column-mapper";
 import ShortcutsDemo from "./demos/shortcuts";
 import CustomizingDemo from "./demos/customizing";
 import InputDemo from "./demos/input";
@@ -164,6 +171,13 @@ export const routes: Routes = [
   { path: "stat-card", component: StatCardDemo },
   { path: "tile", component: TileDemo },
   { path: "timeline", component: TimelineDemo },
+  { path: "file-upload", component: FileUploadDemo },
+  { path: "chunk-uploader", component: ChunkUploaderDemo },
+  { path: "upload-collection", component: UploadCollectionDemo },
+  { path: "reason-code-picker", component: ReasonCodePickerDemo },
+  { path: "scan-input", component: ScanInputDemo },
+  { path: "measurement-input", component: MeasurementInputDemo },
+  { path: "column-mapper", component: ColumnMapperDemo },
   { path: "shortcuts", component: ShortcutsDemo },
   { path: "customizing", component: CustomizingDemo },
   { path: "input", component: InputDemo },

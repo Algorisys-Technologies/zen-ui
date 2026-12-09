@@ -74,8 +74,18 @@ for (const f of files) {
   let out = readFileSync(file, "utf8");
   let annotated = 0;
   out = out.replace(/^(var [\w$]+ = )((?:cva|cn)\d*)\(/gm, (_, decl, fn) => (annotated++, `${decl}/* @__PURE__ */ ${fn}(`));
+  // A top-level `var X = 5 * 1024 * 1024` (core's DEFAULT_CHUNK_SIZE) survives
+  // the consumer's optimiser in every app, used or not: arithmetic is not
+  // provably side-effect free to it. Fold literal-only products/sums to the
+  // number, which it drops. Measured: 19 B of chunk-upload.ts in a Button-only app.
+  let folded = 0;
+  out = out.replace(/^(var [\w$]+ = )(\d+(?:\s*[*+]\s*\d+)+);$/gm, (_, decl, expr) => {
+    folded++;
+    const value = expr.split("+").reduce((sum, term) => sum + term.split("*").reduce((p, n) => p * Number(n), 1), 0);
+    return `${decl}${value};`;
+  });
   writeFileSync(file, out);
-  console.log(`  ok   ${f}: ${annotated} top-level cva()/cn() call(s) marked pure`);
+  console.log(`  ok   ${f}: ${annotated} top-level cva()/cn() call(s) marked pure, ${folded} constant expression(s) folded`);
   const leaks = out.match(/from\s*["']@algorisys\/zen-ui-core[^"']*["']|import\(["']@algorisys\/zen-ui-core/g) ?? [];
   const declsAfter = (out.match(/ɵɵngDeclare\w+/g) ?? []).length;
   const ok = leaks.length === 0 && declsAfter === declsBefore && declsAfter > 0;

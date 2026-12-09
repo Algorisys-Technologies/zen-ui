@@ -413,3 +413,34 @@ in every consumer's app, whatever they import. Rules:
   ResizeObserver; an `afterRenderEffect` observes slots as they come and
   unobserves the ones that left. Slots are tracked by `$index`, as React keys
   them, so an `announce` live region changes in place rather than re-mounting.
+## Idioms added with the uploads and data-capture family
+
+- **A callback whose RETURN VALUE matters is an input, not an output**
+  (ScanInput's `onScan` returns the error message, or a promise of one). It
+  keeps React's name: `[onScan]="check"`, and check-props counts it as the prop.
+- **A React callback with more than one argument** (`onChange(value,
+  judgement)`, `onError(error, meta)`, `onRename(item, name)`) is an output
+  emitting ONE object with those names: `(change)="…$event.value…"`. The
+  value half is also a `model()` where the component is a form control.
+- **`onChange` beside a native control inside**: the output is `change` (React's
+  name), and every native `change` event the template's own inputs/selects
+  fire is stopped at source (`(change)="$event.stopPropagation()"`), as Select
+  already did — MeasurementInput, ColumnMapper, ReasonCodePicker (its Search).
+- **Whitespace between inline elements**: Angular drops a whitespace-only text
+  node, so React's `<span>a</span>{" "}<span>b</span>` needs `&ngsp;`
+  (measured: FileUpload's "Click to uploador drag and drop"). Conversely a text
+  node with content keeps its surrounding whitespace collapsed to one space —
+  `{{ x }}` on its own line inside a flex label gives " x " in textContent,
+  which React does not have; write it tight against its neighbours.
+- **A top-level constant computed from literals** (`5 * 1024 * 1024`, core's
+  DEFAULT_CHUNK_SIZE) is kept by the consumer's optimiser in EVERY app —
+  it cannot prove arithmetic side-effect free. `inline-core.mjs` folds
+  literal-only `+`/`*` initialisers to the number (measured: 19 B of
+  chunk-upload.ts in a Button-only app before).
+- **An async loop that outlives its component** (ChunkUploader's upload)
+  pauses on destroy: an output emitted after destroy is an error in Angular,
+  where React's unmounted loop keeps running and calls dead callbacks.
+- **Tests: a zoneless render lands after Playwright's click returns.** A
+  locator read straight after a click can see the PREVIOUS render (a stale
+  `tabindex="0"`), where React's synchronous render cannot. Wait for the state,
+  not a fixed delay, before acting on what the click changed.

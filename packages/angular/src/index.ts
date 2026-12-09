@@ -458,3 +458,40 @@ export {
   MicroRadialChart,
 } from "./components/micro-chart/micro-chart";
 export type { MicroChartColor } from "./components/micro-chart/micro-chart";
+
+// Uploads and data capture.
+// FileUpload — drop zone around a native file input; accept / size / count rules.
+export { FileUpload } from "./components/file-upload/file-upload";
+export type { FileRejection } from "./components/file-upload/file-upload";
+// ChunkUploader — a large file in pieces; the plan and retry policy are core's.
+export { ChunkUploader } from "./components/chunk-uploader/chunk-uploader";
+export type { ChunkMeta, ChunkUploadStatus } from "./components/chunk-uploader/chunk-uploader";
+export {
+  planChunks,
+  shouldRetry,
+  nextAttemptDelay,
+  uploadProgress,
+  DEFAULT_CHUNK_SIZE,
+  DEFAULT_MAX_ATTEMPTS,
+} from "@algorisys/zen-ui-core/chunk-upload";
+export type { ChunkPlanItem } from "@algorisys/zen-ui-core/chunk-upload";
+// UploadCollection — the list of uploaded files; status, rename, remove, retry.
+export { UploadCollection } from "./components/upload-collection/upload-collection";
+export type { UploadItem, UploadStatus } from "./components/upload-collection/upload-collection";
+// ReasonCodePicker — a touch grid of reasons; search and category chips.
+export { ReasonCodePicker } from "./components/reason-code-picker/reason-code-picker";
+export { filterReasons, reasonCategories } from "@algorisys/zen-ui-core/reason-codes";
+export type { ReasonCode } from "@algorisys/zen-ui-core/reason-codes";
+// ScanInput — a field for a keyboard-wedge barcode scanner; scan vs typing by timing.
+export { ScanInput } from "./components/scan-input/scan-input";
+export type { ScanSource } from "./components/scan-input/scan-input";
+export { DEFAULT_SCAN_OPTIONS, classifyEntry, createScanBuffer } from "@algorisys/zen-ui-core/scan";
+export type { KeyAt, ScanBuffer, ScanOptions } from "@algorisys/zen-ui-core/scan";
+// MeasurementInput — a reading judged against its limits as it is typed.
+export { MeasurementInput } from "./components/measurement-input/measurement-input";
+export { judgeMeasurement, measurementScale } from "@algorisys/zen-ui-core/measurement";
+export type { MeasurementJudgement, MeasurementScale, MeasurementSpec, MeasurementVerdict } from "@algorisys/zen-ui-core/measurement";
+// ColumnMapper — map a spreadsheet's columns onto fields, with a checked preview.
+export { ColumnMapper } from "./components/column-mapper/column-mapper";
+export { autoMap, detectDelimiter, parseDelimited, parseImportDate, validateMapping } from "@algorisys/zen-ui-core/column-mapper";
+export type { CellErrorKind, ColumnMapping, MapperField, MappingValidation } from "@algorisys/zen-ui-core/column-mapper";
