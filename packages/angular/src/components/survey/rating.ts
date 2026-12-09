@@ -16,6 +16,7 @@ import type { ControlValueAccessor } from "@angular/forms";
 import type { FormValueControl } from "@angular/forms/signals";
 import { cn } from "@algorisys/zen-ui-core/cn";
 import { provideValueAccessor } from "../../lib/value-accessor";
+import { seedModel } from "../../lib/seed-model";
 import { arrowStep, focusRadio } from "./radio-keys";
 
 type RatingSize = "sm" | "md" | "lg";
@@ -164,7 +165,7 @@ export class Rating implements OnInit, ControlValueAccessor, FormValueControl<nu
   ngOnInit(): void {
     // defaultValue seeds an uncontrolled rating once; it does not emit, as in React.
     const d = this.defaultValue();
-    if (d !== undefined && this.current() === 0) this.current.set(d);
+    if (d !== undefined && this.current() === 0) seedModel(this.value, d);
   }
 
   /** 0, 0.5 or 1 — how much of star `n` is lit. */

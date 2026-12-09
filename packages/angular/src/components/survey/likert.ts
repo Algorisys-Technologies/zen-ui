@@ -18,6 +18,7 @@ import type { FormValueControl } from "@angular/forms/signals";
 import { cn } from "@algorisys/zen-ui-core/cn";
 import { injectLocale, type MessageKey } from "../locale/locale";
 import { provideValueAccessor } from "../../lib/value-accessor";
+import { seedModel } from "../../lib/seed-model";
 import { arrowStep, focusRadio } from "./radio-keys";
 
 export interface LikertOption {
@@ -232,7 +233,7 @@ export class Likert implements OnInit, ControlValueAccessor, FormValueControl<st
   ngOnInit(): void {
     // defaultValue seeds an uncontrolled scale once; it does not emit, as in React.
     const d = this.defaultValue();
-    if (d !== undefined && this.current() === null) this.current.set(d);
+    if (d !== undefined && this.current() === null) seedModel(this.value, d);
   }
 
   /** The tooltip: the full label where the visible text may be short or a mark. */

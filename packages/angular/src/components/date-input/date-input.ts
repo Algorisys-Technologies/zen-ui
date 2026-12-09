@@ -29,6 +29,7 @@ import {
 import { injectLocale } from "../locale/locale";
 import { uniqueId } from "../../lib/id";
 import { provideValueAccessor } from "../../lib/value-accessor";
+import { seedModel } from "../../lib/seed-model";
 
 export type { DateOrder };
 
@@ -180,7 +181,7 @@ export class DateInput implements OnInit, ControlValueAccessor, FormValueControl
   ngOnInit(): void {
     // defaultValue seeds an uncontrolled field once; it does not emit, as in React.
     const d = this.defaultValue();
-    if (d && this.value() === null) this.current.set(d);
+    if (d && this.value() === null) seedModel(this.value, d);
     this.text.set(this.show(this.current()));
   }
 

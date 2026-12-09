@@ -13,5 +13,10 @@ import { SIGNAL, signalSetFn, type SignalNode } from "@angular/core/primitives/s
  * signal node underneath is the only way to change it without the emit.
  */
 export function seedModel<T>(model: ModelSignal<T>, value: T): void {
-  signalSetFn((model as unknown as { [SIGNAL]: SignalNode<T> })[SIGNAL], value);
+  const node = (model as unknown as { [SIGNAL]?: SignalNode<T> })[SIGNAL];
+  // `primitives/signals` is Angular's semi-internal entry point (ngrx and the
+  // Angular team's own packages build on it). If a future version stops
+  // exposing the node, degrade to one extra (valueChange) at init — never a crash.
+  if (node) signalSetFn(node, value);
+  else model.set(value);
 }

@@ -17,6 +17,7 @@ import type { FormValueControl } from "@angular/forms/signals";
 import { cn } from "@algorisys/zen-ui-core/cn";
 import { injectLocale } from "../locale/locale";
 import { provideValueAccessor } from "../../lib/value-accessor";
+import { seedModel } from "../../lib/seed-model";
 
 export type SearchSize = "sm" | "md" | "lg";
 
@@ -128,7 +129,7 @@ export class Search implements OnInit, ControlValueAccessor, FormValueControl<st
   ngOnInit(): void {
     // defaultValue seeds an uncontrolled field once; it does not emit, as in React.
     const d = this.defaultValue();
-    if (d !== undefined && this.value() === "") this.current.set(d);
+    if (d !== undefined && this.value() === "") seedModel(this.value, d);
   }
 
   protected setValue(next: string): void {

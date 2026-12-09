@@ -25,6 +25,7 @@ import type { FormValueControl } from "@angular/forms/signals";
 import { cn } from "@algorisys/zen-ui-core/cn";
 import { injectLocale } from "../locale/locale";
 import { provideValueAccessor } from "../../lib/value-accessor";
+import { seedModel } from "../../lib/seed-model";
 
 /**
  * InputOTP — the Angular port of React's `<InputOTP>`: one `<input>` per
@@ -319,7 +320,7 @@ export class InputOTP implements OnInit, ControlValueAccessor, FormValueControl<
   ngOnInit(): void {
     // defaultValue seeds an uncontrolled code once; it does not emit, as in React.
     const d = this.defaultValue();
-    if (d !== undefined && this.value() === "") this.current.set(digitsOnly(d).slice(0, this.length()));
+    if (d !== undefined && this.value() === "") seedModel(this.value, digitsOnly(d).slice(0, this.length()));
   }
 
   /** @internal */

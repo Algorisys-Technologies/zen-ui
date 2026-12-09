@@ -24,6 +24,7 @@ import {
 } from "@algorisys/zen-ui-core/mask";
 import { Input } from "../input/input";
 import { provideValueAccessor } from "../../lib/value-accessor";
+import { seedModel } from "../../lib/seed-model";
 
 export type { MaskRules };
 
@@ -114,7 +115,7 @@ export class MaskInput implements OnInit, ControlValueAccessor, FormValueControl
   ngOnInit(): void {
     // defaultValue seeds an uncontrolled field once; it does not emit, as in React.
     const d = this.defaultValue();
-    if (d !== undefined && this.value() === "") this.current.set(this.format(d));
+    if (d !== undefined && this.value() === "") seedModel(this.value, this.format(d));
   }
 
   private format(text: string): string {

@@ -17,6 +17,7 @@ import type { FormValueControl } from "@angular/forms/signals";
 import { cn } from "@algorisys/zen-ui-core/cn";
 import { injectLocale, type MessageKey } from "../locale/locale";
 import { provideValueAccessor } from "../../lib/value-accessor";
+import { seedModel } from "../../lib/seed-model";
 import { arrowStep, focusRadio } from "./radio-keys";
 
 type Bucket = "detractor" | "passive" | "promoter";
@@ -151,7 +152,7 @@ export class NPS implements OnInit, ControlValueAccessor, FormValueControl<numbe
   ngOnInit(): void {
     // defaultValue seeds an uncontrolled strip once; it does not emit, as in React.
     const d = this.defaultValue();
-    if (d !== undefined && this.current() === null) this.current.set(d);
+    if (d !== undefined && this.current() === null) seedModel(this.value, d);
   }
 
   /** "0 — Not at all likely", "5", "10 — Extremely likely": the ends carry their anchors. */

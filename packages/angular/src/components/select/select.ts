@@ -27,6 +27,7 @@ import { TYPEAHEAD_RESET_MS, typeaheadIndex } from "@algorisys/zen-ui-core/menu-
 import { uniqueId } from "../../lib/id";
 import { provideValueAccessor } from "../../lib/value-accessor";
 import type { Align, Side } from "../../lib/placement";
+import { seedModel } from "../../lib/seed-model";
 import { MenuLayer, type MenuContentSpec, type MenuRootApi } from "../menu/menu";
 
 /** One choice. */
@@ -311,7 +312,7 @@ export class Select implements OnInit, MenuRootApi, ControlValueAccessor, FormVa
   ngOnInit(): void {
     // defaultValue seeds an uncontrolled select once; it does not emit (React).
     const d = this.defaultValue();
-    if (d !== undefined && this.value() === null) this.value.set(d);
+    if (d !== undefined && this.value() === null) seedModel(this.value, d);
     if (this.defaultOpen()) afterNextRender(() => this.setOpen(true), { injector: this.injector });
   }
 
