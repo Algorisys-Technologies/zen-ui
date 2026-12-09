@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   type OnInit,
+  booleanAttribute,
   computed,
   input,
   model,
@@ -12,6 +13,9 @@ import {
 import type { ControlValueAccessor } from "@angular/forms";
 import {
   autoMap,
+  columnKeys,
+  isNewFieldTarget,
+  newFieldTarget,
   validateMapping,
   type CellErrorKind,
   type ColumnMapping,
@@ -55,6 +59,12 @@ const CELL_KEY: Record<CellErrorKind, MessageKey> = {
  * match. React's `onChange(mapping, validation)` is `(change)` emitting
  * `{ mapping, validation }`; the selects' native change events are stopped at
  * source so they never reach that binding.
+ *
+ * The mapping is keyed by column: a column's header, or for a header the file
+ * repeats, `columnKeys()` gives the second `Qty` the key `Qty#2`, so each one
+ * maps on its own. With `allowNewFields`, every column can also become a new
+ * field: its target is `newFieldTarget(key)`, `isNewFieldTarget()` tells it
+ * from one of yours, and the column's header is the new field's name.
  */
 @Component({
   selector: "zen-column-mapper",
@@ -92,10 +102,11 @@ const CELL_KEY: Record<CellErrorKind, MessageKey> = {
         <tbody>
           <!-- Tracked by the index: a new file can reorder the columns. -->
           @for (h of headers(); track $index; let c = $index) {
-            @let target = current[h] ?? "";
+            @let key = keys()[c];
+            @let target = current[key] ?? "";
             @let selectId = id + "-" + c;
             @let duplicated = !!target && check.duplicates.includes(target);
-            @let problems = errorsIn(h);
+            @let problems = errorsIn(key);
             <tr class="zen-border-0 zen-border-t zen-border-solid zen-border-zen-border" [attr.data-mapped]="target ? '' : null">
               <th scope="row" class="zen-px-2 zen-py-2 zen-text-start zen-font-medium zen-text-zen-foreground">
                 <label [for]="selectId">{{ h }}</label>
@@ -107,9 +118,13 @@ const CELL_KEY: Record<CellErrorKind, MessageKey> = {
                   [id]="selectId"
                   [attr.aria-invalid]="duplicated ? 'true' : null"
                   [class]="duplicated ? 'zen-w-full zen-min-w-40 zen-border-zen-error' : 'zen-w-full zen-min-w-40'"
-                  (change)="$event.stopPropagation(); set(h, $any($event.target).value)"
+                  (change)="$event.stopPropagation(); set(key, $any($event.target).value)"
                 >
                   <option value="" [selected]="!target">{{ locale.t("columnMapper.ignore") }}</option>
+                  @if (allowNewFields()) {
+                    @let fresh = newFieldTargetOf(key);
+                    <option [value]="fresh" [selected]="fresh === target">{{ locale.t("columnMapper.newField", { label: nameOf(c) }) }}</option>
+                  }
                   @for (f of fields(); track f.id) {
                     <option [value]="f.id" [selected]="f.id === target">{{ f.required ? locale.t("columnMapper.required", { label: f.label }) : f.label }}</option>
                   }
@@ -121,7 +136,9 @@ const CELL_KEY: Record<CellErrorKind, MessageKey> = {
                 } @else if (problems !== 0) {
                   <span class="zen-font-medium zen-text-zen-error">{{ locale.t("columnMapper.problems", { count: problems }) }}</span>
                 } @else {
-                  <span class="zen-text-zen-success-soft-fg">{{ auto[h] === target ? locale.t("columnMapper.auto") : locale.t("columnMapper.manual") }}</span>
+                  <span class="zen-text-zen-success-soft-fg">{{
+                    isNew(target) ? locale.t("columnMapper.new") : auto[key] === target ? locale.t("columnMapper.auto") : locale.t("columnMapper.manual")
+                  }}</span>
                 }
               </td>
             </tr>
@@ -130,7 +147,7 @@ const CELL_KEY: Record<CellErrorKind, MessageKey> = {
       </table>
     </div>
 
-    @if (mappedHeaders().length > 0) {
+    @if (mappedColumns().length > 0) {
       <div class="zen-flex zen-flex-col zen-gap-1.5">
         <p class="zen-m-0 zen-text-sm zen-font-medium zen-text-zen-foreground">
           {{ locale.t("columnMapper.preview") }}&ngsp;<span class="zen-font-normal zen-text-zen-muted-fg">{{ previewOf() }}</span>
@@ -139,21 +156,22 @@ const CELL_KEY: Record<CellErrorKind, MessageKey> = {
           <table class="zen-w-full zen-border-collapse zen-text-sm">
             <thead>
               <tr>
-                @for (h of mappedHeaders(); track h) {
-                  <th scope="col" class="zen-px-2 zen-py-1.5 zen-text-start zen-font-medium zen-text-zen-muted-fg">{{ labelOf(current[h]!) }}</th>
+                @for (c of mappedColumns(); track c) {
+                  <th scope="col" class="zen-px-2 zen-py-1.5 zen-text-start zen-font-medium zen-text-zen-muted-fg">{{ targetLabel(current[keys()[c]]!, c) }}</th>
                 }
               </tr>
             </thead>
             <tbody>
               @for (row of shown(); track $index; let r = $index) {
                 <tr class="zen-border-0 zen-border-t zen-border-solid zen-border-zen-border">
-                  @for (h of mappedHeaders(); track h) {
-                    @let err = errorAt(r + 1, h);
+                  <!-- By position: indexOf(header) found the FIRST of two same-named columns. -->
+                  @for (c of mappedColumns(); track c) {
+                    @let err = errorAt(r + 1, keys()[c]);
                     <td
                       [attr.data-error]="err?.kind ?? null"
                       [attr.title]="err ? locale.t(cellKey[err.kind]) : null"
                       [class]="err ? 'zen-px-2 zen-py-1.5 zen-tabular-nums zen-bg-zen-error-soft zen-text-zen-error-soft-fg' : 'zen-px-2 zen-py-1.5 zen-tabular-nums zen-text-zen-foreground'"
-                    >{{ row[headers().indexOf(h)] || "—" }}@if (err) {<span class="zen-sr-only">, {{ locale.t(cellKey[err.kind]) }}</span>}</td>
+                    >{{ row[c] || "—" }}@if (err) {<span class="zen-sr-only">, {{ locale.t(cellKey[err.kind]) }}</span>}</td>
                   }
                 </tr>
               }
@@ -168,12 +186,17 @@ export class ColumnMapper implements OnInit, ControlValueAccessor {
   /** The file's rows, header first. */
   readonly rows = input.required<string[][]>();
   readonly fields = input.required<MapperField[]>();
-  /** Source header → field id. `null` (the default): uncontrolled. Two-way: `[(mapping)]`. */
+  /** Column key (see `columnKeys`) → field id. `null` (the default): uncontrolled. Two-way: `[(mapping)]`. */
   readonly mapping = model<ColumnMapping | null>(null);
   /** Defaults to the automatic match. */
   readonly defaultMapping = input<ColumnMapping>();
   /** Rows shown in the preview. Default 5. */
   readonly previewRows = input(5, { transform: numberAttribute });
+  /**
+   * Offer "New field: <header>" for every column, mapping it to
+   * `newFieldTarget(key)`. A new field takes any text. Default false.
+   */
+  readonly allowNewFields = input(false, { transform: booleanAttribute });
   readonly userClass = input<string>("", { alias: "class" });
   /** Every mapping the user picks, with its validation. React's `onChange(mapping, validation)`. */
   // eslint-disable-next-line @angular-eslint/no-output-native -- React's name; the selects' own change events are stopped at source.
@@ -187,19 +210,22 @@ export class ColumnMapper implements OnInit, ControlValueAccessor {
   private readonly own = signal<ColumnMapping>({});
 
   protected readonly headers = computed(() => this.rows()[0] ?? []);
+  /** Each column's key in the mapping: its header, or `Qty#2` for a repeat. */
+  protected readonly keys = computed(() => columnKeys(this.headers()));
   protected readonly effective = computed(() => this.mapping() ?? this.own());
   protected readonly validation = computed(() =>
     validateMapping(this.effective(), this.fields(), this.rows(), { locale: this.locale.locale() }),
   );
   protected readonly shown = computed(() => this.rows().slice(1, 1 + this.previewRows()));
-  protected readonly mappedHeaders = computed(() => this.headers().filter((h) => this.effective()[h]));
+  /** The mapped columns, by position. */
+  protected readonly mappedColumns = computed(() => this.keys().flatMap((k, c) => (this.effective()[k] ? [c] : [])));
   private num(n: number): string {
     return new Intl.NumberFormat(this.locale.locale()).format(n);
   }
   protected readonly summary = computed(() => {
     const check = this.validation();
     return this.locale.t("columnMapper.summary", {
-      mapped: this.num(this.mappedHeaders().length),
+      mapped: this.num(this.mappedColumns().length),
       columns: this.num(this.headers().length),
       valid: this.num(check.validRows),
       rows: this.num(check.totalRows),
@@ -221,11 +247,23 @@ export class ColumnMapper implements OnInit, ControlValueAccessor {
   protected labelOf(fid: string): string {
     return this.fields().find((f) => f.id === fid)?.label ?? fid;
   }
-  protected errorsIn(header: string): number {
-    return this.validation().cellErrors.filter((e) => e.column === header).length;
+  protected errorsIn(key: string): number {
+    return this.validation().cellErrors.filter((e) => e.column === key).length;
   }
-  protected errorAt(row: number, header: string) {
-    return this.validation().cellErrors.find((e) => e.row === row && e.column === header);
+  protected errorAt(row: number, key: string) {
+    return this.validation().cellErrors.find((e) => e.row === row && e.column === key);
+  }
+  protected nameOf(c: number): string {
+    return this.headers()[c]?.trim() || this.locale.t("columnMapper.unnamed", { n: c + 1 });
+  }
+  protected newFieldTargetOf(key: string): string {
+    return newFieldTarget(key);
+  }
+  protected isNew(target: string): boolean {
+    return isNewFieldTarget(target);
+  }
+  protected targetLabel(target: string, c: number): string {
+    return isNewFieldTarget(target) ? this.nameOf(c) : this.labelOf(target);
   }
   protected sampleOf(c: number): string {
     return this.rows()
@@ -235,10 +273,10 @@ export class ColumnMapper implements OnInit, ControlValueAccessor {
       .join(" · ");
   }
 
-  protected set(header: string, fid: string): void {
+  protected set(key: string, fid: string): void {
     const next = { ...this.effective() };
-    if (fid) next[header] = fid;
-    else delete next[header];
+    if (fid) next[key] = fid;
+    else delete next[key];
     this.own.set(next);
     this.mapping.set(next);
     this.onChange(next);

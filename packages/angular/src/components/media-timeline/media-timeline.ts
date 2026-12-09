@@ -72,7 +72,7 @@ export type { MediaRange, MediaRangeMode };
         style="min-width: 100%"
         (click)="onTrackClick($event)"
         (dblclick)="trackDblClick.emit(toTime($event.clientX))"
-        (pointerdown)="suppressClick = false"
+        (pointerdown)="resetClickSuppression()"
         (pointermove)="onTrackPointerMove($event)"
         (pointerup)="onTrackPointerUp()"
         (pointerleave)="hoverTime.set(null)"
@@ -243,6 +243,14 @@ export class MediaTimeline implements OnInit {
   private draggedRanges: MediaRange[] | null = null;
   /** A drag ends with a click on the track; without this it would also seek. */
   protected suppressClick = false;
+  /**
+   * A method, not `(pointerdown)="suppressClick = false"`: a DOM handler whose
+   * expression evaluates to false makes Angular call preventDefault, which
+   * cancelled every pointerdown on the lane.
+   */
+  protected resetClickSuppression(): void {
+    this.suppressClick = false;
+  }
   /** Lane-time distance from the grab point to the range's start (body drags). */
   private grabDelta = 0;
   /** Whether `(rangeRemove)` is bound: React draws the remove button only with `onRangeRemove`. */

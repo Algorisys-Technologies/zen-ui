@@ -627,4 +627,54 @@ describe("DataTable", () => {
     expect(table.parentElement!.style.maxHeight).toBe("200px");
     expect(screen.getAllByRole("columnheader")[0]!.closest("tr")).toHaveClass("zen-sticky", "zen-top-0");
   });
+
+  // A DOM event handler whose expression evaluates to `false` makes Angular
+  // call preventDefault. `(keydown)="keyboard() && onRowKey(…)"` therefore
+  // swallowed every key in every row while keyboard rows were off — the cell
+  // editor could not be typed into, and committed its old value.
+  describe("keys inside a row reach their target", () => {
+    type P = { id: string; email: string };
+    it("the cell editor takes typing: dblclick, type, Enter commits the new text", async () => {
+      const seen: CellEditPayload[] = [];
+      @Component({
+        imports: [DataTable],
+        template: `<zen-data-table [data]="rows()" [columns]="cols" [getRowId]="rid" (cellEdit)="apply($event)" />`,
+      })
+      class Host {
+        rows = signal<P[]>([{ id: "a", email: "old@x" }]);
+        cols: ColumnDef<P>[] = [{ accessorKey: "email", header: "Email", meta: { editable: true } }];
+        rid = (p: P) => p.id;
+        apply(e: CellEditPayload) {
+          seen.push(e);
+          this.rows.update((r) => r.map((x) => (x.id === e.rowId ? { ...x, [e.columnId]: e.value as string } : x)));
+        }
+      }
+      await render(Host);
+      await realUser.dblClick(screen.getByText("old@x"));
+      await vi.waitFor(() => expect(document.activeElement?.tagName).toBe("INPUT"));
+      await realUser.keyboard("Zed{Enter}");
+      await vi.waitFor(() => expect(seen).toEqual([{ rowId: "a", columnId: "email", value: "Zed" }]));
+      await vi.waitFor(() => expect(screen.getByText("Zed")).toBeInTheDocument());
+    });
+
+    it("a key on a row or a header is not default-prevented when keyboard rows and column ordering are off", async () => {
+      @Component({
+        imports: [DataTable],
+        template: `<zen-data-table [data]="rows" [columns]="cols" />`,
+      })
+      class Host {
+        rows: P[] = [{ id: "a", email: "a@x" }];
+        cols: ColumnDef<P>[] = [{ accessorKey: "email", header: "Email" }];
+      }
+      const { container } = await render(Host);
+      for (const el of [container.querySelector("tbody tr")!, container.querySelector("thead th")!]) {
+        const e = new KeyboardEvent("keydown", { key: "x", bubbles: true, cancelable: true });
+        el.dispatchEvent(e);
+        expect(e.defaultPrevented).toBe(false);
+        const p = new PointerEvent("pointerdown", { bubbles: true, cancelable: true });
+        el.dispatchEvent(p);
+        expect(p.defaultPrevented).toBe(false);
+      }
+    });
+  });
 });

@@ -65,7 +65,7 @@ type DragMode = "move" | "start" | "end";
         [style.width.%]="zoom() * 100"
         style="min-width: 100%"
         (click)="onLaneClick($event)"
-        (pointerdown)="suppressClick = false"
+        (pointerdown)="resetClickSuppression()"
         (pointermove)="onLanePointerMove($event)"
         (pointerup)="onLanePointerUp()"
         (pointerleave)="hoverTime.set(null)"
@@ -217,6 +217,14 @@ export class Waveform implements OnInit {
   /** Lane-time distance from the grab point to the clip's left edge (body drags). */
   private grabDelta = 0;
   protected suppressClick = false;
+  /**
+   * A method, not `(pointerdown)="suppressClick = false"`: a DOM handler whose
+   * expression evaluates to false makes Angular call preventDefault, which
+   * cancelled every pointerdown on the lane.
+   */
+  protected resetClickSuppression(): void {
+    this.suppressClick = false;
+  }
   private inputListened = false;
   private lastKey: { from: WaveformClip | undefined; next: WaveformClip } | null = null;
 

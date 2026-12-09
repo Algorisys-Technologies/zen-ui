@@ -564,7 +564,16 @@ export { judgeMeasurement, measurementScale } from "@algorisys/zen-ui-core/measu
 export type { MeasurementJudgement, MeasurementScale, MeasurementSpec, MeasurementVerdict } from "@algorisys/zen-ui-core/measurement";
 // ColumnMapper — map a spreadsheet's columns onto fields, with a checked preview.
 export { ColumnMapper } from "./components/column-mapper/column-mapper";
-export { autoMap, detectDelimiter, parseDelimited, parseImportDate, validateMapping } from "@algorisys/zen-ui-core/column-mapper";
+export {
+  autoMap,
+  columnKeys,
+  detectDelimiter,
+  isNewFieldTarget,
+  newFieldTarget,
+  parseDelimited,
+  parseImportDate,
+  validateMapping,
+} from "@algorisys/zen-ui-core/column-mapper";
 export type { CellErrorKind, ColumnMapping, MapperField, MappingValidation } from "@algorisys/zen-ui-core/column-mapper";
 // StepRunner — operator work instructions one step at a time; the state machine is core's.
 export { StepRunner } from "./components/step-runner/step-runner";

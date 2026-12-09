@@ -721,3 +721,14 @@ in every consumer's app, whatever they import. Rules:
   React's `onParamsChange`). Its text drafts are `linkedSignal`s of the URL, so
   a back-button change resyncs them, and the debounce is an `effect` whose
   `onCleanup` clears the timer — React's effect-with-cleanup, one for one.
+
+## Trap: a DOM event handler must never evaluate to `false`
+
+Angular calls `preventDefault()` on a native event whose handler expression
+returns `false`. `(keydown)="keyboard() && onRowKey($event)"` is therefore
+`preventDefault()` on every key whenever `keyboard()` is false, and
+`(pointerdown)="flag = false"` cancels every pointerdown. Both shipped: the
+first left DataTable's cell editor unable to take typing (it committed the old
+value), the second cancelled every pointerdown on Waveform's and
+MediaTimeline's lanes. Use a ternary to `null` (`cond ? fn($event) : null`) or
+a method. Component OUTPUTS are not affected — only native DOM events.

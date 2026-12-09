@@ -3,7 +3,7 @@ import { FormControl, ReactiveFormsModule } from "@angular/forms";
 import { FormField, form } from "@angular/forms/signals";
 import { render, screen, within } from "@testing-library/angular";
 import { userEvent as realUser } from "vitest/browser";
-import { parseDelimited, type ColumnMapping, type MapperField } from "@algorisys/zen-ui-core/column-mapper";
+import { newFieldTarget, parseDelimited, type ColumnMapping, type MapperField } from "@algorisys/zen-ui-core/column-mapper";
 import { LocaleProvider } from "../locale/locale";
 import { ColumnMapper } from "./column-mapper";
 
@@ -170,5 +170,78 @@ describe("ColumnMapper", () => {
     expect(screen.getAllByRole("status").at(-1)!.textContent).toBe('{"WO":"order","Qty":"qty"}');
     fixture.componentInstance.model.set({ m: { Qty: "line" } });
     await vi.waitFor(() => expect(mapsTo("Qty").value).toBe("line"));
+  });
+
+  describe("repeated headers and new fields", () => {
+    const stockFields: MapperField[] = [
+      { id: "sku", label: "SKU", required: true },
+      { id: "qty", label: "Quantity", type: "number", aliases: ["qty"] },
+    ];
+    const stock = parseDelimited(`SKU,Qty,Bin,Qty
+BR-4471,500,A-01,498
+HP-2210,120,B-07,x`);
+    // Two selects are labelled "Qty": the nth by position.
+    const qty = (n: number) => screen.getAllByLabelText("Qty")[n] as HTMLSelectElement;
+
+    it("each same-named column maps on its own, keyed Qty#2", async () => {
+      const onChange = vi.fn();
+      await render(`<zen-column-mapper [rows]="rows" [fields]="fields" (change)="onChange($event)" />`, {
+        imports: [ColumnMapper],
+        componentProperties: { rows: stock, fields: stockFields, onChange },
+      });
+      // Only the first is matched by name: one field never gets two columns by accident.
+      expect(qty(0).value).toBe("qty");
+      expect(qty(1).value).toBe("");
+      await realUser.selectOptions(qty(1), "qty");
+      expect(qty(0).value).toBe("qty");
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({ mapping: { SKU: "sku", Qty: "qty", "Qty#2": "qty" } }),
+      );
+      // Both onto Quantity is a duplicate, and the bad "x" is the SECOND column's.
+      expect(summary()).toHaveTextContent("Quantity has more than one column mapped to it.");
+      expect(qty(1).closest("tr")).toHaveTextContent("1 problem");
+      expect(qty(0).closest("tr")).not.toHaveTextContent("problem");
+    });
+
+    it("the preview reads each column by position, not by its header", async () => {
+      const { container } = await render(`<zen-column-mapper [rows]="rows" [fields]="fields" [defaultMapping]="m" />`, {
+        imports: [ColumnMapper],
+        componentProperties: { rows: stock, fields: stockFields, m: { Qty: "qty", "Qty#2": "sku" } },
+      });
+      const preview = container.querySelectorAll("table")[1];
+      expect([...preview.querySelectorAll("tbody tr:first-child td")].map((td) => td.textContent)).toEqual(["500", "498"]);
+    });
+
+    it("allowNewFields: every column can become a new field named after its header", async () => {
+      const onChange = vi.fn();
+      const { container } = await render(
+        `<zen-column-mapper [rows]="rows" [fields]="fields" allowNewFields (change)="onChange($event)" />`,
+        { imports: [ColumnMapper], componentProperties: { rows: stock, fields: stockFields, onChange } },
+      );
+      expect(within(screen.getByLabelText("Bin")).getAllByRole("option").map((o) => o.textContent)).toEqual([
+        "Ignore this column",
+        "New field: Bin",
+        "SKU (required)",
+        "Quantity",
+      ]);
+      await realUser.selectOptions(screen.getByLabelText("Bin"), newFieldTarget("Bin"));
+      await realUser.selectOptions(qty(1), newFieldTarget("Qty#2"));
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({ mapping: { SKU: "sku", Qty: "qty", Bin: "new:Bin", "Qty#2": "new:Qty#2" } }),
+      );
+      expect(screen.getByLabelText("Bin").closest("tr")).toHaveTextContent("New field");
+      // A new field takes any text: the "x" is no problem there.
+      expect(qty(1).closest("tr")).toHaveTextContent("New field");
+      const preview = container.querySelectorAll("table")[1];
+      expect([...preview.querySelectorAll("thead th")].map((th) => th.textContent)).toEqual(["SKU", "Quantity", "Bin", "Qty"]);
+    });
+
+    it("without allowNewFields there is no new-field option", async () => {
+      await render(`<zen-column-mapper [rows]="rows" [fields]="fields" />`, {
+        imports: [ColumnMapper],
+        componentProperties: { rows: stock, fields: stockFields },
+      });
+      expect(within(screen.getByLabelText("Bin")).queryByRole("option", { name: /New field/ })).toBeNull();
+    });
   });
 });

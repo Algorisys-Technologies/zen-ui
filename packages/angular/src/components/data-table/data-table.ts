@@ -487,8 +487,8 @@ function tableClasses() {
                 [attr.data-active]="column.getIsSorted() ? 'true' : null" [attr.data-column-head]="column.id"
                 [attr.tabindex]="enableColumnOrdering() ? 0 : null"
                 [attr.aria-pressed]="enableColumnOrdering() ? (pickedColumn() === column.id) : null"
-                (pointerdown)="enableColumnOrdering() && onHeadPointerDown($event, column)"
-                (keydown)="enableColumnOrdering() && onHeadKey($event, column)">
+                (pointerdown)="enableColumnOrdering() ? onHeadPointerDown($event, column) : null"
+                (keydown)="enableColumnOrdering() ? onHeadKey($event, column) : null">
                 @switch (column.id) {
                   @case ("__select__") {
                     <span [class]="C.headLabel">
@@ -591,7 +591,7 @@ function tableClasses() {
         [attr.aria-selected]="keyboard() && enableRowSelection() ? (row.getIsSelected() ? 'true' : 'false') : null"
         [attr.data-state]="row.getIsSelected() ? 'selected' : null"
         [attr.data-grouped]="row.getIsGrouped() ? 'true' : null"
-        (keydown)="keyboard() && onRowKey($event, row, index)" (focus)="keyboard() && tabStop.set(index)">
+        (keydown)="keyboard() ? onRowKey($event, row, index) : null" (focus)="keyboard() ? tabStop.set(index) : null">
         @for (column of visibleColumns(); track column.id; let ci = $index) {
           @let navCol = navColIndex().get(column.id);
           @let isActive = navCol !== undefined && index === activeCell().row && navCol === activeCell().col;
