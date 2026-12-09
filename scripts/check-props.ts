@@ -113,6 +113,10 @@ const KNOWN: Record<string, string> = {
   "ScheduleGridProps.scroller": "angular",
   "ScheduleGridProps.scrollerRef": "angular",
   "ScheduleGridProps.setMetrics": "angular",
+  // The pdf.js worker URL. Angular has no third-party code (the owner's rule
+  // for the commercial licence): its DocumentViewer frames PDFs in the
+  // browser's own viewer, which has no worker to point at.
+  "DocumentViewerProps.workerSrc": "angular",
 };
 
 const files = (dir: string): string[] =>

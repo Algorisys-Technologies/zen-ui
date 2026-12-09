@@ -90,13 +90,21 @@ for (const f of files) {
   // planning.ts + gantt.ts in a Button-only app).
   let folded = 0;
   const numbers = new Map();
-  const numberOf = (t) => (/^\d+(?:\.\d+)?(?:e\d+)?$/.test(t) ? Number(t) : numbers.get(t));
-  out = out.replace(/^(var ([\w$]+) = )([\w$.]+(?:\s*[*+]\s*[\w$.]+)*);$/gm, (line, decl, name, expr) => {
-    const terms = expr.split("+").map((term) => term.split("*").map((n) => numberOf(n.trim())));
-    if (terms.flat().some((n) => n === undefined)) return line;
-    const value = terms.reduce((sum, factors) => sum + factors.reduce((p, n) => p * n, 1), 0);
+  // `Math.PI` is a literal to us (map-tiles.ts's `DEG = Math.PI / 180`, 19 B
+  // in a Button-only app, measured), and a factor may divide.
+  const numberOf = (t) =>
+    t === "Math.PI" ? Math.PI : /^\d+(?:\.\d+)?(?:e\d+)?$/.test(t) ? Number(t) : numbers.get(t);
+  const product = (term) =>
+    term.split(/(?=[*/])/).reduce((p, f) => {
+      const n = numberOf(f.replace(/^[*/]/, "").trim());
+      return p === undefined || n === undefined ? undefined : f.startsWith("/") ? p / n : p * n;
+    }, 1);
+  out = out.replace(/^(var ([\w$]+) = )([\w$.]+(?:\s*[*+/]\s*[\w$.]+)*);$/gm, (line, decl, name, expr) => {
+    const terms = expr.split("+").map(product);
+    if (terms.some((n) => n === undefined)) return line;
+    const value = terms.reduce((sum, n) => sum + n, 0);
     numbers.set(name, value);
-    if (!/[*+]/.test(expr)) return line;
+    if (!/[*+/]/.test(expr)) return line;
     folded++;
     return `${decl}${value};`;
   });

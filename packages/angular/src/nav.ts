@@ -106,6 +106,9 @@ export const NAV: NavGroup[] = [
       { to: "/countdown", label: "TimerBadge / TestCountdownBar", description: "Exam clock from a deadline, not a decrementing number — colour thresholds, auto-expire hook, sticky bar", source: "packages/angular/src/demos/countdown.ts" },
       { to: "/spreadsheet-grid", label: "SpreadsheetGrid / SheetCalculator", description: "Editable cells with a real formula evaluator; errors render as errors, never a plausible number", source: "packages/angular/src/demos/spreadsheet-grid.ts" },
       { to: "/chunk-uploader", label: "ChunkUploader", description: "Large file in pieces — bounded retries, exponential backoff, pause and resume; the transport is an uploadChunk function you pass in", source: "packages/angular/src/demos/chunk-uploader.ts" },
+      { to: "/diagram-canvas", label: "DiagramCanvas / ArchitectureDraw", description: "Embedded diagrams.net (or YappyDraw) editor in an <iframe> over postMessage; draw.io XML in and out", source: "packages/angular/src/demos/diagram-canvas.ts" },
+      { to: "/diff-view", label: "DiffView", description: "What changed between two snapshots — added / removed / changed rows for an audit payload or a revision", source: "packages/angular/src/demos/diff-view.ts" },
+      { to: "/document-viewer", label: "DocumentViewer", description: "Show a scanned document — an image, or a PDF in the browser's own viewer, with zoom, fit, rotate and page count; the other half of FileUpload", source: "packages/angular/src/demos/document-viewer.ts" },
       { to: "/splitter", label: "Splitter", description: "Resizable panes — drag the divider, or arrow it; percentages, collapse, full WAI-ARIA separator; [(sizes)] and (sizesCommit)", source: "packages/angular/src/demos/splitter.ts" },
       { to: "/sortable-list", label: "SortableList", description: "Reorder a list by dragging or entirely by keyboard; the app owns the order", source: "packages/angular/src/demos/sortable-list.ts" },
       { to: "/timeline", label: "Timeline", description: "Ordered list of events with a rail, markers, timestamps and date groups; an item’s body is a TemplateRef", source: "packages/angular/src/demos/timeline.ts" },
@@ -173,6 +176,12 @@ export const NAV: NavGroup[] = [
       { to: "/breadcrumb", label: "Breadcrumb", description: "Hierarchical navigation path on the native nav / ol / li / a; collapsible ellipsis for deep trees, routerLink on the crumb", source: "packages/angular/src/demos/breadcrumb.ts" },
       { to: "/pagination", label: "Pagination", description: "Page navigation with truncated ranges on your own <nav>; [(page)], and usePaginationRange for your own markup", source: "packages/angular/src/demos/pagination.ts" },
       { to: "/sidebar", label: "Sidebar", description: "Collapsible navigation shell; provider + trigger + grouped menu, an icon rail or hidden when collapsed, and an overlay on narrow containers", source: "packages/angular/src/demos/sidebar.ts" },
+    ],
+  },
+  {
+    title: "Heavy / optional (lazy peer deps)",
+    items: [
+      { to: "/map", label: "Map", description: "A raster tile map with markers and popups, drawn by the component: drag, wheel, keys and buttons; no leaflet, no peer deps", source: "packages/angular/src/demos/map.ts" },
     ],
   },
   {

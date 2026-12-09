@@ -57,6 +57,7 @@
     "./media": "./src/media.ts",
     "./diff": "./src/diff.ts",
     "./document": "./src/document.ts",
+    "./map-tiles": "./src/map-tiles.ts",
     "./sortable": "./src/sortable.ts",
     "./splitter": "./src/splitter.ts",
     "./flexible-column-layout": "./src/flexible-column-layout.ts",

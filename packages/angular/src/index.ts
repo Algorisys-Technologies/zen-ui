@@ -759,3 +759,30 @@ export type {
 } from "@algorisys/zen-ui-core/critical-path";
 export { ScheduleBacklog } from "./components/schedule-backlog/schedule-backlog";
 export type { BacklogItem } from "./components/schedule-backlog/schedule-backlog";
+// DiffView (before/after as a table; the diffing is core's computeDiff).
+export { DiffView } from "./components/diff-view/diff-view";
+export { computeDiff, parseSnapshot, isKeyed } from "@algorisys/zen-ui-core/diff";
+export type { DiffRow, DiffKind, DiffOptions, DiffSnapshot } from "@algorisys/zen-ui-core/diff";
+// DocumentViewer (images directly; PDFs in the browser's own viewer, no pdf.js).
+export { DocumentViewer } from "./components/document-viewer/document-viewer";
+export {
+  inferDocumentKind,
+  clampZoom,
+  zoomStep,
+  normalizeRotation,
+  fitScale,
+  DOCUMENT_ZOOM_MIN,
+  DOCUMENT_ZOOM_MAX,
+} from "@algorisys/zen-ui-core/document";
+export type { DocumentKind, DocumentFit, DocumentSize } from "@algorisys/zen-ui-core/document";
+// DiagramCanvas / ArchitectureDraw (an editor embedded in an iframe over postMessage).
+export {
+  DiagramCanvas,
+  ArchitectureDraw,
+  DEFAULT_DIAGRAM_EMBED_URL,
+  DEFAULT_YAPPYDRAW_EMBED_URL,
+} from "./components/diagram-canvas/diagram-canvas";
+export type { DiagramProvider } from "./components/diagram-canvas/diagram-canvas";
+// Map (a raster tile map drawn by the component; tile maths in core's map-tiles, no leaflet).
+export { Map } from "./components/map/map";
+export type { MapMarker } from "./components/map/map";

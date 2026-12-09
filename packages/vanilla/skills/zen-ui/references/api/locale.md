@@ -569,6 +569,10 @@ SKILL.md.
 - `productionSchedule.collapseResource: string`
 - `productionSchedule.expandResource: string`
 - `map.loading: string`
+- `map.zoomIn: string`
+- `map.zoomOut: string`
+- `map.closePopup: string`
+- `map.marker: string`
 - `loading.label: string`
 - `timePicker.period: string`
 - `dynamicDateRange.last: string`

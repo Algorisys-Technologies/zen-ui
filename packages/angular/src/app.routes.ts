@@ -68,6 +68,10 @@ import TileDemo from "./demos/tile";
 import TimelineDemo from "./demos/timeline";
 import FileUploadDemo from "./demos/file-upload";
 import ChunkUploaderDemo from "./demos/chunk-uploader";
+import DiagramCanvasDemo from "./demos/diagram-canvas";
+import DiffViewDemo from "./demos/diff-view";
+import DocumentViewerDemo from "./demos/document-viewer";
+import MapDemo from "./demos/map";
 import UploadCollectionDemo from "./demos/upload-collection";
 import ReasonCodePickerDemo from "./demos/reason-code-picker";
 import ScanInputDemo from "./demos/scan-input";
@@ -201,6 +205,10 @@ export const routes: Routes = [
   { path: "timeline", component: TimelineDemo },
   { path: "file-upload", component: FileUploadDemo },
   { path: "chunk-uploader", component: ChunkUploaderDemo },
+  { path: "diagram-canvas", component: DiagramCanvasDemo },
+  { path: "diff-view", component: DiffViewDemo },
+  { path: "document-viewer", component: DocumentViewerDemo },
+  { path: "map", component: MapDemo },
   { path: "upload-collection", component: UploadCollectionDemo },
   { path: "reason-code-picker", component: ReasonCodePickerDemo },
   { path: "scan-input", component: ScanInputDemo },

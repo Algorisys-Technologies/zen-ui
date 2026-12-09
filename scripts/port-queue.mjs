@@ -47,13 +47,10 @@ export const QUEUED_COMPONENTS = {};
  * queue. Merged into QUEUED_COMPONENTS below, so every rule above applies.
  */
 export const ANGULAR_PENDING = [
-  "AnalyticChart", "AnalyticChartSpec", "AnalyticSeries", "ArchitectureDraw", "CHART_PALETTE", "CODE_LANGUAGES",
-  "Camera", "Chart", "ChartContext", "ChartKind", "ChartRow", "ChartSelection",
-  "ChartSeries", "ChartTable", "ChartTheme", "CodeEditor", "CodeFile", "CodeLanguage",
-  "DEFAULT_DIAGRAM_EMBED_URL", "DEFAULT_EMAIL_DOMAINS", "DEFAULT_YAPPYDRAW_EMBED_URL", "DOCUMENT_ZOOM_MAX", "DOCUMENT_ZOOM_MIN", "DataTableManualPagination",
-  "DataTableMenuTarget", "DiagramCanvas", "DiagramProvider", "DiffKind", "DiffOptions", "DiffRow",
-  "DiffSnapshot", "DiffView", "DocumentFit", "DocumentKind", "DocumentSize", "DocumentViewer",
-  "EChartsOption", "GridCell", "IDEWindow", "MIN_MEDIA_RANGE", "Map", "MapMarker",
+  "AnalyticChart", "AnalyticChartSpec", "AnalyticSeries", "CHART_PALETTE", "CODE_LANGUAGES", "Camera",
+  "Chart", "ChartContext", "ChartKind", "ChartRow", "ChartSelection", "ChartSeries",
+  "ChartTable", "ChartTheme", "CodeEditor", "CodeFile", "CodeLanguage", "DEFAULT_EMAIL_DOMAINS",
+  "DataTableManualPagination", "DataTableMenuTarget", "EChartsOption", "GridCell", "IDEWindow", "MIN_MEDIA_RANGE",
   "MediaRange", "MediaRangeMode", "MediaTimeline", "ProctorFlag", "ProctorFlagLevel", "ProctorFlagOverlay",
   "ProctorParticipant", "ProctorStreamGrid", "QRScanner", "QRScannerScan", "ROW_PAGE_STEP", "RichText",
   "Slice", "TreeTable", "UrlDataTable", "UrlDataTableColumn", "UrlDataTableFilter", "UrlDataTableFilterOption",

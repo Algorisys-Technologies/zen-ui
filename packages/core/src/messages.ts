@@ -672,6 +672,11 @@ export const BASE_MESSAGES = {
   "productionSchedule.collapseResource": "Collapse {name}",
   "productionSchedule.expandResource": "Expand {name}",
   "map.loading": "Loading map…",
+  // The slippy map's controls (Angular draws its own; React's are Leaflet's, same English).
+  "map.zoomIn": "Zoom in",
+  "map.zoomOut": "Zoom out",
+  "map.closePopup": "Close popup",
+  "map.marker": "Marker",
   // Found by the React sweep (check:strings react): words React shows that no
   // key covered yet. The English is what React showed.
   "loading.label": "Loading",

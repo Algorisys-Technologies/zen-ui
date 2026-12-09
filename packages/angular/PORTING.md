@@ -616,3 +616,33 @@ in every consumer's app, whatever they import. Rules:
   planning.ts) were "not its own" in a Button-only app; `inline-core.mjs` now
   folds literal and already-folded constant chains, and literal products in
   module-scope object properties, and marks `Array.from` pure.
+
+## Idioms added with DiffView / DocumentViewer / DiagramCanvas / Map
+
+- **A React component built on a third-party RENDERER we may not ship**
+  (DocumentViewer on pdf.js, Map on leaflet) is rebuilt from what the platform
+  already does, with its chrome copied from React. PDFs go to the browser's own
+  viewer in an `<iframe>`, driven by the open parameters
+  (`#page=…&zoom=…&toolbar=0`); the facts React read from pdf.js (page count,
+  page size) are read from the file's bytes (`pdf-info.ts`, inflating object
+  streams with `DecompressionStream`). The browser's PDF 100% is 96 px per inch
+  where pdf.js's scale 1 is 72, so the frame is sent `zoom × 75`. The tile
+  map's maths goes to core (`map-tiles.ts`, `check:map-tiles`), pinned against
+  React's demo tile for tile.
+- **A bound `sandbox` on an `<iframe>` is refused** (NG0910, an Angular
+  security rule), and React's DiagramCanvas takes `sandbox` as a prop. The
+  component creates the frame itself (sandbox set before src) and makes a new
+  one when `src` or `sandbox` changes.
+- **A frame `src` from a caller** goes through
+  `bypassSecurityTrustResourceUrl` — React's `src` is the caller's decision
+  too. Never bypass a URL the component did not receive from the caller or
+  create itself (an object URL).
+- **A variant whose React version wraps the base in a column**
+  (ArchitectureDraw around DiagramCanvas) is a subclass with its own template
+  and a `#slot` the base appends its imperatively created element into.
+- **A demo's "load on click" wrapper takes an `<ng-template>`**, not projected
+  content: projected components are instantiated even while the wrapper does
+  not render them, so `<ng-content>` behind `@if` would build the editor (and
+  its frame) at page load.
+- **A ReactNode returned by a formatter** (DiffView's `format`) is a function
+  returning text OR a `TemplateRef` given `$implicit: value` and `key`.
