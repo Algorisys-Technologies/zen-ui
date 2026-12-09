@@ -86,6 +86,7 @@ export const NAV: NavGroup[] = [
       { to: "/search", label: "Search", description: "Search field — magnifier, clear button, sm / md / lg; [(value)] or any Angular form", source: "packages/angular/src/demos/search.ts" },
       { to: "/alert", label: "Alert", description: "Inline semantic callout; compound Icon / Title / Description / Actions API", source: "packages/angular/src/demos/alert.ts" },
       { to: "/dialog", label: "Dialog + AlertDialog", description: "CDK-backed modal surface with lazy content, plus AlertDialog for destructive confirmations", source: "packages/angular/src/demos/dialog.ts" },
+      { to: "/toast", label: "Toast", description: "Imperative toast() plus a Toaster viewport, Radix Toast's behaviour ported; variants and actions", source: "packages/angular/src/demos/toast.ts" },
       { to: "/empty-state", label: "EmptyState", description: "First-run / no-data / no-results surface; icon + title + description + actions", source: "packages/angular/src/demos/empty-state.ts" },
       { to: "/banner", label: "Banner", description: "Page-top persistent callout — verification reminders, maintenance windows, impersonation", source: "packages/angular/src/demos/banner.ts" },
       { to: "/tabs", label: "Tabs", description: "Compound tabs with one tab stop and arrow keys; underline + pills variants, horizontal / vertical", source: "packages/angular/src/demos/tabs.ts" },

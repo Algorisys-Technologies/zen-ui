@@ -6,6 +6,7 @@ import { NAV } from "./nav";
 import { NavTag } from "./demos/nav-tag";
 import { ReleaseNotes } from "./demos/release-notes";
 import { Search } from "./components/search/search";
+import { Toaster } from "./components/toast/toaster";
 import { injectTheme } from "./lib/theme";
 import { BASE_URL } from "./lib/base-url";
 
@@ -45,7 +46,7 @@ export class DemoErrorHandler implements ErrorHandler {
 @Component({
   selector: "zen-demo-root",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NavTag, ReleaseNotes, Search],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NavTag, ReleaseNotes, Search, Toaster],
   template: `
     <div class="app-shell">
       <header class="app-header">
@@ -135,6 +136,8 @@ export class DemoErrorHandler implements ErrorHandler {
         <zen-release-notes />
       </footer>
     </div>
+    <!-- Mounted once for the whole app, as React's App.tsx does: toast() from any demo shows here. -->
+    <zen-toaster />
   `,
 })
 export class App {

@@ -187,3 +187,18 @@ export {
 } from "./components/breadcrumb/breadcrumb";
 // SkipToContent — WCAG 2.4.1 keyboard bypass.
 export { SkipToContent, SKIP_TO_CONTENT_CLASS } from "./components/skip-to-content/skip-to-content";
+// Toast — the compound parts, Toaster, and the imperative toast() every binding takes.
+export {
+  Toast,
+  ToastProvider,
+  ToastViewport,
+  ToastTitle,
+  ToastDescription,
+  ToastAction,
+  ToastClose,
+  toastVariants,
+} from "./components/toast/toast";
+export { Toaster } from "./components/toast/toaster";
+export type { ToasterPosition } from "./components/toast/toaster";
+export { useToast, toast } from "./components/toast/use-toast";
+export type { ToastDescriptor, ToastInput, ToastOptions, ToastPromiseMessages } from "./components/toast/use-toast";

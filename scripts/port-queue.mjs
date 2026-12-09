@@ -119,12 +119,12 @@ export const ANGULAR_PENDING = [
   "StepperList", "StepperNavigation", "StepperPanel", "StepperStep", "THEMES", "TagInput",
   "TestCountdownBar", "Theme", "ThemeDescriptor", "ThemeName", "Tile", "TileGrid",
   "TimePicker", "Timeline", "TimelineEvent", "TimelineEventInput", "TimelineItem", "TimelineState",
-  "TimelineTicks", "TimerBadge", "ToastOptions", "ToastPromiseMessages", "Toaster", "ToasterPosition",
-  "ToggleButton", "Toolbar", "ToolbarAction", "Tree", "TreeNode", "TreeSelect",
-  "TreeSelectNode", "TreeTable", "UploadCollection", "UploadItem", "UploadStatus", "UrlDataTable",
-  "UrlDataTableColumn", "UrlDataTableFilter", "UrlDataTableFilterOption", "UrlDataTableParamNames", "ValueFormat", "ValueHelp",
-  "ValueHelpCondition", "ValueHelpOperator", "ValueHelpResult", "ViewManager", "ViewSettingsDialog", "ViewSettingsFilterGroup",
-  "ViewSettingsItem", "ViewSettingsValue", "VirtualizedItems", "Waveform", "WaveformClip", "Weekday",
+  "TimelineTicks", "TimerBadge", "ToggleButton", "Toolbar", "ToolbarAction", "Tree",
+  "TreeNode", "TreeSelect", "TreeSelectNode", "TreeTable", "UploadCollection", "UploadItem",
+  "UploadStatus", "UrlDataTable", "UrlDataTableColumn", "UrlDataTableFilter", "UrlDataTableFilterOption", "UrlDataTableParamNames",
+  "ValueFormat", "ValueHelp", "ValueHelpCondition", "ValueHelpOperator", "ValueHelpResult", "ViewManager",
+  "ViewSettingsDialog", "ViewSettingsFilterGroup", "ViewSettingsItem", "ViewSettingsValue", "VirtualizedItems", "Waveform",
+  "WaveformClip", "Weekday",
 ];
 
 for (const name of ANGULAR_PENDING) {

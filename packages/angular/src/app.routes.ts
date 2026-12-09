@@ -12,6 +12,7 @@ import SearchDemo from "./demos/search";
 import AlertDemo from "./demos/alert";
 import DialogDemo from "./demos/dialog";
 import SheetDemo from "./demos/sheet";
+import ToastDemo from "./demos/toast";
 import PopoverDemo from "./demos/popover";
 import TooltipDemo from "./demos/tooltip";
 import DropdownMenuDemo from "./demos/dropdown-menu";
@@ -56,6 +57,7 @@ export const routes: Routes = [
   { path: "alert", component: AlertDemo },
   { path: "dialog", component: DialogDemo },
   { path: "sheet", component: SheetDemo },
+  { path: "toast", component: ToastDemo },
   { path: "popover", component: PopoverDemo },
   { path: "tooltip", component: TooltipDemo },
   { path: "dropdown-menu", component: DropdownMenuDemo },

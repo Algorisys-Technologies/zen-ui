@@ -220,3 +220,22 @@ in every consumer's app, whatever they import. Rules:
 - `node scripts/check-bundle-size.mjs angular` asserts that a Button-only app
   contains only Button's sources. If it names a component of yours, look for
   module-scope code in it.
+
+## Idioms added with Toast
+
+- **An imperative API is a plain function over a lazily created store.**
+  `toast()` needs no injection context (a service or a promise callback calls
+  it), so the store is a module `let` created on first use — never at import —
+  and also an `@Injectable({ providedIn: "root", useFactory })` returning that
+  same instance for the Toaster to inject. A toast fired before any Toaster
+  exists waits in the store, as React's module store does.
+- **A callable with methods (`toast.success`) is `/* @__PURE__ */ Object.assign(fn, {…})`.**
+  Without the annotation the call is a kept top-level side effect.
+- **A part Radix's Presence unmounts, but which is an attribute host here**
+  (`li[zenToast]`), stays in the DOM `hidden` + `display: none` once its exit
+  ends; its owner (the Toaster's store) drops it later.
+- **A template rendered inside another component's part** (a toast's `action`)
+  is created with the OUTLET's injector (`createEmbeddedView(tpl, ctx, { injector })`),
+  so `inject(Toast)` inside it finds the toast, not the template's declaration site.
+- **Radix's portal into a sibling** (each Toast into the Viewport's `<ol>`) is
+  the host moving itself with `appendChild` once the viewport exists.
