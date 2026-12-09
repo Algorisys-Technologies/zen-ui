@@ -112,6 +112,12 @@ import StatusBarDemo from "./demos/status-bar";
 import FlexibleColumnLayoutDemo from "./demos/flexible-column-layout";
 import DynamicPageDemo from "./demos/dynamic-page";
 import ObjectPageDemo from "./demos/object-page";
+import TimePickerDemo from "./demos/time-picker";
+import DateTimePickerDemo from "./demos/date-time-picker";
+import DynamicDateRangeDemo from "./demos/dynamic-date-range";
+import RecurrencePickerDemo from "./demos/recurrence-picker";
+import ReminderPickerDemo from "./demos/reminder-picker";
+import CountdownDemo from "./demos/countdown";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -224,5 +230,11 @@ export const routes: Routes = [
   { path: "select-dialog", component: SelectDialogDemo },
   { path: "value-help", component: ValueHelpDemo },
   { path: "view-settings", component: ViewSettingsDemo },
+  { path: "time-picker", component: TimePickerDemo },
+  { path: "date-time-picker", component: DateTimePickerDemo },
+  { path: "dynamic-date-range", component: DynamicDateRangeDemo },
+  { path: "recurrence-picker", component: RecurrencePickerDemo },
+  { path: "reminder-picker", component: ReminderPickerDemo },
+  { path: "countdown", component: CountdownDemo },
   { path: "**", redirectTo: "" },
 ];

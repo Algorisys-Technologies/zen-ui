@@ -522,3 +522,25 @@ export { ValueHelp } from "./components/value-help/value-help";
 export type { ValueHelpCondition, ValueHelpOperator, ValueHelpResult } from "./components/value-help/value-help";
 export { ViewSettingsDialog } from "./components/view-settings/view-settings-dialog";
 export type { ViewSettingsValue, ViewSettingsItem, ViewSettingsFilterGroup } from "./components/view-settings/view-settings-dialog";
+// TimePicker (segmented HH:MM[:SS], 12h / 24h) and DateTimePicker (Calendar + TimePicker in one Popover).
+export { TimePicker } from "./components/time-picker/time-picker";
+export { DateTimePicker } from "./components/date-time-picker/date-time-picker";
+// DynamicDateRange (semantic periods; the value is the question, not the answer).
+export { DynamicDateRange } from "./components/dynamic-date-range/dynamic-date-range";
+export type { DateRangeValue, DateRangeOperator, ResolvedRange, OperatorMeta } from "@algorisys/zen-ui-core/date-range";
+export { resolveDateRange, formatDateRangeValue, DATE_RANGE_OPERATORS, parseISODate, toISODate } from "@algorisys/zen-ui-core/date-range";
+// RecurrencePicker (an RRULE form) and ReminderPicker (minutes before the start).
+export { RecurrencePicker, describeRecurrence } from "./components/recurrence-picker/recurrence-picker";
+export type { Weekday } from "./components/recurrence-picker/recurrence-picker";
+export { ReminderPicker, describeReminder } from "./components/reminder-picker/reminder-picker";
+export { REMINDER_PRESETS } from "@algorisys/zen-ui-core/recurrence-form";
+// TimerBadge / TestCountdownBar (a deadline, not a decrementing number; maths in core).
+export { TimerBadge, TestCountdownBar } from "./components/countdown/countdown";
+export type { CountdownLevel } from "./components/countdown/countdown";
+export {
+  remainingMs,
+  formatCountdown,
+  countdownLevel,
+  crossedThresholds,
+  DEFAULT_COUNTDOWN_THRESHOLDS,
+} from "@algorisys/zen-ui-core/countdown";

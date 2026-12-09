@@ -86,6 +86,33 @@ for (const f of files) {
   });
   writeFileSync(file, out);
   console.log(`  ok   ${f}: ${annotated} top-level cva()/cn() call(s) marked pure, ${folded} constant expression(s) folded`);
+  // Core's module-scope lookup tables and constant dates: `var META = new
+  // Map(DATE_RANGE_OPERATORS.map(…))` (date-range), `new Set(…)`, `new
+  // Date(2026, 0, 4)` (event-calendar, recurrence-form). A constructor call with
+  // a call in its arguments is not provably pure, so a Button-only app carried
+  // date-range's whole operator table (measured: 2.6 kB of check-bundle-size's
+  // "not its own"). Each is a value built from literals, read only through the
+  // functions that use it. The ARGUMENT's call chain (`OPS.filter(…).map(…)`) is
+  // annotated too: esbuild drops an unused pure `new` but still evaluates its
+  // arguments, which kept the operator table alive (measured with esbuild: the
+  // annotated `new Map(OPS.map(…))` survived, `new Set(/* pure */ OPS.filter(…).map(…))` did not).
+  let tables = 0;
+  out = out.replace(
+    /^(var [\w$]+ = )new (Map|Set|Date)\((\s*)(?=([A-Za-z_$][\w$]*\.)?)/gm,
+    (_, decl, ctor, gap, chain) => (tables++, `${decl}/* @__PURE__ */ new ${ctor}(${gap}${chain ? "/* @__PURE__ */ " : ""}`),
+  );
+  // `registerMessages(CALENDAR_MESSAGES)` at recurrence-form's module scope is a
+  // real side effect, and in ONE module it is kept by every app: 4 kB of
+  // calendar words in a Button-only bundle (measured). In this binding a
+  // component registers the words it needs in its constructor (RecurrencePicker,
+  // ReminderPicker), and the exported describe* functions are wrappers that do
+  // too, so the import-time call is marked droppable.
+  let registrations = 0;
+  out = out.replace(/^(registerMessages\d*)\(/gm, (_, fn) => (registrations++, `/* @__PURE__ */ ${fn}(`));
+  writeFileSync(file, out);
+  console.log(
+    `  ok   ${f}: ${annotated} top-level cva()/cn() call(s), ${tables} new Map/Set/Date table(s), ${registrations} import-time registerMessages() marked pure`,
+  );
   const leaks = out.match(/from\s*["']@algorisys\/zen-ui-core[^"']*["']|import\(["']@algorisys\/zen-ui-core/g) ?? [];
   const declsAfter = (out.match(/ɵɵngDeclare\w+/g) ?? []).length;
   const ok = leaks.length === 0 && declsAfter === declsBefore && declsAfter > 0;

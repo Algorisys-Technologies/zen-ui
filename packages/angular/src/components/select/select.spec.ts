@@ -61,6 +61,13 @@ describe("Select", () => {
     expect(listbox()).toBeNull();
   });
 
+  it("does not take focus when it renders (a list that never opened has nothing to return)", async () => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    await render(Host);
+    await settle();
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it("opens on pointer-down, focuses the first option, and a click chooses and closes", async () => {
     const { fixture } = await render(Host);
     await realUser.click(trigger());

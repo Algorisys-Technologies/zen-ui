@@ -343,7 +343,11 @@ export class Select implements OnInit, MenuRootApi, ControlValueAccessor, FormVa
     this.openChange.emit(open);
   }
 
+  /** Whether the list has been shown since the last hide: the effect's first run is a "hide" too. */
+  private shown = false;
+
   private show(): void {
+    this.shown = true;
     (this.content as { template: TemplateRef<unknown> }).template = this.list();
     this.layer.content = this.content;
     this.triggerWidth.set(this.triggerRef().nativeElement.getBoundingClientRect().width);
@@ -352,6 +356,11 @@ export class Select implements OnInit, MenuRootApi, ControlValueAccessor, FormVa
   }
 
   private hide(): void {
+    // Closing a list that never opened (the effect's first run, at page load)
+    // must not move focus: it put focus on the first Select of a page whose
+    // focus was still on <body> (measured on PhoneInput and both pickers).
+    if (!this.shown) return;
+    this.shown = false;
     const hadFocus = this.layer.containsFocusTarget(document.activeElement ?? document.body);
     this.stopAutoScroll();
     this.layer.hide();

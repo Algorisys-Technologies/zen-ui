@@ -444,3 +444,41 @@ in every consumer's app, whatever they import. Rules:
   locator read straight after a click can see the PREVIOUS render (a stale
   `tabindex="0"`), where React's synchronous render cannot. Wait for the state,
   not a fixed delay, before acting on what the click changed.
+## Idioms added with the time and scheduling pickers
+
+- **Core modules with import-time work** are made droppable by the build, not
+  by editing core. `scripts/inline-core.mjs` marks module-scope
+  `new Map/Set/Date(…)` tables pure AND the call chain in their argument:
+  esbuild drops an unused pure `new` but still evaluates its arguments, so
+  `new Map(DATE_RANGE_OPERATORS.map(…))` kept date-range's operator table in a
+  Button-only app (measured: 2.6 kB "not its own"). It also marks
+  recurrence-form's import-time `registerMessages(CALENDAR_MESSAGES)` pure (4 kB
+  of words in every app). In this binding a component registers the message
+  group it reads in its CONSTRUCTOR, and an exported function that reads those
+  words (`describeRecurrence`, `describeReminder`) is a wrapper that registers
+  first.
+- **A composite whose output is named after a DOM event** (React's `onChange`
+  on RecurrencePicker / ReminderPicker) and which renders native inputs
+  (NumberField's `<input>`): their native `change` bubbles to the host and
+  reaches a caller's `(change)` too. A wrapper INSIDE the template stops it
+  (`(change)="$event.stopPropagation()"`); the host cannot, it is where the
+  caller listens.
+- **React's two-argument callback** (`onValueChange(value, resolved)`) is the
+  model's `(valueChange)` plus a second output for the extra argument
+  (`(resolvedChange)`), emitted together.
+- **Derived editing state that must survive a value it maps to** (TimePicker's
+  half-filled segments while the value is still null, RecurrencePicker's form
+  mid-edit) is a `linkedSignal` whose computation keeps `prev` while `prev`
+  still maps to the incoming value, and re-derives otherwise.
+- **A child control the parent resets in the same tick it changed**
+  (ReminderPicker's Add list, always back to its placeholder): the parent
+  signal goes x → null inside one tick, which the input binding sees as
+  unchanged. Reset through the child's model (`viewChild(Select).value.set(null)`).
+- **Static input attributes on a host that IS React's element** (`disabled`,
+  `readOnly`, `label`, `variant` on `zen-time-picker`, `zen-timer-badge`, …)
+  are written to the DOM; bind them `[attr.x]="null"` so the element carries
+  only what React's does.
+- **Select no longer takes focus on render.** Its open/close effect ran `hide()`
+  once at creation, and `hide()` hands focus back to the trigger when focus is
+  on `<body>` — so the first Select of a page (PhoneInput, both pickers) was
+  focused at load (found by driving React's demo beside ours).
