@@ -160,7 +160,7 @@ real props; guessing prop names is how agents invent APIs.
 - [capacity-heatmap.md](capacity-heatmap.md) — `CapacityHeatmap`, `CapacityHeatmapProps`
 - [capacity.md](capacity.md) — `capacityCell`, `capacityGrid`, `CapacityCell`, `CapacityGrid`, `CapacityGridInput`, `CapacityStatus`
 - [column-mapper-column-mapper.md](column-mapper-column-mapper.md) — `ColumnMapper`, `ColumnMapperProps`
-- [zen-ui-core-column-mapper.md](zen-ui-core-column-mapper.md) — `autoMap`, `detectDelimiter`, `parseDelimited`, `parseImportDate`, `validateMapping`, `CellErrorKind`, `ColumnMapping`, `MapperField`, `MappingValidation`
+- [zen-ui-core-column-mapper.md](zen-ui-core-column-mapper.md) — `autoMap`, `columnKeys`, `detectDelimiter`, `isNewFieldTarget`, `newFieldTarget`, `parseDelimited`, `parseImportDate`, `validateMapping`, `CellErrorKind`, `ColumnMapping`, `MapperField`, `MappingValidation`
 - [genealogy-graph.md](genealogy-graph.md) — `GenealogyGraph`, `GenealogyGraphProps`, `GenealogyNode`
 - [genealogy.md](genealogy.md) — `traceGenealogy`, `GenealogyEdge`, `GenealogyNodeInput`, `GenealogyTrace`
 - [routing-graph.md](routing-graph.md) — `RoutingGraph`, `RoutingGraphProps`, `RoutingStep`, `RoutingStepStatus`
