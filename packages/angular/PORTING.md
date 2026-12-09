@@ -503,3 +503,29 @@ in every consumer's app, whatever they import. Rules:
 - **Tests: an event-binding expression that EVALUATES to `false` makes Angular
   call `preventDefault()`.** `(keydown)="e.key === 'X' && e.preventDefault()"`
   vetoes every other key; bind a void handler.
+## Idioms added with FilterBuilder / ViewManager / FilterBar
+
+- **A recursive editor (FilterBuilder's groups) is attribute-selector parts on
+  React's own elements** (`div[zenFilterGroup]`, `div[zenFilterCondition]`) that
+  `inject()` the root for shared state, tracked by node id. A standalone
+  component uses ITSELF in its template without importing itself; the parts are
+  declared ABOVE the root in the file, because a decorator's `imports: [Part]`
+  is evaluated when the class is defined (a class declared later is in its TDZ).
+- **A reference to an element that hosts a component resolves to the
+  component**, not the element: `#done zenButton` gave a Button instance, and
+  `.nativeElement.focus()` threw. `viewChild("done", { read: ElementRef })`.
+- **A dialog opened from a menu item** has no trigger to restore focus to (the
+  item is gone): set the Dialog's `trigger` to the menu's trigger before opening
+  (React does it in `onCloseAutoFocus`).
+- **Esc that must NOT close a CDK dialog** (ViewManager backs out of a pending
+  two-press delete): CDK's keyboard dispatcher listens on `<body>` in the bubble
+  phase, so the focused control stops the key (`stopPropagation`) and the
+  dialog never hears it.
+- **A content slot whose name is also an input of the element projected into
+  it** (FilterBar's `variant`, Badge's `variant`): `<zen-badge variant>` would
+  set Badge's variant to "". Project with `ngProjectAs="[variant]"`.
+- **`check:strings` wants `locale.t(…)` written in the bound attribute itself**;
+  a component helper that calls it (`[aria-label]="t('key')"`) reads as text.
+- **Core sources compile under this package's `noPropertyAccessFromIndexSignature`.**
+  A `Record<string, unknown>` read with dots in core (filter.ts's `loadFilter`)
+  fails the Angular build; name the members in the cast instead (type-only).

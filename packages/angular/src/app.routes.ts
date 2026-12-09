@@ -103,6 +103,9 @@ import LookupFieldDemo from "./demos/lookup-field";
 import SelectDialogDemo from "./demos/select-dialog";
 import ValueHelpDemo from "./demos/value-help";
 import ViewSettingsDemo from "./demos/view-settings";
+import FilterBuilderDemo from "./demos/filter-builder";
+import ViewManagerDemo from "./demos/view-manager";
+import FilterBarDemo from "./demos/filter-bar";
 import ButtonFamilyDemo from "./demos/button-family";
 import ObjectDemo from "./demos/object";
 import FABDemo from "./demos/fab";
@@ -234,6 +237,9 @@ export const routes: Routes = [
   { path: "select-dialog", component: SelectDialogDemo },
   { path: "value-help", component: ValueHelpDemo },
   { path: "view-settings", component: ViewSettingsDemo },
+  { path: "filter-builder", component: FilterBuilderDemo },
+  { path: "view-manager", component: ViewManagerDemo },
+  { path: "filter-bar", component: FilterBarDemo },
   { path: "time-picker", component: TimePickerDemo },
   { path: "date-time-picker", component: DateTimePickerDemo },
   { path: "dynamic-date-range", component: DynamicDateRangeDemo },

@@ -538,6 +538,13 @@ export { ValueHelp } from "./components/value-help/value-help";
 export type { ValueHelpCondition, ValueHelpOperator, ValueHelpResult } from "./components/value-help/value-help";
 export { ViewSettingsDialog } from "./components/view-settings/view-settings-dialog";
 export type { ViewSettingsValue, ViewSettingsItem, ViewSettingsFilterGroup } from "./components/view-settings/view-settings-dialog";
+// FilterBuilder / ViewManager / FilterBar — filtering and saved views, on core's filter + views logic.
+export { FilterBuilder } from "./components/filter-builder/filter-builder";
+export type { FilterField, FilterGroup, FilterNode, FilterCondition, FilterOperator } from "./components/filter-builder/filter-builder";
+export { ViewManager } from "./components/view-manager/view-manager";
+export type { SavedView } from "./components/view-manager/view-manager";
+export { FilterBar } from "./components/filter-bar/filter-bar";
+export type { FilterBarField } from "./components/filter-bar/filter-bar";
 // TimePicker (segmented HH:MM[:SS], 12h / 24h) and DateTimePicker (Calendar + TimePicker in one Popover).
 export { TimePicker } from "./components/time-picker/time-picker";
 export { DateTimePicker } from "./components/date-time-picker/date-time-picker";

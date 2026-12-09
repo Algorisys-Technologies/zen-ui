@@ -392,7 +392,13 @@ export function loadFilter(input: unknown, fields: readonly FilterField[]): Load
       dropped.push("a part that was not a filter");
       return null;
     }
-    const o = n as Record<string, unknown>;
+    // Named members rather than Record<string, unknown>: a stricter consumer
+    // tsconfig (Angular's noPropertyAccessFromIndexSignature) refuses `o.kind`
+    // on an index signature. Type-only; the reads are unchanged.
+    const o = n as {
+      kind?: unknown; id?: unknown; join?: unknown; not?: unknown; children?: unknown;
+      field?: unknown; op?: unknown; value?: unknown; valueTo?: unknown;
+    };
     if (o.kind === "group") {
       const kids = Array.isArray(o.children) ? o.children.map((c) => read(c, depth + 1)).filter((c): c is FilterNode => c !== null) : [];
       return { kind: "group", id: uid(o.id), join: o.join === "or" ? "or" : "and", ...(o.not === true ? { not: true } : {}), children: kids };
