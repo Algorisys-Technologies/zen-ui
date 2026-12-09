@@ -5,8 +5,6 @@
     "entryFile": "src/index.ts"
   },
   "allowedNonPeerDependencies": [
-    "class-variance-authority",
-    "clsx",
     "@tanstack/angular-table"
   ]
 }

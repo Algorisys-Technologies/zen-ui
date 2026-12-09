@@ -38,8 +38,6 @@
       "version": "14.2.4",
       "dependencies": {
         "@tanstack/angular-table": "^8.21.3",
-        "class-variance-authority": "^0.7.1",
-        "clsx": "^2.1.1",
       },
       "devDependencies": {
         "@algorisys/zen-ui-core": "workspace:*",
@@ -62,6 +60,8 @@
         "@unocss/postcss": "^66.5.4",
         "@vitest/browser-playwright": "5.1.2",
         "angular-eslint": "^22.8.0",
+        "class-variance-authority": "^0.7.1",
+        "clsx": "^2.1.1",
         "eslint": "^9.36.0",
         "globals": "^17.15.0",
         "ng-packagr": "22.3.0",

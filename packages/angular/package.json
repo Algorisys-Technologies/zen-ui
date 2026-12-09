@@ -19,18 +19,16 @@
     }
   },
   "scripts": {
-    "prepublishOnly": "echo \"Publish with scripts/publish-npm.sh — it publishes the checked dist-pkg tarball, never this directory.\" >&2 && exit 1",
+    "prepublishOnly": "echo \"Publish with scripts/publish-npm.sh \u2014 it publishes the checked dist-pkg tarball, never this directory.\" >&2 && exit 1",
     "dev": "ng serve --serve-path /builder-angular/",
     "build": "ng build",
-    "build:lib": "ng-packagr -p ng-package.json -c tsconfig.lib.json && node scripts/inline-core.mjs && tsc -p ../core/tsconfig.types.json && node ../../scripts/vendor-core-types.mjs angular && unocss --config uno.config.ts && cat ../core/styles/tokens.css node_modules/@angular/cdk/overlay-prebuilt.css dist/uno.css > dist/style.css && rm dist/uno.css && cp ../core/styles/preflight.css dist/preflight.css && cp src/styles.d.ts dist/styles.d.ts && cp COMMERCIAL.md dist/COMMERCIAL.md",
+    "build:lib": "ng-packagr -p ng-package.json -c tsconfig.lib.json && node scripts/inline-core.mjs && tsc -p ../core/tsconfig.types.json && node ../../scripts/vendor-core-types.mjs angular && node scripts/vendor-third-types.mjs && unocss --config uno.config.ts && cat ../core/styles/tokens.css node_modules/@angular/cdk/overlay-prebuilt.css dist/uno.css > dist/style.css && rm dist/uno.css && cp ../core/styles/preflight.css dist/preflight.css && cp src/styles.d.ts dist/styles.d.ts && cp COMMERCIAL.md dist/COMMERCIAL.md && cp THIRD-PARTY-NOTICES.md dist/THIRD-PARTY-NOTICES.md",
     "test": "ng test --watch=false",
     "typecheck": "ngc -p tsconfig.typecheck.json",
     "lint": "eslint src"
   },
   "dependencies": {
-    "@tanstack/angular-table": "^8.21.3",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1"
+    "@tanstack/angular-table": "^8.21.3"
   },
   "peerDependencies": {
     "@angular/cdk": "^22.0.0",
@@ -60,6 +58,8 @@
     "@unocss/postcss": "^66.5.4",
     "@vitest/browser-playwright": "5.1.2",
     "angular-eslint": "^22.8.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "eslint": "^9.36.0",
     "globals": "^17.15.0",
     "ng-packagr": "22.3.0",

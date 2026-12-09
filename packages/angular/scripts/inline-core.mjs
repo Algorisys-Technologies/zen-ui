@@ -23,7 +23,11 @@ import { join, resolve } from "node:path";
 
 const pkg = resolve(import.meta.dirname, "..");
 const fesm = join(pkg, "dist/fesm2022");
-const INLINE = /^(@algorisys\/zen-ui-core(\/.*)?|tailwind-merge)$/;
+// Zero third-party runtime dependencies (the owner's decision, 2026-12-09):
+// core's cn() helpers clsx + tailwind-merge and the variants' cva are bundled
+// in, so a consumer installs Angular and nothing else. Their licences ship in
+// THIRD-PARTY-NOTICES.md; vendor-third-types.mjs fixes the declarations.
+const INLINE = /^(@algorisys\/zen-ui-core(\/.*)?|tailwind-merge|clsx|class-variance-authority)$/;
 
 const files = readdirSync(fesm).filter((f) => f.endsWith(".mjs"));
 let failed = 0;
