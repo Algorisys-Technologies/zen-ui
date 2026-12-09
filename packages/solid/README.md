@@ -1,7 +1,7 @@
 # @algorisys/zen-ui-solid
 
 The Solid binding of [zen-ui](https://github.com/Algorisys-Technologies/zen-ui) — an accessible component library for
-SolidJS apps, on Kobalte primitives. Ships a server (SSR) build alongside the browser one. One of four bindings (React, Solid, vanilla, Web Components) that share
+SolidJS apps, on Kobalte primitives. Ships a server (SSR) build alongside the browser one. One of the zen-ui bindings (React, Solid, vanilla, Web Components, Angular) that share
 one design core and one API.
 
 **[Live demo →](https://algorisys-technologies.github.io/zen-ui/builder-solid/)** — every component, with code examples. [All bindings](https://algorisys-technologies.github.io/zen-ui/)
@@ -12,9 +12,9 @@ one design core and one API.
 > upgrade note ([release notes](https://github.com/Algorisys-Technologies/zen-ui/tree/dev/release-notes)); pin an exact
 > version rather than a range until this notice comes off.
 >
-> **This is the lead binding.** New components and fixes land here first, so
-> `@algorisys/zen-ui-solid` is usually the newest version; the React, vanilla and
-> Web Components bindings follow behind it.
+> **One version for every binding.** Since 14.2.0 all zen-ui packages ship
+> together at the same version, so `14.3.0` of this package is the same release
+> as `14.3.0` of every other binding. New work is built in Solid first.
 
 ## Install
 

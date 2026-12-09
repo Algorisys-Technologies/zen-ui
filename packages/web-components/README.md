@@ -1,7 +1,7 @@
 # @algorisys/zen-ui-web-components
 
 The Web Components binding of [zen-ui](https://github.com/Algorisys-Technologies/zen-ui) — an accessible component library for
-native custom elements (`<zen-button>`, …) that work in any page or framework. One of four bindings (React, Solid, vanilla, Web Components) that share
+native custom elements (`<zen-button>`, …) that work in any page or framework. One of the zen-ui bindings (React, Solid, vanilla, Web Components, Angular) that share
 one design core and one API.
 
 **[Live demo →](https://algorisys-technologies.github.io/zen-ui/builder-wc/)** — every component, with code examples. [All bindings](https://algorisys-technologies.github.io/zen-ui/)

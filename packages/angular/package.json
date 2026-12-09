@@ -5,6 +5,11 @@
   "type": "module",
   "private": true,
   "description": "zen-ui for Angular: standalone signal components on Angular CDK, mirroring the React API.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Algorisys-Technologies/zen-ui.git"
+  },
+  "homepage": "https://algorisys-technologies.github.io/zen-ui/",
   "sideEffects": [
     "**/*.css"
   ],
