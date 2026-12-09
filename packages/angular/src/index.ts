@@ -211,3 +211,7 @@ export { Toaster } from "./components/toast/toaster";
 export type { ToasterPosition } from "./components/toast/toaster";
 export { useToast, toast } from "./components/toast/use-toast";
 export type { ToastDescriptor, ToastInput, ToastOptions, ToastPromiseMessages } from "./components/toast/use-toast";
+
+export { PasswordInput } from "./components/password-input/password-input";
+export { NumberField } from "./components/number-field/number-field";
+export { AmountField, QuantityField } from "./components/amount-field/amount-field";

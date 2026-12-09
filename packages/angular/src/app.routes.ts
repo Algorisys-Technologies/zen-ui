@@ -12,6 +12,9 @@ import SearchDemo from "./demos/search";
 import DateInputDemo from "./demos/date-input";
 import OTPDemo from "./demos/otp";
 import MaskInputDemo from "./demos/mask-input";
+import PasswordInputDemo from "./demos/password-input";
+import NumberFieldDemo from "./demos/number-field";
+import AmountFieldDemo from "./demos/amount-field";
 import AlertDemo from "./demos/alert";
 import DialogDemo from "./demos/dialog";
 import SheetDemo from "./demos/sheet";
@@ -60,6 +63,9 @@ export const routes: Routes = [
   { path: "date-input", component: DateInputDemo },
   { path: "otp", component: OTPDemo },
   { path: "mask-input", component: MaskInputDemo },
+  { path: "password-input", component: PasswordInputDemo },
+  { path: "number-field", component: NumberFieldDemo },
+  { path: "amount-field", component: AmountFieldDemo },
   { path: "alert", component: AlertDemo },
   { path: "dialog", component: DialogDemo },
   { path: "sheet", component: SheetDemo },

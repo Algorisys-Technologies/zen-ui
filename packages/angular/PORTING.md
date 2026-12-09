@@ -50,6 +50,12 @@ A numeric input signal forms may bind (Rating's `max`) is typed
 **A value control seeds `defaultValue` into a `linkedSignal` of `value`**, not
 `value.set()`: setting the model emits `valueChange`, and React's
 `defaultValue` does not fire `onValueChange` (Search, Rating, NPS, Likert).
+**That leaves the model at its initial value**, so an edit BACK to it (clearing
+a seeded field to `""` / `null`) does not change the model and emits nothing —
+measured on NumberField: `[defaultValue]="4" (valueChange)` cleared reported no
+`null`. `seedModel()` (`src/lib/seed-model.ts`) writes the model's signal node
+directly, which seeds it without the emit; PasswordInput, NumberField and
+AmountField/QuantityField use it. The older controls above still have the gap.
 `min`/`max` are typed as the control's VALUE (`InputSignal<TValue | undefined>`),
 so a control whose value is not a number keeps React's prop names as ALIASES on
 other members: Slider's value is `number[]`, so its bounds are
