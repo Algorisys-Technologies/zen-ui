@@ -340,10 +340,14 @@ describe("DropdownMenu", () => {
     await realUser.click(trigger);
     await settle();
     expect(document.querySelector(".cdk-overlay-backdrop")).not.toBeNull();
+    // Radix's hideOthers: the page behind a modal menu is out of the a11y tree.
+    expect(trigger.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(screen.getByRole("menu").closest('[aria-hidden="true"]')).toBeNull();
     (document.querySelector(".cdk-overlay-backdrop") as HTMLElement).click();
     await settle();
     expect(menus()).toHaveLength(0);
     expect(active()).toBe(trigger);
+    expect(document.querySelectorAll('[aria-hidden="true"]:not(svg)')).toHaveLength(0);
   });
 
   it("non-modal: no backdrop, and an outside click keeps the focus it moved", async () => {
@@ -352,6 +356,7 @@ describe("DropdownMenu", () => {
     await realUser.click(trigger);
     await settle();
     expect(document.querySelector(".cdk-overlay-backdrop")).toBeNull();
+    expect(trigger.closest('[aria-hidden="true"]')).toBeNull();
     const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
     await realUser.click(elsewhere);
     await settle();

@@ -34,6 +34,7 @@ import {
   typeaheadIndex,
   type Point,
 } from "@algorisys/zen-ui-core/menu-nav";
+import { hideOthers } from "../../lib/hide-others";
 import { uniqueId } from "../../lib/id";
 import { type Align, type Side, positionsFor, sideOf } from "../../lib/placement";
 
@@ -122,6 +123,7 @@ export class MenuLayer {
   private grace: { area: Point[]; side: "left" | "right" } | null = null;
   private graceTimer: ReturnType<typeof setTimeout> | undefined;
   private removeFocusIn: (() => void) | null = null;
+  private unhide: (() => void) | null = null;
 
   constructor(readonly opts: MenuLayerOptions) {}
 
@@ -183,6 +185,9 @@ export class MenuLayer {
     );
     this.panel = panel.location.nativeElement as HTMLElement;
     this.shown.set(true);
+    // Radix's hideOthers: a modal menu is all a screen reader can reach. The
+    // overlay container is kept, so submenus (siblings in it) stay reachable.
+    if (modal && ref.hostElement.parentElement) this.unhide = hideOthers(ref.hostElement.parentElement);
 
     // Radix's onFocusOutside: focus landing anywhere that is not this layer,
     // a layer above it, or (for a submenu) its own trigger closes the layer.
@@ -214,6 +219,8 @@ export class MenuLayer {
     this.child?.opts.requestClose();
     this.removeFocusIn?.();
     this.removeFocusIn = null;
+    this.unhide?.();
+    this.unhide = null;
     clearTimeout(this.searchTimer);
     clearTimeout(this.graceTimer);
     this.search = "";
