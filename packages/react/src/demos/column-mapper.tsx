@@ -1,7 +1,14 @@
 import { useMemo, useState } from "react";
 import { ColumnMapper } from "../components/column-mapper/column-mapper";
 import { LocaleProvider } from "../components/locale/locale";
-import { parseDelimited, type MapperField, type MappingValidation } from "@algorisys/zen-ui-core/column-mapper";
+import {
+  columnKeys,
+  isNewFieldTarget,
+  parseDelimited,
+  type ColumnMapping,
+  type MapperField,
+  type MappingValidation,
+} from "@algorisys/zen-ui-core/column-mapper";
 import { CodeExample } from "./demo-helpers";
 
 const fields: MapperField[] = [
@@ -20,6 +27,52 @@ WO-10043;HP-2210;1.200,5;21.11.2026;Eilt
 WO-10044;;300;22.11.2026;
 WO-10045;CV-0090;viel;23.11.2026;
 WO-10046;BR-4471;250;31.11.2026;`;
+
+// A stock count with two "Qty" columns, and columns the app has no field for.
+const stockFields: MapperField[] = [
+  { id: "sku", label: "SKU", required: true },
+  { id: "qty", label: "Quantity", type: "number", aliases: ["qty"] },
+];
+const export2 = parseDelimited(`SKU,Qty,Bin,Qty,Counted by
+BR-4471,500,A-01,498,Asha
+HP-2210,120,B-07,120,Ravi`);
+const export2Keys = columnKeys(export2[0]);
+
+const NewFieldsSection: React.FC = () => {
+  const [mapping, setMapping] = useState<ColumnMapping>({});
+  // What an import would do with each column, by position.
+  const plan = export2[0].map((h, c) => {
+    const to = mapping[export2Keys[c]];
+    return !to ? `${h}: ignored` : isNewFieldTarget(to) ? `${h}: new field` : `${h}: ${to}`;
+  });
+  return (
+    <section className="demo-section">
+      <h2>2. Repeated headers, and new fields</h2>
+      <CodeExample
+        title="allowNewFields, columnKeys, isNewFieldTarget"
+        description={`The file has two "Qty" columns. Each maps on its own: the second is keyed "Qty#2" (columnKeys() gives every column its key), and only the first is matched by name, so one field never gets two columns by accident. With allowNewFields, any column can become a new field named after its header: its target is newFieldTarget(key), which isNewFieldTarget() tells apart from your own fields.`}
+        code={`<ColumnMapper rows={rows} fields={fields} allowNewFields
+  onChange={(mapping) => setMapping(mapping)} />
+
+// On import, walk the columns by position:
+const keys = columnKeys(rows[0]);
+rows[0].forEach((header, c) => {
+  const to = mapping[keys[c]];
+  if (!to) return;                                   // ignored
+  if (isNewFieldTarget(to)) createField(header, c);  // a new field
+  else importInto(to, c);                            // one of yours
+});`}
+      >
+        <div className="zen-flex zen-w-full zen-flex-col zen-gap-4">
+          <ColumnMapper rows={export2} fields={stockFields} allowNewFields onChange={(m) => setMapping(m)} data-testid="mapper-new" />
+          <p className="zen-m-0 zen-text-sm" data-testid="plan">
+            Import plan: {Object.keys(mapping).length ? plan.join(" · ") : "— (change a mapping)"}
+          </p>
+        </div>
+      </CodeExample>
+    </section>
+  );
+};
 
 const NewColumnMapperDemo: React.FC = () => {
   const [text, setText] = useState(export1);
@@ -66,6 +119,7 @@ const NewColumnMapperDemo: React.FC = () => {
           </div>
         </CodeExample>
       </section>
+      <NewFieldsSection />
     </div>
   );
 };

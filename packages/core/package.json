@@ -69,6 +69,7 @@
     "./splitter": "./src/splitter.ts",
     "./flexible-column-layout": "./src/flexible-column-layout.ts",
     "./row-keys": "./src/row-keys.ts",
+    "./row-reuse": "./src/row-reuse.ts",
     "./columns": "./src/columns.ts",
     "./table-model": "./src/table-model.ts",
     "./column-filter": "./src/column-filter.ts",

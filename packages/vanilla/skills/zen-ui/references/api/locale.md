@@ -755,6 +755,9 @@ SKILL.md.
 - `columnMapper.mapsTo: string`
 - `columnMapper.status: string`
 - `columnMapper.ignore: string`
+- `columnMapper.newField: string`
+- `columnMapper.new: string`
+- `columnMapper.unnamed: string`
 - `columnMapper.required: string`
 - `columnMapper.auto: string`
 - `columnMapper.manual: string`

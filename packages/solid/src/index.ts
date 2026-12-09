@@ -812,7 +812,16 @@ export { capacityCell, capacityGrid } from "@algorisys/zen-ui-core/capacity";
 export type { CapacityCell, CapacityGrid, CapacityGridInput, CapacityStatus } from "@algorisys/zen-ui-core/capacity";
 export { ColumnMapper } from "./components/column-mapper/column-mapper";
 export type { ColumnMapperProps } from "./components/column-mapper/column-mapper";
-export { autoMap, detectDelimiter, parseDelimited, parseImportDate, validateMapping } from "@algorisys/zen-ui-core/column-mapper";
+export {
+  autoMap,
+  columnKeys,
+  detectDelimiter,
+  isNewFieldTarget,
+  newFieldTarget,
+  parseDelimited,
+  parseImportDate,
+  validateMapping,
+} from "@algorisys/zen-ui-core/column-mapper";
 export type { CellErrorKind, ColumnMapping, MapperField, MappingValidation } from "@algorisys/zen-ui-core/column-mapper";
 export { GenealogyGraph } from "./components/genealogy-graph/genealogy-graph";
 export type { GenealogyGraphProps, GenealogyNode } from "./components/genealogy-graph/genealogy-graph";

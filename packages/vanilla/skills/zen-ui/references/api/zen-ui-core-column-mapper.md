@@ -4,7 +4,7 @@
 
 # zen-ui-core-column-mapper — API (React, the parity reference)
 
-Exports: `autoMap`, `detectDelimiter`, `parseDelimited`, `parseImportDate`, `validateMapping`, `CellErrorKind`, `ColumnMapping`, `MapperField`, `MappingValidation`
+Exports: `autoMap`, `columnKeys`, `detectDelimiter`, `isNewFieldTarget`, `newFieldTarget`, `parseDelimited`, `parseImportDate`, `validateMapping`, `CellErrorKind`, `ColumnMapping`, `MapperField`, `MappingValidation`
 
 Solid mirrors these props. Vanilla takes the same props as a factory argument
 (handle out, `.el` is the node); web-components as `<zen-zen-ui-core-column-mapper>`-style
@@ -23,7 +23,7 @@ SKILL.md.
 
 - `missing: string[]` — Required field ids no column is mapped to.
 - `duplicates: string[]` — Field ids more than one column is mapped to.
-- `cellErrors: { row: number; column: string; field: string; kind: CellErrorKind; value: string; }[]` — Row is 1-based over the data (the header row is not counted).
+- `cellErrors: { row: number; column: string; index: number; field: string; kind: CellErrorKind; value: string; }[]` — Row is 1-based over the data (the header row is not counted); `column` is the column's key, `index` its 0-based position in the file.
 - `validRows: number`
 - `totalRows: number`
 - `ok: boolean`
@@ -31,7 +31,10 @@ SKILL.md.
 ### Other exports
 
 - `autoMap(headers: readonly string[], fields: readonly MapperField[]): ColumnMapping`
+- `columnKeys(headers: readonly string[]): string[]`
 - `detectDelimiter(text: string): string`
+- `isNewFieldTarget(target: string): boolean`
+- `newFieldTarget(columnKey: string): string`
 - `parseDelimited(text: string, options?: { delimiter?: string; }): string[][]`
 - `parseImportDate(text: string, locale?: string): Date | null`
 - `validateMapping(mapping: ColumnMapping, fields: readonly MapperField[], rows: readonly string[][], options?: { locale?: string; }): MappingValidation`
