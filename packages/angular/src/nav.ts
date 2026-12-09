@@ -93,6 +93,7 @@ export const NAV: NavGroup[] = [
       { to: "/label", label: "Label", description: "The <label> for a control outside a Form; required marker, sizes, peer-disabled dimming", source: "packages/angular/src/demos/label.ts" },
       { to: "/card", label: "Card", description: "Surface primitive; opt-in header / title / description / content / footer parts, elevated / outlined / ghost", source: "packages/angular/src/demos/card.ts" },
       { to: "/paper", label: "Paper", description: "Document surface — reading measure, document typography, and a paper Dialog variant", source: "packages/angular/src/demos/paper.ts" },
+      { to: "/sheet", label: "Sheet / Drawer", description: "Slide-in side panel on Dialog's CDK machinery; right / left / top / bottom", source: "packages/angular/src/demos/sheet.ts" },
       { to: "/accordion", label: "Accordion", description: "Collapsible sections with heading + region wiring and arrow keys; single + multiple expand modes", source: "packages/angular/src/demos/accordion.ts" },
       { to: "/collapsible", label: "Collapsible", description: "One region that shows and hides — the single disclosure Accordion overserves", source: "packages/angular/src/demos/collapsible.ts" },
       { to: "/breadcrumb", label: "Breadcrumb", description: "Hierarchical navigation path on the native nav / ol / li / a; collapsible ellipsis for deep trees, routerLink on the crumb", source: "packages/angular/src/demos/breadcrumb.ts" },

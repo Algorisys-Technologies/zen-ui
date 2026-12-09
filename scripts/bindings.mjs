@@ -260,7 +260,7 @@ export const BINDINGS = [
     }),
     /**
      * Angular's own divergences — structural, not missing work:
-     *  - React's DialogPortal / DialogOverlay (and AlertDialog's) have no part:
+     *  - React's DialogPortal / DialogOverlay (and AlertDialog's and Sheet's) have no part:
      *    the content always renders in a CDK portal over a CDK backdrop.
      *    TooltipPortal, DropdownMenuPortal and ContextMenuPortal likewise: that content is always
      *    in a CDK overlay.
@@ -274,6 +274,7 @@ export const BINDINGS = [
      */
     divergent: [
       "DialogPortal", "DialogOverlay", "AlertDialogPortal", "AlertDialogOverlay", "DialogContainer", "TooltipPortal", "DropdownMenuPortal", "ContextMenuPortal",
+      "DialogPortal", "DialogOverlay", "AlertDialogPortal", "AlertDialogOverlay", "SheetPortal", "SheetOverlay", "DialogContainer", "TooltipPortal", "DropdownMenuPortal",
       "ZEN_LOCALE", "LocaleSettings",
       "TabsListVariant", "TabsOrientation", "DialogContentVariant", "LinkSize",
       "PopoverSide", "PopoverAlign",

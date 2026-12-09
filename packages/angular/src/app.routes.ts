@@ -11,6 +11,7 @@ import BadgeDemo from "./demos/badge";
 import SearchDemo from "./demos/search";
 import AlertDemo from "./demos/alert";
 import DialogDemo from "./demos/dialog";
+import SheetDemo from "./demos/sheet";
 import PopoverDemo from "./demos/popover";
 import TooltipDemo from "./demos/tooltip";
 import DropdownMenuDemo from "./demos/dropdown-menu";
@@ -54,6 +55,7 @@ export const routes: Routes = [
   { path: "search", component: SearchDemo },
   { path: "alert", component: AlertDemo },
   { path: "dialog", component: DialogDemo },
+  { path: "sheet", component: SheetDemo },
   { path: "popover", component: PopoverDemo },
   { path: "tooltip", component: TooltipDemo },
   { path: "dropdown-menu", component: DropdownMenuDemo },

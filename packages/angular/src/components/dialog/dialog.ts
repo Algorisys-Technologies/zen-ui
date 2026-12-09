@@ -23,6 +23,7 @@ import { hasModifierKey } from "@angular/cdk/keycodes";
 import { cn } from "@algorisys/zen-ui-core/cn";
 import { injectLocale } from "../locale/locale";
 import { uniqueId } from "../../lib/id";
+import { presence, type PresenceState } from "../../lib/presence";
 
 /**
  * Dialog — the Angular port of React's Radix-backed compound Dialog, on
@@ -62,11 +63,28 @@ const CLOSE_CLASSES = cn(
 
 export type DialogContentVariant = "default" | "paper";
 
+/**
+ * @internal What a content part (DialogContent, SheetContent) gives its Dialog:
+ * the template to portal and how to dress the panel around it.
+ */
+export interface DialogPanel {
+  readonly template: TemplateRef<unknown>;
+  readonly classes: () => string;
+  readonly showClose: () => boolean;
+  readonly closeLabel: () => string;
+  /** Classes for CDK's pane, the panel's parent. */
+  paneClasses(): string[];
+  /** The ✕ icon's stroke width (Sheet's is heavier, as in React). */
+  readonly closeStroke?: number;
+}
+
 /** What a DialogContent hands its container. */
 interface PanelData {
   classes: () => string;
   showClose: () => boolean;
   closeLabel: () => string;
+  state: () => PresenceState;
+  closeStroke: number;
   dialog: Dialog;
 }
 
@@ -91,14 +109,14 @@ interface PanelData {
     "[attr.aria-labelledby]": "_config.ariaLabel ? null : _ariaLabelledByQueue[0]",
     "[attr.aria-label]": "_config.ariaLabel",
     "[attr.aria-describedby]": "panel.dialog.descriptionId() || _config.ariaDescribedBy || null",
-    "[attr.data-state]": "'open'",
+    "[attr.data-state]": "panel.state()",
     "[class]": "panel.classes()",
   },
   template: `
     <ng-template cdkPortalOutlet />
     @if (panel.showClose()) {
       <button type="button" [class]="closeClasses" [attr.aria-label]="panel.closeLabel()" (click)="panel.dialog.setOpen(false)">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" [attr.stroke-width]="panel.closeStroke" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
       </button>
     }
   `,
@@ -106,6 +124,8 @@ interface PanelData {
 export class DialogContainer extends CdkDialogContainer {
   protected readonly panel = this._config.data as PanelData;
   protected readonly closeClasses = CLOSE_CLASSES;
+  /** @internal The role=dialog element — what Presence waits on to finish its exit. */
+  readonly element: HTMLElement = this._elementRef.nativeElement;
 }
 
 @Component({
@@ -131,26 +151,54 @@ export class Dialog {
   readonly descriptionId = signal<string | null>(null);
   /** @internal The element that opened it, for focus restore. */
   trigger: HTMLElement | null = null;
-  /** @internal Set by DialogContent. */
-  content: DialogContent | null = null;
+  /** @internal Set by DialogContent (or SheetContent). */
+  content: DialogPanel | null = null;
   /** @internal Locks outside-click; Esc still closes (AlertDialog, as Radix). */
   dismissible = true;
   /** @internal The panel's role — AlertDialog says "alertdialog". */
   role: "dialog" | "alertdialog" = "dialog";
   /** @internal Where focus lands on open: CDK's autoFocus (a target or a CSS selector). */
   initialFocus = "first-tabbable";
+  /** @internal React's overlay classes, on CDK's backdrop element. */
+  overlayClasses: string[] = ["zen-fixed", "zen-inset-0", "zen-bg-black/50"];
+  /**
+   * @internal The overlay animates itself through `data-state` (Sheet's
+   * fade-in/out), so CDK's own 400ms backdrop transition is switched off —
+   * the two would fight over the backdrop's opacity.
+   */
+  animatedOverlay = false;
 
   private readonly cdk = inject(CdkDialog);
   private readonly injector = inject(Injector);
   private readonly vcr = inject(ViewContainerRef);
   private ref: DialogRef<unknown, unknown> | null = null;
+  private destroyed = false;
+  /**
+   * Radix's Presence: `data-state` flips to "closed" at once, and the panel
+   * stays attached until its exit animation (Sheet's slide-out) has played.
+   * Dialog's panel has none, so its close lands a render later and no slower.
+   */
+  private readonly presence = presence(
+    () => this.isOpen(),
+    // Not the pane's first child: CDK's focus-trap anchors sit beside the panel.
+    () => (this.ref?.containerInstance as DialogContainer | undefined)?.element,
+  );
+  /** @internal `"open" | "closed"` — the panel's and the overlay's data-state. */
+  readonly state = this.presence.state;
 
   constructor() {
     effect(() => {
-      const open = this.isOpen();
-      untracked(() => (open ? this.show() : this.hide()));
+      const present = this.presence.present();
+      untracked(() => (present ? this.show() : this.hide()));
     });
-    inject(DestroyRef).onDestroy(() => this.ref?.close());
+    effect(() => {
+      const state = this.state();
+      untracked(() => this.dressBackdrop(state));
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      this.ref?.close();
+    });
   }
 
   /** @internal */
@@ -171,42 +219,62 @@ export class Dialog {
       role: this.role,
       ariaModal: modal,
       hasBackdrop: modal,
-      // React's DialogOverlay classes, on CDK's backdrop element.
-      backdropClass: ["zen-fixed", "zen-inset-0", "zen-bg-black/50"],
+      backdropClass: this.overlayClasses,
+      disableAnimations: this.animatedOverlay,
       panelClass: content.paneClasses(),
-      disableClose: !this.dismissible,
+      // CDK would close at once on Esc and outside-click, skipping the exit
+      // animation; the dialog handles both below and closes through Presence.
+      disableClose: true,
       restoreFocus: this.trigger ?? true,
       autoFocus: this.initialFocus,
       data: {
         classes: content.classes,
         showClose: () => this.dismissible && content.showClose(),
         closeLabel: content.closeLabel,
+        state: this.state,
+        closeStroke: content.closeStroke ?? 2,
         dialog: this,
       } satisfies PanelData,
     });
     this.ref = ref;
+    this.dressBackdrop(this.state());
     // The title registers before the container exists; hand it over now.
     const title = this.titleId();
     if (title) (ref.containerInstance as CdkDialogContainer)._ariaLabelledByQueue.push(title);
-    // disableClose blocks Esc along with outside-click; Radix's AlertDialog
-    // keeps Esc (keyboard users must always have a way out), so put it back.
-    if (!this.dismissible) {
-      ref.keydownEvents.subscribe((e) => {
-        if (e.key === "Escape" && !hasModifierKey(e)) {
-          e.preventDefault();
-          this.setOpen(false);
-        }
-      });
-    }
+    // Esc always closes — Radix's AlertDialog keeps it too (keyboard users
+    // must always have a way out); outside-click only when dismissible.
+    ref.keydownEvents.subscribe((e) => {
+      if (e.key === "Escape" && !hasModifierKey(e)) {
+        e.preventDefault();
+        this.setOpen(false);
+      }
+    });
+    ref.backdropClick.subscribe(() => {
+      if (this.dismissible) this.setOpen(false);
+    });
+    // CDK can still close it on its own (closeOnNavigation, closeAll()).
     ref.closed.subscribe(() => {
       this.ref = null;
-      if (this.isOpen()) this.setOpen(false);
+      // Torn down while open: no close to report, and its outputs are gone.
+      if (this.isOpen() && !this.destroyed) this.setOpen(false);
     });
   }
 
   private hide(): void {
     this.ref?.close();
     this.ref = null;
+  }
+
+  /**
+   * The overlay's `data-state`, for its enter/exit animation. On close it holds
+   * its last keyframe (fill `forwards`) so a fade that ends before the panel's
+   * slide does not snap back to full opacity while the panel finishes.
+   */
+  private dressBackdrop(state: PresenceState): void {
+    const backdrop = this.ref?.overlayRef.backdropElement;
+    if (!backdrop) return;
+    backdrop.setAttribute("data-state", state);
+    backdrop.style.animationFillMode = state === "closed" ? "forwards" : "";
   }
 }
 
@@ -235,7 +303,7 @@ export class DialogTrigger {
 
 /** The dialog's content, as a template: `<ng-template zenDialogContent>…</ng-template>`. */
 @Directive({ selector: "ng-template[zenDialogContent]" })
-export class DialogContent {
+export class DialogContent implements DialogPanel {
   /** `paper` is a top-anchored document sheet that scrolls the viewport (see React's note). */
   readonly variant = input<DialogContentVariant>("default");
   /** Hide the built-in ✕ (keep Esc and the footer's own Close). */

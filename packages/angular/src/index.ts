@@ -49,6 +49,19 @@ export {
   AlertDialogCancel,
 } from "./components/dialog/alert-dialog";
 
+// Sheet / Drawer — Dialog's machinery with a slide-from-edge panel.
+export {
+  Sheet,
+  SheetTrigger,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetFooter,
+  SheetTitle,
+  SheetDescription,
+  sheetContentVariants,
+} from "./components/sheet/sheet";
+
 // DropdownMenu — Radix's menu rules on the CDK overlay (machinery in components/menu).
 export {
   DropdownMenu,

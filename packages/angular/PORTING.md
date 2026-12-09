@@ -180,6 +180,31 @@ A signal-forms checkbox must expose `checked: ModelSignal<boolean>`, so React's
 - **A switch is a native `<button role="switch">`**: Space and Enter both click
   it, as Radix's does — no key handler (Checkbox swallows Enter; Switch must not).
 
+## Idioms added with Sheet
+
+- **A CDK dialog that animates out closes through `presence()`.** Dialog's
+  `data-state` flips at once and `ref.close()` waits for the panel's exit
+  animation (none on Dialog, so it lands a render later). That needs
+  `disableClose: true` ALWAYS: CDK otherwise closes on Esc and outside-click
+  itself, at once, and the exit never renders a frame. The dialog handles both
+  (`keydownEvents`, `backdropClick`). Caught by a spec that listens for
+  `animationstart` on close — event-based, so not timing-sensitive.
+- **Presence's element is the CONTAINER, not the pane's first child**: CDK's
+  focus-trap anchors are siblings of the panel and come first (measured: a
+  `<div>` with `animation-name: none`, so the close was instant).
+- **An overlay with its own fade switches CDK's backdrop transition off**
+  (`disableAnimations`, which adds `cdk-overlay-backdrop-noop-animation`): CDK's
+  400ms opacity transition and the `zen-anim-fade-*` keyframes otherwise fight
+  over the same property. The backdrop holds its last keyframe (`forwards`)
+  while the panel finishes sliding.
+- **A variant overlay with different parts is a subclass registered as Dialog**
+  (as AlertDialog) whose content directive implements `DialogPanel` instead of
+  extending DialogContent — so Sheet does not inherit Dialog's `variant` /
+  `hideClose` inputs, which React's SheetContent lacks.
+- **Tests: the vitest browser runner's `<body>` clips** (`overflow: hidden`), so
+  CDK's block scroll strategy sees no scrollable page and does nothing. A
+  scroll-lock spec sets `overflow: visible` and a tall page first.
+
 ## Tree-shaking: no top-level side effects, ever
 
 The Angular package is ONE module (APF's FESM), so `sideEffects` in package.json
