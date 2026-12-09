@@ -84,8 +84,6 @@ for (const f of files) {
     const value = expr.split("+").reduce((sum, term) => sum + term.split("*").reduce((p, n) => p * Number(n), 1), 0);
     return `${decl}${value};`;
   });
-  writeFileSync(file, out);
-  console.log(`  ok   ${f}: ${annotated} top-level cva()/cn() call(s) marked pure, ${folded} constant expression(s) folded`);
   // Core's module-scope lookup tables and constant dates: `var META = new
   // Map(DATE_RANGE_OPERATORS.map(…))` (date-range), `new Set(…)`, `new
   // Date(2026, 0, 4)` (event-calendar, recurrence-form). A constructor call with
@@ -111,7 +109,7 @@ for (const f of files) {
   out = out.replace(/^(registerMessages\d*)\(/gm, (_, fn) => (registrations++, `/* @__PURE__ */ ${fn}(`));
   writeFileSync(file, out);
   console.log(
-    `  ok   ${f}: ${annotated} top-level cva()/cn() call(s), ${tables} new Map/Set/Date table(s), ${registrations} import-time registerMessages() marked pure`,
+    `  ok   ${f}: ${annotated} top-level cva()/cn() call(s), ${tables} new Map/Set/Date table(s), ${registrations} import-time registerMessages() marked pure; ${folded} constant expression(s) folded`,
   );
   const leaks = out.match(/from\s*["']@algorisys\/zen-ui-core[^"']*["']|import\(["']@algorisys\/zen-ui-core/g) ?? [];
   const declsAfter = (out.match(/ɵɵngDeclare\w+/g) ?? []).length;
