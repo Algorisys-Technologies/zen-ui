@@ -37,7 +37,7 @@ Use the contact form at **<https://algorisys.com/contact/>**, or email
 
 1. Who you are — company or individual, and roughly how big.
 2. What you want to build with it.
-3. Which bindings you need (`react`, `solid`, `vanilla`, `web-components`).
+3. Which bindings you need (`react`, `solid`, `vanilla`, `web-components`, `angular`).
 
 There is no minimum. Small teams, single products, and internal
 tools are all straightforward. The point of the license is to know who is

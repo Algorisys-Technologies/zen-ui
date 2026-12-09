@@ -75,6 +75,8 @@ dist-demo
 # `git check-ignore -v` counts a negation as a match and exits 0, which reads as
 # "ignored" and means the opposite.
 !COMMERCIAL.md
+# Licences of third-party code bundled into a package (packages/angular).
+!THIRD-PARTY-NOTICES.md
 # The old-idiom -> new-idiom map for the vanilla binding (LOOPS XXXVI: "write the
 # mapping down"). It is what keeps three bindings agreeing on one API instead of
 # drifting, so it is team documentation in the same sense as LOOPS.md — and the
@@ -125,3 +127,9 @@ apps/landing/public/previews/
 # solid were force-added long ago, so a NEW binding's tarball was silently
 # untracked — vanilla and web-components were, on 2026-11-26, until this line.
 !dist-pkg/*.tgz
+
+# Angular binding: the CLI's build cache and tsc scratch output.
+.angular
+out-tsc
+# Vitest browser-mode failure screenshots and attachments.
+.vitest

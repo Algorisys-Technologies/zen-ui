@@ -1,5 +1,5 @@
 {
-  // The five uno.config.ts files. Nothing else type-checks them: vite loads a
+  // The six uno.config.ts files. Nothing else type-checks them: vite loads a
   // config without checking it, so they failed strict tsc for releases unseen.
   // Each resolves `unocss` from its own package's node_modules.
   "compilerOptions": {
@@ -16,6 +16,7 @@
     "packages/solid/uno.config.ts",
     "packages/vanilla/uno.config.ts",
     "packages/web-components/uno.config.ts",
+    "packages/angular/uno.config.ts",
     "apps/landing/uno.config.ts"
   ]
 }

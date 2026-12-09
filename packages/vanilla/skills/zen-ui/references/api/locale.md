@@ -8,7 +8,9 @@ Exports: `LocaleProvider`, `useLocale`, `LocaleProviderProps`, `LocaleContextVal
 
 Solid mirrors these props. Vanilla takes the same props as a factory argument
 (handle out, `.el` is the node); web-components as `<zen-locale>`-style
-attributes/properties. Divergences (Select, Toast, data-driven families) are in
+attributes/properties; Angular as the same-named signal inputs and outputs
+(`onChange` becomes a `(change)`-style output, and a node prop an
+`<ng-template>`). Divergences (Select, Toast, data-driven families) are in
 SKILL.md.
 
 ### LocaleProvider
@@ -569,6 +571,10 @@ SKILL.md.
 - `productionSchedule.collapseResource: string`
 - `productionSchedule.expandResource: string`
 - `map.loading: string`
+- `map.zoomIn: string`
+- `map.zoomOut: string`
+- `map.closePopup: string`
+- `map.marker: string`
 - `loading.label: string`
 - `timePicker.period: string`
 - `dynamicDateRange.last: string`
@@ -975,6 +981,9 @@ SKILL.md.
 - `analyticChart.value: string`
 - `analyticChart.max: string`
 - `analyticChart.target: string`
+- `analyticChart.legend: string`
+- `analyticChart.zoomStart: string`
+- `analyticChart.zoomEnd: string`
 - `eventCalendar.calendar: string`
 - `eventCalendar.previous: string`
 - `eventCalendar.today: string`
@@ -1062,6 +1071,44 @@ SKILL.md.
 - `reminderPicker.unit.hours: string`
 - `reminderPicker.unit.days: string`
 - `reminderPicker.unit.weeks: string`
+- `richText.toolbar: string`
+- `richText.editor: string`
+- `richText.bold: string`
+- `richText.italic: string`
+- `richText.underline: string`
+- `richText.strikethrough: string`
+- `richText.superscript: string`
+- `richText.subscript: string`
+- `richText.eraser: string`
+- `richText.ul: string`
+- `richText.ol: string`
+- `richText.indent: string`
+- `richText.outdent: string`
+- `richText.paragraph: string`
+- `richText.formatNormal: string`
+- `richText.formatHeading: string`
+- `richText.formatQuote: string`
+- `richText.formatCode: string`
+- `richText.alignLeft: string`
+- `richText.alignCenter: string`
+- `richText.alignRight: string`
+- `richText.alignJustify: string`
+- `richText.link: string`
+- `richText.linkUrl: string`
+- `richText.linkNewTab: string`
+- `richText.linkApply: string`
+- `richText.unlink: string`
+- `richText.image: string`
+- `richText.imageUploadFailed: string`
+- `richText.hr: string`
+- `richText.undo: string`
+- `richText.redo: string`
+- `richText.source: string`
+- `richText.sourceLabel: string`
+- `richText.fullsize: string`
+- `codeEditor.editor: string`
+- `codeEditor.lineNumbers: string`
+- `codeEditor.minimap: string`
 
 ### Other exports
 

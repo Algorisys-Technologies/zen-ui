@@ -109,7 +109,10 @@ export function matchesChord(e: KeyEventLike, chord: Chord, platform: Platform):
   return normaliseKey(e.key) === k;
 }
 
-const MAC_SYMBOLS: Record<string, string> = { ctrl: "⌃", alt: "⌥", shift: "⇧", meta: "⌘" };
+// Named keys, not a Record: it is only ever read by name, and a Record's
+// `.ctrl` is an index-signature access a stricter consumer tsconfig refuses
+// (Angular's noPropertyAccessFromIndexSignature).
+const MAC_SYMBOLS = { ctrl: "⌃", alt: "⌥", shift: "⇧", meta: "⌘" };
 const KEY_LABELS: Record<string, string> = {
   ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→",
   Escape: "Esc", " ": "Space", PageUp: "PageUp", PageDown: "PageDown", Delete: "Del", Insert: "Ins",

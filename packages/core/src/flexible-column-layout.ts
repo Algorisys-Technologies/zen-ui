@@ -40,8 +40,18 @@ export const FLEXIBLE_COLUMN_ORDER: readonly FlexibleColumnName[] = ["start", "m
 /** Each column's share of the row, as a fraction. */
 type Shares = Partial<Record<FlexibleColumnName, number>>;
 
+/*
+ * The tables below are FUNCTIONS, not module-level constants. A top-level
+ * `{ start: 2 / 3 }` or `{ ...wide }` is not provably pure to a bundler
+ * (arithmetic and spread may call valueOf / getters), so it is kept in every
+ * app that imports the module, used or not. The Angular binding ships as ONE
+ * module, so it was kept in an app that imported nothing but Button
+ * (`node scripts/check-bundle-size.mjs angular`). A function declaration is
+ * always droppable.
+ */
+
 /** The column ratios when all three columns are affordable. */
-const WIDE: Record<FlexibleColumnLayoutType, Shares> = {
+const wide = (): Record<FlexibleColumnLayoutType, Shares> => ({
   OneColumn: { start: 1 },
   TwoColumnsBeginExpanded: { start: 2 / 3, mid: 1 / 3 },
   TwoColumnsMidExpanded: { start: 1 / 3, mid: 2 / 3 },
@@ -49,17 +59,17 @@ const WIDE: Record<FlexibleColumnLayoutType, Shares> = {
   ThreeColumnsEndExpanded: { start: 1 / 4, mid: 1 / 4, end: 1 / 2 },
   MidColumnFullScreen: { mid: 1 },
   EndColumnFullScreen: { end: 1 },
-};
+});
 
 /**
  * Two-column tier. A three-column layout drops the START column and re-spreads
  * mid/end over the freed room, rather than scaling all three down to nothing.
  */
-const MEDIUM: Record<FlexibleColumnLayoutType, Shares> = {
-  ...WIDE,
+const medium = (): Record<FlexibleColumnLayoutType, Shares> => ({
+  ...wide(),
   ThreeColumnsMidExpanded: { mid: 2 / 3, end: 1 / 3 },
   ThreeColumnsEndExpanded: { mid: 1 / 3, end: 2 / 3 },
-};
+});
 
 /**
  * A column's width, as a share of the row. Every share the tables can produce,
@@ -71,7 +81,7 @@ const MEDIUM: Record<FlexibleColumnLayoutType, Shares> = {
  */
 export type FlexibleColumnShare = "full" | "2/3" | "1/2" | "1/3" | "1/4";
 
-const SHARES: ReadonlyArray<[number, FlexibleColumnShare]> = [
+const shareTokens = (): ReadonlyArray<[number, FlexibleColumnShare]> => [
   [1, "full"],
   [2 / 3, "2/3"],
   [1 / 2, "1/2"],
@@ -80,7 +90,7 @@ const SHARES: ReadonlyArray<[number, FlexibleColumnShare]> = [
 ];
 
 export function flexibleColumnShare(fraction: number): FlexibleColumnShare {
-  const hit = SHARES.find(([s]) => Math.abs(s - fraction) < 1e-9);
+  const hit = shareTokens().find(([s]) => Math.abs(s - fraction) < 1e-9);
   if (!hit) throw new Error(`FlexibleColumnLayout: no share token for ${fraction}`);
   return hit[1];
 }
@@ -108,7 +118,7 @@ export function resolveFlexibleColumns(
   maxColumnsCount: 1 | 2 | 3,
   present: Record<FlexibleColumnName, boolean>,
 ): Array<{ name: FlexibleColumnName; share: FlexibleColumnShare }> {
-  const shares = maxColumnsCount === 2 ? MEDIUM[layout] : WIDE[layout];
+  const shares = (maxColumnsCount === 2 ? medium() : wide())[layout];
   const names = FLEXIBLE_COLUMN_ORDER.filter((name) => shares[name] && present[name]);
 
   // One column: shows the most-recently-navigated one, which is the last of

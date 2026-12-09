@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/lib",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": []
+  },
+  "angularCompilerOptions": { "compilationMode": "partial" },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts", "src/demos/**", "src/main.ts", "src/app.ts", "src/app.routes.ts", "src/nav.ts", "src/release-notes.ts", "src/test-env.ts", "src/test-setup.ts"]
+}

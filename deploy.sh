@@ -91,12 +91,22 @@ eval "$(ZEN_ONLY="$ONLY" node --input-type=module -e '
     console.log(`echo "unknown binding for --only: ${only}" >&2; exit 2`);
     process.exit(0);
   }
-  const built = only ? BINDINGS.filter((b) => b.id === only) : BINDINGS;
+  // A binding still being ported (bindings.mjs `inProgress`) is not published:
+  // the site would link visitors to a demo of a package they cannot install.
+  const live = BINDINGS.filter((b) => !b.inProgress);
+  if (only && !live.some((b) => b.id === only)) {
+    console.log(`echo "${only} is in progress (bindings.mjs) — not published" >&2; exit 2`);
+    process.exit(0);
+  }
+  const built = only ? live.filter((b) => b.id === only) : live;
   console.log(`APP_IDS=(${q(built.map((b) => b.id))})`);
   console.log(`APP_DIRS=(${q(built.map((b) => b.dir))})`);
   console.log(`APP_SLUGS=(${q(built.map((b) => b.base.replace(/^\//, "")))})`);
+  // A demo not built with vite names its own deploy build (bindings.mjs
+  // \`deployBuild\`, given the base); "" means vite. Index-aligned like the rest.
+  console.log(`APP_BUILDS=(${q(built.map((b) => (b.deployBuild ? b.deployBuild("__BASE__") : "")))})`);
   // Longest-first: "builder" is a PREFIX of "builder-solid" and "builder-vanilla".
-  const bySlug = BINDINGS.map((b) => b.base.replace(/^\//, "")).sort((a, b) => b.length - a.length);
+  const bySlug = live.map((b) => b.base.replace(/^\//, "")).sort((a, b) => b.length - a.length);
   // The 404 shim is JS, so it needs a JS array literal, not a bash one.
   console.log(`APPS_JSON=${JSON.stringify(bySlug.map((s) => `"${s}"`).join(","))}`);
 ')"
@@ -137,7 +147,12 @@ done
 
 npx --yes vite build apps/landing      --base "$BASE"               --config apps/landing/vite.config.ts
 for i in "${!APP_DIRS[@]}"; do
-  npx --yes vite build "${APP_DIRS[$i]}" --base "${BASE}${APP_SLUGS[$i]}/" --config "${APP_DIRS[$i]}/vite.config.demo.ts"
+  if [ -n "${APP_BUILDS[$i]}" ]; then
+    # Its own build command, run in its dir, with the deploy base substituted.
+    ( cd "${APP_DIRS[$i]}" && eval "${APP_BUILDS[$i]//__BASE__/${BASE}${APP_SLUGS[$i]}/}" ) || die "demo build failed: ${APP_IDS[$i]}"
+  else
+    npx --yes vite build "${APP_DIRS[$i]}" --base "${BASE}${APP_SLUGS[$i]}/" --config "${APP_DIRS[$i]}/vite.config.demo.ts"
+  fi
 done
 
 # --- assemble ---------------------------------------------------------------

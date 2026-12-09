@@ -27,8 +27,9 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { BINDINGS } from "./bindings.mjs";
+import { previewSpawn } from "./preview-spawn.mjs";
 
-const PORTS = { react: 4360, solid: 4361, vanilla: 4362, "web-components": 4363 };
+const PORTS = { react: 4360, solid: 4361, vanilla: 4362, "web-components": 4363, angular: 4364 };
 const ROUTES = ["gantt", "production-schedule"];
 
 const argv = process.argv.slice(2).filter((a) => !a.startsWith("--"));
@@ -72,11 +73,8 @@ const open = async (browser, id, route) => {
     process.exit(1);
   }
   const port = PORTS[id];
-  const server = spawn(
-    "npx",
-    ["vite", "preview", "--config", "vite.config.demo.ts", "--port", String(port), "--strictPort"],
-    { cwd: binding.dir, stdio: "ignore", detached: true },
-  );
+  const { cmd, args, cwd } = previewSpawn(binding, port);
+  const server = spawn(cmd, args, { cwd, stdio: "ignore", detached: true });
   const origin = `http://localhost:${port}${binding.base}/`;
   let up = false;
   for (let i = 0; i < 80; i++) {

@@ -8,7 +8,9 @@ Exports: `statusBarCollapse`, `statusBarSides`, `StatusBarAlign`, `StatusBarLayo
 
 Solid mirrors these props. Vanilla takes the same props as a factory argument
 (handle out, `.el` is the node); web-components as `<zen-zen-ui-core-status-bar>`-style
-attributes/properties. Divergences (Select, Toast, data-driven families) are in
+attributes/properties; Angular as the same-named signal inputs and outputs
+(`onChange` becomes a `(change)`-style output, and a node prop an
+`<ng-template>`). Divergences (Select, Toast, data-driven families) are in
 SKILL.md.
 
 ### StatusBarLayoutItem (type)

@@ -1,0 +1,14 @@
+/* What `ship:check` runs for every binding ("core is shared: no binding may be
+ * left failing to type-check"). Angular's type-check is ngc, not tsc — tsc
+ * cannot see templates — and it must not emit: ngc ignores a --noEmit FLAG and
+ * writes .js beside every source, so noEmit lives here. App, demos and specs in
+ * one program. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vitest/globals"]
+  },
+  "files": ["src/main.ts", "src/test-env.ts", "src/test-setup.ts"],
+  "include": ["src/**/*.ts"]
+}

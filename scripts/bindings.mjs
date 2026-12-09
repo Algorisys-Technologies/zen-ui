@@ -195,6 +195,109 @@ export const BINDINGS = [
     // reads them as "a component only Web Components has" without this.
     divergent: [...DATA_DRIVEN_DIVERGENT, "ElementDef", "AttrType"],
   },
+  {
+    id: "angular",
+    label: "Angular",
+    pkg: "@algorisys/zen-ui-angular",
+    dir: "packages/angular",
+    base: "/builder-angular",
+    /*
+     * Released at 14.3.0. It was `inProgress` through the port, which kept it
+     * out of releases, the agent guides, the landing page and the deploy; the
+     * readers of that flag still exist for the next binding.
+     */
+    /**
+     * Angular and its CDK only, by the owner's decision (licence): no
+     * third-party runtime code, so nothing to lazy-load. check:package asserts
+     * the dist has NO dynamic import of a package.
+     */
+    noLazyImports: true,
+    /** On npm since 14.4.0 (the owner's decision, 2026-12-09). */
+    npm: true,
+    /**
+     * ng-packagr publishes dist/, with its own generated package.json (paths
+     * relative to dist/). Everything that reads "the published manifest" reads
+     * it here; the other bindings publish their package folder.
+     */
+    publishRoot: "dist",
+    // Angular's router config: one `{ path, component }` line per demo, with
+    // static imports so this can be read without running the app. Paths carry
+    // no leading slash; `routePrefix` puts it back to compare with nav.ts.
+    router: "packages/angular/src/app.routes.ts",
+    routeRe: /\{\s*path:\s*"([^"]*)",\s*component:\s*(\w+)/g,
+    routePrefix: "/",
+    navKey: "to",
+    navRe: /\{[^{}\n]*to:\s*"([^"]+)"[^{}\n]*\}/g,
+    importRe: /import\s+(\w+)\s+from\s+"(\.\/demos\/[^"]+)"/g,
+    title: "Zen UI · Angular",
+    /**
+     * Not vite: dev-all spawns the Angular CLI's dev server for this demo. It
+     * serves under the base itself (--serve-path), as vite's `base` does, so the
+     * hub proxies the path through unchanged.
+     */
+    devServer: (port) => ({
+      bin: "node_modules/@angular/cli/bin/ng.js",
+      args: ["serve", "--port", String(port), "--serve-path", "/builder-angular/"],
+      env: { NG_CLI_ANALYTICS: "false" },
+    }),
+    /**
+     * The package script ship:check runs to type-check this binding, in place of
+     * `tsc -b`: tsc cannot see Angular templates, and Angular 22 needs the
+     * TypeScript 6 nested in this package, not the root's 5.9.
+     */
+    typecheck: "typecheck",
+    /**
+     * deploy.sh's demo build, as a shell command run in `dir`: `ng build` takes
+     * the deploy base as --base-href where vite takes --base. Same output folder
+     * (dist-demo) as every other demo.
+     */
+    deployBuild: (base) => `NG_CLI_ANALYTICS=false node node_modules/@angular/cli/bin/ng.js build --base-href ${base}`,
+    /** `ng build` has no preview server; this serves dist-demo the way `vite preview` does. */
+    previewServer: (port) => ({
+      bin: "scripts/serve-demo.mjs",
+      args: ["packages/angular", "/builder-angular", String(port)],
+      cwd: "../..", // the repo root, relative to dir; bin and args are relative to it
+    }),
+    /**
+     * Angular's own divergences — structural, not missing work:
+     *  - React's DialogPortal / DialogOverlay (and AlertDialog's and Sheet's) have no part:
+     *    the content always renders in a CDK portal over a CDK backdrop.
+     *    TooltipPortal, DropdownMenuPortal and ContextMenuPortal likewise: that content is always
+     *    in a CDK overlay.
+     *  - DialogContainer is that portal's container (a CdkDialogContainer).
+     *  - ZEN_LOCALE is the injection token that stands where React's context
+     *    does; LocaleSettings is what provideLocale() takes (vanilla has it too).
+     *  - TabsListVariant / TabsOrientation / DialogContentVariant / LinkSize /
+     *    PopoverSide / PopoverAlign:
+     *    an Angular input needs its union named; React spells the same union
+     *    inline through VariantProps<typeof …>.
+     *  - ColumnDef, Row, Column, CellContext, HeaderContext, the table state
+     *    types (SortingState …) and DataTableApi: React's DataTable takes these
+     *    from @tanstack/react-table, which its consumers import directly. Angular
+     *    has no third-party table library (the owner's rule), so the binding's
+     *    own engine (core table-model.ts) types them, and a consumer needs them
+     *    from the package. Renderable / DataTableCell / DataTableBulkContext /
+     *    TreeTableLoadError name shapes React spells inline (ReactNode, the
+     *    bulk-actions render prop's argument, onLoadChildrenError's two params).
+     *  - EChartsOption: React's AnalyticChart draws with ECharts and takes a raw
+     *    option to merge last. Angular has no chart library at all (the owner's
+     *    zero-third-party rule), so there is no ECharts option to type or merge.
+     *  - ChartScene / SceneContext / SceneMark / ScenePoint / SceneTooltip: what
+     *    a natively drawn ChartKind returns instead of React's EChartsOption.
+     */
+    divergent: [
+      "DialogPortal", "DialogOverlay", "AlertDialogPortal", "AlertDialogOverlay", "SheetPortal", "SheetOverlay", "DialogContainer",
+      "TooltipPortal", "DropdownMenuPortal", "ContextMenuPortal",
+      "ZEN_LOCALE", "LocaleSettings",
+      "TabsListVariant", "TabsOrientation", "DialogContentVariant", "LinkSize",
+      "PopoverSide", "PopoverAlign",
+      "CellContext", "Column", "ColumnDef", "ColumnFilter", "ColumnFiltersState", "ColumnMeta", "ColumnOrderState",
+      "ColumnPinningState", "ColumnSizingState", "ColumnSort", "DataTableApi", "DataTableBulkContext", "DataTableCell",
+      "ExpandedState", "GroupingState", "HeaderContext", "PaginationState", "Renderable", "Row", "RowPinningState",
+      "RowSelectionState", "SortingState", "TreeTableLoadError", "Updater", "VisibilityState",
+      "EChartsOption", "ChartScene", "SceneContext", "SceneMark", "ScenePoint", "SceneTooltip",
+    ],
+  },
 ];
 
 /** The reference binding. Throws rather than guess if the registry is malformed. */

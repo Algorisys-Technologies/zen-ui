@@ -67,10 +67,13 @@ console.log("\nexport counts (measured, not remembered)");
 for (const b of BINDINGS) {
   console.log(`       ${b.label.padEnd(8)} ${surfaces.get(b.id)!.size} names`);
 }
-// One floor for every binding — vanilla is a full binding now, not a slice.
+// One floor for every binding — vanilla is a full binding now, not a slice. A
+// binding still being ported (`inProgress`) is held to "exports something" until
+// its release removes the flag; its gaps are each queued below instead.
 for (const b of BINDINGS) {
   const n = surfaces.get(b.id)!.size;
-  t(n > 400, `${b.id}: root exports a full surface`, `only ${n}, want > 400`);
+  if ((b as { inProgress?: boolean }).inProgress) t(n > 0, `${b.id}: root exports (in progress, ${n} names)`, "exports nothing");
+  else t(n > 400, `${b.id}: root exports a full surface`, `only ${n}, want > 400`);
 }
 
 console.log("\nevery type that EXISTS is EXPORTED");
@@ -129,6 +132,9 @@ const DIVERGENT = new Set([
  * from bindings.mjs was the decision to hold it to the same parity as Solid.
  */
 const ref = componentish(surfaces.get(REFERENCE.id)!);
+/** A binding's divergences: the global set plus its own (bindings.mjs). */
+const divergentFor = (b: (typeof BINDINGS)[number]) =>
+  new Set([...DIVERGENT, ...((b as { divergent?: string[] }).divergent ?? [])]);
 for (const b of BINDINGS) {
   if (b.id === REFERENCE.id) continue;
   // A binding may declare its OWN divergences in bindings.mjs, unioned with the
@@ -140,7 +146,7 @@ for (const b of BINDINGS) {
   // twin, and vanilla's `AccordionItemSpec` / `DialogHandle` have no React twin —
   // the same class of decision as Solid's data-driven Select, and recorded the
   // same way. See PORTING.md.
-  const divergent = new Set([...DIVERGENT, ...((b as { divergent?: string[] }).divergent ?? [])]);
+  const divergent = divergentFor(b);
   const mine = componentish(surfaces.get(b.id)!);
   // A gap is QUEUED (allowed, printed) when port-queue.mjs says the binding that
   // lacks the name is waiting for a port. onlyRef: `b` lacks it. onlyMine: the
@@ -167,10 +173,13 @@ console.log("\nthe port queue is the truth");
     if (!BINDINGS.some((b) => has(b.id, n))) problems.push(`${n}: no binding exports it`);
     const ported = q.lacking.filter((l) => has(l, n));
     if (ported.length) problems.push(`${n}: ${ported.join(", ")} has it now — drop from lacking`);
-    const unlisted = BINDINGS.filter((b) => !has(b.id, n) && !q.lacking.includes(b.id)).map((b) => b.id);
+    // A binding that lacks the name BY DESIGN (its divergent set) is not a gap.
+    const unlisted = BINDINGS.filter((b) => !has(b.id, n) && !q.lacking.includes(b.id) && !divergentFor(b).has(n)).map((b) => b.id);
     if (unlisted.length && BINDINGS.some((b) => has(b.id, n))) problems.push(`${n}: also missing in ${unlisted.join(", ")} — list it`);
-    console.log(`       QUEUED ${n.padEnd(40)} ${q.lacking.join(", ").padEnd(32)} since ${q.from}`);
+    if (!q.bulk) console.log(`       QUEUED ${n.padEnd(40)} ${q.lacking.join(", ").padEnd(32)} since ${q.from}`);
   }
+  const bulk = entries.filter(([, q]) => q.bulk);
+  if (bulk.length) console.log(`       QUEUED ${bulk.length} names for an in-progress port (${bulk[0][1].from}) — port-queue.mjs`);
   t(problems.length === 0, `${entries.length} queued port(s), all still open`, problems.join("; "));
 }
 

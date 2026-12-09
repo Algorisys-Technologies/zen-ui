@@ -267,3 +267,51 @@ export function pivotFilterWindowValueAt(
   return undefined;
 }
 
+/* ------------------------------------------------------------ row windows */
+
+// Rows a client already holds (DataTable / TreeTable row virtualization): which
+// of them to mount, from their measured or estimated heights. The windows above
+// are about what to FETCH; this is about what to RENDER.
+
+/**
+ * The rows of a scrolled list worth rendering, from their heights (measured,
+ * or the estimate): the first and last index in view plus `overscan` either
+ * side, the space above and below them, and the whole height. `offset` is the
+ * scroll position within the list, `viewport` the visible height.
+ */
+export function rowWindow(
+  count: number,
+  sizeOf: (index: number) => number,
+  offset: number,
+  viewport: number,
+  overscan = 8,
+): { start: number; end: number; before: number; after: number; total: number; starts: number[] } {
+  const starts: number[] = new Array(count);
+  let total = 0;
+  for (let i = 0; i < count; i++) {
+    starts[i] = total;
+    total += sizeOf(i);
+  }
+  if (count === 0) return { start: 0, end: -1, before: 0, after: 0, total: 0, starts };
+  const top = Math.max(0, offset);
+  const bottom = top + Math.max(0, viewport);
+  let first = 0;
+  let lo = 0;
+  let hi = count - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (starts[mid]! + sizeOf(mid) <= top) lo = mid + 1;
+    else {
+      first = mid;
+      hi = mid - 1;
+    }
+  }
+  if (lo > count - 1) first = count - 1;
+  let last = first;
+  while (last < count - 1 && starts[last + 1]! < bottom) last++;
+  const start = Math.max(0, first - overscan);
+  const end = Math.min(count - 1, last + overscan);
+  const before = starts[start]!;
+  const after = total - (starts[end]! + sizeOf(end));
+  return { start, end, before, after, total, starts };
+}

@@ -5,5 +5,6 @@
  */
 import { BASE_MESSAGES } from "./messages";
 import { CALENDAR_MESSAGES } from "./messages-calendar";
+import { EDITOR_MESSAGES } from "./messages-editor";
 
-export const DEFAULT_MESSAGES = { ...BASE_MESSAGES, ...CALENDAR_MESSAGES } as const;
+export const DEFAULT_MESSAGES = { ...BASE_MESSAGES, ...CALENDAR_MESSAGES, ...EDITOR_MESSAGES } as const;
