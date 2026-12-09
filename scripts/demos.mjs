@@ -20,6 +20,7 @@ const BLURBS = {
   solid: "Kobalte-backed binding. Mirrors the React API one-for-one.",
   vanilla: "No framework, no primitive library. Props in, a DOM node out.",
   "web-components": "Native custom elements over the same core. Works in any framework, or none.",
+  angular: "Standalone signal components on the Angular CDK. Mirrors the React API. (In progress.)",
 };
 
 export const DEMOS = [
@@ -30,6 +31,9 @@ export const DEMOS = [
     dir: b.dir,
     base: b.base,
     config: "vite.config.demo.ts",
+    // A binding that is not built with vite names its own dev server: the
+    // script (resolved in the binding's dir) and its args for a given port.
+    ...(b.devServer ? { devServer: b.devServer } : {}),
   })),
   {
     id: "landing",

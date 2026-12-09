@@ -50,11 +50,12 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { BINDINGS } from "./bindings.mjs";
+import { previewSpawn } from "./preview-spawn.mjs";
 
 /* Ports, and only ports, are local to this script — everything else comes from
    the binding registry, so adding a fifth binding is an entry there and nothing
    here. Deliberately not vite's 5173 range: a `bun run dev` may already own it. */
-const PORTS = { react: 4340, solid: 4341, vanilla: 4342, "web-components": 4343 };
+const PORTS = { react: 4340, solid: 4341, vanilla: 4342, "web-components": 4343, angular: 4344 };
 
 const argv = process.argv.slice(2);
 const DIRECTIONS = argv.includes("--ltr") ? ["ltr"] : argv.includes("--rtl") ? ["rtl"] : ["ltr", "rtl"];
@@ -87,11 +88,8 @@ const skipped = [];
 /** Boot one binding's preview server and wait for it. */
 const serve = async (binding) => {
   const port = PORTS[binding.id];
-  const server = spawn(
-    "npx",
-    ["vite", "preview", "--config", "vite.config.demo.ts", "--port", String(port), "--strictPort"],
-    { cwd: binding.dir, stdio: "ignore", detached: true },
-  );
+  const { cmd, args, cwd } = previewSpawn(binding, port);
+  const server = spawn(cmd, args, { cwd, stdio: "ignore", detached: true });
   const stop = () => {
     try {
       process.kill(-server.pid, "SIGTERM");

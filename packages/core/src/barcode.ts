@@ -409,7 +409,9 @@ export interface LinearBarcode {
 }
 
 // Code 128: each value's six widths (bar, space, …), the stop's seven.
-const C128 = (
+// The three top-level calls here are marked pure: Angular's package is ONE
+// module, so an unmarked call ships in every app whether it draws a code or not.
+const C128 = /* @__PURE__ */ (
   "212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 " +
   "123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 " +
   "232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 " +
@@ -498,8 +500,8 @@ export function code128Values(text: string): number[] | null {
 
 // EAN-13: the left half's codes (L, and G is R reversed), and which digits are G by the first digit.
 const EAN_L = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"];
-const EAN_R = EAN_L.map((c) => [...c].map((b) => (b === "1" ? "0" : "1")).join(""));
-const EAN_G = EAN_R.map((c) => [...c].reverse().join(""));
+const EAN_R = /* @__PURE__ */ EAN_L.map((c) => [...c].map((b) => (b === "1" ? "0" : "1")).join(""));
+const EAN_G = /* @__PURE__ */ EAN_R.map((c) => [...c].reverse().join(""));
 const EAN_PARITY = ["LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL"];
 
 /** EAN-13's check digit for the first twelve digits. */

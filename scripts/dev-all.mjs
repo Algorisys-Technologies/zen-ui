@@ -107,10 +107,15 @@ const running = [];
 
 for (const demo of DEMOS) {
   const port = await freePort();
+  // A demo that is not built with vite (Angular) names its own server; the
+  // rest share vite. Either way: one child, one port, detached as a group.
+  const own = demo.devServer?.(port);
   const child = spawn(
     process.execPath,
-    [VITE_BIN, ...(demo.config ? ["--config", demo.config] : []), "--port", String(port), "--strictPort"],
-    { cwd: resolve(ROOT, demo.dir), stdio: ["ignore", "pipe", "pipe"], detached: true },
+    own
+      ? [resolve(ROOT, demo.dir, own.bin), ...own.args]
+      : [VITE_BIN, ...(demo.config ? ["--config", demo.config] : []), "--port", String(port), "--strictPort"],
+    { cwd: resolve(ROOT, demo.dir), stdio: ["ignore", "pipe", "pipe"], detached: true, env: { ...process.env, ...(own?.env ?? {}) } },
   );
   children.push(child);
   running.push({ ...demo, port });

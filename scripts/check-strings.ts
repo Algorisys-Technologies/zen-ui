@@ -4,6 +4,7 @@
  *   bun run check:strings            # Solid
  *   bun run check:strings react      # React (bun run check:strings:react)
  *   bun run check:strings vanilla    # vanilla; web components render through it
+ *   bun run check:strings angular    # Angular: inline templates, JSX patterns + its own
  *
  * Every string a component shows or announces comes from the message
  * catalogue (@algorisys/zen-ui-core/messages, through useLocale().t), so an
@@ -47,7 +48,10 @@ import { join, relative } from "node:path";
 // src/components/. Solid and React write JSX (.tsx; React's `className` is not
 // a text attribute: no pattern names it); vanilla writes DOM calls (.ts) and
 // has its own patterns.
-const BINDINGS = ["solid", "react", "vanilla"] as const;
+// Angular writes .ts with inline HTML templates. Template text and attributes
+// (`>Close<`, `aria-label="Close"`) are the same shapes as JSX, so it uses the
+// JSX patterns; specs are skipped (they assert the words, they do not show them).
+const BINDINGS = ["solid", "react", "vanilla", "angular"] as const;
 const binding = (process.argv[2] ?? "solid") as (typeof BINDINGS)[number];
 if (!BINDINGS.includes(binding)) {
   console.error(`usage: bun run scripts/check-strings.ts [${BINDINGS.join("|")}]  (got ${binding})`);
@@ -128,7 +132,15 @@ const VANILLA_PATTERNS: [string, RegExp][] = [
   ["returned words", /\breturn\s+"(?:[A-Z][a-z]+|[a-z]+ [a-z]+)[^"]*"/],
   ["capitalised literal", /(?:[?:]|[(,])\s*"(?!(?:Enter|Escape|Tab|Home|End|Backspace|Delete|Space|Shift|Control|Alt|Meta|PageUp|PageDown|Arrow[A-Za-z]+)")[A-Z][a-z]+[.…]?"/],
 ];
-const PATTERNS = jsx ? SOLID_PATTERNS : VANILLA_PATTERNS;
+// Angular's template shapes the JSX set cannot see, each planted and caught in a
+// negative control: a literal inside a BOUND text attribute (single-quoted,
+// because the binding sits in double quotes), and words beside an interpolation.
+const ANGULAR_PATTERNS: [string, RegExp][] = [
+  ["text in a bound attribute", /\[(?:attr\.)?(?:aria-label|aria-description|aria-roledescription|aria-valuetext|title|placeholder|label|description|alt|emptyMessage)\]="[^"]*'[^']*[A-Za-z]{2}[^']*'/],
+  ["literal in an interpolation", /\{\{[^}]*'[A-Za-z][a-z]+(?: [A-Za-z]+)*[.…!?]?'[^}]*\}\}/],
+  ["text beside an interpolation", /\}\}\s*[A-Za-z]{2,}(?: [a-z]+)*|(?:^|>)\s*[A-Za-z][a-z]+(?: [a-z]+)*:? \{\{/],
+];
+const PATTERNS = binding === "angular" ? [...SOLID_PATTERNS, ...ANGULAR_PATTERNS] : jsx ? SOLID_PATTERNS : VANILLA_PATTERNS;
 // Text a person never reads. Not exemptions by file: shapes that are code, or are
 // for the developer (a console warning, a thrown error, "[DataTable] …").
 const NOT_TEXT = [
@@ -150,7 +162,7 @@ const walk = (dir: string) => {
     if (statSync(p).isDirectory()) walk(p);
     // Library components live in a folder each (components/<name>/…). The demo site's pages
     // live in src/demos/, outside this walk; the "/" test still skips any stray top-level file.
-    else if (p.endsWith(jsx ? ".tsx" : ".ts") && relative(ROOT, p).includes("/") && !/\.demo\./.test(p)) files.push(p);
+    else if (p.endsWith(jsx && binding !== "angular" ? ".tsx" : ".ts") && !p.endsWith(".spec.ts") && relative(ROOT, p).includes("/") && !/\.demo\./.test(p)) files.push(p);
   }
 };
 walk(ROOT);
@@ -185,7 +197,8 @@ for (const file of files.sort()) {
     if (BINDING === "vanilla" && VANILLA_SKIP.test(line)) return;
     // What a person could read: not the code inside ${…}, not a catalogue key being built.
     // (Vanilla also reads words through `localeOf(el).t(…)`, hence any `.t(` there.)
-    const keyCall = jsx ? /loc\.t\((?:[^()]|\([^()]*\))*\)/g : /\.t\((?:[^()]|\([^()]*\))*\)/g;
+    // (Angular's components hold the locale as `locale` / `this.locale`.)
+    const keyCall = jsx && binding !== "angular" ? /loc\.t\((?:[^()]|\([^()]*\))*\)/g : /\.t\((?:[^()]|\([^()]*\))*\)/g;
     let raw = line.replace(keyCall, "loc.t()");
     // A trailing comment is prose for the next reader, not text for a user. Nor are an
     // index (`current["aria-label"]`), a comparison (`=== "string"`) or a catalogue key.

@@ -17,6 +17,7 @@ component from the catalogue below.
 | **Solid** | `@algorisys/zen-ui-solid` | JSX components (Kobalte-backed). Mirrors the React API. |
 | **Vanilla** | `@algorisys/zen-ui-vanilla` | Framework-free factories. Each factory takes a props object and returns a handle whose `.el` is the DOM node. No JSX, no compound child components — a family is one data-driven factory. |
 | **Web Components** | `@algorisys/zen-ui-web-components` | Native custom elements over the vanilla factories. Importing the package registers every <zen-*> element as a side effect (about 1.4 MB gzip) and re-exports the vanilla factories; importing `@algorisys/zen-ui-web-components/elements/<name>` registers just that element (a button is about 34 kB). Prefer the per-element import in an app that uses a few elements. |
+| **Angular** | `@algorisys/zen-ui-angular` | Native Angular 22 standalone components and directives (signal inputs, zoneless-ready). Depends on Angular and its CDK only. Where React renders one native element, Angular uses an attribute selector on that element (`button[zenButton]`); where React takes a render prop, Angular takes an `<ng-template>`. |
 
 **React**
 
@@ -54,6 +55,21 @@ import "@algorisys/zen-ui-web-components/styles";
 // or: import "@algorisys/zen-ui-web-components";             // registers every <zen-*> element
 
 <zen-button variant="solid" color="primary">Save</zen-button>
+```
+
+**Angular**
+
+```ts
+// angular.json → "styles": ["node_modules/@algorisys/zen-ui-angular/style.css", "src/styles.css"]
+import { Component } from "@angular/core";
+import { Button } from "@algorisys/zen-ui-angular";
+
+@Component({
+  selector: "app-save",
+  imports: [Button],
+  template: `<button zenButton variant="solid" color="primary">Save</button>`,
+})
+export class SaveButton {}
 ```
 
 ## Licence — check this before adding a zen-ui dependency
@@ -249,13 +265,14 @@ description, then import the name from your binding's package.
 
 ## Binding divergences an agent must know
 
-The bindings are one API with four renderers, but three differences are
+The bindings are one API with five renderers, but three differences are
 structural — reaching for the React shape in another binding is a bug, not a
 missing export:
 
-- **Compound parts exist only in React and Solid.** `DialogContent`,
+- **Compound parts exist only in React, Solid and Angular.** `DialogContent`,
   `TabsList`, `AccordionItem`, `SelectTrigger` and the like are child
-  components you compose. The **vanilla** and **web-components** bindings expose
+  components you compose (in **Angular** they are directives and
+  `<ng-template>`s: `<ng-template zenDialogContent>`). The **vanilla** and **web-components** bindings expose
   each family as ONE factory (or one `<zen-*>` element) that takes data — there
   is nothing to name the parts. Do not import `DialogContent` from
   `@algorisys/zen-ui-vanilla`; it does not exist by design.
@@ -270,11 +287,11 @@ missing export:
   `toast.dismiss(id)`, plus a `<Toaster position>`. Write those. React and
   vanilla also take `toast({ title, description, variant })`, which Solid
   does not.
-- **Versions differ per binding.** Each package is versioned on its own:
-  **Solid** ships first and the others follow. A component or prop new in
-  `@algorisys/zen-ui-solid` may not exist yet in React, vanilla or
-  web-components. Check the installed package's version and exports before
-  using a recent addition in a binding other than Solid.
+- **All bindings share one version** (since 14.2.0): `14.3.0` of every
+  package is the same release. Rarely, a component new in
+  `@algorisys/zen-ui-solid` reaches the other bindings a release later; check
+  the installed package's exports before using a very recent addition outside
+  Solid.
 
 ## Styling your own markup — do not write `zen-` classes by default
 

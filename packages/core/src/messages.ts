@@ -20,6 +20,7 @@
  */
 
 import type { CALENDAR_MESSAGES } from "./messages-calendar";
+import type { EDITOR_MESSAGES } from "./messages-editor";
 
 /** Fill a message: `{name}` is replaced, `{n, plural, one {…} other {…}}` chooses by the locale's plural rules (`#` is the number). */
 export function formatMessage(template: string, values: Record<string, string | number> = {}, locale?: string): string {
@@ -672,6 +673,11 @@ export const BASE_MESSAGES = {
   "productionSchedule.collapseResource": "Collapse {name}",
   "productionSchedule.expandResource": "Expand {name}",
   "map.loading": "Loading map…",
+  // The slippy map's controls (Angular draws its own; React's are Leaflet's, same English).
+  "map.zoomIn": "Zoom in",
+  "map.zoomOut": "Zoom out",
+  "map.closePopup": "Close popup",
+  "map.marker": "Marker",
   // Found by the React sweep (check:strings react): words React shows that no
   // key covered yet. The English is what React showed.
   "loading.label": "Loading",
@@ -1086,8 +1092,11 @@ export const BASE_MESSAGES = {
   "analyticChart.value": "Value",
   "analyticChart.max": "Maximum",
   "analyticChart.target": "Target",
+  "analyticChart.legend": "Legend",
+  "analyticChart.zoomStart": "Zoom start",
+  "analyticChart.zoomEnd": "Zoom end",
 } as const satisfies Record<string, string>;
 
 /** Every key: the base catalogue's and every group's (see messages-all.ts for the full list as data). */
-export type MessageKey = keyof typeof BASE_MESSAGES | keyof typeof CALENDAR_MESSAGES;
+export type MessageKey = keyof typeof BASE_MESSAGES | keyof typeof CALENDAR_MESSAGES | keyof typeof EDITOR_MESSAGES;
 export type ZenMessages = { [K in MessageKey]: string };

@@ -32,12 +32,15 @@ import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import { mkdirSync, rmSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { byId } from "./bindings.mjs";
 
 const BINDINGS = {
   react: { dir: "packages/react", base: "/builder", port: 5310, navKey: "to" },
   solid: { dir: "packages/solid", base: "/builder-solid", port: 5311, navKey: "path" },
   vanilla: { dir: "packages/vanilla", base: "/builder-vanilla", port: 5312, navKey: "to" },
   "web-components": { dir: "packages/web-components", base: "/builder-wc", port: 5313, navKey: "to" },
+  // Not vite: its dev server comes from the registry (bindings.mjs `devServer`).
+  angular: { dir: "packages/angular", base: "/builder-angular", port: 5314, navKey: "to", devServer: byId("angular").devServer },
 };
 
 // A CROP at card size, not the whole preview scaled down. Two earlier attempts
@@ -153,8 +156,10 @@ for (const binding of which) {
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
 
-  const server = spawn("npx", ["vite", "--config", "vite.config.demo.ts", "--port", String(cfg.port), "--strictPort"], {
+  const own = cfg.devServer?.(cfg.port);
+  const server = spawn(own ? process.execPath : "npx", own ? [own.bin, ...own.args] : ["vite", "--config", "vite.config.demo.ts", "--port", String(cfg.port), "--strictPort"], {
     cwd: cfg.dir,
+    env: { ...process.env, ...(own?.env ?? {}) },
     stdio: "ignore",
     // detached, so killGroup() below can signal the whole group. Without it the
     // real vite process outlives the npx wrapper and keeps the port.

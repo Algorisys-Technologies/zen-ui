@@ -1,0 +1,12 @@
+/* Demo-only stylesheet — the library ships dist/style.css instead. Same order
+ * as packages/react/src/main.tsx: base, tokens (before any utility), reset,
+ * then the shell's and the demo helpers' own CSS (copied verbatim from the
+ * other bindings, so the sites look the same). */
+@import "./index.css";
+@import "../../core/styles/tokens.css";
+@import "../../core/styles/preflight.css";
+/* CDK overlay structure — inside dist/style.css for consumers. */
+@import "@angular/cdk/overlay-prebuilt.css";
+@import "./app.css";
+@import "./demos/demo-helpers.css";
+@unocss all;

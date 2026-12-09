@@ -67,6 +67,15 @@ export type ZenSemanticColor = (typeof ZEN_SEMANTIC_COLORS)[number];
  */
 export type ZenDeprecatedColorAlias = "destructive";
 
+/*
+ * Class lists are passed to cva() as ARRAYS, never `[…].join(" ")`: cva flattens
+ * them itself (same string, verified over all 3838 combinations). A method call
+ * in the arguments is a side effect the consumer's optimizer must keep, so a
+ * joined table survives tree-shaking even when its cva() call is marked pure —
+ * measured in an Angular Button-only app, which carried Badge's and StatusBar's
+ * tables. Same rule in every binding's component source.
+ */
+
 /**
  * Button — shadcn/radix-style.
  *
@@ -83,7 +92,7 @@ export const buttonVariants = cva(
     "zen-transition-colors zen-duration-150",
     "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring focus-visible:zen-ring-offset-2",
     "disabled:zen-opacity-50 disabled:zen-cursor-not-allowed disabled:zen-pointer-events-none",
-  ].join(" "),
+  ],
   {
     variants: {
       variant: {
@@ -185,7 +194,7 @@ export const badgeVariants = cva(
     "zen-border zen-border-transparent",
     "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring focus-visible:zen-ring-offset-2",
     "zen-transition-colors",
-  ].join(" "),
+  ],
   {
     variants: {
       variant: {
@@ -278,7 +287,7 @@ export const statusBarItemVariants = cva(
           "hover:zen-bg-[color-mix(in_srgb,currentColor_14%,transparent)]",
           "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring",
           "disabled:zen-cursor-not-allowed disabled:zen-opacity-50",
-        ].join(" "),
+        ],
         false: "",
       },
     },

@@ -54,7 +54,10 @@ step(`check:release ${b.id}`, "bun", ["run", "scripts/check-release.ts", b.id]);
 
 // 2. core is shared: no binding may be left failing to type-check.
 for (const other of BINDINGS) {
-  step(`typecheck ${other.id} (tsc -b)`, "npx", ["tsc", "-b"], { cwd: other.dir });
+  // A binding whose type-check is not tsc (Angular: ngc, for templates) names
+  // its package script in bindings.mjs.
+  if (other.typecheck) step(`typecheck ${other.id} (${other.typecheck})`, "bun", filter(other.pkg, other.typecheck));
+  else step(`typecheck ${other.id} (tsc -b)`, "npx", ["tsc", "-b"], { cwd: other.dir });
 }
 
 // 3. The binding being shipped: lint, demo build, browser checks.

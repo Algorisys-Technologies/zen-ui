@@ -19,13 +19,11 @@ import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { BINDINGS as REGISTRY } from "./bindings.mjs";
 
-const BINDINGS = {
-  react: { dir: "packages/react", base: "/builder" },
-  solid: { dir: "packages/solid", base: "/builder-solid" },
-  vanilla: { dir: "packages/vanilla", base: "/builder-vanilla" },
-  "web-components": { dir: "packages/web-components", base: "/builder-wc" },
-};
+// From the registry, so a new binding is checked here without an edit. This was
+// a hand-kept copy of four bindings.
+const BINDINGS = Object.fromEntries(REGISTRY.map((b) => [b.id, { ...b }]));
 
 const argv = process.argv.slice(2);
 const which = argv[0] === "both" ? Object.keys(BINDINGS) : [argv[0] ?? "react"];
@@ -90,8 +88,8 @@ async function waitForServer(url, tries = 60) {
 async function routesFor(binding) {
   const navPath = join(process.cwd(), BINDINGS[binding].dir, "src/nav.ts");
   const src = await import("node:fs").then((fs) => fs.readFileSync(navPath, "utf8"));
-  // nav.ts uses `to` in React and vanilla, `path` in Solid.
-  const key = binding === "solid" ? "path" : "to";
+  // nav.ts uses `to` in most bindings, `path` in Solid — the registry says which.
+  const key = BINDINGS[binding].navKey;
   return [...src.matchAll(new RegExp(`${key}: "([^"]+)"`, "g"))].map((m) => m[1]);
 }
 
@@ -106,11 +104,15 @@ for (const binding of which) {
   }
 
   cfg.port = await freePort();
-  const server = spawn(
-    "npx",
-    ["vite", "preview", "--config", "vite.config.demo.ts", "--port", String(cfg.port), "--strictPort"],
-    { cwd: cfg.dir, stdio: "ignore", detached: true },
-  );
+  // A demo not built with vite names its own preview server (bindings.mjs).
+  const own = cfg.previewServer?.(cfg.port);
+  const server = own
+    ? spawn(process.execPath, [own.bin, ...own.args], { cwd: join(cfg.dir, own.cwd ?? "."), stdio: "ignore", detached: true })
+    : spawn(
+        "npx",
+        ["vite", "preview", "--config", "vite.config.demo.ts", "--port", String(cfg.port), "--strictPort"],
+        { cwd: cfg.dir, stdio: "ignore", detached: true },
+      );
 
   const origin = `http://localhost:${cfg.port}${cfg.base}/`;
   // Something answering is not enough: it must be OUR server, still running.

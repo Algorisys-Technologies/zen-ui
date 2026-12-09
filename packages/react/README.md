@@ -1,7 +1,7 @@
 # @algorisys/zen-ui-react
 
 The React binding of [zen-ui](https://github.com/Algorisys-Technologies/zen-ui) — an accessible component library for
-React apps, on Radix UI primitives. One of four bindings (React, Solid, vanilla, Web Components) that share
+React apps, on Radix UI primitives. One of the zen-ui bindings (React, Solid, vanilla, Web Components, Angular) that share
 one design core and one API.
 
 **[Live demo →](https://algorisys-technologies.github.io/zen-ui/builder/)** — every component, with code examples. [All bindings](https://algorisys-technologies.github.io/zen-ui/)

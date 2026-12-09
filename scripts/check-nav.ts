@@ -42,12 +42,15 @@ for (const b of BINDINGS) {
 
   /** route -> the file the router really renders. */
   const truth = new Map<string, string>();
+  // Angular's paths have no leading slash ("button", "" for the index);
+  // `routePrefix` restores the form nav.ts spells ("/button", "/").
+  const prefix = (b as { routePrefix?: string }).routePrefix ?? "";
   for (const m of router.matchAll(b.routeRe)) {
     const file = imports.get(m[2]);
     // Resolved against the ROUTER's own folder, so this follows wherever the
     // router imports demos from (src/demos/ since the demos moved out of
     // src/components/) instead of hardcoding a folder.
-    if (file) truth.set(m[1], join(dirname(b.router), `${file}.tsx`));
+    if (file) truth.set(prefix + m[1], join(dirname(b.router), `${file}.tsx`));
   }
   // The vanilla binding has no JSX, so its demos are .ts. Resolve whichever exists
   // rather than assuming the extension — guessing wrong would report every route
@@ -67,8 +70,14 @@ for (const b of BINDINGS) {
 
   const routed = claims.filter((c) => truth.has(c.route));
   // Every binding is a full binding now, held to one floor. vanilla was an
-  // 8-component slice with its own smaller floor; that flag is gone.
-  t(routed.length > 50, `${routed.length} routed nav entries found`, `only ${routed.length}, want > 50`);
+  // 8-component slice with its own smaller floor; that flag is gone. A binding
+  // still being ported (`inProgress`) lists only the pages it has, so its floor
+  // is that EVERY nav entry is routed — nothing listed that the router drops.
+  if ((b as { inProgress?: boolean }).inProgress) {
+    t(routed.length > 0 && routed.length === claims.length, `${routed.length}/${claims.length} nav entries routed (in progress)`, `unrouted: ${claims.filter((c) => !truth.has(c.route)).map((c) => c.route).join(", ") || "(none found)"}`);
+  } else {
+    t(routed.length > 50, `${routed.length} routed nav entries found`, `only ${routed.length}, want > 50`);
+  }
 
   const missing = routed.filter((c) => !c.source);
   t(missing.length === 0, "every routed nav entry has a source", `missing: ${missing.map((m) => m.route).join(", ")}`);

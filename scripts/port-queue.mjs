@@ -30,15 +30,54 @@
  *
  *   ProcessMap: { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
  *
- * @type {Record<string, { lacking: string[]; from: string }>}
+ * `bulk` marks an entry generated from an in-progress binding's list (below):
+ * check-parity counts those instead of printing each.
+ *
+ * @type {Record<string, { lacking: string[]; from: string; bulk?: boolean }>}
  */
 export const QUEUED_COMPONENTS = {};
+
+/**
+ * The Angular port (bindings.mjs, `inProgress`): every React component name the
+ * Angular binding does not export yet. Generated once from the measured gap
+ * (2026-12-09) and only ever SHRINKS — delete a name in the commit that ports
+ * it; check-parity fails a listed name Angular now exports. It is one list
+ * rather than ~600 QUEUED_COMPONENTS lines so the in-progress port is one
+ * summary line in every check run, not a page of noise in front of the real
+ * queue. Merged into QUEUED_COMPONENTS below, so every rule above applies.
+ */
+export const ANGULAR_PENDING = [];
+
+for (const name of ANGULAR_PENDING) {
+  const q = (QUEUED_COMPONENTS[name] ??= { lacking: [], from: "angular port (in progress)", bulk: true });
+  if (!q.lacking.includes("angular")) q.lacking.push("angular");
+}
 
 /**
  * Props (check-props): "Interface.member" -> the bindings that lack it.
  *
  *   "GanttProps.baseline": { lacking: ["react", "vanilla", "web-components"], from: "solid 13.9.0" },
  *
- * @type {Record<string, { lacking: string[]; from: string }>}
+ * @type {Record<string, { lacking: string[]; from: string; bulk?: boolean }>}
  */
 export const QUEUED_PROPS = {};
+
+/**
+ * Props an Angular component lacks although the component itself is ported
+ * (check-props reads Angular's input()/model()/output() members; see its
+ * header). Generated into QUEUED_PROPS as `bulk`, which check-props counts
+ * instead of printing each — the same treatment as ANGULAR_PENDING above. Same
+ * may-only-shrink rule: delete a name as its prop lands, and the check fails if
+ * a listed prop has quietly arrived.
+ *
+ * DataTable shipped in Phase 0 as the toolchain spike (data, columns, sorting,
+ * getRowId, emptyMessage, loading); the rest is Phase 5.
+ */
+const ANGULAR_PENDING_PROPS = {};
+
+for (const [iface, members] of Object.entries(ANGULAR_PENDING_PROPS)) {
+  for (const m of members) {
+    const q = (QUEUED_PROPS[`${iface}.${m}`] ??= { lacking: [], from: "angular port (in progress)", bulk: true });
+    if (!q.lacking.includes("angular")) q.lacking.push("angular");
+  }
+}
