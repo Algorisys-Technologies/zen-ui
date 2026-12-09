@@ -23,8 +23,8 @@ branch's state on disk (LOOPS XXV/XXX): read it first when resuming.
 | Phase | What | State |
 |---|---|---|
 | 0 | Spike: toolchain on Button, Checkbox, Tabs, Dialog, DataTable | **done** |
-| 1 | Demo site identical to React/Solid; register in `scripts/bindings.mjs`; make the Vite-assuming and hardcoded scripts drive Angular | **in progress** — demo shell done, wiring next |
-| 2 | Primitives and overlays (~35) | — |
+| 1 | Demo site identical to React/Solid; register in `scripts/bindings.mjs`; make the Vite-assuming and hardcoded scripts drive Angular | **done** — except release-time items (publish/pack scripts, landing card) |
+| 2 | Primitives and overlays (~35) | **in progress** |
 | 3 | Inputs and forms (~35) | — |
 | 4 | Shell and navigation (~20) | — |
 | 5 | Data (~15), incl. the rest of DataTable's ~70 props | — |
