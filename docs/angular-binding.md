@@ -71,14 +71,14 @@ Ported so far (76 nav routes of React's 147):
 - ToggleButton, SegmentedButton, SplitButton, Object\* atoms, FAB, Toolbar,
   DocumentTabs.
 
-Tests: **802** in 79 files, 0 unhandled errors (`bun run --cwd
-packages/angular test`, headless Chromium). Lint is 0 over 265 files.
-visual-check covers 76 routes with no runtime errors. Queue: 374 names.
+Tests: **808** in 80 files, 0 unhandled errors (`bun run --cwd
+packages/angular test`, headless Chromium). Lint is 0 over 267 files.
+visual-check covers 76 routes with no runtime errors. Queue: 372 names.
 Bundles: one Button 4 sources / one DropdownMenu 5, 0 not their own.
-Card's SelectableCard sections use a demo-only stand-in until SelectableCard
-is ported; Customizing's StatCard section and Stepper's onboarding (drawn
-with Form's classes) predate those ports landing in the same round and can
-now use the real components.
+No demo stand-ins remain: SelectableCard (+ Group, on RadioGroup through a
+`RadioGroupOption` interface) replaced Card's; Customizing uses the real
+StatCard and Stepper's onboarding the real Form parts — measured against
+React's pages, 28/28, 9/9 and 8/8 identical.
 
 How the parallel rounds run: each family goes to its own worktree agent with
 the shared brief (step 0 resets the worktree to `angular`, because worktrees
