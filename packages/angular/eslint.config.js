@@ -79,8 +79,7 @@ export default tseslint.config(
       // zenStatCard renders its own label and value from inputs (stat-card.spec reads the link's text).
       "@angular-eslint/template/elements-content": [
         "error",
-        { allowList: ["zenCheckbox", "zenSwitch", "zenAlertClose", "zenBannerClose", "zenSkipToContent", "zenToastClose", "zenStatCard", "zenSidebarTrigger"] },
-        { allowList: ["zenCheckbox", "zenSwitch", "zenAlertClose", "zenBannerClose", "zenSkipToContent", "zenToastClose", "zenStatCard", "zenAndonTile"] },
+        { allowList: ["zenCheckbox", "zenSwitch", "zenAlertClose", "zenBannerClose", "zenSkipToContent", "zenToastClose", "zenStatCard", "zenSidebarTrigger", "zenAndonTile"] },
       ],
     },
   },

@@ -1,4 +1,5 @@
-import { Component, signal } from "@angular/core";
+import { ApplicationRef, Component, signal } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
 import { FormControl as NgFormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { FormField as SignalFormField, form, required } from "@angular/forms/signals";
 import { render, screen } from "@testing-library/angular";
@@ -25,7 +26,15 @@ import {
   BoundTextarea,
 } from "./bound-fields";
 
-const settle = (ms = 60) => new Promise((r) => setTimeout(r, ms));
+/*
+ * Wait for Angular, not for a clock: a fixed 60 ms timeout failed under a
+ * loaded full run (the checkbox's aria-invalid not yet written). whenStable
+ * resolves once change detection — effects included — has run.
+ */
+const settle = async () => {
+  await TestBed.inject(ApplicationRef).whenStable();
+  await new Promise((r) => requestAnimationFrame(() => r(null)));
+};
 const PRIMS = [Form, FormField, FormItem, FormLabel, FormControl, FormDescription, FormMessage];
 const describedBy = (el: Element) =>
   (el.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean).map((id) => document.getElementById(id));
@@ -94,7 +103,7 @@ describe("Form primitives (reactive forms)", () => {
     expect(screen.queryByText("Enter a valid email")).toBeNull();
     email.blur();
     await settle();
-    const msg = screen.getByText("Enter a valid email");
+    const msg = await screen.findByText("Enter a valid email", undefined, { timeout: 2000 });
     expect(email.getAttribute("aria-invalid")).toBe("true");
     expect(describedBy(email).map((e) => e?.textContent)).toEqual(["We'll never share it.", "Enter a valid email"]);
     expect(msg.id).toMatch(/-form-item-message$/);
@@ -103,7 +112,7 @@ describe("Form primitives (reactive forms)", () => {
     await realUser.clear(email);
     await realUser.type(email, "a@b.co");
     await settle();
-    expect(screen.queryByText("Enter a valid email")).toBeNull();
+    await vi.waitFor(() => expect(screen.queryByText("Enter a valid email")).toBeNull(), { timeout: 2000 });
     expect(email.getAttribute("aria-invalid")).toBe("false");
   });
 
@@ -111,7 +120,7 @@ describe("Form primitives (reactive forms)", () => {
     await render(Compound);
     await realUser.click(screen.getByRole("button", { name: "Save" }));
     await settle();
-    expect(screen.getByText("Email is required")).toBeTruthy();
+    await vi.waitFor(() => expect(screen.getByText("Email is required")).toBeTruthy(), { timeout: 2000 });
     expect(screen.getByText("Pick a plan")).toBeTruthy();
   });
 
@@ -119,11 +128,11 @@ describe("Form primitives (reactive forms)", () => {
     const { fixture } = await render(Compound);
     await realUser.click(screen.getByRole("button", { name: "Save" }));
     await settle();
-    expect(screen.getByText("Email is required")).toBeTruthy();
+    await vi.waitFor(() => expect(screen.getByText("Email is required")).toBeTruthy(), { timeout: 2000 });
     fixture.componentInstance.profile.reset();
     fixture.detectChanges();
     await settle();
-    expect(screen.queryByText("Email is required")).toBeNull();
+    await vi.waitFor(() => expect(screen.queryByText("Email is required")).toBeNull(), { timeout: 2000 });
     expect(screen.getByRole("textbox", { name: "Email" }).getAttribute("aria-invalid")).toBe("false");
   });
 
@@ -133,7 +142,7 @@ describe("Form primitives (reactive forms)", () => {
     expect(trigger.id).toMatch(/-form-item$/);
     await realUser.click(screen.getByRole("button", { name: "Save" }));
     await settle();
-    expect(trigger.getAttribute("aria-invalid")).toBe("true");
+    await vi.waitFor(() => expect(trigger.getAttribute("aria-invalid")).toBe("true"), { timeout: 2000 });
     expect(describedBy(trigger).map((e) => e?.textContent)).toContain("Pick a plan");
     // The <zen-select> host itself carries no id: the trigger is the control.
     expect(document.querySelector("zen-select")!.hasAttribute("id")).toBe(false);
@@ -149,7 +158,7 @@ describe("Form primitives (reactive forms)", () => {
     expect(screen.getByText("Required to continue")).toBeTruthy();
     await realUser.click(screen.getByRole("button", { name: "Save" }));
     await settle();
-    expect(box.getAttribute("aria-invalid")).toBe("true");
+    await vi.waitFor(() => expect(box.getAttribute("aria-invalid")).toBe("true"), { timeout: 2000 });
   });
 
   it("FormMessage renders nothing visible with neither an error nor content", async () => {
@@ -185,7 +194,7 @@ describe("Form primitives (signal forms)", () => {
     const href = location.href;
     await realUser.click(screen.getByRole("button", { name: "Send" }));
     await settle();
-    expect(fixture.componentInstance.submits).toBe(1);
+    await vi.waitFor(() => expect(fixture.componentInstance.submits).toBe(1), { timeout: 2000 });
     expect(location.href).toBe(href);
     expect(screen.getByText("Name is required")).toBeTruthy();
   });
@@ -213,7 +222,7 @@ describe("Form primitives (signal forms)", () => {
     name.focus();
     name.blur();
     await settle();
-    expect(screen.getByText("Name is required")).toBeTruthy();
+    await vi.waitFor(() => expect(screen.getByText("Name is required")).toBeTruthy(), { timeout: 2000 });
     expect(name.getAttribute("aria-invalid")).toBe("true");
   });
 });
@@ -286,7 +295,7 @@ describe("Bound* fields", () => {
     const { fixture } = await render(Bound);
     await realUser.click(screen.getByRole("button", { name: "Save" }));
     await settle();
-    expect(screen.getByText("Email is required").getAttribute("role")).toBe("alert");
+    await vi.waitFor(() => expect(screen.getByText("Email is required").getAttribute("role")).toBe("alert"), { timeout: 2000 });
     expect(screen.queryByText("We'll never share it.")).toBeNull();
     expect(screen.getByText("Pick a plan")).toBeTruthy();
     expect(screen.getByText("You must accept the terms")).toBeTruthy();
@@ -295,7 +304,7 @@ describe("Bound* fields", () => {
     expect(email.getAttribute("aria-invalid")).toBe("true");
     await realUser.type(email, "nope");
     await settle();
-    expect(screen.getByText("Enter a valid email")).toBeTruthy();
+    await vi.waitFor(() => expect(screen.getByText("Enter a valid email")).toBeTruthy(), { timeout: 2000 });
   });
 
   it("values flow both ways through every control", async () => {
@@ -321,7 +330,7 @@ describe("Bound* fields", () => {
     fg.patchValue({ email: "x@y.z", plan: "free", agree: false, priority: "low" });
     fixture.detectChanges();
     await settle();
-    expect((screen.getByRole("textbox", { name: /Email/ }) as HTMLInputElement).value).toBe("x@y.z");
+    await vi.waitFor(() => expect((screen.getByRole("textbox", { name: /Email/ }) as HTMLInputElement).value).toBe("x@y.z"), { timeout: 2000 });
     expect(screen.getByRole("combobox", { name: "Plan" }).textContent?.trim()).toBe("Free");
     expect(screen.getByRole("checkbox", { name: "I agree" }).getAttribute("aria-checked")).toBe("false");
     expect(screen.getByRole("radio", { name: "Low" }).getAttribute("aria-checked")).toBe("true");
@@ -359,6 +368,6 @@ describe("Bound* fields", () => {
     fixture.componentInstance.show.set(false);
     fixture.detectChanges();
     await settle();
-    expect(ctrl.valid).toBe(true);
+    await vi.waitFor(() => expect(ctrl.valid).toBe(true), { timeout: 2000 });
   });
 });
