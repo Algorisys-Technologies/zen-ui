@@ -76,9 +76,10 @@ export default tseslint.config(
       // assert the accessible name). zenSkipToContent renders its localised
       // "Skip to main content" as ng-content fallback (spec asserts the name).
       // zenToastClose renders its own ✕ and the localised common.close (toast.spec asserts it).
+      // zenStatCard renders its own label and value from inputs (stat-card.spec reads the link's text).
       "@angular-eslint/template/elements-content": [
         "error",
-        { allowList: ["zenCheckbox", "zenSwitch", "zenAlertClose", "zenBannerClose", "zenSkipToContent", "zenToastClose"] },
+        { allowList: ["zenCheckbox", "zenSwitch", "zenAlertClose", "zenBannerClose", "zenSkipToContent", "zenToastClose", "zenStatCard"] },
       ],
     },
   },

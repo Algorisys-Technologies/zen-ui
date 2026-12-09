@@ -249,3 +249,40 @@ export {
   BoundSlider,
 } from "./components/form-builder/bound-fields";
 export type { SelectOption as BoundSelectOption } from "./components/select/select";
+// Splitter — resizable panes; the geometry is core's (check:splitter), shared by every binding.
+export { Splitter, SplitterPanel, SplitterHandle } from "./components/splitter/splitter";
+export type { SplitterOrientation, SplitterPanelConstraint } from "./components/splitter/splitter";
+export {
+  normalizeSizes,
+  dragHandle,
+  handleBounds,
+  splitterKeyDelta,
+  mirrorDelta,
+  SPLITTER_STEP,
+  SPLITTER_STEP_LARGE,
+} from "@algorisys/zen-ui-core/splitter";
+// Timeline — an ordered list of events with a rail, markers, timestamps and date groups.
+export { Timeline } from "./components/timeline/timeline";
+export type { TimelineItem, TimelineState } from "./components/timeline/timeline";
+// Keyboard shortcuts: key caps, a registry with scopes, and the "?" overlay. React's hooks are inject functions.
+export {
+  ShortcutProvider,
+  ShortcutHelp,
+  Kbd,
+  injectShortcut,
+  injectShortcuts,
+  keyshortcut,
+  shortcutLabel,
+  detectPlatform,
+} from "./components/shortcuts/shortcuts";
+export type { ShortcutOptions, ShortcutHelpGroup } from "./components/shortcuts/shortcuts";
+// Stepper / Wizard — compound API for multi-step flows; injectStepper() is React's useStepper().
+export { Stepper, StepperList, StepperPanel, StepperNavigation, injectStepper } from "./components/stepper/stepper";
+export type { StepperStep, StepStatus } from "./components/stepper/stepper";
+// StatCard — a labelled figure on the Card surface; the host is the caller's <a>, <button> or <zen-stat-card>.
+export { StatCard } from "./components/stat-card/stat-card";
+export type { StatCardTrend, StatCardColor } from "./components/stat-card/stat-card";
+// Tile and TileGrid — a launchpad: one tab stop, arrows by the columns as laid out.
+export { Tile, TileGrid } from "./components/tile/tile";
+// Pagination — standalone page navigator on the caller's <nav>.
+export { Pagination, usePaginationRange } from "./components/pagination/pagination";

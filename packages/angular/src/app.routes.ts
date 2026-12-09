@@ -55,6 +55,13 @@ import SelectDemo from "./demos/select";
 import FormDemo from "./demos/form";
 import BoundFieldsDemo from "./demos/bound-fields";
 import SliderDemo from "./demos/slider";
+import PaginationDemo from "./demos/pagination";
+import StepperDemo from "./demos/stepper";
+import SplitterDemo from "./demos/splitter";
+import StatCardDemo from "./demos/stat-card";
+import TileDemo from "./demos/tile";
+import TimelineDemo from "./demos/timeline";
+import ShortcutsDemo from "./demos/shortcuts";
 
 export const routes: Routes = [
   { path: "", component: Welcome, pathMatch: "full" },
@@ -110,5 +117,12 @@ export const routes: Routes = [
   { path: "form", component: FormDemo },
   { path: "bound-fields", component: BoundFieldsDemo },
   { path: "slider", component: SliderDemo },
+  { path: "pagination", component: PaginationDemo },
+  { path: "stepper", component: StepperDemo },
+  { path: "splitter", component: SplitterDemo },
+  { path: "stat-card", component: StatCardDemo },
+  { path: "tile", component: TileDemo },
+  { path: "timeline", component: TimelineDemo },
+  { path: "shortcuts", component: ShortcutsDemo },
   { path: "**", redirectTo: "" },
 ];

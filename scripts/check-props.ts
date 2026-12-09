@@ -94,6 +94,12 @@ const KNOWN: Record<string, string> = {
   // `change` would also fire for the native `change` event that bubbles out of
   // every digit <input>; `(valueChange)` / `[(value)]` is the one way in.
   "InputOTPProps.onChange": "angular",
+  // React picks StatCard's element from these two (`href` an <a>, `onClick` a
+  // <button>). Angular's StatCard is an attribute on the caller's own element,
+  // as Button is: `<a zenStatCard href|routerLink>` takes the anchor's own
+  // href, `<button zenStatCard (click)>` the button's own click.
+  "StatCardProps.href": "angular",
+  "StatCardProps.onClick": "angular",
 };
 
 const files = (dir: string): string[] =>
