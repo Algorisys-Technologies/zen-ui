@@ -41,6 +41,23 @@ export {
   AlertDialogCancel,
 } from "./components/dialog/alert-dialog";
 
+// DropdownMenu — Radix's menu rules on the CDK overlay (machinery in components/menu).
+export {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuGroup,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuRadioGroup,
+} from "./components/dropdown-menu/dropdown-menu";
 // Popover — CDK overlay: side/align with flip, separate anchor, modal.
 export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from "./components/popover/popover";
 export type { PopoverSide, PopoverAlign } from "./components/popover/popover";

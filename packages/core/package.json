@@ -80,7 +80,8 @@
     "./chunk-upload": "./src/chunk-upload.ts",
     "./spreadsheet": "./src/spreadsheet.ts",
     "./variants": "./src/variants.ts",
-    "./release-notes": "./src/release-notes.ts"
+    "./release-notes": "./src/release-notes.ts",
+    "./menu-nav": "./src/menu-nav.ts"
   },
   "files": [
     "LICENSE",

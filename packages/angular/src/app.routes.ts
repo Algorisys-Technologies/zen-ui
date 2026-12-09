@@ -13,6 +13,7 @@ import AlertDemo from "./demos/alert";
 import DialogDemo from "./demos/dialog";
 import PopoverDemo from "./demos/popover";
 import TooltipDemo from "./demos/tooltip";
+import DropdownMenuDemo from "./demos/dropdown-menu";
 import BannerDemo from "./demos/banner";
 import TabsDemo from "./demos/tabs";
 import IconDemo from "./demos/icon";
@@ -40,6 +41,7 @@ export const routes: Routes = [
   { path: "dialog", component: DialogDemo },
   { path: "popover", component: PopoverDemo },
   { path: "tooltip", component: TooltipDemo },
+  { path: "dropdown-menu", component: DropdownMenuDemo },
   { path: "banner", component: BannerDemo },
   { path: "tabs", component: TabsDemo },
   { path: "accordion", component: AccordionDemo },

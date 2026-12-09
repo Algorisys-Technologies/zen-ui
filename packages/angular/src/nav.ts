@@ -66,6 +66,7 @@ export const NAV: NavGroup[] = [
       { to: "/tooltip", label: "Tooltip", description: "Hover/focus hint on the CDK overlay — Radix's delays, skip window, hoverable content, arrow", source: "packages/angular/src/demos/tooltip.ts" },
       { to: "/popover", label: "Popover", description: "Anchored panel on the CDK overlay; the trigger is your own element, side/align with flip, separate anchor", source: "packages/angular/src/demos/popover.ts" },
       { to: "/link", label: "Link", description: "Styled anchor on the native <a>; routerLink works as-is, external, disabled", source: "packages/angular/src/demos/link.ts" },
+      { to: "/dropdown-menu", label: "DropdownMenu", description: "Action menus on the CDK overlay \u2014 Radix's keyboard, typeahead and submenu rules; checkbox/radio items", source: "packages/angular/src/demos/dropdown-menu.ts" },
       { to: "/separator", label: "Separator", description: "Horizontal / vertical rule; decorative by default, a real separator when it means something", source: "packages/angular/src/demos/separator.ts" },
       { to: "/checkbox", label: "Checkbox", description: "On the native <button role=checkbox>; [(checked)], indeterminate, sizes, reactive + signal forms", source: "packages/angular/src/demos/checkbox.ts" },
       { to: "/progress", label: "Progress", description: "Radix Progress semantics \u2014 sizes \u00d7 colors, accessible value, indeterminate", source: "packages/angular/src/demos/progress.ts" },

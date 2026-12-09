@@ -262,7 +262,8 @@ export const BINDINGS = [
      * Angular's own divergences — structural, not missing work:
      *  - React's DialogPortal / DialogOverlay (and AlertDialog's) have no part:
      *    the content always renders in a CDK portal over a CDK backdrop.
-     *    TooltipPortal likewise: tooltip content is always in a CDK overlay.
+     *    TooltipPortal and DropdownMenuPortal likewise: that content is always
+     *    in a CDK overlay.
      *  - DialogContainer is that portal's container (a CdkDialogContainer).
      *  - ZEN_LOCALE is the injection token that stands where React's context
      *    does; LocaleSettings is what provideLocale() takes (vanilla has it too).
@@ -272,7 +273,7 @@ export const BINDINGS = [
      *    inline through VariantProps<typeof …>.
      */
     divergent: [
-      "DialogPortal", "DialogOverlay", "AlertDialogPortal", "AlertDialogOverlay", "DialogContainer", "TooltipPortal",
+      "DialogPortal", "DialogOverlay", "AlertDialogPortal", "AlertDialogOverlay", "DialogContainer", "TooltipPortal", "DropdownMenuPortal",
       "ZEN_LOCALE", "LocaleSettings",
       "TabsListVariant", "TabsOrientation", "DialogContentVariant", "LinkSize",
       "PopoverSide", "PopoverAlign",

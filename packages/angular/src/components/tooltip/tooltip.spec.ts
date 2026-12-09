@@ -29,7 +29,11 @@ describe("Tooltip", () => {
     await render(basic(), { imports });
     const save = screen.getByRole("button", { name: "Save" });
     expect(save).toHaveAttribute("data-state", "closed");
-    await realUser.hover(save);
+    // Dispatched, not driven through Playwright: a real hover's round trip can
+    // outlast the 80 ms delay on a loaded machine, so "not yet open" would be
+    // checked too late. Overdue timers still fire in due order, so the 30 ms
+    // check always runs before the 80 ms open.
+    save.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
     await wait(30);
     expect(tip()).toBeNull();
     await wait(120);
