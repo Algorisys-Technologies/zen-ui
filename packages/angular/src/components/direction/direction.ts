@@ -22,12 +22,15 @@ export type Direction = "ltr" | "rtl";
  * restated: core exposes them only from its root entry, and importing that
  * pulls every core module into Angular's stricter type-check (measured: TS4111
  * in state-timeline.ts and shifts.ts). Ten lines are cheaper than a new core
- * subpath for one caller.
+ * subpath for one caller. Exported for the components that redraw on a
+ * direction flip (GenealogyGraph, RoutingGraph): importing core's root entry
+ * instead put gantt.ts and planning.ts into a Button-only app (measured by
+ * check-bundle-size.mjs angular).
  */
 const readDocumentDirection = (): Direction =>
   typeof document !== "undefined" && document.documentElement.getAttribute("dir") === "rtl" ? "rtl" : "ltr";
 
-function observeDocumentDirection(onChange: (dir: Direction) => void): () => void {
+export function observeDocumentDirection(onChange: (dir: Direction) => void): () => void {
   if (typeof document === "undefined") return () => {};
   const observer = new MutationObserver(() => onChange(readDocumentDirection()));
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["dir"] });

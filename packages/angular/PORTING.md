@@ -529,3 +529,29 @@ in every consumer's app, whatever they import. Rules:
 - **Core sources compile under this package's `noPropertyAccessFromIndexSignature`.**
   A `Record<string, unknown>` read with dots in core (filter.ts's `loadFilter`)
   fails the Angular build; name the members in the cast instead (type-only).
+## Idioms added with CapacityHeatmap / GenealogyGraph / RoutingGraph / StepRunner
+
+- **Lines drawn over laid-out cards from their measured boxes** (the two
+  graphs): one ResizeObserver plus `observeDocumentDirection` set up in
+  `afterNextRender`, and an `afterRenderEffect` that reads the view model and
+  measures a frame later (`requestAnimationFrame`), as React's effect does. The
+  measure reads the layout `untracked`. Specs wait for the paths with
+  `expect.poll`, never a fixed delay.
+- **`observeDocumentDirection` comes from `components/direction/direction.ts`,
+  not core's root entry.** Importing `@algorisys/zen-ui-core` itself put
+  gantt.ts and planning.ts into a Button-only app (measured by
+  `check-bundle-size.mjs angular`); direction.ts now exports its local copy.
+- **React's "was `onCellClick` / `onLinksChange` passed?"** (cells become
+  buttons; the routing becomes editable) is `isListened()` in ngOnInit, so
+  `[(links)]` makes RoutingGraph editable and `[links]` alone leaves it
+  read-only.
+- **A ReactNode field in step DATA** (StepRunner's `instructions`) is
+  `string | TemplateRef`, rendered with `ngTemplateOutlet` when it is a
+  template.
+- **React's `key={id}` to remount one child per item** (StepRunner's
+  MeasurementInput, so half-typed text cannot follow the operator to the next
+  step) is `@for (id of [s.id]; track id)`.
+- **Interpolations sit tight against their neighbours** (`>{{ x }}</span>`):
+  `{{ x }}` on its own line keeps one space each side, which React's DOM does
+  not have. Measured against React's demo on textContent (rail rows, card
+  lines, button labels).

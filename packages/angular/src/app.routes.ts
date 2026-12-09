@@ -90,6 +90,10 @@ import ShiftNavigatorDemo from "./demos/shift-navigator";
 import PlannedVsActualDemo from "./demos/planned-vs-actual";
 import RateBarsDemo from "./demos/rate-bars";
 import LineCardDemo from "./demos/line-card";
+import StepRunnerDemo from "./demos/step-runner";
+import CapacityHeatmapDemo from "./demos/capacity-heatmap";
+import GenealogyGraphDemo from "./demos/genealogy-graph";
+import RoutingGraphDemo from "./demos/routing-graph";
 import CarouselDemo from "./demos/carousel";
 import BarcodeDemo from "./demos/barcode";
 import LazyOptionsDemo from "./demos/lazy-options";
@@ -213,6 +217,10 @@ export const routes: Routes = [
   { path: "planned-vs-actual", component: PlannedVsActualDemo },
   { path: "rate-bars", component: RateBarsDemo },
   { path: "line-card", component: LineCardDemo },
+  { path: "step-runner", component: StepRunnerDemo },
+  { path: "capacity-heatmap", component: CapacityHeatmapDemo },
+  { path: "genealogy-graph", component: GenealogyGraphDemo },
+  { path: "routing-graph", component: RoutingGraphDemo },
   { path: "carousel", component: CarouselDemo },
   { path: "barcode", component: BarcodeDemo },
   { path: "lazy-options", component: LazyOptionsDemo },

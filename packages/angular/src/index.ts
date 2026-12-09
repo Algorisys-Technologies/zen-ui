@@ -511,6 +511,25 @@ export type { MeasurementJudgement, MeasurementScale, MeasurementSpec, Measureme
 export { ColumnMapper } from "./components/column-mapper/column-mapper";
 export { autoMap, detectDelimiter, parseDelimited, parseImportDate, validateMapping } from "@algorisys/zen-ui-core/column-mapper";
 export type { CellErrorKind, ColumnMapping, MapperField, MappingValidation } from "@algorisys/zen-ui-core/column-mapper";
+// StepRunner — operator work instructions one step at a time; the state machine is core's.
+export { StepRunner } from "./components/step-runner/step-runner";
+export type { StepRunnerStep } from "./components/step-runner/step-runner";
+export { canCompleteStep, stepRunnerState } from "@algorisys/zen-ui-core/step-runner";
+export type { StepBlock, StepDef, StepRecord, StepRecordStatus, StepRunnerState, StepRunStatus } from "@algorisys/zen-ui-core/step-runner";
+// CapacityHeatmap — booked against available hours, resource by period; the grid is core's.
+export { CapacityHeatmap } from "./components/capacity-heatmap/capacity-heatmap";
+export { capacityCell, capacityGrid } from "@algorisys/zen-ui-core/capacity";
+export type { CapacityCell, CapacityGrid, CapacityGridInput, CapacityStatus } from "@algorisys/zen-ui-core/capacity";
+// GenealogyGraph — trace a lot both ways; the trace is core's.
+export { GenealogyGraph } from "./components/genealogy-graph/genealogy-graph";
+export type { GenealogyNode } from "./components/genealogy-graph/genealogy-graph";
+export { traceGenealogy } from "@algorisys/zen-ui-core/genealogy";
+export type { GenealogyEdge, GenealogyNodeInput, GenealogyTrace } from "@algorisys/zen-ui-core/genealogy";
+// RoutingGraph — a process's steps and links; layout and cycle checks are core's.
+export { RoutingGraph } from "./components/routing-graph/routing-graph";
+export type { RoutingStep, RoutingStepStatus } from "./components/routing-graph/routing-graph";
+export { canAddLink, effectiveLinks, routingLayout, startableSteps, wouldCreateCycle } from "@algorisys/zen-ui-core/routing";
+export type { LinkRefusal, RoutingLayout, RoutingLink, RoutingStepInput } from "@algorisys/zen-ui-core/routing";
 // Tree — hierarchical, expandable list on the native <ul> (WAI-ARIA tree pattern, plus type-ahead).
 export { Tree } from "./components/tree/tree";
 export type { TreeNode } from "./components/tree/tree";
