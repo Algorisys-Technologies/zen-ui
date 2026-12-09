@@ -10,6 +10,7 @@ import CheckboxDemo from "./demos/checkbox";
 import BadgeDemo from "./demos/badge";
 import SearchDemo from "./demos/search";
 import DialogDemo from "./demos/dialog";
+import PopoverDemo from "./demos/popover";
 import TabsDemo from "./demos/tabs";
 import IconDemo from "./demos/icon";
 
@@ -22,6 +23,7 @@ export const routes: Routes = [
   { path: "badge", component: BadgeDemo },
   { path: "search", component: SearchDemo },
   { path: "dialog", component: DialogDemo },
+  { path: "popover", component: PopoverDemo },
   { path: "tabs", component: TabsDemo },
   { path: "icon", component: IconDemo },
   { path: "**", redirectTo: "" },

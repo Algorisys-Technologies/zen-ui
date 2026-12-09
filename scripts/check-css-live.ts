@@ -111,7 +111,7 @@ const classTokens = (file: string): Set<string> => {
     .replace(/\bselector:\s*["'`][^"'`]*["'`]/g, "")
     .replace(/\buniqueId\(\s*["'`][^"'`]*["'`]/g, "uniqueId(")
     // …and a spec's querySelector("zen-search") is an element name, not a class.
-    .replace(/\bquerySelector(All)?\(\s*["'`][^"'`]*["'`]/g, "querySelector(");
+    .replace(/\bquerySelector(All)?(<[^>]*>)?\(\s*["'`][^"'`]*["'`]/g, "querySelector(");
   const found = new Set<string>();
   for (const m of src.matchAll(/["'`]([^"'`\n]*)["'`]/g)) {
     for (const raw of m[1].split(/\s+/)) {

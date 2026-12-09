@@ -25,6 +25,7 @@ import { ChangeDetectionStrategy, Component, input, signal } from "@angular/core
         @if (description()) {
           <p>{{ description() }}</p>
         }
+        <!-- A rich description: <p description>…</p> (a <p>, which .example-head styles). -->
         <ng-content select="[description]" />
       </div>
       <button type="button" class="example-copy" [class.copied]="copied()" (click)="copy()">

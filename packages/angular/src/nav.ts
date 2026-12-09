@@ -63,6 +63,7 @@ export const NAV: NavGroup[] = [
     title: "Components",
     items: [
       { to: "/button", label: "Button", description: "On the native <button>/<a>; CVA variants × colors × sizes × shapes, loading, icon slots", source: "packages/angular/src/demos/button.ts" },
+      { to: "/popover", label: "Popover", description: "Anchored panel on the CDK overlay; the trigger is your own element, side/align with flip, separate anchor", source: "packages/angular/src/demos/popover.ts" },
       { to: "/link", label: "Link", description: "Styled anchor on the native <a>; routerLink works as-is, external, disabled", source: "packages/angular/src/demos/link.ts" },
       { to: "/separator", label: "Separator", description: "Horizontal / vertical rule; decorative by default, a real separator when it means something", source: "packages/angular/src/demos/separator.ts" },
       { to: "/checkbox", label: "Checkbox", description: "On the native <button role=checkbox>; [(checked)], indeterminate, sizes, reactive + signal forms", source: "packages/angular/src/demos/checkbox.ts" },

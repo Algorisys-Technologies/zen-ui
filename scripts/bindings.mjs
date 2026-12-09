@@ -265,7 +265,8 @@ export const BINDINGS = [
      *  - DialogContainer is that portal's container (a CdkDialogContainer).
      *  - ZEN_LOCALE is the injection token that stands where React's context
      *    does; LocaleSettings is what provideLocale() takes (vanilla has it too).
-     *  - TabsListVariant / TabsOrientation / DialogContentVariant / LinkSize:
+     *  - TabsListVariant / TabsOrientation / DialogContentVariant / LinkSize /
+     *    PopoverSide / PopoverAlign:
      *    an Angular input needs its union named; React spells the same union
      *    inline through VariantProps<typeof …>.
      */
@@ -273,6 +274,7 @@ export const BINDINGS = [
       "DialogPortal", "DialogOverlay", "AlertDialogPortal", "AlertDialogOverlay", "DialogContainer",
       "ZEN_LOCALE", "LocaleSettings",
       "TabsListVariant", "TabsOrientation", "DialogContentVariant", "LinkSize",
+      "PopoverSide", "PopoverAlign",
     ],
   },
 ];

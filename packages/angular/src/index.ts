@@ -41,6 +41,10 @@ export {
   AlertDialogCancel,
 } from "./components/dialog/alert-dialog";
 
+// Popover — CDK overlay: side/align with flip, separate anchor, modal.
+export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from "./components/popover/popover";
+export type { PopoverSide, PopoverAlign } from "./components/popover/popover";
+
 export { Input } from "./components/input/input";
 export { Badge, badgeVariants } from "./components/badge/badge";
 export type { BadgeVariantProps } from "./components/badge/badge";
