@@ -9,6 +9,9 @@ import SeparatorDemo from "./demos/separator";
 import CheckboxDemo from "./demos/checkbox";
 import BadgeDemo from "./demos/badge";
 import SearchDemo from "./demos/search";
+import DateInputDemo from "./demos/date-input";
+import OTPDemo from "./demos/otp";
+import MaskInputDemo from "./demos/mask-input";
 import AlertDemo from "./demos/alert";
 import DialogDemo from "./demos/dialog";
 import SheetDemo from "./demos/sheet";
@@ -54,6 +57,9 @@ export const routes: Routes = [
   { path: "badge", component: BadgeDemo },
   { path: "scroll-area", component: ScrollAreaDemo },
   { path: "search", component: SearchDemo },
+  { path: "date-input", component: DateInputDemo },
+  { path: "otp", component: OTPDemo },
+  { path: "mask-input", component: MaskInputDemo },
   { path: "alert", component: AlertDemo },
   { path: "dialog", component: DialogDemo },
   { path: "sheet", component: SheetDemo },

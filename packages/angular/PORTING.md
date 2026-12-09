@@ -204,6 +204,31 @@ A signal-forms checkbox must expose `checked: ModelSignal<boolean>`, so React's
 - **Tests: the vitest browser runner's `<body>` clips** (`overflow: hidden`), so
   CDK's block scroll strategy sees no scrollable page and does nothing. A
   scroll-lock spec sets `overflow: visible` and a tall page first.
+## Idioms added with InputOTP / MaskInput / DateInput
+
+- **A React component's own `.css` file** (otp.css) becomes the component's
+  `styles` with `ViewEncapsulation.None`, copied verbatim: it ships inside the
+  component's JS (only to apps that use it) and still reaches projected
+  children. The marker class stays in `check-css-live`'s NOT_UTILITIES.
+- **A ReactNode prop the default layout REPEATS** (InputOTP's `separator`,
+  drawn between every group) is a `TemplateRef` input, not a content slot:
+  projected content can be placed only once.
+- **Compound children replace a default layout** via
+  `contentChildren(Part, { descendants: true })`: empty means "no children",
+  so the component draws its own.
+- **A native-input directive with a value model** (MaskInput) composes Input
+  as a host directive (`hostDirectives: [{ directive: Input, inputs: ["class"] }]`)
+  and is its own CVA (a custom accessor outranks Angular's default one). When
+  the field refuses what was typed, the signal does not change and nothing
+  re-renders, so write `el.value` back by hand — React re-renders a controlled
+  input on every change.
+- **Reserved names bite twice.** A member called `pattern`, `maxLength`,
+  `min`, … must have signal forms' type, AND under `[formField]` a template may
+  not bind it at all (NG8022): InputOTP's length comes from the schema's
+  `maxLength(…)` there.
+- **An output named after a DOM event** (`change`, `input`) also fires for that
+  native event bubbling out of the template. React's deprecated
+  `InputOTP.onChange` is therefore not ported (KNOWN in check-props).
 
 ## Tree-shaking: no top-level side effects, ever
 

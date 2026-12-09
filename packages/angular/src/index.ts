@@ -119,6 +119,15 @@ export type { LinkSize } from "./components/link/link";
 export { Search } from "./components/search/search";
 export type { SearchSize } from "./components/search/search";
 
+// DateInput — a typed date in the locale's order (the calendar button waits for Calendar).
+export { DateInput, isTypedDate } from "./components/date-input/date-input";
+export type { DateOrder } from "./components/date-input/date-input";
+// InputOTP — one <input> per digit, zero-dependency.
+export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from "./components/otp/otp";
+// MaskInput — fixed-template input; engine shared via core.
+export { MaskInput } from "./components/mask-input/mask-input";
+export type { MaskRules } from "./components/mask-input/mask-input";
+
 // Survey primitives: Rating (stars), NPS (0–10), Likert (agree/disagree scale).
 export { Rating } from "./components/survey/rating";
 export { NPS } from "./components/survey/nps";

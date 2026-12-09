@@ -89,6 +89,10 @@ const KNOWN: Record<string, string> = {
   // Vanilla dialogs open through their handle (`.open()`), not a prop.
   "SelectDialogProps.open": "vanilla",
   "ViewSettingsDialogProps.open": "vanilla",
+  // React's DEPRECATED alias of onValueChange. In Angular an output named
+  // `change` would also fire for the native `change` event that bubbles out of
+  // every digit <input>; `(valueChange)` / `[(value)]` is the one way in.
+  "InputOTPProps.onChange": "angular",
 };
 
 const files = (dir: string): string[] =>
