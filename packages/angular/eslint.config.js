@@ -63,8 +63,7 @@ export default tseslint.config(
       // "Skip to main content" as ng-content fallback (spec asserts the name).
       "@angular-eslint/template/elements-content": [
         "error",
-        { allowList: ["zenCheckbox", "zenAlertClose", "zenBannerClose", "zenSkipToContent"] },
-        { allowList: ["zenCheckbox", "zenSwitch", "zenAlertClose", "zenBannerClose"] },
+        { allowList: ["zenCheckbox", "zenSwitch", "zenAlertClose", "zenBannerClose", "zenSkipToContent"] },
       ],
     },
   },
