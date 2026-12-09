@@ -43,5 +43,7 @@ ships as a skill under `skills/zen-ui`.
 
 Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE) — free
 for personal, hobby, educational, research, charity and government use.
-**Commercial use needs a separate licence**: see [COMMERCIAL.md](COMMERCIAL.md).
+**Commercial use needs a separate licence**: ask through the
+[contact form](https://algorisys.com/contact/) (or by email — see
+[COMMERCIAL.md](COMMERCIAL.md)).
 This is not an open source licence.

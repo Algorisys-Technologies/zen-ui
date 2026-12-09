@@ -34,7 +34,8 @@ source**:
 - **Needs a licence first** — anything commercial. That **includes internal
   tools at a for-profit company** and client work; "not sold to anyone" is not
   the same as noncommercial. A licence is granted by Algorisys Technologies Pvt. Ltd and
-  asked for at <pillai.rajesh@gmail.com>; see `COMMERCIAL.md`, shipped in each
+  asked for through the contact form at <https://algorisys.com/contact/> (or by
+  email, <pillai.rajesh@gmail.com>); see `COMMERCIAL.md`, shipped in each
   package and at
   <https://github.com/Algorisys-Technologies/zen-ui/blob/main/COMMERCIAL.md>.
 
