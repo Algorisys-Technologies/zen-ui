@@ -23,7 +23,7 @@ SKILL.md.
 
 - `missing: string[]` — Required field ids no column is mapped to.
 - `duplicates: string[]` — Field ids more than one column is mapped to.
-- `cellErrors: { row: number; column: string; field: string; kind: CellErrorKind; value: string; }[]` — Row is 1-based over the data (the header row is not counted).
+- `cellErrors: { row: number; column: string; index: number; field: string; kind: CellErrorKind; value: string; }[]` — Row is 1-based over the data (the header row is not counted); `column` is the column's key, `index` its 0-based position in the file.
 - `validRows: number`
 - `totalRows: number`
 - `ok: boolean`

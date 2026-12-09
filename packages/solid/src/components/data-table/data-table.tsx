@@ -56,6 +56,7 @@ import {
 } from "@thisbeyond/solid-dnd";
 
 import { cellKeyTarget, ownsArrowKeys, rowKeyTarget, type GridCell } from "@algorisys/zen-ui-core/row-keys";
+import { createRowReuser } from "@algorisys/zen-ui-core/row-reuse";
 import { clampColumnSize, columnCellClass, columnHeaderClass, columnLabel, columnMinWidth, columnResizeDelta, moveColumn, respectsColumnSizes, withUtilityPins, withoutUtilityPins } from "@algorisys/zen-ui-core/columns";
 import {
   clampRange,
@@ -572,6 +573,10 @@ export function DataTable<TData, TValue = unknown>(rawProps: DataTableProps<TDat
   // dragged by BodyTable itself rather than solid-dnd, which can drop only on
   // a mounted row.
   const rowVirtual = () => !!props.enableRowVirtualization;
+  // A memo, not an inline `a && !b`: Solid compiles a compound prop into a
+  // getter that creates a computation per read, and the body's key handlers
+  // read it outside any owner, so every key press leaked one (and warned).
+  const bodyRowPinning = createMemo(() => !!props.enableRowPinning && !rowVirtual());
   const legacyVirtual = () => !!props.enableVirtualization && !rowVirtual();
   // Memos, not plain accessors: augmentedColumns reads these, and a prop the
   // caller computes from its data (`enableRowOrdering={canReorder()}`) would
@@ -1255,7 +1260,7 @@ export function DataTable<TData, TValue = unknown>(rawProps: DataTableProps<TDat
               onRowActivate={props.onRowActivate}
               rowLabel={props.rowLabel}
               virtualize={rowVirtual()}
-              rowPinning={!!props.enableRowPinning && !rowVirtual()}
+              rowPinning={bodyRowPinning()}
               stickyFooter={!!props.stickyFooter}
               estimatedRowHeight={props.rowEstimatedHeight}
             />
@@ -2083,10 +2088,22 @@ function BodyTable<TData>(props: BodyTableProps<TData>) {
   const loc = useLocale();
   // Pinned rows first and last; TanStack keeps them even when a filter or
   // the page would drop them.
-  const rows = () =>
-    props.rowPinning
-      ? [...props.table.getTopRows(), ...props.table.getCenterRows(), ...props.table.getBottomRows()]
-      : props.table.getRowModel().rows;
+  //
+  // A memo, and the rows reused: TanStack builds every row afresh when
+  // `data` changes, and <For> keys by object, so a one-cell edit used to
+  // unmount and remount every visible row. An unchanged row now keeps its
+  // object, and with it its DOM (core's row-reuse says what "unchanged" is).
+  // Being a memo also matters to the key handlers, which read it outside any
+  // owner: a getter there re-evaluated the props it reads, and a compound
+  // prop expression creates a computation on each read that nothing disposes.
+  const reuse = createRowReuser<Row<TData>>();
+  const rows = createMemo(() =>
+    reuse(
+      props.rowPinning
+        ? [...props.table.getTopRows(), ...props.table.getCenterRows(), ...props.table.getBottomRows()]
+        : props.table.getRowModel().rows,
+    ),
+  );
 
   // Pinned rows stick under the header (top) or above the footer (bottom),
   // each below the ones pinned before it — so the header, the footer and
