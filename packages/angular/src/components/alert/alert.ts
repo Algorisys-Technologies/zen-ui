@@ -177,7 +177,7 @@ export class AlertClose {
     cn(
       "zen-shrink-0 zen-inline-flex zen-items-center zen-justify-center zen-h-6 zen-w-6 zen-rounded-zen-sm",
       "zen-bg-transparent zen-border-0 zen-cursor-pointer zen-text-current zen-opacity-70",
-      "hover:zen-opacity-100 hover:zen-bg-current/10",
+      "hover:zen-opacity-100 hover:zen-bg-[color-mix(in_srgb,currentColor_10%,transparent)]",
       "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring",
       this.userClass(),
     ),

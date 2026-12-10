@@ -16,10 +16,16 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Fixed (react, vanilla, web-components, angular; not yet released)
+## [react 14.6.1] [vanilla 14.6.1] [web-components 14.6.1] [angular 14.6.1] - 2026-12-10
 
-- Same close/dismiss hover fix as solid 14.6.1, plus the toast action button's
-  `border-current/30`, which also rendered as a solid border.
+Notes: `release-notes/<binding>/14.6.1.md`.
+
+### Fixed
+
+- Same close/dismiss hover fix as solid 14.6.1 (toast close in all four, Alert
+  dismiss in React and Angular), plus the toast action button's
+  `border-current/30`, which also compiled to a solid `currentColor` border.
+  web-components has no source change; it bundles vanilla's toast.
 
 ## [solid 14.6.1] - 2026-12-10
 
