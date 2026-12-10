@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# input — API (React, the parity reference)
+# input API (React, the parity reference)
 
 Exports: `Input`, `InputProps`
 
@@ -19,4 +19,4 @@ SKILL.md.
 
 ### Types
 
-- `InputProps` — type (see the component above)
+- `InputProps` (type, see the component above)

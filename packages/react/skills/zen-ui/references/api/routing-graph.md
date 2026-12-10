@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# routing-graph — API (React, the parity reference)
+# routing-graph API (React, the parity reference)
 
 Exports: `RoutingGraph`, `RoutingGraphProps`, `RoutingStep`, `RoutingStepStatus`
 
@@ -17,17 +17,17 @@ SKILL.md.
 
 - `steps: RoutingStep[]`
 - `links: RoutingLink[]`
-- `onLinksChange?: ((links: RoutingLink[]) => void) | undefined` — Makes the routing editable.
+- `onLinksChange?: ((links: RoutingLink[]) => void) | undefined`: Makes the routing editable.
 - `selected?: string | undefined`
 - `onSelect?: ((id: string | undefined) => void) | undefined`
-- `label?: string | undefined` — Names the graph. Defaults to "Routing".
+- `label?: string | undefined`: Names the graph. Defaults to "Routing".
 - …plus the underlying element's standard props (278 inherited).
 
 ### RoutingStep (type)
 
 - `id: string`
 - `label: string`
-- `detail?: string | undefined` — A second line: a workstation, a time.
+- `detail?: string | undefined`: A second line: a workstation, a time.
 - `status?: RoutingStepStatus | undefined`
 
 ### Other exports
@@ -36,4 +36,4 @@ SKILL.md.
 
 ### Types
 
-- `RoutingGraphProps` — type (see the component above)
+- `RoutingGraphProps` (type, see the component above)

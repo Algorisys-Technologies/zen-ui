@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# table — API (React, the parity reference)
+# table API (React, the parity reference)
 
 Exports: `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableHead`, `TableRow`, `TableCell`, `TableCaption`, `TableProps`
 
@@ -49,4 +49,4 @@ SKILL.md.
 
 ### Types
 
-- `TableProps` — type (see the component above)
+- `TableProps` (type, see the component above)

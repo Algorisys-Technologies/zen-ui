@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# context-menu — API (React, the parity reference)
+# context-menu API (React, the parity reference)
 
 Exports: `ContextMenu`, `ContextMenuTrigger`, `ContextMenuContent`, `ContextMenuItem`, `ContextMenuCheckboxItem`, `ContextMenuRadioItem`, `ContextMenuLabel`, `ContextMenuSeparator`, `ContextMenuShortcut`, `ContextMenuGroup`, `ContextMenuPortal`, `ContextMenuSub`, `ContextMenuSubContent`, `ContextMenuSubTrigger`, `ContextMenuRadioGroup`, `ContextMenuProps`, `ContextMenuTriggerProps`, `ContextMenuContentProps`, `ContextMenuItemProps`, `ContextMenuCheckboxItemProps`, `ContextMenuRadioItemProps`
 
@@ -100,9 +100,9 @@ SKILL.md.
 
 ### Types
 
-- `ContextMenuProps` — type (see the component above)
-- `ContextMenuTriggerProps` — type (see the component above)
-- `ContextMenuContentProps` — type (see the component above)
-- `ContextMenuItemProps` — type (see the component above)
-- `ContextMenuCheckboxItemProps` — type (see the component above)
-- `ContextMenuRadioItemProps` — type (see the component above)
+- `ContextMenuProps` (type, see the component above)
+- `ContextMenuTriggerProps` (type, see the component above)
+- `ContextMenuContentProps` (type, see the component above)
+- `ContextMenuItemProps` (type, see the component above)
+- `ContextMenuCheckboxItemProps` (type, see the component above)
+- `ContextMenuRadioItemProps` (type, see the component above)

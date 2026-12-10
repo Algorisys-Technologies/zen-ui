@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# chunk-upload — API (React, the parity reference)
+# chunk-upload API (React, the parity reference)
 
 Exports: `planChunks`, `shouldRetry`, `nextAttemptDelay`, `uploadProgress`, `DEFAULT_CHUNK_SIZE`, `DEFAULT_MAX_ATTEMPTS`, `ChunkPlanItem`
 
@@ -15,9 +15,9 @@ SKILL.md.
 
 ### ChunkPlanItem (type)
 
-- `index: number` — Sequential from 0. Servers that append rather than assemble depend on this order.
-- `start: number` — Byte offset, inclusive.
-- `end: number` — Byte offset, exclusive — `file.slice(start, end)`.
+- `index: number`: Sequential from 0. Servers that append rather than assemble depend on this order.
+- `start: number`: Byte offset, inclusive.
+- `end: number`: Byte offset, exclusive: `file.slice(start, end)`.
 
 ### Other exports
 

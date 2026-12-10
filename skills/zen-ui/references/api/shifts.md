@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# shifts — API (React, the parity reference)
+# shifts API (React, the parity reference)
 
 Exports: `addPlantDays`, `nextShift`, `plantDayOf`, `previousShift`, `shiftAt`, `shiftWindow`, `wallClockToInstant`, `ShiftDef`, `ShiftRef`, `ShiftWindow`
 
@@ -16,14 +16,14 @@ SKILL.md.
 ### ShiftDef (type)
 
 - `id: string`
-- `start: string` — "HH:MM", 24-hour, wall clock in the plant's zone.
-- `end: string` — "HH:MM". At or before `start` means it ends the next day.
-- `label?: string | undefined` — Shown instead of the id ("Night").
+- `start: string`: "HH:MM", 24-hour, wall clock in the plant's zone.
+- `end: string`: "HH:MM". At or before `start` means it ends the next day.
+- `label?: string | undefined`: Shown instead of the id ("Night").
 
 ### ShiftRef (type)
 
 - `id: string`
-- `day: string` — The plant's calendar day the shift starts on.
+- `day: string`: The plant's calendar day the shift starts on.
 
 ### ShiftWindow (type)
 

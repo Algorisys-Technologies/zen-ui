@@ -2,7 +2,7 @@
 
 zen-ui is copyright **Algorisys Technologies Pvt. Ltd**, authored by Rajesh Pillai, and
 released under the [PolyForm Noncommercial License 1.0.0](LICENSE). That license
-is generous about noncommercial use and silent about commercial use — it grants
+is generous about noncommercial use and silent about commercial use: it grants
 none. This page is the other half: how to get one.
 
 Commercial licenses are granted by Algorisys Technologies Pvt. Ltd, which holds the
@@ -14,10 +14,10 @@ copyright in the work and can therefore license it on any terms it chooses.
 |---|---|
 | Trying it out, learning it, building a hobby project or a personal site | Nothing. The license already covers you. |
 | A student, a school, a university, a registered charity, a public research body, a government institution | Nothing. The license covers you explicitly, regardless of how you are funded. |
-| Building anything a business ships, sells, runs internally, or earns from — including internal tools at a for-profit company, client work, and a free product that supports a paid one | A commercial license. Ask; see below. |
+| Building anything a business ships, sells, runs internally, or earns from. This includes internal tools at a for-profit company, client work, and a free product that supports a paid one. | A commercial license. Ask; see below. |
 
 If you are unsure which row you are in, you are in the third one. Ask rather
-than guess — the answer is usually quick and often yes.
+than guess. The answer is usually quick and often yes.
 
 ## What is *not* restricted
 
@@ -35,7 +35,7 @@ in as many words, and it does not try to narrow them.
 Use the contact form at **<https://algorisys.com/contact/>**, or email
 **pillai.rajesh@gmail.com** if you prefer. Either way, include:
 
-1. Who you are — company or individual, and roughly how big.
+1. Who you are (company or individual), and roughly how big.
 2. What you want to build with it.
 3. Which bindings you need (`react`, `solid`, `vanilla`, `web-components`, `angular`).
 
@@ -50,13 +50,13 @@ zen-ui is **source-available**, not open source. That distinction is
 deliberate and worth stating plainly rather than blurring: the Open Source
 Definition forbids restricting the field of use, so a license with a
 noncommercial condition is not an open source license no matter how freely the
-source is published. Anyone describing zen-ui as open source — including its
-own documentation — is getting it wrong.
+source is published. Anyone describing zen-ui as open source, including its
+own documentation, is getting it wrong.
 
 PolyForm Noncommercial was chosen over a hand-written "personal use only"
 notice because it is drafted by lawyers, written in plain English, has an SPDX
 identifier (`PolyForm-Noncommercial-1.0.0`) that license scanners recognise,
-and defines the terms that would otherwise be argued about — what a permitted
+and defines the terms that would otherwise be argued about: what a permitted
 purpose is, what happens to modifications, and what happens on a first
 violation (32 days to come into compliance, rather than an immediate
 termination nobody intended).
@@ -71,4 +71,4 @@ project under the same terms as the rest of it, and that Algorisys Technologies 
 may include it in commercial licenses granted to others.
 
 If that does not work for you, open an issue describing the change instead of a
-pull request — a well-described bug is worth as much and carries none of this.
+pull request. A well-described bug is worth as much and carries none of this.

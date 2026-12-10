@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# oee — API (React, the parity reference)
+# oee API (React, the parity reference)
 
 Exports: `DEFAULT_OEE_BANDS`, `gaugeAngle`, `oeeBand`, `oeeFromCounts`, `OeeBand`, `OeeBands`, `OeeFactors`, `OeeInputs`, `OeeResult`
 
@@ -26,9 +26,9 @@ SKILL.md.
 
 ### OeeInputs (type)
 
-- `plannedTime: number` — Time the machine was scheduled to produce.
-- `runTime: number` — Of that, the time it actually ran.
-- `idealCycleTime: number` — The fastest one part can be made, in the same unit.
+- `plannedTime: number`: Time the machine was scheduled to produce.
+- `runTime: number`: Of that, the time it actually ran.
+- `idealCycleTime: number`: The fastest one part can be made, in the same unit.
 - `totalCount: number`
 - `goodCount: number`
 

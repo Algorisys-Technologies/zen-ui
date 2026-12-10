@@ -1,12 +1,12 @@
 # @algorisys/zen-ui-react
 
-The React binding of [zen-ui](https://github.com/Algorisys-Technologies/zen-ui) — an accessible component library for
+The React binding of [zen-ui](https://github.com/Algorisys-Technologies/zen-ui), an accessible component library for
 React apps, on Radix UI primitives. One of the zen-ui bindings (React, Solid, vanilla, Web Components, Angular) that share
 one design core and one API.
 
-**[Live demo →](https://algorisys-technologies.github.io/zen-ui/builder/)** — every component, with code examples. [All bindings](https://algorisys-technologies.github.io/zen-ui/)
+**[Live demo →](https://algorisys-technologies.github.io/zen-ui/builder/)**: every component, with code examples. [All bindings](https://algorisys-technologies.github.io/zen-ui/)
 
-> **Beta — in active development and internal testing.** zen-ui is used in
+> **Beta: in active development and internal testing.** zen-ui is used in
 > production in our own applications, but it is not yet a stable public release.
 > Expect frequent releases. Breaking changes always get a major version and an
 > upgrade note ([release notes](https://github.com/Algorisys-Technologies/zen-ui/tree/dev/release-notes)); pin an exact
@@ -41,9 +41,9 @@ ships as a skill under `skills/zen-ui`.
 
 ## Licence
 
-Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE) — free
+Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Free
 for personal, hobby, educational, research, charity and government use.
 **Commercial use needs a separate licence**: ask through the
-[contact form](https://algorisys.com/contact/) (or by email — see
+[contact form](https://algorisys.com/contact/) (or by email, see
 [COMMERCIAL.md](COMMERCIAL.md)).
 This is not an open source licence.

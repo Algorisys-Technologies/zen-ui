@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# media — API (React, the parity reference)
+# media API (React, the parity reference)
 
 Exports: `formatMediaTime`, `MIN_MEDIA_RANGE`, `MediaRange`, `MediaRangeMode`, `WaveformClip`
 

@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# genealogy — API (React, the parity reference)
+# genealogy API (React, the parity reference)
 
 Exports: `traceGenealogy`, `GenealogyEdge`, `GenealogyNodeInput`, `GenealogyTrace`
 
@@ -15,8 +15,8 @@ SKILL.md.
 
 ### GenealogyEdge (type)
 
-- `from: string` — The input…
-- `to: string` — …and what it went into.
+- `from: string`: The input…
+- `to: string`: …and what it went into.
 
 ### GenealogyNodeInput (type)
 

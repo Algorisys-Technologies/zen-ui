@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# routing — API (React, the parity reference)
+# routing API (React, the parity reference)
 
 Exports: `canAddLink`, `effectiveLinks`, `routingLayout`, `startableSteps`, `wouldCreateCycle`, `LinkRefusal`, `RoutingLayout`, `RoutingLink`, `RoutingStepInput`
 

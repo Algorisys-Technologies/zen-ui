@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# value-help — API (React, the parity reference)
+# value-help API (React, the parity reference)
 
 Exports: `ValueHelp`, `ValueHelpProps`, `ValueHelpCondition`, `ValueHelpOperator`, `ValueHelpResult`
 
@@ -18,15 +18,15 @@ SKILL.md.
 - `open: boolean`
 - `onOpenChange: (open: boolean) => void`
 - `title: string`
-- `description?: string | undefined` — Optional subtitle. Also the dialog's accessible description.
+- `description?: string | undefined`: Optional subtitle. Also the dialog's accessible description.
 - `items: SelectListItem[]`
-- `multiple?: boolean | undefined` — Checkbox rows instead of single-pick rows. Default: single.
-- `selectedIds?: string[] | undefined` — The selection the dialog opens with. Read when `open` becomes true.
-- `conditions?: ValueHelpCondition[] | undefined` — The conditions the dialog opens with. Read when `open` becomes true.
-- `onConfirm: (result: ValueHelpResult) => void` — The only way anything escapes. Blank-valued rules are dropped first.
+- `multiple?: boolean | undefined`: Checkbox rows instead of single-pick rows. Default: single.
+- `selectedIds?: string[] | undefined`: The selection the dialog opens with. Read when `open` becomes true.
+- `conditions?: ValueHelpCondition[] | undefined`: The conditions the dialog opens with. Read when `open` becomes true.
+- `onConfirm: (result: ValueHelpResult) => void`: The only way anything escapes. Blank-valued rules are dropped first.
 - `searchable?: boolean | undefined`
 - `searchPlaceholder?: string | undefined`
-- `onSearch?: ((query: string) => void) | undefined` — Take over filtering. When set, `items` is rendered as given.
+- `onSearch?: ((query: string) => void) | undefined`: Take over filtering. When set, `items` is rendered as given.
 - `emptyText?: string | undefined`
 - `confirmLabel?: string | undefined`
 - `cancelLabel?: string | undefined`
@@ -37,11 +37,11 @@ SKILL.md.
 
 ### ValueHelpCondition (type)
 
-- `id: string` — Stable row identity. Generated when a row is added.
-- `exclude: boolean` — The exclude flag: the rule subtracts instead of adds.
+- `id: string`: Stable row identity. Generated when a row is added.
+- `exclude: boolean`: The exclude flag: the rule subtracts instead of adds.
 - `operator: ValueHelpOperator`
 - `value: string`
-- `valueTo?: string | undefined` — Upper bound. Only meaningful for `BT`.
+- `valueTo?: string | undefined`: Upper bound. Only meaningful for `BT`.
 
 ### ValueHelpResult (type)
 
@@ -54,4 +54,4 @@ SKILL.md.
 
 ### Types
 
-- `ValueHelpProps` — type (see the component above)
+- `ValueHelpProps` (type, see the component above)

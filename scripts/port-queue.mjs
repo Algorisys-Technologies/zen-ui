@@ -65,14 +65,6 @@ export const QUEUED_PROPS = {
   // binding has and another lacks, invisible until then. Not regressions — each
   // predates the parser change. web-components is listed where vanilla is (it
   // re-exports vanilla's types, so check-props cannot see it).
-  //
-  // The LEAD binding is behind here: React, vanilla and Angular have
-  // MultiCombobox's async search and NotificationsInbox's align; Solid does not.
-  "MultiComboboxProps.debounceMs": { lacking: ["solid"], from: "check:props type aliases (2026-12-10)" },
-  "MultiComboboxProps.maxDisplayed": { lacking: ["solid"], from: "check:props type aliases (2026-12-10)" },
-  "MultiComboboxProps.onSearch": { lacking: ["solid"], from: "check:props type aliases (2026-12-10)" },
-  "MultiComboboxProps.showClearAll": { lacking: ["solid"], from: "check:props type aliases (2026-12-10)" },
-  "NotificationsInboxProps.align": { lacking: ["solid"], from: "check:props type aliases (2026-12-10)" },
   "FileUploadProps.accept": { lacking: ["react"], from: "check:props type aliases (2026-12-10)" },
   "FileUploadProps.name": { lacking: ["react"], from: "check:props type aliases (2026-12-10)" },
   // Solid-only: React lacks these too (its Radix-typed props are open to the

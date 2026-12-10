@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# sidebar — API (React, the parity reference)
+# sidebar API (React, the parity reference)
 
 Exports: `SidebarProvider`, `Sidebar`, `SidebarHeader`, `SidebarHeaderLabel`, `SidebarMenuBadge`, `SidebarContent`, `SidebarFooter`, `SidebarGroup`, `SidebarGroupLabel`, `SidebarMenu`, `SidebarMenuItem`, `SidebarMenuButton`, `SidebarMenuSub`, `SidebarMenuSubItem`, `SidebarMenuSubButton`, `SidebarMenuSubLabel`, `SidebarTrigger`, `useSidebar`, `SidebarProviderProps`, `SidebarMenuButtonProps`, `SidebarMenuSubProps`, `SidebarMenuSubButtonProps`, `SidebarTriggerProps`
 
@@ -16,11 +16,11 @@ SKILL.md.
 ### SidebarProvider
 
 - `children: React.ReactNode`
-- `defaultCollapsed?: boolean | undefined` — uncontrolled initial collapsed state (default false)
-- `collapsed?: boolean | undefined` — controlled collapsed state
+- `defaultCollapsed?: boolean | undefined`: uncontrolled initial collapsed state (default false)
+- `collapsed?: boolean | undefined`: controlled collapsed state
 - `onCollapsedChange?: ((collapsed: boolean) => void) | undefined`
-- `collapseMode?: "hidden" | "icon" | undefined` — What collapsing does: shrink to an icon rail (`"icon"`, the default), or hide the sidebar entirely (`"hidden"`), for a menu without icons. A hidden sidebar is inert: nothing in it can take focus.
-- `overlay?: boolean | { below: number; } | undefined` — Open over the content instead of beside it: `true` always, or `{ below: 900 }` while the sidebar's container is narrower than 900px. As an overlay it starts closed, takes focus when opened, and closes on Esc, a click outside it, or following a link inside it.
+- `collapseMode?: "hidden" | "icon" | undefined`: What collapsing does: shrink to an icon rail (`"icon"`, the default), or hide the sidebar entirely (`"hidden"`), for a menu without icons. A hidden sidebar is inert: nothing in it can take focus.
+- `overlay?: boolean | { below: number; } | undefined`: Open over the content instead of beside it: `true` always, or `{ below: 900 }` while the sidebar's container is narrower than 900px. As an overlay it starts closed, takes focus when opened, and closes on Esc, a click outside it, or following a link inside it.
 
 ### Sidebar
 
@@ -65,18 +65,18 @@ SKILL.md.
 ### SidebarMenuButton
 
 - `asChild?: boolean | undefined`
-- `active?: boolean | undefined` — render as the current / selected item
+- `active?: boolean | undefined`: render as the current / selected item
 - …plus the underlying element's standard props (290 inherited).
 
 ### SidebarMenuSub
 
-- `label: React.ReactNode` — The parent row's label. Doubles as the flyout heading when collapsed.
+- `label: React.ReactNode`: The parent row's label. Doubles as the flyout heading when collapsed.
 - `icon?: React.ReactNode`
-- `defaultOpen?: boolean | undefined` — uncontrolled initial expanded state (default false)
-- `open?: boolean | undefined` — controlled expanded state
+- `defaultOpen?: boolean | undefined`: uncontrolled initial expanded state (default false)
+- `open?: boolean | undefined`: controlled expanded state
 - `onOpenChange?: ((open: boolean) => void) | undefined`
-- `active?: boolean | undefined` — mark the parent row as holding the current item
-- `badge?: React.ReactNode` — A count or status at the row's end ("29"), before the chevron.
+- `active?: boolean | undefined`: mark the parent row as holding the current item
+- `badge?: React.ReactNode`: A count or status at the row's end ("29"), before the chevron.
 - `children?: React.ReactNode`
 - `className?: string | undefined`
 
@@ -87,7 +87,7 @@ SKILL.md.
 ### SidebarMenuSubButton
 
 - `asChild?: boolean | undefined`
-- `active?: boolean | undefined` — render as the current / selected item
+- `active?: boolean | undefined`: render as the current / selected item
 - …plus the underlying element's standard props (290 inherited).
 
 ### SidebarMenuSubLabel
@@ -105,8 +105,8 @@ SKILL.md.
 
 ### Types
 
-- `SidebarProviderProps` — type (see the component above)
-- `SidebarMenuButtonProps` — type (see the component above)
-- `SidebarMenuSubProps` — type (see the component above)
-- `SidebarMenuSubButtonProps` — type (see the component above)
-- `SidebarTriggerProps` — type (see the component above)
+- `SidebarProviderProps` (type, see the component above)
+- `SidebarMenuButtonProps` (type, see the component above)
+- `SidebarMenuSubProps` (type, see the component above)
+- `SidebarMenuSubButtonProps` (type, see the component above)
+- `SidebarTriggerProps` (type, see the component above)

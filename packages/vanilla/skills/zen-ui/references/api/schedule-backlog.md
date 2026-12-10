@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# schedule-backlog — API (React, the parity reference)
+# schedule-backlog API (React, the parity reference)
 
 Exports: `ScheduleBacklog`, `BacklogItem`, `ScheduleBacklogProps`
 
@@ -16,9 +16,9 @@ SKILL.md.
 ### ScheduleBacklog
 
 - `items: BacklogItem[]`
-- `resources: { id: string; name: string; }[]` — Work centres the Place button offers — leaves only, as the chart accepts.
+- `resources: { id: string; name: string; }[]`: Work centres the Place button offers: leaves only, as the chart accepts.
 - `onPlace: (at: { operationId: string; resourceId: string; start?: Date; }) => void`
-- `now?: number | Date | undefined` — Pins the clock for the overdue test, in tests and screenshots.
+- `now?: number | Date | undefined`: Pins the clock for the overdue test, in tests and screenshots.
 - `timeZone?: string | undefined`
 - …plus the underlying element's standard props (279 inherited).
 
@@ -27,9 +27,9 @@ SKILL.md.
 - `id: string`
 - `name: string`
 - `order?: string | undefined`
-- `runMinutes?: number | undefined` — Run time in working minutes, shown as a duration.
+- `runMinutes?: number | undefined`: Run time in working minutes, shown as a duration.
 - `due?: Date | undefined`
 
 ### Types
 
-- `ScheduleBacklogProps` — type (see the component above)
+- `ScheduleBacklogProps` (type, see the component above)

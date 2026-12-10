@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# bound-fields — API (React, the parity reference)
+# bound-fields API (React, the parity reference)
 
 Exports: `BoundInput`, `BoundTextarea`, `BoundSelect`, `BoundCheckbox`, `BoundSwitch`, `BoundRadioGroup`, `BoundSlider`, `BoundInputProps`, `BoundTextareaProps`, `BoundSelectProps`, `BoundCheckboxProps`, `BoundSwitchProps`, `BoundRadioGroupProps`, `BoundSliderProps`, `BoundSelectOption`, `SelectOption`
 
@@ -99,10 +99,10 @@ SKILL.md.
 
 ### Types
 
-- `BoundInputProps` — type (see the component above)
-- `BoundTextareaProps` — type (see the component above)
-- `BoundSelectProps` — type (see the component above)
-- `BoundCheckboxProps` — type (see the component above)
-- `BoundSwitchProps` — type (see the component above)
-- `BoundRadioGroupProps` — type (see the component above)
-- `BoundSliderProps` — type (see the component above)
+- `BoundInputProps` (type, see the component above)
+- `BoundTextareaProps` (type, see the component above)
+- `BoundSelectProps` (type, see the component above)
+- `BoundCheckboxProps` (type, see the component above)
+- `BoundSwitchProps` (type, see the component above)
+- `BoundRadioGroupProps` (type, see the component above)
+- `BoundSliderProps` (type, see the component above)

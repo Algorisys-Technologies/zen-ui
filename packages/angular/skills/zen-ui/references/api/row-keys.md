@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# row-keys — API (React, the parity reference)
+# row-keys API (React, the parity reference)
 
 Exports: `rowKeyTarget`, `cellKeyTarget`, `ownsArrowKeys`, `ROW_PAGE_STEP`, `GridCell`
 

@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# spreadsheet — API (React, the parity reference)
+# spreadsheet API (React, the parity reference)
 
 Exports: `parseRef`, `formatRef`, `expandRange`, `evaluateFormula`, `formatCellValue`, `isCellError`, `CELL_ERRORS`, `CellMap`, `CellValue`, `CellFormat`, `CellRef`, `CellError`
 
@@ -17,8 +17,8 @@ SKILL.md.
 
 - `type?: "number" | "text" | "currency" | "percent" | undefined`
 - `decimals?: number | undefined`
-- `currency?: string | undefined` — ISO 4217, for `currency`.
-- `locale?: string | undefined` — BCP 47. Defaults to the runtime's.
+- `currency?: string | undefined`: ISO 4217, for `currency`.
+- `locale?: string | undefined`: BCP 47. Defaults to the runtime's.
 
 ### CellRef (type)
 
@@ -39,4 +39,4 @@ SKILL.md.
 
 ### Types
 
-- `CellMap` — type
+- `CellMap` (type)

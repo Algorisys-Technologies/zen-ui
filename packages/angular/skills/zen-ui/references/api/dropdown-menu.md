@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# dropdown-menu — API (React, the parity reference)
+# dropdown-menu API (React, the parity reference)
 
 Exports: `DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`, `DropdownMenuRadioItem`, `DropdownMenuLabel`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuGroup`, `DropdownMenuPortal`, `DropdownMenuSub`, `DropdownMenuSubContent`, `DropdownMenuSubTrigger`, `DropdownMenuRadioGroup`
 
@@ -45,7 +45,7 @@ SKILL.md.
 
 ### DropdownMenuRadioItem
 
-- `closeOnSelect?: boolean | undefined` — Close the menu when chosen. Default true, which is what Radix has always done here. Solid's default is false (Kobalte keeps radio items open); a picker that passes it explicitly behaves the same in both bindings.
+- `closeOnSelect?: boolean | undefined`: Close the menu when chosen. Default true, which is what Radix has always done here. Solid's default is false (Kobalte keeps radio items open); a picker that passes it explicitly behaves the same in both bindings.
 - from `@radix-ui/react-menu`: `disabled?`, `value`, `onSelect?`, `textValue?`
 - from `@radix-ui/react-primitive`: `asChild?`
 - …plus the underlying element's standard props (279 inherited).

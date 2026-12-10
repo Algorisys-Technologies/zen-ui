@@ -132,9 +132,23 @@ const originOf = (s: ts.Symbol): Origin => {
   return "repo";
 };
 
+/**
+ * The source comments use em dashes freely (CLAUDE.md: deliberate in
+ * engineering writing), but this output ships to consumers, whose docs must
+ * not carry them (the owner's rule, 2026-12-10). So they are rewritten here,
+ * not at the source: a pair around an aside becomes parentheses, a single one
+ * a colon, and an unspaced one a comma.
+ */
+export const plainDashes = (text: string): string =>
+  text
+    .replace(/ — ([^—.;:()]{1,80}?) — /g, " ($1) ")
+    .replace(/ — /g, ": ")
+    .replace(/ —$/g, "")
+    .replace(/—/g, ", ");
+
 /** One line of JSDoc, or "". Newlines flattened: these render as list items. */
 const docOf = (s: ts.Symbol): string =>
-  ts.displayPartsToString(s.getDocumentationComment(checker)).replace(/\s+/g, " ").trim();
+  plainDashes(ts.displayPartsToString(s.getDocumentationComment(checker)).replace(/\s+/g, " ").trim());
 
 /**
  * Strip machine-specific absolute paths out of a rendered type.
@@ -207,7 +221,7 @@ const renderProps = (propsType: ts.Type, at: ts.Node): string[] => {
     }
     const t = typeText(checker.getTypeOfSymbol(p), at);
     const doc = docOf(p);
-    lines.push(`- \`${name}${opt}: ${t}\`${doc ? ` — ${doc}` : ""}`);
+    lines.push(`- \`${name}${opt}: ${t}\`${doc ? `: ${doc}` : ""}`);
   }
   for (const [pkg, names] of thirdParty)
     lines.push(`- from \`${pkg}\`: ${names.map((n) => `\`${n}\``).join(", ")}`);
@@ -242,7 +256,7 @@ const renderExport = (name: string): string | null => {
       const members = renderProps(t, at);
       if (members.length) return `### ${name} (type)\n\n${members.join("\n")}`;
     }
-    return `\`${name}\` — type${name.endsWith("Props") ? " (see the component above)" : ""}`;
+    return `\`${name}\` (type${name.endsWith("Props") ? ", see the component above" : ""})`;
   }
 
   // No component-level JSDoc on purpose: the file-header comments here are
@@ -274,7 +288,7 @@ const renderExport = (name: string): string | null => {
 // ---------------------------------------------------------------------------
 // Files.
 // ---------------------------------------------------------------------------
-const NOTICE = `<!-- GENERATED FILE — do not edit by hand.
+const NOTICE = `<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by \`bun run check\`) -->`;
 
@@ -286,7 +300,7 @@ const familyDoc = (f: Family): string => {
     const body = renderExport(name);
     if (!body) continue;
     if (body.startsWith("### ")) components.push(body);
-    else if (body.startsWith("`") && !body.includes(" — type")) values.push(`- ${body}`);
+    else if (body.startsWith("`") && !body.includes("` (type")) values.push(`- ${body}`);
     else types.push(`- ${body}`);
   }
   const sections = [
@@ -296,7 +310,7 @@ const familyDoc = (f: Family): string => {
   ].filter(Boolean);
   return `${NOTICE}
 
-# ${f.slug} — API (React, the parity reference)
+# ${f.slug} API (React, the parity reference)
 
 Exports: ${f.names.map((n) => `\`${n}\``).join(", ")}
 
@@ -314,13 +328,13 @@ ${sections.join("\n\n")}
 const indexDoc = (list: Family[]): string =>
   `${NOTICE}
 
-# zen-ui API index — which file has which export
+# zen-ui API index: which file has which export
 
 One file per source family. Before using a component, read its file for the
 real props; guessing prop names is how agents invent APIs.
 
 ${list
-  .map((f) => `- [${f.slug}.md](${f.slug}.md) — ${f.names.map((n) => `\`${n}\``).join(", ")}`)
+  .map((f) => `- [${f.slug}.md](${f.slug}.md): ${f.names.map((n) => `\`${n}\``).join(", ")}`)
   .join("\n")}
 `;
 

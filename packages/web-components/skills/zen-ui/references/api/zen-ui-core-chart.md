@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# zen-ui-core-chart — API (React, the parity reference)
+# zen-ui-core-chart API (React, the parity reference)
 
 Exports: `Slice`, `CHART_PALETTE`
 
@@ -17,9 +17,9 @@ SKILL.md.
 
 - `label: string`
 - `value: number`
-- `percent: number` — 0–1. Zero when the total is zero, never NaN.
+- `percent: number`: 0–1. Zero when the total is zero, never NaN.
 - `color: string`
-- `startAngle: number` — Degrees from 12 o'clock, clockwise.
+- `startAngle: number`: Degrees from 12 o'clock, clockwise.
 - `endAngle: number`
 
 ### Other exports

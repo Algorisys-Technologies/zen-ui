@@ -1,26 +1,26 @@
 # zen-ui
 
 An accessible component suite built once and shipped as five framework
-bindings — **React, Solid, Angular, vanilla JS, and native Web Components** —
+bindings (**React, Solid, Angular, vanilla JS, and native Web Components**)
 that share a single design core. One set of design tokens, one visual
 language, one API shape; pick the binding that fits your stack.
 
-**[Live demo →](https://algorisys-technologies.github.io/zen-ui/)** — every component in every binding: [Solid](https://algorisys-technologies.github.io/zen-ui/builder-solid/) · [React](https://algorisys-technologies.github.io/zen-ui/builder/) · [vanilla](https://algorisys-technologies.github.io/zen-ui/builder-vanilla/) · [Web Components](https://algorisys-technologies.github.io/zen-ui/builder-wc/) · [Angular](https://algorisys-technologies.github.io/zen-ui/builder-angular/)
+**[Live demo →](https://algorisys-technologies.github.io/zen-ui/)**: every component in every binding: [Solid](https://algorisys-technologies.github.io/zen-ui/builder-solid/) · [React](https://algorisys-technologies.github.io/zen-ui/builder/) · [vanilla](https://algorisys-technologies.github.io/zen-ui/builder-vanilla/) · [Web Components](https://algorisys-technologies.github.io/zen-ui/builder-wc/) · [Angular](https://algorisys-technologies.github.io/zen-ui/builder-angular/)
 
 | Package | For | npm |
 |---|---|---|
-| `@algorisys/zen-ui-solid` | SolidJS apps (Kobalte-backed) — the lead binding | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-solid)](https://www.npmjs.com/package/@algorisys/zen-ui-solid) |
+| `@algorisys/zen-ui-solid` | SolidJS apps (Kobalte-backed), the lead binding | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-solid)](https://www.npmjs.com/package/@algorisys/zen-ui-solid) |
 | `@algorisys/zen-ui-react` | React apps (Radix-backed) | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-react)](https://www.npmjs.com/package/@algorisys/zen-ui-react) |
-| `@algorisys/zen-ui-vanilla` | No framework — data-driven factories into the light DOM | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-vanilla)](https://www.npmjs.com/package/@algorisys/zen-ui-vanilla) |
+| `@algorisys/zen-ui-vanilla` | No framework: data-driven factories into the light DOM | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-vanilla)](https://www.npmjs.com/package/@algorisys/zen-ui-vanilla) |
 | `@algorisys/zen-ui-web-components` | Native custom elements (`<zen-button>`, …) usable anywhere | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-web-components)](https://www.npmjs.com/package/@algorisys/zen-ui-web-components) |
-| `@algorisys/zen-ui-angular` | Angular 22 apps — standalone components on Angular and its CDK only | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-angular)](https://www.npmjs.com/package/@algorisys/zen-ui-angular) |
+| `@algorisys/zen-ui-angular` | Angular 22 apps: standalone components on Angular and its CDK only | [![npm](https://img.shields.io/npm/v/@algorisys/zen-ui-angular)](https://www.npmjs.com/package/@algorisys/zen-ui-angular) |
 
-> **Beta — in active development and internal testing.** zen-ui is used in
+> **Beta: in active development and internal testing.** zen-ui is used in
 > production in our own applications, but it is not yet a stable public release.
 > Expect frequent releases while it gets there: components are added and refined
 > quickly, and the docs can trail the code. Breaking changes are never slipped
-> into a minor — they get a major version and an upgrade note in
-> [release-notes/](release-notes/) — but pin an exact version rather than a range
+> into a minor. They get a major version and an upgrade note in
+> [release-notes/](release-notes/). Even so, pin an exact version rather than a range
 > until this notice comes off.
 >
 > **One version for every binding.** Since 14.2.0 all zen-ui packages ship
@@ -33,7 +33,7 @@ language, one API shape; pick the binding that fits your stack.
 > of each also works with no registry at all.
 
 > **Source-available, free for noncommercial use.** zen-ui is licensed under
-> the [PolyForm Noncommercial License 1.0.0](LICENSE) — free for personal
+> the [PolyForm Noncommercial License 1.0.0](LICENSE). It is free for personal
 > projects, learning, research, schools and nonprofits; **commercial use needs
 > a separate license**, which is easy to get: ask through the
 > [contact form](https://algorisys.com/contact/), or see [COMMERCIAL.md](COMMERCIAL.md).
@@ -41,8 +41,8 @@ language, one API shape; pick the binding that fits your stack.
 > [Licence](#licence) below.
 
 Accessibility is a property of the whole suite, not one binding: React
-sits on Radix UI, Solid on Kobalte — both keyboard, focus and ARIA
-primitives — and the vanilla and Web Components bindings carry the same
+sits on Radix UI, Solid on Kobalte (both keyboard, focus and ARIA
+primitives), and the vanilla and Web Components bindings carry the same
 roles and semantics through to the light DOM.
 
 ```tsx
@@ -59,14 +59,14 @@ import "@algorisys/zen-ui-react/styles";   // tokens + utility classes
 ```
 
 ```html
-<!-- Web Components — register the elements once, then use them as markup -->
+<!-- Web Components: register the elements once, then use them as markup -->
 <zen-button variant="primary">Save</zen-button>
 ```
 
 Every binding mirrors the same component set and behaviour; React is the
-reference the others are built to match. See the demos — `/builder/`
-(React), `/builder-solid/` (Solid), `/builder-vanilla/` (vanilla) and
-`/builder-wc/` (Web Components) — for live examples of every component.
+reference the others are built to match. See the demos (`/builder/`
+for React, `/builder-solid/` for Solid, `/builder-vanilla/` for vanilla and
+`/builder-wc/` for Web Components) for live examples of every component.
 
 ---
 
@@ -96,7 +96,7 @@ zen-ui/
 ```
 
 `@algorisys/zen-ui-core` holds everything that is genuinely
-framework-agnostic — design tokens (`tokens.css`), the preflight
+framework-agnostic: design tokens (`tokens.css`), the preflight
 reset, the `cn` helper, the UnoCSS theme + rem-rescale postprocess,
 and the pure DOM-level theme primitives (`THEMES`, `applyTheme`,
 `getInitialTheme`). Every binding depends on it via `workspace:*`, so
@@ -105,7 +105,7 @@ all five render from the same tokens and stay visually identical.
 The five bindings render the same design in five different ways:
 
 - **React** (`@algorisys/zen-ui-react`) wraps Radix UI primitives and
-  is the **reference implementation** of the API — where two bindings
+  is the **reference implementation** of the API. Where two bindings
   disagree about what a prop or component should be, React wins.
 - **Solid** (`@algorisys/zen-ui-solid`) wraps Kobalte and mirrors the
   React API; it also ships a server (SSR) build alongside the DOM one.
@@ -117,7 +117,7 @@ The five bindings render the same design in five different ways:
   over the vanilla factories, re-exporting their surface verbatim.
 - **Angular** (`@algorisys/zen-ui-angular`) is native Angular 22:
   standalone components and directives with signal inputs, on Angular
-  and its CDK only — no third-party runtime code. Where React renders one
+  and its CDK only, with no third-party runtime code. Where React renders one
   native element, Angular puts a directive on it (`button[zenButton]`);
   where React takes a render prop, Angular takes an `<ng-template>`.
 
@@ -137,7 +137,7 @@ same component set.
   say which binding a release is for.
 - The same component set ships in every binding: primitives (Button,
   Tooltip, DropdownMenu, Switch, Checkbox, RadioGroup, Select, Slider,
-  Input, DatePicker, and more) plus higher-level pieces — `Form`
+  Input, DatePicker, and more) plus higher-level pieces: `Form`
   (validated), `DataTable` (sortable / filterable / editable /
   virtualized), `Combobox`, `Alert`, `Popover`. See each demo for the
   full, current list.
@@ -150,8 +150,8 @@ See [todo.md](./todo.md) for the deferred-work list.
 
 ## Theming
 
-Theming is one surface for all four bindings, because it lives in
-`core`. All visual properties — colours, radii, shadows, spacing — are
+Theming is one surface for all five bindings, because it lives in
+`core`. All visual properties (colours, radii, shadows, spacing) are
 CSS custom properties prefixed `--zen-*`, declared in
 [`packages/core/styles/tokens.css`](./packages/core/styles/tokens.css). Components reference
 the tokens via UnoCSS utility classes like `bg-zen-primary`,
@@ -164,8 +164,8 @@ and every binding follows; the theme primitives shown below
 
 | Theme | `data-theme` value | Notes |
 |---|---|---|
-| Default | `default` (or unset) | Algorisys brand palette — blue `#1C43B9`, red `#CE1010` |
-| Zen | `zen-theme` | Algorisys Zen palette — full 10-step shade scales per role |
+| Default | `default` (or unset) | Algorisys brand palette: blue `#1C43B9`, red `#CE1010` |
+| Zen | `zen-theme` | Algorisys Zen palette: full 10-step shade scales per role |
 | Dark | `dark` | Inverted surfaces; falls out of the same mechanism |
 
 Switch the active theme at runtime:
@@ -207,9 +207,9 @@ createRoot(document.getElementById("root")!).render(<App />);
 
 A theme is a single CSS block that re-binds the `--zen-*` variables on
 a `:root[data-theme="<name>"]` selector. **No component code changes
-are needed** — components only read the tokens.
+are needed.** Components only read the tokens.
 
-#### Step 1 — pick a name
+#### Step 1: pick a name
 
 The name shows up in the URL-like attribute (`data-theme="..."`) and in
 the `ThemeName` union type. Use a short, slug-style identifier.
@@ -220,7 +220,7 @@ my-new      /* good */
 "Pretty"    /* avoid spaces and capitals */
 ```
 
-#### Step 2 — add a CSS block to `packages/core/styles/tokens.css`
+#### Step 2: add a CSS block to `packages/core/styles/tokens.css`
 
 Copy the structure of an existing theme (default or zen-theme) and override
 every token. The full token list:
@@ -279,7 +279,7 @@ every token. The full token list:
 }
 ```
 
-#### Step 3 — register the theme in `packages/core/src/theme.ts`
+#### Step 3: register the theme in `packages/core/src/theme.ts`
 
 Add an entry to the `THEMES` array so it appears in the switcher and
 becomes a valid value for `ThemeName`. The React binding's
@@ -300,12 +300,12 @@ export const THEMES: ThemeDescriptor[] = [
 ];
 ```
 
-That's it — the dropdown picks it up automatically.
+That's it. The dropdown picks it up automatically.
 
-#### Step 4 — verify contrast
+#### Step 4: verify contrast
 
-Run the demo and switch to your new theme. Visit a handful of pages —
-especially `/button-new`, `/alert`, `/data-table`, `/form-new` — and
+Run the demo and switch to your new theme. Visit a handful of pages,
+especially `/button-new`, `/alert`, `/data-table` and `/form-new`, and
 check that:
 - Text on every soft-bg variant is readable (aim for WCAG AA: 4.5:1
   for body text, 3:1 for ≥14 pt bold).
@@ -316,7 +316,7 @@ check that:
 For a quick sanity check use a contrast-ratio tool like
 [`whocanuse.com`](https://www.whocanuse.com).
 
-#### Step 5 — (optional) override tokens at a sub-tree
+#### Step 5 (optional): override tokens at a sub-tree
 
 `data-theme` doesn't have to live on `<html>`. Set it on any ancestor
 to scope a theme to part of the tree:
@@ -351,7 +351,7 @@ rest.
 ## Component overview
 
 The same components ship in every binding. See the demos for live
-examples — `/builder/` (React), `/builder-solid/` (Solid),
+examples: `/builder/` (React), `/builder-solid/` (Solid),
 `/builder-vanilla/` (vanilla) and `/builder-wc/` (Web Components).
 The list below names the React exports; the other bindings mirror them,
 with two deliberate divergences noted where a data-driven or
@@ -367,9 +367,9 @@ an `items` array instead of compound children).
 
 ### Higher-level primitives
 
-- **Form** — react-hook-form + Zod with FormField / FormItem / FormLabel
+- **Form**: react-hook-form + Zod with FormField / FormItem / FormLabel
   / FormControl / FormDescription / FormMessage. `/form-new` demo.
-- **DataTable** — TanStack Table + Virtual. Big primitive with ~30
+- **DataTable**: TanStack Table + Virtual. Big primitive with ~30
   opt-in capabilities (`/data-table` demo, 23 sections):
   - **Layout**: sorting / multi-sort, client + server pagination,
     column visibility / ordering / resizing / pinning (incl. virt),
@@ -392,21 +392,21 @@ an `items` array instead of compound children).
   - **Server-driven**: `manualPagination` / `manualSorting` /
     `manualFiltering` all compose.
   - **Export**: CSV / JSON, filtered or selected rows.
-- **Combobox** — cmdk-backed; sync (`options`) or async (`onSearch`).
+- **Combobox**: cmdk-backed; sync (`options`) or async (`onSearch`).
   `/combobox` demo.
-- **VirtualizedItems** — drop-in windowing for huge option lists inside
+- **VirtualizedItems**: drop-in windowing for huge option lists inside
   `SelectContent` / `DropdownMenuContent`. `/lazy-options` demo.
-- **Alert** — Zen-theme-spec banner; compound API (Icon / Title /
+- **Alert**: Zen-theme-spec banner; compound API (Icon / Title /
   Description / Actions / Close). `/alert` demo.
 
 ### Theme + utility exports
 
 - `useTheme()` / `applyTheme()` / `getInitialTheme()` / `THEMES`
-- `cn(...)` — `clsx + tailwind-merge`
+- `cn(...)`: `clsx + tailwind-merge`
 
 ---
 
-## Distribution — sharing this library with other projects
+## Distribution: sharing this library with other projects
 
 **npm.** All five bindings are on the public npm registry under `@algorisys`,
 no auth needed:
@@ -427,7 +427,7 @@ module is not named after them.
 
 **No registry: a prebuilt tarball.** Every binding is packed and committed on
 `dev` under [`dist-pkg/`](dist-pkg/), so a project can install it straight from
-GitHub — no registry, no auth, no build. They are the very files published to
+GitHub, with no registry, no auth and no build. They are the very files published to
 npm:
 
 ```bash
@@ -435,8 +435,8 @@ npm i https://raw.githubusercontent.com/Algorisys-Technologies/zen-ui/refs/heads
 ```
 
 `refs/heads/dev` follows the latest pack. To stay on one release, replace it with
-the commit hash that packed that release. The bindings can be on different
-versions — see [Status](#status).
+the commit hash that packed that release. All bindings share one
+version; see [Status](#status).
 
 For anything else, pick the channel that matches the stage of adoption:
 
@@ -448,17 +448,17 @@ For anything else, pick the channel that matches the stage of adoption:
 | A submodule or sibling checkout, no install   | [bundler alias](#5-bundler-alias--submodule-or-sibling-checkout) |
 
 Every binding publishes the same way. The steps below use the React
-package as the example — for the others, swap in the package you want
+package as the example. For the others, swap in the package you want
 (`packages/solid`, `packages/vanilla`, `packages/web-components`) and its
 `build:lib:*` script. All five publish to public npm under the
 `@algorisys` scope (`packages/<binding>/package.json` → `publishConfig`, and
 `npm: true` in `scripts/bindings.mjs`). `files` is
-`["LICENSE", "COMMERCIAL.md", "dist", "AGENTS.md", "skills"]` — the built
+`["LICENSE", "COMMERCIAL.md", "dist", "AGENTS.md", "skills"]`: the built
 output plus the licence and the agent guide, never source.
 
 **One thing to know before picking a route, because it silently broke every
 one of them until it was fixed.** `@algorisys/zen-ui-core` is a `workspace:*`
-dependency, and that protocol resolves only inside this monorepo — an
+dependency, and that protocol resolves only inside this monorepo. An
 installer outside it fails hard (`npm`: `EUNSUPPORTEDPROTOCOL Unsupported URL
 Type "workspace:"`; `bun`: `failed to resolve`). Since no binding externalises
 core, rollup inlines it and the built `dist/index.js` imports nothing from it
@@ -466,7 +466,7 @@ core, rollup inlines it and the built `dist/index.js` imports nothing from it
 dependency and now sits in `devDependencies` where installers ignore it. Keep
 it there. If you ever add core to `dependencies`, or add it to a binding's
 `rollupOptions.external`, every route below breaks at once and no check in this
-repo will catch it — `check:package` verifies that declared paths exist, not
+repo will catch it: `check:package` verifies that declared paths exist, not
 that the dependency graph resolves outside the workspace.
 
 Measured status of each route, so nobody has to rediscover it:
@@ -474,7 +474,7 @@ Measured status of each route, so nobody has to rediscover it:
 | Route | npm | bun |
 |---|---|---|
 | tarball (`npm pack` → install the `.tgz`) | works | works |
-| `file:` a package directory | works | **fails** — bun installs a directory dep's `devDependencies`, npm does not |
+| `file:` a package directory | works | **fails**: bun installs a directory dep's `devDependencies`, npm does not |
 | bundler alias at `dist` | works | works |
 | submodule listed in the consumer's `workspaces` | works | works |
 | git URL to a subdirectory (`…/zen-ui/packages/react`) | **unsupported** | **unsupported** |
@@ -511,7 +511,7 @@ import { Button, DataTable, Form } from "@algorisys/zen-ui-react";
 import "@algorisys/zen-ui-react/styles";
 ```
 
-Trade-off: no auto-updates — every new version is a fresh tarball.
+Trade-off: no auto-updates. Every new version is a fresh tarball.
 Best for short-lived spikes; use npm once a team commits
 to the library.
 
@@ -564,7 +564,7 @@ the package pages: [zen-ui-solid](https://www.npmjs.com/package/@algorisys/zen-u
 [zen-ui-vanilla](https://www.npmjs.com/package/@algorisys/zen-ui-vanilla) ·
 [zen-ui-web-components](https://www.npmjs.com/package/@algorisys/zen-ui-web-components).
 
-**Publishing (maintainer side)** — never `npm publish` from a package directory;
+**Publishing (maintainer side):** never `npm publish` from a package directory;
 a `prepublishOnly` guard refuses it. Publish the checked tarball instead:
 
 ```bash
@@ -575,11 +575,11 @@ git add dist-pkg && git commit             # the script refuses a dirty tree
 ```
 
 A version on npm can never be published again (`unpublish` works only within
-72 hours), so the script refuses one that is already there — bump first.
+72 hours), so the script refuses one that is already there. Bump first.
 `packages/core` stays `private: true`: it is inlined into each binding at build
 time, so a consumer never needs it.
 
-### 4. Local dev — cross-project
+### 4. Local dev, cross-project
 
 When you're iterating on both zen-ui and a consuming app at the same
 time, skip the publish loop entirely:
@@ -607,7 +607,7 @@ npm unlink @algorisys/zen-ui-react
 npm install                 # restores the published version
 ```
 
-### 5. Bundler alias — submodule or sibling checkout
+### 5. Bundler alias: submodule or sibling checkout
 
 The route to reach for when zen-ui lives beside the app as a git submodule or
 a sibling clone, and you would rather not install it at all. Nothing is copied
@@ -637,7 +637,7 @@ export default defineConfig({
 ```
 
 ```jsonc
-// tsconfig.json in the consuming app — so the types come from the same dist
+// tsconfig.json in the consuming app, so the types come from the same dist
 {
   "compilerOptions": {
     "baseUrl": ".",
@@ -655,32 +655,32 @@ Four things about this route are load-bearing:
   specifier *and* its subpaths, so the bare `@algorisys/zen-ui-solid` entry also
   matches `@algorisys/zen-ui-solid/styles`. Listed first, it wins and rewrites
   the stylesheet import to `…/index.js/styles`. Put the two subpath aliases
-  above it, as in the snippet — the same prefix trap as `dev:all`'s proxy table,
+  above it, as in the snippet. It is the same prefix trap as `dev:all`'s proxy table,
   where `/builder` swallowed `/builder-solid`.
 - **`dedupe` is not optional.** Two copies of solid-js (or React) across the
   boundary breaks reactivity/hooks, and the symptom looks like a component bug.
 - **`skipLibCheck` is no longer load-bearing for zen-ui's sake.** The emitted
   `.d.ts` used to reference `@algorisys/zen-ui-core/*`, which the alias above does
-  not map — so `skipLibCheck: false` broke. The published declarations are now
+  not map, so `skipLibCheck: false` broke. The published declarations are now
   self-contained (core's types are vendored into `dist/_core/` and referenced
   relatively), and a strict consumer reports **0 errors** against them. You may
   still want it on for unrelated reasons: `@kobalte/core` ships 27 errors of its
   own and `solid-toast` wants `@types/node`.
-- **You must rebuild zen-ui after changing it** — the alias points at `dist`,
+- **You must rebuild zen-ui after changing it.** The alias points at `dist`,
   not `src`, so `bun run build:lib:solid` is the step that makes an edit visible.
 
 ### Versioning conventions
 
 `core` and all five bindings carry **one shared version** and are
 released together, so a given version number means the same thing across
-the whole suite — you never have to reconcile a React version against a
+the whole suite. You never have to reconcile a React version against a
 Solid one.
 
-- Patch (`x.y.Z`) — bug fixes, internal refactors, demo-only changes
+- Patch (`x.y.Z`): bug fixes, internal refactors, demo-only changes
   that don't affect the published surface.
-- Minor (`x.Y.0`) — new components, new exports, new props with
+- Minor (`x.Y.0`): new components, new exports, new props with
   default values that preserve existing behaviour.
-- Major (`X.0.0`) — removed exports, renamed props, breaking changes to
+- Major (`X.0.0`): removed exports, renamed props, breaking changes to
   a component's default rendering or behaviour. A visual change that
   reflows a consumer's page counts as breaking.
 
@@ -691,22 +691,22 @@ next major safely.
 
 ## Guides
 
-- **`docs/calendar-editing.md`** — editing in `PlanningCalendar` and
+- **`docs/calendar-editing.md`**: editing in `PlanningCalendar` and
   `EventCalendar`: the components propose, your app and server apply. Which
   endpoints you need, permissions, the save / busy / undo loop, keyboard
   moves and confirm dialogs, date-only items, moving between rows, clashes.
-- **`docs/css-interop.md`** — using zen-ui next to your own CSS: the
+- **`docs/css-interop.md`**: using zen-ui next to your own CSS: the
   stylesheet contract, overriding a component's classes, theming with
   `--zen-*` tokens.
 
 ## Architecture references
 
-- **`docs/rp-review-1.md`** — initial library review (pre-refactor).
-- **`docs/rp-shadcn-radix-gap.md`** — the migration rubric: shadcn /
+- **`docs/rp-review-1.md`**: initial library review (pre-refactor).
+- **`docs/rp-shadcn-radix-gap.md`**: the migration rubric: shadcn /
   Radix patterns + how each component maps.
-- **`docs/fiori-gap-analysis.md`** — component gap analysis against the SAP
+- **`docs/fiori-gap-analysis.md`**: component gap analysis against the SAP
   Fiori for Web design system; tiered by value, with a build shortlist.
-- **`todo.md`** — deferred-work tracker (Phase 2 + release housekeeping).
+- **`todo.md`**: deferred-work tracker (Phase 2 + release housekeeping).
 
 ---
 
@@ -723,7 +723,7 @@ bun run lint
 ```
 
 > [!IMPORTANT]
-> **Use bun for all repo tooling** — `bun install`, `bun run <script>`, `bun
+> **Use bun for all repo tooling:** `bun install`, `bun run <script>`, `bun
 > --filter <pkg> <script>`. The workspace is bun-only (`bun.lock`, root
 > `workspaces`); there is no `package-lock.json`, `pnpm-workspace.yaml` or
 > `yarn.lock`, and the scripts assume a bun shell. `npm`/`npx`/`pnpm`/`yarn`
@@ -735,7 +735,7 @@ bun run lint
 
 ### One URL for every demo
 
-`bun run dev:all` is the one to reach for when comparing the bindings — it
+`bun run dev:all` is the one to reach for when comparing the bindings. It
 starts everything and puts it behind a single page:
 
 ```
@@ -746,8 +746,8 @@ zen-ui demos  ->  http://localhost:5170/
   Landing page  http://localhost:34063/     (own port; see below)
 ```
 
-React and Solid cannot share one vite server — the two JSX transforms fight
-over the same files — so `dev:all` runs a child server per app and proxies each
+React and Solid cannot share one vite server (the two JSX transforms fight
+over the same files), so `dev:all` runs a child server per app and proxies each
 binding's base path to its child. You open one port; the split stays an
 implementation detail. Child ports are OS-assigned rather than pinned, so
 nothing collides with a `bun run dev` you already have on vite's default 5173.
@@ -759,11 +759,11 @@ absolute asset URL it serves. It runs alongside the rest and its card (marked
 `↗`) links straight to its own port.
 
 Adding a framework is one entry in
-[`scripts/demos.mjs`](scripts/demos.mjs) — the hub page, the proxy table and the
+[`scripts/demos.mjs`](scripts/demos.mjs): the proxy table and the
 spawned servers all derive from it. If 5170 is taken, `ZEN_HUB_PORT=5180 bun run
 dev:all`.
 
-By default the workspace scripts target the **React** binding — `bun
+By default the workspace scripts target the **React** binding: `bun
 run dev` forwards into `packages/react/` and serves the React demo. The
 **Solid** binding has its own `:solid`-suffixed scripts:
 
@@ -784,20 +784,20 @@ bun run build:lib
 ```
 
 Typecheck: `bun --filter '@algorisys/zen-ui-react' exec tsc -b`. Tests: not
-yet wired up — see `todo.md`.
+yet wired up; see `todo.md`.
 
 ---
 
 ## Repo map (repograph)
 
 This workspace ships a committed, always-current **repo map** under
-`.repograph/` — a compact `path | lang | lines | symbols` index of every
+`.repograph/`: a compact `path | lang | lines | symbols` index of every
 source file plus a human-readable `map.md`. It's generated by
 [repograph](https://github.com/algorisys-oss/repograph) (a dev dependency)
 and is handy for orienting in the codebase or feeding an LLM, since reading
 the map costs a fraction of the tokens of reading the source.
 
-Reading the map needs nothing — just open the files:
+Reading the map needs nothing. Just open the files:
 
 ```bash
 .repograph/index.txt   # terse one-line-per-file index (cheapest)
@@ -841,26 +841,26 @@ released under the [PolyForm Noncommercial License 1.0.0](LICENSE)
 
 **Free, no permission needed:** personal projects, hobby work, learning,
 experiments, research, and use by schools, universities, registered charities,
-public research bodies and government institutions — the license names all of
+public research bodies and government institutions. The license names all of
 these explicitly, and does so regardless of how the organisation is funded.
 
 **Needs a license first:** anything commercial. That includes internal tools at
 a for-profit company, client work, and a free product that exists to support a
-paid one. Asking takes a minute — use the
-[contact form](https://algorisys.com/contact/), or email if you prefer — and the
+paid one. Asking takes a minute: use the
+[contact form](https://algorisys.com/contact/), or email if you prefer, and the
 answer is usually yes. [COMMERCIAL.md](COMMERCIAL.md) says what to include.
 
 **This is source-available, not open source**, and the distinction is worth
 being precise about rather than blurring. The Open Source Definition forbids
 restricting the field of use, so a noncommercial condition disqualifies a
 license from being open source no matter how freely the source is published.
-Please don't describe zen-ui as open source — including in a post, a talk, or a
+Please don't describe zen-ui as open source, including in a post, a talk, or a
 dependency list.
 
 What the license does **not** restrict: reading the code, forking it, modifying
 it, or redistributing your changes for any permitted purpose. Your own project
 does not have to be free or open. Whatever fair-use rights the law gives you are
-untouched — the license says so in as many words.
+untouched. The license says so in as many words.
 
 Contributions are welcome; see the note at the end of
 [COMMERCIAL.md](COMMERCIAL.md) for what opening a pull request implies about

@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# card.selectable — API (React, the parity reference)
+# card.selectable API (React, the parity reference)
 
 Exports: `SelectableCard`, `SelectableCardGroup`, `SelectableCardProps`
 
@@ -17,7 +17,7 @@ SKILL.md.
 
 - `title?: React.ReactNode`
 - `icon?: React.ReactNode`
-- `badge?: React.ReactNode` — Trailing badge slot (top-right) — typically a Badge with "Most popular" / "Best value" / "5+ users" style copy.
+- `badge?: React.ReactNode`: Trailing badge slot (top-right): typically a Badge with "Most popular" / "Best value" / "5+ users" style copy.
 - `children?: React.ReactNode`
 - from `@radix-ui/react-radio-group`: `checked?`, `required?`, `value`
 - from `@radix-ui/react-primitive`: `asChild?`
@@ -31,4 +31,4 @@ SKILL.md.
 
 ### Types
 
-- `SelectableCardProps` — type (see the component above)
+- `SelectableCardProps` (type, see the component above)

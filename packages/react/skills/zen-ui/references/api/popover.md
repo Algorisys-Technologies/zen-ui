@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# popover — API (React, the parity reference)
+# popover API (React, the parity reference)
 
 Exports: `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`
 

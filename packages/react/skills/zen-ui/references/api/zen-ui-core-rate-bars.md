@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# zen-ui-core-rate-bars — API (React, the parity reference)
+# zen-ui-core-rate-bars API (React, the parity reference)
 
 Exports: `rateBuckets`, `RateBucket`, `RateBucketsInput`
 
@@ -18,9 +18,9 @@ SKILL.md.
 - `start: number`
 - `end: number`
 - `count: number`
-- `perHour: number` — Output per hour over the time the bucket covers (elapsed only, if partial).
+- `perHour: number`: Output per hour over the time the bucket covers (elapsed only, if partial).
 - `state: "running" | "idle" | "stopped" | "fault" | "waiting" | "setup" | "cleaning" | "maintenance" | "unknown"`
-- `partial: boolean` — Contains now: still filling.
+- `partial: boolean`: Contains now: still filling.
 
 ### RateBucketsInput (type)
 

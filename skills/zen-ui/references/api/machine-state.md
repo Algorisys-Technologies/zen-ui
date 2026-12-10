@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# machine-state — API (React, the parity reference)
+# machine-state API (React, the parity reference)
 
 Exports: `MACHINE_STATES`, `isAvailabilityLoss`, `isMachineState`, `machineStateCategory`, `machineStateMessageKey`, `machineStateTone`, `MachineState`, `MachineStateCategory`, `MachineStateTone`
 

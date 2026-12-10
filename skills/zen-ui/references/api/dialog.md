@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# dialog — API (React, the parity reference)
+# dialog API (React, the parity reference)
 
 Exports: `Dialog`, `DialogTrigger`, `DialogPortal`, `DialogClose`, `DialogOverlay`, `DialogContent`, `DialogHeader`, `DialogFooter`, `DialogTitle`, `DialogDescription`, `DialogContentProps`
 
@@ -39,7 +39,7 @@ SKILL.md.
 
 ### DialogContent
 
-- `variant?: "default" | "paper" | undefined` — `paper` turns the panel into a document sheet — see <Paper>. Default `default`, so existing dialogs are byte-identical. It is not a restyle, and that is why it is a variant rather than a class you could pass yourself. A document is TOP-ANCHORED: centring a long sheet vertically and then scrolling it inside 85vh puts the first line somewhere different on every screen, and the reader's eye has nowhere to rest. Paper mode drops the vertical centring, scrolls the VIEWPORT rather than the panel, and widens the cap so the measure has room to do its work.
+- `variant?: "default" | "paper" | undefined`: `paper` turns the panel into a document sheet: see <Paper>. Default `default`, so existing dialogs are byte-identical. It is not a restyle, and that is why it is a variant rather than a class you could pass yourself. A document is TOP-ANCHORED: centring a long sheet vertically and then scrolling it inside 85vh puts the first line somewhere different on every screen, and the reader's eye has nowhere to rest. Paper mode drops the vertical centring, scrolls the VIEWPORT rather than the panel, and widens the cap so the measure has room to do its work.
 - from `@radix-ui/react-primitive`: `asChild?`
 - from `@radix-ui/react-dismissable-layer`: `deferPointerDownOutside?`, `onEscapeKeyDown?`, `onPointerDownOutside?`, `onFocusOutside?`, `onInteractOutside?`
 - from `@radix-ui/react-dialog`: `onOpenAutoFocus?`, `onCloseAutoFocus?`, `forceMount?`
@@ -65,4 +65,4 @@ SKILL.md.
 
 ### Types
 
-- `DialogContentProps` — type (see the component above)
+- `DialogContentProps` (type, see the component above)

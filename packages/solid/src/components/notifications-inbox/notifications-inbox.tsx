@@ -33,6 +33,14 @@ export type NotificationsInboxProps = {
   onOpenChange?: (open: boolean) => void;
   width?: number;
   badgeMax?: number;
+  /**
+   * Where the panel lines up with the bell: its start edge, its centre, or
+   * its end edge. Same name and values as every other binding. Unset, the
+   * panel stays centred under the bell, where Solid has always put it (React
+   * and vanilla default to "end"; changing Solid's default would move the
+   * panel on pages already in production).
+   */
+  align?: "start" | "center" | "end";
   class?: string;
 };
 
@@ -106,7 +114,13 @@ export const NotificationsInbox = (props: NotificationsInboxProps) => {
   const triggerLabel = () => props.triggerLabel ?? loc.t("notificationsInbox.notifications");
 
   return (
-    <Popover open={props.open} onOpenChange={props.onOpenChange}>
+    <Popover
+      open={props.open}
+      onOpenChange={props.onOpenChange}
+      placement={
+        props.align === undefined || props.align === "center" ? "bottom" : `bottom-${props.align}`
+      }
+    >
       <PopoverTrigger
         aria-label={
           hasUnread()

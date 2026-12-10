@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# zen-ui-core-state-timeline — API (React, the parity reference)
+# zen-ui-core-state-timeline API (React, the parity reference)
 
 Exports: `durationMessage`, `layoutStateTimeline`, `layoutTimelineEvents`, `stateTimelineTotals`, `timelineTicks`, `StateSegment`, `StateSegmentInput`, `StateTimelineWindow`, `TimelineEvent`, `TimelineEventInput`, `TimelineTicks`
 
@@ -19,28 +19,28 @@ SKILL.md.
 - `state: "running" | "idle" | "stopped" | "fault" | "waiting" | "setup" | "cleaning" | "maintenance" | "unknown"`
 - `tone: MachineStateTone`
 - `label?: string | undefined`
-- `start: number` — Clipped to the window and to now.
+- `start: number`: Clipped to the window and to now.
 - `end: number`
 - `durationMs: number`
-- `left: number` — Fractions of the window.
+- `left: number`: Fractions of the window.
 - `width: number`
-- `gap: boolean` — A hole in the record, filled as no data.
-- `open: boolean` — Still going: its end is `now`, not a recorded end.
+- `gap: boolean`: A hole in the record, filled as no data.
+- `open: boolean`: Still going: its end is `now`, not a recorded end.
 
 ### StateSegmentInput (type)
 
-- `id?: string | undefined` — Kept on the laid-out segment, so a click can be traced back to the record.
+- `id?: string | undefined`: Kept on the laid-out segment, so a click can be traced back to the record.
 - `state: "running" | "idle" | "stopped" | "fault" | "waiting" | "setup" | "cleaning" | "maintenance" | "unknown"`
-- `tone?: MachineStateTone | undefined` — Overrides the state's own tone.
-- `label?: string | undefined` — A cause or note ("Jam at infeed"); shown instead of the state's name.
+- `tone?: MachineStateTone | undefined`: Overrides the state's own tone.
+- `label?: string | undefined`: A cause or note ("Jam at infeed"); shown instead of the state's name.
 - `start: Time`
-- `end?: Time | null | undefined` — null or omitted: still going — runs to `now`.
+- `end?: Time | null | undefined`: null or omitted: still going: runs to `now`.
 
 ### StateTimelineWindow (type)
 
 - `from: Time`
 - `to: Time`
-- `now?: Time | undefined` — Defaults to the current time. Nothing is laid out after it.
+- `now?: Time | undefined`: Defaults to the current time. Nothing is laid out after it.
 
 ### TimelineEvent (type)
 
@@ -53,7 +53,7 @@ SKILL.md.
 
 - `id: string`
 - `at: Time`
-- `label: string` — What happened ("Batch 2 started").
+- `label: string`: What happened ("Batch 2 started").
 
 ### TimelineTicks (type)
 

@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# label — API (React, the parity reference)
+# label API (React, the parity reference)
 
 Exports: `Label`, `labelVariants`, `LabelProps`
 
@@ -15,8 +15,8 @@ SKILL.md.
 
 ### Label
 
-- `required?: boolean | undefined` — Appends a decorative asterisk plus screen-reader-only "(required)".
-- `disabled?: boolean | undefined` — Dims the label. Does not disable anything — labels take no input.
+- `required?: boolean | undefined`: Appends a decorative asterisk plus screen-reader-only "(required)".
+- `disabled?: boolean | undefined`: Dims the label. Does not disable anything: labels take no input.
 - `size?: "sm" | "md" | "lg" | null | undefined`
 - …plus the underlying element's standard props (282 inherited).
 
@@ -26,4 +26,4 @@ SKILL.md.
 
 ### Types
 
-- `LabelProps` — type (see the component above)
+- `LabelProps` (type, see the component above)

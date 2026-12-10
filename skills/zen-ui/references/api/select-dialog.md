@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# select-dialog — API (React, the parity reference)
+# select-dialog API (React, the parity reference)
 
 Exports: `SelectDialog`, `SelectDialogProps`, `SelectDialogItem`
 
@@ -18,19 +18,19 @@ SKILL.md.
 - `open: boolean`
 - `onOpenChange: (open: boolean) => void`
 - `title: string`
-- `description?: string | undefined` — Optional subtitle. Also the dialog's accessible description.
+- `description?: string | undefined`: Optional subtitle. Also the dialog's accessible description.
 - `items: SelectListItem[]`
-- `multiple?: boolean | undefined` — Checkbox rows + an OK/Cancel commit step. Default: single-select.
-- `selectedIds?: string[] | undefined` — The selection the dialog opens with. Read when `open` becomes true.
-- `onConfirm: (ids: string[]) => void` — The only way selection escapes. Single mode passes exactly one id.
+- `multiple?: boolean | undefined`: Checkbox rows + an OK/Cancel commit step. Default: single-select.
+- `selectedIds?: string[] | undefined`: The selection the dialog opens with. Read when `open` becomes true.
+- `onConfirm: (ids: string[]) => void`: The only way selection escapes. Single mode passes exactly one id.
 - `searchable?: boolean | undefined`
 - `searchPlaceholder?: string | undefined`
-- `onSearch?: ((query: string) => void) | undefined` — Take over filtering. When set, `items` is rendered as given.
+- `onSearch?: ((query: string) => void) | undefined`: Take over filtering. When set, `items` is rendered as given.
 - `emptyText?: string | undefined`
 - `confirmLabel?: string | undefined`
 - `cancelLabel?: string | undefined`
 - `clearLabel?: string | undefined`
-- `showClearAll?: boolean | undefined` — Multi-select only: a "Clear" action in the footer. Default: true.
+- `showClearAll?: boolean | undefined`: Multi-select only: a "Clear" action in the footer. Default: true.
 - `className?: string | undefined`
 
 ### Other exports
@@ -39,4 +39,4 @@ SKILL.md.
 
 ### Types
 
-- `SelectDialogProps` — type (see the component above)
+- `SelectDialogProps` (type, see the component above)

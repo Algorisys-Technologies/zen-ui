@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# alert — API (React, the parity reference)
+# alert API (React, the parity reference)
 
 Exports: `Alert`, `AlertIcon`, `AlertContent`, `AlertTitle`, `AlertDescription`, `AlertActions`, `AlertClose`, `alertVariants`, `AlertProps`, `AlertCloseProps`
 
@@ -49,5 +49,5 @@ SKILL.md.
 
 ### Types
 
-- `AlertProps` — type (see the component above)
-- `AlertCloseProps` — type (see the component above)
+- `AlertProps` (type, see the component above)
+- `AlertCloseProps` (type, see the component above)

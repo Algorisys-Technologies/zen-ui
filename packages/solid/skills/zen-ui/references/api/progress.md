@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# progress — API (React, the parity reference)
+# progress API (React, the parity reference)
 
 Exports: `Progress`, `ProgressProps`, `ProgressSize`, `ProgressColor`
 
@@ -28,4 +28,4 @@ SKILL.md.
 
 ### Types
 
-- `ProgressProps` — type (see the component above)
+- `ProgressProps` (type, see the component above)

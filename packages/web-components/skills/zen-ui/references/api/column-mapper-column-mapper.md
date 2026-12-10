@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# column-mapper-column-mapper — API (React, the parity reference)
+# column-mapper-column-mapper API (React, the parity reference)
 
 Exports: `ColumnMapper`, `ColumnMapperProps`
 
@@ -15,15 +15,15 @@ SKILL.md.
 
 ### ColumnMapper
 
-- `rows: string[][]` — The file's rows, header first.
+- `rows: string[][]`: The file's rows, header first.
 - `fields: MapperField[]`
 - `mapping?: ColumnMapping | undefined`
-- `defaultMapping?: ColumnMapping | undefined` — Defaults to the automatic match.
+- `defaultMapping?: ColumnMapping | undefined`: Defaults to the automatic match.
 - `onChange?: ((mapping: ColumnMapping, validation: MappingValidation) => void) | undefined`
-- `previewRows?: number | undefined` — Rows shown in the preview. Default 5.
-- `allowNewFields?: boolean | undefined` — Offer "New field: <header>" for every column, mapping it to `newFieldTarget(key)`. A new field takes any text. Default false.
+- `previewRows?: number | undefined`: Rows shown in the preview. Default 5.
+- `allowNewFields?: boolean | undefined`: Offer "New field: <header>" for every column, mapping it to `newFieldTarget(key)`. A new field takes any text. Default false.
 - …plus the underlying element's standard props (278 inherited).
 
 ### Types
 
-- `ColumnMapperProps` — type (see the component above)
+- `ColumnMapperProps` (type, see the component above)

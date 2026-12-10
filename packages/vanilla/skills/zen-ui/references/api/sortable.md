@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# sortable — API (React, the parity reference)
+# sortable API (React, the parity reference)
 
 Exports: `moveItem`, `reduceReorder`, `keyToReorderAction`, `DEFAULT_REORDER_ANNOUNCEMENTS`, `PickedUp`, `ReorderAction`, `ReorderIntent`, `ReorderResult`, `ReorderOrientation`, `ReorderAnnouncements`
 
@@ -16,8 +16,8 @@ SKILL.md.
 ### PickedUp (type)
 
 - `id: string`
-- `origin: number` — Where it was when it was picked up, so Escape can put it back.
-- `index: number` — Where it sits now.
+- `origin: number`: Where it was when it was picked up, so Escape can put it back.
+- `index: number`: Where it sits now.
 
 ### ReorderAction (type)
 
@@ -30,7 +30,7 @@ SKILL.md.
 ### ReorderResult (type)
 
 - `picked: PickedUp | null`
-- `commit: { from: number; to: number; } | null` — The move to apply, or `null` when nothing changed. A no-op must be `null` rather than `{from: n, to: n}` so a caller can wire it straight to `onReorder` without firing a change event for a key press that did nothing.
+- `commit: { from: number; to: number; } | null`: The move to apply, or `null` when nothing changed. A no-op must be `null` rather than `{from: n, to: n}` so a caller can wire it straight to `onReorder` without firing a change event for a key press that did nothing.
 
 ### ReorderAnnouncements (type)
 

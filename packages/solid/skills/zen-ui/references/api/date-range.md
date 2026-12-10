@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# date-range — API (React, the parity reference)
+# date-range API (React, the parity reference)
 
 Exports: `DateRangeValue`, `DateRangeOperator`, `ResolvedRange`, `OperatorMeta`, `resolveDateRange`, `formatDateRangeValue`, `DATE_RANGE_OPERATORS`, `parseISODate`, `toISODate`
 
@@ -27,8 +27,8 @@ SKILL.md.
 - `operator: DateRangeOperator`
 - `label: string`
 - `arity: OperatorArity`
-- `group: "Day" | "Week" | "Month" | "Quarter" | "Year" | "Rolling" | "Fixed"` — For grouping in the UI.
-- `unit?: string | undefined` — Singular/plural noun for a count operator's label: "7 days".
+- `group: "Day" | "Week" | "Month" | "Quarter" | "Year" | "Rolling" | "Fixed"`: For grouping in the UI.
+- `unit?: string | undefined`: Singular/plural noun for a count operator's label: "7 days".
 
 ### Other exports
 

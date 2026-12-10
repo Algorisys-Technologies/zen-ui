@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# icon — API (React, the parity reference)
+# icon API (React, the parity reference)
 
 Exports: `Icon`, `ZEN_ICON_NAMES`, `IconProps`, `IconName`
 
@@ -16,8 +16,8 @@ SKILL.md.
 ### Icon
 
 - `name: "file" | "search" | "filter" | "user" | "chevron-down" | "chevron-up" | "chevron-right" | "chevron-left" | "chevrons-up-down" | "arrow-right" | "arrow-left" | "arrow-up" | "arrow-down" | "external-link" | "menu" | "more" | "more-vertical" | "home" | "check" | "check-circle" | "x" | "x-circle" | "info" | "warn" | "error" | "dash" | "dot" | "pin" | "plus" | "minus" | "bell" | "calendar" | "clock" | …`
-- `size?: number | undefined` — Width and height in px. Default 16 — matches the inline SVGs this replaces.
-- `title?: string | undefined` — Accessible name. Omit for decorative icons.
+- `size?: number | undefined`: Width and height in px. Default 16: matches the inline SVGs this replaces.
+- `title?: string | undefined`: Accessible name. Omit for decorative icons.
 - …plus the underlying element's standard props (487 inherited).
 
 ### IconName (type)
@@ -30,4 +30,4 @@ SKILL.md.
 
 ### Types
 
-- `IconProps` — type (see the component above)
+- `IconProps` (type, see the component above)

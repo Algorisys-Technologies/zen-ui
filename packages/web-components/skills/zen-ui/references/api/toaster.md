@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# toaster — API (React, the parity reference)
+# toaster API (React, the parity reference)
 
 Exports: `Toaster`, `ToasterProps`, `ToasterPosition`
 
@@ -15,7 +15,7 @@ SKILL.md.
 
 ### Toaster
 
-- `position?: ToasterPosition | undefined` — Where the toasts stack. Default "top-right", as it always was.
+- `position?: ToasterPosition | undefined`: Where the toasts stack. Default "top-right", as it always was.
 
 ### Other exports
 
@@ -23,4 +23,4 @@ SKILL.md.
 
 ### Types
 
-- `ToasterProps` — type (see the component above)
+- `ToasterProps` (type, see the component above)

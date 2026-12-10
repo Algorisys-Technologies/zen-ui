@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# zen-ui-core-pivot — API (React, the parity reference)
+# zen-ui-core-pivot API (React, the parity reference)
 
 Exports: `createEmptyLayout`, `moveFieldToZone`, `removeFieldFromLayout`, `updateValueAggregation`, `zoneOf`, `zoneLabel`, `fieldLabel`, `availableFields`, `isLayoutRenderable`, `defaultAggregationForField`, `normalizeFilterSelection`, `isFilterActive`, `isValueSelected`, `hasActiveFilters`, `describeFilterSelection`, `describeMove`, `PIVOT_ZONES`, `PIVOT_AGGREGATIONS`, `PivotLayout`, `PivotField`, `PivotFieldType`, `PivotValueField`, `PivotZone`, `PivotAggregation`, `PivotFilters`, `PivotFilterSelection`, `PivotFilterOptionsBody`, `PivotMembersRequest`, `PivotMembersResult`, `PivotSort`, `SortDirection`
 
@@ -15,10 +15,10 @@ SKILL.md.
 
 ### PivotLayout (type)
 
-- `rows: string[]` — Field keys, outermost first.
+- `rows: string[]`: Field keys, outermost first.
 - `columns: string[]`
 - `values: PivotValueField[]`
-- `filters: PivotFilters` — Typed, not `Record<string, unknown>`. It was the latter while PivotFilterSelection sat right next to it, so every read needed a cast and `filters: otherFilters as any` was load-bearing.
+- `filters: PivotFilters`: Typed, not `Record<string, unknown>`. It was the latter while PivotFilterSelection sat right next to it, so every read needed a cast and `filters: otherFilters as any` was load-bearing.
 
 ### PivotField (type)
 
@@ -47,7 +47,7 @@ SKILL.md.
 - `search?: string | undefined`
 - `offset?: number | undefined`
 - `limit?: number | undefined`
-- `filters?: PivotFilters | undefined` — The other zones' filters, so members can be narrowed by them.
+- `filters?: PivotFilters | undefined`: The other zones' filters, so members can be narrowed by them.
 
 ### PivotMembersResult (type)
 
@@ -87,4 +87,4 @@ SKILL.md.
 
 ### Types
 
-- `PivotFilters` — type
+- `PivotFilters` (type)

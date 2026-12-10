@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# filters — API (React, the parity reference)
+# filters API (React, the parity reference)
 
 Exports: `FilterVariant`, `TextOp`, `TextFilterValue`, `NumberOp`, `NumberFilterValue`, `NumberRangeFilterValue`
 

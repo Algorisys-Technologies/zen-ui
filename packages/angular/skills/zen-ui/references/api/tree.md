@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# tree — API (React, the parity reference)
+# tree API (React, the parity reference)
 
 Exports: `Tree`, `TreeProps`, `TreeNode`
 
@@ -16,15 +16,15 @@ SKILL.md.
 ### Tree
 
 - `items: TreeNode[]`
-- `expanded?: string[] | undefined` — Controlled expanded ids.
+- `expanded?: string[] | undefined`: Controlled expanded ids.
 - `defaultExpanded?: string[] | undefined`
 - `onExpandedChange?: ((ids: string[]) => void) | undefined`
-- `selected?: string | null | undefined` — Controlled selected id.
+- `selected?: string | null | undefined`: Controlled selected id.
 - `defaultSelected?: string | null | undefined`
 - `onSelectedChange?: ((id: string) => void) | undefined`
-- `itemClassName?: ((node: TreeNode) => string | undefined | false | null) | undefined` — Classes for one node's row, after its own (so a caller's padding or colour wins).
-- `density?: Density | undefined` — How much room a row takes: "compact", "comfortable" (the default, and the size it always was) or "touch" (48px targets, for shop-floor tablets). Opt-in: it does not follow data-density, so setting that on a page moves nothing here. An explicit size prop wins over it.
-- `aria-label?: string | undefined` — Accessible name — a tree must have one.
+- `itemClassName?: ((node: TreeNode) => string | undefined | false | null) | undefined`: Classes for one node's row, after its own (so a caller's padding or colour wins).
+- `density?: Density | undefined`: How much room a row takes: "compact", "comfortable" (the default, and the size it always was) or "touch" (48px targets, for shop-floor tablets). Opt-in: it does not follow data-density, so setting that on a page moves nothing here. An explicit size prop wins over it.
+- `aria-label?: string | undefined`: Accessible name: a tree must have one.
 - …plus the underlying element's standard props (278 inherited).
 
 ### TreeNode (type)
@@ -37,4 +37,4 @@ SKILL.md.
 
 ### Types
 
-- `TreeProps` — type (see the component above)
+- `TreeProps` (type, see the component above)

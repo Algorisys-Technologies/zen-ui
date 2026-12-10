@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# splitter-splitter — API (React, the parity reference)
+# splitter-splitter API (React, the parity reference)
 
 Exports: `Splitter`, `SplitterPanel`, `SplitterHandle`, `SplitterProps`, `SplitterPanelProps`, `SplitterHandleProps`, `SplitterOrientation`
 
@@ -16,10 +16,10 @@ SKILL.md.
 ### Splitter
 
 - `orientation?: SplitterOrientation | undefined`
-- `sizes?: number[] | undefined` — Controlled. Percentages summing to 100.
-- `defaultSizes?: number[] | undefined` — Uncontrolled starting layout. Defaults to an even split.
-- `onSizesChange?: ((sizes: number[]) => void) | undefined` — Fires during the drag, batched to one animation frame.
-- `onSizesCommit?: ((sizes: number[]) => void) | undefined` — Fires once on release. This is what to persist.
+- `sizes?: number[] | undefined`: Controlled. Percentages summing to 100.
+- `defaultSizes?: number[] | undefined`: Uncontrolled starting layout. Defaults to an even split.
+- `onSizesChange?: ((sizes: number[]) => void) | undefined`: Fires during the drag, batched to one animation frame.
+- `onSizesCommit?: ((sizes: number[]) => void) | undefined`: Fires once on release. This is what to persist.
 - `disabled?: boolean | undefined`
 - `className?: string | undefined`
 - `children?: React.ReactNode`
@@ -28,14 +28,14 @@ SKILL.md.
 
 - `className?: string | undefined`
 - `children?: React.ReactNode`
-- `min?: number | undefined` — Percent. Default 0.
-- `max?: number | undefined` — Percent. Default 100.
-- `collapsible?: boolean | undefined` — May snap shut when dragged past the threshold.
-- `collapsedSize?: number | undefined` — Percent when collapsed. Default 0; non-zero leaves a rail.
+- `min?: number | undefined`: Percent. Default 0.
+- `max?: number | undefined`: Percent. Default 100.
+- `collapsible?: boolean | undefined`: May snap shut when dragged past the threshold.
+- `collapsedSize?: number | undefined`: Percent when collapsed. Default 0; non-zero leaves a rail.
 
 ### SplitterHandle
 
-- `label?: string | undefined` — Required by the pattern: a separator with no name cannot be told from three others.
+- `label?: string | undefined`: Required by the pattern: a separator with no name cannot be told from three others.
 - `disabled?: boolean | undefined`
 - `className?: string | undefined`
 - `children?: React.ReactNode`
@@ -46,6 +46,6 @@ SKILL.md.
 
 ### Types
 
-- `SplitterProps` — type (see the component above)
-- `SplitterPanelProps` — type (see the component above)
-- `SplitterHandleProps` — type (see the component above)
+- `SplitterProps` (type, see the component above)
+- `SplitterPanelProps` (type, see the component above)
+- `SplitterHandleProps` (type, see the component above)

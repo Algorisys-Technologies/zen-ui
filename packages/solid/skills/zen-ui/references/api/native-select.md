@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# native-select — API (React, the parity reference)
+# native-select API (React, the parity reference)
 
 Exports: `NativeSelect`, `NativeSelectProps`
 
@@ -19,4 +19,4 @@ SKILL.md.
 
 ### Types
 
-- `NativeSelectProps` — type (see the component above)
+- `NativeSelectProps` (type, see the component above)

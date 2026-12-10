@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# use-toast — API (React, the parity reference)
+# use-toast API (React, the parity reference)
 
 Exports: `useToast`, `toast`, `ToastDescriptor`, `ToastInput`, `ToastOptions`, `ToastPromiseMessages`
 
@@ -20,8 +20,8 @@ SKILL.md.
 - `description?: React.ReactNode`
 - `action?: React.ReactNode`
 - `variant?: "info" | "default" | "success" | "warning" | "destructive" | null | undefined`
-- `duration?: number | undefined` — Time before auto-dismiss, ms. Default 5_000. Pass `Infinity` for sticky.
-- `loading?: boolean | undefined` — Work in progress — `toast.loading()`: a spinner beside the title.
+- `duration?: number | undefined`: Time before auto-dismiss, ms. Default 5_000. Pass `Infinity` for sticky.
+- `loading?: boolean | undefined`: Work in progress: `toast.loading()`: a spinner beside the title.
 - `open: boolean`
 - `onOpenChange: (open: boolean) => void`
 
@@ -32,12 +32,12 @@ SKILL.md.
 - `action?: React.ReactNode`
 - `variant?: "info" | "default" | "success" | "warning" | "destructive" | null | undefined`
 - `duration?: number | undefined`
-- `loading?: boolean | undefined` — Work in progress: a spinner beside the title.
+- `loading?: boolean | undefined`: Work in progress: a spinner beside the title.
 
 ### ToastOptions (type)
 
 - `id?: string | undefined`
-- `duration?: number | undefined` — ms. Default 5_000; `toast.loading` defaults to sticky.
+- `duration?: number | undefined`: ms. Default 5_000; `toast.loading` defaults to sticky.
 
 ### Other exports
 
