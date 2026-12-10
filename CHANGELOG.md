@@ -1,9 +1,10 @@
 # Changelog
 
-All five published packages — `@algorisys/zen-ui-core`, `@algorisys/zen-ui-react`,
-`@algorisys/zen-ui-solid`, `@algorisys/zen-ui-vanilla` and
-`@algorisys/zen-ui-web-components` — share one version. The canonical list is
-[scripts/bindings.mjs](scripts/bindings.mjs); `check:release` drives from it.
+The published bindings (`@algorisys/zen-ui-solid`, `-react`, `-vanilla`,
+`-web-components`, `-angular`) shared one version from 14.2.0 to 14.6.0. After
+14.6.0 each binding has its own version again: Solid ships ahead, the others
+when they change. The canonical list is [scripts/bindings.mjs](scripts/bindings.mjs);
+`check:release` drives from it.
 
 They ship the same API by construction: a component that exists in one binding
 and not the other is a bug here, not a roadmap item (see the parity rule in
@@ -14,6 +15,30 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Fixed (react, vanilla, web-components, angular; not yet released)
+
+- Same close/dismiss hover fix as solid 14.6.1, plus the toast action button's
+  `border-current/30`, which also rendered as a solid border.
+
+## [solid 14.6.1] - 2026-12-10
+
+Notes: `release-notes/solid/14.6.1.md`. First release after the shared-version
+period: only Solid is bumped.
+
+### Fixed
+
+- **Toast close and Alert dismiss: solid fill on hover.** `hover:zen-bg-current/10`
+  compiles to `background-color: currentColor` in UnoCSS (it cannot apply an
+  alpha to currentColor), so the hover covered the icon. Replaced with
+  `color-mix(in srgb, currentColor 10%, transparent)`.
+
+### Changed (tooling)
+
+- `check:release` no longer requires one shared version; it requires every
+  binding to be at or above 14.6.0, the last shared release.
+- `deploy.sh` builds into `.deploy-build/` and no longer overwrites the local
+  `dist-demo` / `apps/landing/dist` builds.
 
 ## [solid 14.6.0] [react 14.6.0] [vanilla 14.6.0] [web-components 14.6.0] [angular 14.6.0] - 2026-12-10
 

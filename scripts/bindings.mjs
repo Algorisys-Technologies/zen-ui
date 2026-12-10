@@ -248,10 +248,15 @@ export const BINDINGS = [
     typecheck: "typecheck",
     /**
      * deploy.sh's demo build, as a shell command run in `dir`: `ng build` takes
-     * the deploy base as --base-href where vite takes --base. Same output folder
-     * (dist-demo) as every other demo.
+     * the deploy base as --base-href where vite takes --base. It writes to
+     * `out` (an absolute path deploy.sh owns), never to dist-demo, so a deploy
+     * leaves the local demo build alone. A plain-string --output-path puts the
+     * files under `out/browser/` (angular.json's `browser: ""` only applies to
+     * its own object form), so they are moved up one level.
      */
-    deployBuild: (base) => `NG_CLI_ANALYTICS=false node node_modules/@angular/cli/bin/ng.js build --base-href ${base}`,
+    deployBuild: (base, out) =>
+      `NG_CLI_ANALYTICS=false node node_modules/@angular/cli/bin/ng.js build --base-href ${base} --output-path ${out}` +
+      ` && cp -R ${out}/browser/. ${out}/ && rm -rf ${out}/browser`,
     /** `ng build` has no preview server; this serves dist-demo the way `vite preview` does. */
     previewServer: (port) => ({
       bin: "scripts/serve-demo.mjs",

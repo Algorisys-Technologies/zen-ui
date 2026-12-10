@@ -84,7 +84,9 @@ const ToastClose = (props: { id: string }) => {
       class={cn(
         "zen-inline-flex zen-h-6 zen-w-6 zen-shrink-0 zen-items-center zen-justify-center -zen-me-1",
         "zen-rounded-zen-sm zen-bg-transparent zen-border-0 zen-p-0 zen-cursor-pointer zen-text-current zen-opacity-70",
-        "hover:zen-opacity-100 hover:zen-bg-current/10",
+        // A 10% tint of the text colour. Not the "/10" opacity shorthand on bg-current: UnoCSS cannot
+        // apply an alpha to currentColor and emits a SOLID fill, which hid the icon.
+        "hover:zen-opacity-100 hover:zen-bg-[color-mix(in_srgb,currentColor_10%,transparent)]",
         "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring",
       )}
     >

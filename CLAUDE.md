@@ -209,16 +209,15 @@ and clobber each other — rebuild the lib before inspecting `dist/style.css`.
   because ESLint aborted on a missing config. Assert the tool actually ran.
 - **`bun run build` builds REACT ONLY** — it is
   `bun --filter @algorisys/zen-ui-react build`, despite the bare name. The other
-  three demos need `build:solid` / `build:vanilla` / `build:wc`. This bites
-  hardest right after `./deploy.sh`, which rebuilds every demo with the
-  `/zen-ui/` base: `bun run build` then restores React only, and the other three
-  keep a base that 404s every asset. They render a **blank page inside a working
-  shell** — no page errors, no console errors beyond the 404s — so
-  `visual-check` reports the route count and "no runtime errors" for a demo that
-  drew nothing. Measured 2026-07-20; it produced two false readings in one
-  session. After any `deploy.sh`, rebuild all four, and check
-  `grep -o 'src="[^"]*"' packages/*/dist-demo/index.html` before trusting a
-  browser check.
+  three demos need `build:solid` / `build:vanilla` / `build:wc`. A demo built
+  with the wrong base renders a **blank page inside a working shell** — no page
+  errors, no console errors beyond the asset 404s — so `visual-check` reports
+  the route count and "no runtime errors" for a demo that drew nothing.
+  Measured 2026-07-20; it produced two false readings in one session, because
+  `./deploy.sh` used to build every demo into `dist-demo` with the `/zen-ui/`
+  base. Since 2026-12-10 it builds into `.deploy-build/` instead and leaves
+  `dist-demo` alone; if a local demo is ever blank, still check
+  `grep -o 'src="[^"]*"' packages/*/dist-demo/index.html` first.
 - **A geometric or DOM assertion that finds nothing passes.** A check for
   "no overlapping elements" reported clean across four bindings while it had
   matched elements in only one. Always report the COUNT of things examined
@@ -458,34 +457,32 @@ generator itself, not in the output.
 
 When the user says **"ship it"**, that is the whole instruction. It means: write
 the release notes, bump the version, sync `main`. Do all of it; do not ask which
-part. Every release ships **all four bindings at one version** — "ship solid"
-means the same thing as "ship it", because a one-binding release is exactly
-how the numbers drift apart again.
+part. **"ship solid" ships Solid alone** (see [Shipping one
+binding](#shipping-one-binding)); a bare "ship it" ships every binding that
+changed since its last release.
 
 ### 1. Decide the version
 
-**All four bindings share one version, since 14.2.0** (the owner's decision,
-2026-12-02). From 13.8.0 to 14.1.0 each binding was versioned on its own, so
-Solid could ship a fix without waiting on three bindings nobody had changed.
-The cost showed up on npm: solid 13.12.0 sat beside react 14.1.0 and
-web-components 13.13.0, and nobody could tell which packages matched. So:
+**Each binding has its own version again, after 14.6.0** (the owner's
+decision, 2026-12-10). Solid is the binding in production and ships ahead; the
+others take updates and components when they need them. From 14.2.0 to 14.6.0
+all bindings shared one version (and from 13.8.0 to 14.1.0 they were separate,
+which is where solid 13.12.0 beside react 14.1.0 came from). So:
 
-- Every release bumps **all four** to the same version, including a binding
-  with no changes. Its release note says so in one line ("nothing in this
-  package changed"), so nobody hunts for a difference.
-- Pick the bump from the release as a whole: a breaking change in any one
-  binding makes it a major for all four.
-- Solid is still built first and still the binding in production. A feature
-  that has not been ported yet ships at the shared number through the
-  [port queue](scripts/port-queue.mjs), not by holding a binding's version back.
-- `check:release` fails if the four `package.json` versions differ.
+- Bump only the bindings that changed. Pick each one's bump from its own
+  changes.
+- A gap that has not been ported yet still goes in the
+  [port queue](scripts/port-queue.mjs), whatever the versions are.
+- `check:release` fails if any binding's `package.json` is below 14.6.0, the
+  last shared version, and checks each binding's four places against its own
+  version.
 - `core` is **frozen at 13.8.0**. It is private and inlined into every dist, so
   it is never installed and has no release of its own. Do not bump it.
 - `apps/landing` stays `0.0.0`; it *displays* the lead binding's version
   (`lead: true` in [scripts/bindings.mjs](scripts/bindings.mjs)).
 - Tags are `<binding>@<version>` (`solid@13.9.0`). The `v*` tags are history.
-- A core change reaches every binding in the same release, since all four are
-  rebuilt and bumped together.
+- A core change reaches a binding only when that binding is next rebuilt and
+  released. Say in the CHANGELOG which bindings still carry the old core.
 
 Pick it from what actually changed, not from how big the diff felt:
 
@@ -629,9 +626,12 @@ status` on your machine says nothing, because it compares against a remote you
 have not pushed to. Measured 2026-07-21: `origin/dev` was **22 commits** behind,
 across two releases, before anyone looked.
 
-`deploy.sh` rebuilds `packages/*/dist` with the `/zen-ui/` base — **it clobbers
-your local demo builds.** Rebuild after deploying, or the next `preview` serves
-a demo whose asset URLs all point at `/zen-ui/`.
+`deploy.sh` builds the site in `.deploy-build/` (gitignored) and never writes
+to `packages/*/dist-demo` or `apps/landing/dist`, so your local demo builds
+survive a deploy. It used to build into them with the `/zen-ui/` base, which
+left every local preview 404ing its assets until all demos were rebuilt. Keep
+any new binding's `deployBuild` (scripts/bindings.mjs) writing to the `out`
+path it is given, or that trap comes back for that binding.
 
 **`check:dist` and `visual-check` want opposite `dist` contents**, because
 `build` (demo) and `build:lib` (library) write to the same folder. Run
@@ -639,11 +639,10 @@ a demo whose asset URLs all point at `/zen-ui/`.
 `check:size` failure that says "dist is missing" usually means a demo build
 overwrote the library.
 
-### Shipping one binding (retired at 14.2.0)
+### Shipping one binding
 
-Kept for the history; do not use it while versions are locked. It is how one
-binding shipped from 13.8.0 to 14.1.0. `ship:check <binding>` still exists and
-is still the per-binding gate — run it for all four, as §4 does.
+The normal route again since 14.6.1 (it was retired from 14.2.0 to 14.6.0
+while versions were locked). `ship:check <binding>` is the per-binding gate.
 
 ```bash
 bun run ship:check solid     # check, check:release solid, tsc -b for ALL four
