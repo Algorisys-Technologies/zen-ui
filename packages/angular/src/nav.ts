@@ -198,7 +198,7 @@ export const NAV: NavGroup[] = [
   {
     title: "Zen-shaped",
     items: [
-      { to: "/icon", label: "Icon", description: "zen-ui icon set on the native <svg>; inherits text colour, decorative by default", source: "packages/angular/src/demos/icon.ts" },
+      { to: "/icon", label: "Icon", description: "zen-ui icon set on the native <svg>; inherits text colour, decorative by default", source: "packages/angular/src/demos/icon.ts", updated: "14.5.0" },
       { to: "/object", label: "Object atoms", description: "ObjectStatus / ObjectNumber / ObjectIdentifier / ObjectMarker", source: "packages/angular/src/demos/object.ts" },
       { to: "/button-family", label: "Button family", description: "ToggleButton, SegmentedButton, SplitButton", source: "packages/angular/src/demos/button-family.ts" },
       { to: "/document-tabs", label: "Document tabs", description: "A workspace's open documents as closable, pinnable tabs with an all-tabs menu", source: "packages/angular/src/demos/document-tabs.ts" },
@@ -226,7 +226,7 @@ export const NAV: NavGroup[] = [
       { to: "/status-bar", label: "StatusBar", description: "The strip along the bottom of an app or editor \u2014 text and clickable items on two sides, coloured chips for problems, and the least important items giving way first when it is narrow", source: "packages/angular/src/demos/status-bar.ts" },
       { to: "/flexible-column-layout", label: "FlexibleColumnLayout", description: "1–3 column master-detail frame with responsive collapse, measured on the container; columns are startColumn / midColumn / endColumn slots", source: "packages/angular/src/demos/flexible-column-layout.ts" },
       { to: "/dynamic-page", label: "DynamicPage", description: "Title + header that snaps away on scroll; pinnable header, floating footer", source: "packages/angular/src/demos/dynamic-page.ts" },
-      { to: "/object-page", label: "ObjectPageLayout", description: "Anchored sections with scroll-spy navigation; section content is a template", source: "packages/angular/src/demos/object-page.ts" },
+      { to: "/object-page", label: "ObjectPageLayout", description: "Anchored sections with scroll-spy navigation; section content is a template", source: "packages/angular/src/demos/object-page.ts", updated: "14.5.0" },
     ],
   },
   {

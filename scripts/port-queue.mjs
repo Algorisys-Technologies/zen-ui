@@ -60,7 +60,33 @@ for (const name of ANGULAR_PENDING) {
  *
  * @type {Record<string, { lacking: string[]; from: string; bulk?: boolean }>}
  */
-export const QUEUED_PROPS = {};
+export const QUEUED_PROPS = {
+  // Found 2026-12-10, when check-props learned `type` aliases: real props one
+  // binding has and another lacks, invisible until then. Not regressions — each
+  // predates the parser change. web-components is listed where vanilla is (it
+  // re-exports vanilla's types, so check-props cannot see it).
+  //
+  // The LEAD binding is behind here: React, vanilla and Angular have
+  // MultiCombobox's async search and NotificationsInbox's align; Solid does not.
+  "MultiComboboxProps.debounceMs": { lacking: ["solid"], from: "check:props type aliases (2026-12-10)" },
+  "MultiComboboxProps.maxDisplayed": { lacking: ["solid"], from: "check:props type aliases (2026-12-10)" },
+  "MultiComboboxProps.onSearch": { lacking: ["solid"], from: "check:props type aliases (2026-12-10)" },
+  "MultiComboboxProps.showClearAll": { lacking: ["solid"], from: "check:props type aliases (2026-12-10)" },
+  "NotificationsInboxProps.align": { lacking: ["solid"], from: "check:props type aliases (2026-12-10)" },
+  "FileUploadProps.accept": { lacking: ["react"], from: "check:props type aliases (2026-12-10)" },
+  "FileUploadProps.name": { lacking: ["react"], from: "check:props type aliases (2026-12-10)" },
+  // Solid-only: React lacks these too (its Radix-typed props are open to the
+  // parser, so it is not counted), and the port is to React, vanilla, Angular.
+  "CheckboxProps.label": { lacking: ["angular", "vanilla", "web-components"], from: "check:props type aliases (2026-12-10)" },
+  "SwitchProps.label": { lacking: ["angular", "vanilla", "web-components"], from: "check:props type aliases (2026-12-10)" },
+  "SelectableCardGroupProps.orientation": { lacking: ["vanilla", "web-components"], from: "check:props type aliases (2026-12-10)" },
+  "SelectableCardGroupProps.required": { lacking: ["vanilla", "web-components"], from: "check:props type aliases (2026-12-10)" },
+  "SliderProps.minStepsBetweenThumbs": { lacking: ["vanilla", "web-components"], from: "check:props type aliases (2026-12-10)" },
+  "BreadcrumbProps.separator": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
+  "ContextMenuContentProps.onCloseAutoFocus": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
+  "DialogContentProps.showCloseButton": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
+  "TabsProps.disabled": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
+};
 
 /**
  * Props an Angular component lacks although the component itself is ported

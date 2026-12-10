@@ -57,8 +57,8 @@ const offBar = (id: string) => Math.abs(section(id).getBoundingClientRect().top 
  * machine the smooth scroll had not started by the second sample, so 0 === 0
  * read as settled and the assertions ran against the page before the scroll.
  * The arrival is the condition; the quiet after it (scroll position unchanged
- * across consecutive frames, then the spy's 120 ms mute released) is what
- * makes the reported section final.
+ * across consecutive frames, then the spy's mute released — on arrival, see
+ * core's scroll-settle.ts) is what makes the reported section final.
  */
 async function scrollSettled(id: string) {
   await vi.waitFor(() => expect(offBar(id)).toBeLessThanOrEqual(1), { timeout: 5000 });
@@ -69,8 +69,8 @@ async function scrollSettled(id: string) {
     if (top === last) break;
     last = top;
   }
-  // Lower bound for the component's 120 ms "scroll has gone quiet" timer;
-  // a slow machine only lengthens it.
+  // Room for the spy's re-read after the mute releases (an observer callback,
+  // a frame or two); a slow machine only lengthens it.
   await new Promise((r) => setTimeout(r, 200));
   await settle();
 }

@@ -234,7 +234,7 @@ description, then import the name from your binding's package.
 
 ### Zen-shaped
 
-- **Icon** — zen-ui icon set (48 glyphs); inherits text colour, decorative by default
+- **Icon** — zen-ui icon set (64 glyphs); inherits text colour, decorative by default
 - **Object atoms** — ObjectStatus / ObjectNumber / ObjectIdentifier / ObjectMarker
 - **Button family** — ToggleButton, SegmentedButton, SplitButton
 - **Document tabs** — A workspace's open documents as closable, pinnable tabs with an all-tabs menu

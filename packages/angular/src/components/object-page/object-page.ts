@@ -1,12 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   type OnInit,
   TemplateRef,
   afterRenderEffect,
   booleanAttribute,
   computed,
+  inject,
   input,
   numberAttribute,
   output,
@@ -17,6 +19,7 @@ import {
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { cn } from "@algorisys/zen-ui-core/cn";
+import { settleScroll } from "@algorisys/zen-ui-core/scroll-settle";
 import { injectLocale } from "../locale/locale";
 import { arrowStep } from "../survey/radio-keys";
 import { projectedContent } from "../../lib/projected";
@@ -74,9 +77,8 @@ export interface ObjectPageSection {
  * read back from the style, because the first jump runs in the render pass
  * that measured the bar, before the margin binding has reached the DOM.
  */
-function scrollWithin(root: HTMLElement, el: HTMLElement, margin: number, behavior: ScrollBehavior): void {
-  const top = el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - margin;
-  root.scrollTo({ top, behavior });
+function sectionTop(root: HTMLElement, el: HTMLElement, margin: number): number {
+  return el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - margin;
 }
 
 /** A jump the user asked for should not also be an animation they didn't. */
@@ -234,6 +236,8 @@ export class ObjectPageLayout implements OnInit {
   /** What the spy last reported — also keeps a controlled id from scrolling back. */
   private spyId: string | undefined;
   private suppress = false;
+  /** Detaches the in-flight scroll's settle watch; a newer jump replaces it. */
+  private cancelSettle: (() => void) | null = null;
   private recheck: (() => void) | null = null;
   private didInit = false;
 
@@ -248,6 +252,7 @@ export class ObjectPageLayout implements OnInit {
   );
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.cancelSettle?.());
     // Bar height, re-measured on resize.
     afterRenderEffect((onCleanup) => {
       const bar = this.barEl()?.nativeElement;
@@ -390,24 +395,19 @@ export class ObjectPageLayout implements OnInit {
     else this.internalSelected.set(id);
 
     // Mute the spy until the scroll settles, or the bar strobes through every
-    // section the animation passes and the last to report wins.
+    // section the animation passes and the last to report wins. "Settled"
+    // means arrived, scrollend, or the user took over — not "120 ms of quiet",
+    // which a loaded thread outlasts mid-flight (see core's scroll-settle.ts).
+    // A jump made while another is still flying replaces it.
+    this.cancelSettle?.();
     this.suppress = true;
-    let timer = 0;
-    const release = () => {
-      root.removeEventListener("scroll", onScroll);
-      window.clearTimeout(timer);
+    const top = sectionTop(root, el, this.barHeight());
+    this.cancelSettle = settleScroll(root, top, () => {
+      this.cancelSettle = null;
       this.suppress = false;
       this.recheck?.();
-    };
-    const onScroll = () => {
-      window.clearTimeout(timer);
-      // `scrollend` is not in Safari; 120ms of quiet is the portable equivalent.
-      timer = window.setTimeout(release, 120);
-    };
-    root.addEventListener("scroll", onScroll);
-    // Nothing to scroll: release rather than stay muted forever.
-    timer = window.setTimeout(release, 1000);
-    scrollWithin(root, el, this.barHeight(), animate && !reducedMotion() ? "smooth" : "auto");
+    });
+    root.scrollTo({ top, behavior: animate && !reducedMotion() ? "smooth" : "auto" });
   }
 
   private focusAnchor(id: string): void {

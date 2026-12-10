@@ -50,6 +50,28 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.5.0",
+    date: "2026-12-10",
+    kind: "fixed",
+    title: "ObjectPage: jumping to a section reports only that section",
+    detail: "On a busy page the anchor bar flickered through every section a jump passed, and onSelectedSectionChange fired for them. It now waits until the scroll arrives.",
+  },
+  {
+    version: "14.5.0",
+    date: "2026-12-10",
+    kind: "new",
+    title: "Icon: user, one person",
+    detail: "Next to users, for lists that mix people and groups: <Icon name=\"user\" />.",
+  },
+  {
+    version: "14.5.0",
+    date: "2026-12-10",
+    kind: "fixed",
+    title: "AlertDialogCancel and AlertDialogAction are named by their text",
+    detail: "A \"Cancel\" button was announced as \"Dismiss\". Pass aria-label only if you want a different name.",
+    bindings: ["solid"],
+  },
+  {
     version: "14.4.0",
     date: "2026-12-09",
     kind: "new",

@@ -1,5 +1,7 @@
 import { type JSX, splitProps } from "solid-js";
 import * as KAlertDialog from "@kobalte/core/alert-dialog";
+import * as KButton from "@kobalte/core/button";
+import { useDialogContext } from "@kobalte/core/dialog";
 import { cn } from "../../lib/cn";
 
 /**
@@ -35,8 +37,35 @@ import { cn } from "../../lib/cn";
 export const AlertDialog = KAlertDialog.Root;
 export const AlertDialogTrigger = KAlertDialog.Trigger;
 export const AlertDialogPortal = KAlertDialog.Portal;
-export const AlertDialogCancel = KAlertDialog.CloseButton;
-export const AlertDialogAction = KAlertDialog.CloseButton;
+/**
+ * Cancel and Action: a button that closes the dialog, named by its own text.
+ *
+ * These were Kobalte's CloseButton, which always sets
+ * `aria-label={props["aria-label"] || "Dismiss"}` — the right default for an
+ * icon-only ✕, and wrong for a button that says "Cancel": the label overrides
+ * the text, so screen readers announced "Dismiss" and `getByRole("button",
+ * { name: "Cancel" })` found nothing. Passing `aria-label={undefined}` cannot
+ * fix it from outside, because of the `||`. So this is CloseButton without the
+ * default: the same polymorphic Kobalte Button (so `as={Button}` still works),
+ * the same close on click, and an `aria-label` only when the caller sets one.
+ * DialogContent's ✕ keeps CloseButton, and its "Dismiss".
+ *
+ * Typed as CloseButton, so no consumer's code changes.
+ */
+const AlertDialogClose = (props: Record<string, unknown>) => {
+  const context = useDialogContext();
+  const [local, others] = splitProps(props, ["onClick"]);
+  const onClick = (e: MouseEvent & { currentTarget: HTMLElement; target: Element }) => {
+    const h = local.onClick as JSX.EventHandlerUnion<HTMLElement, MouseEvent> | undefined;
+    if (typeof h === "function") (h as (e: MouseEvent) => void)(e);
+    else if (Array.isArray(h)) (h[0] as (data: unknown, e: MouseEvent) => void)(h[1], e);
+    context.close();
+  };
+  return <KButton.Root {...others} onClick={onClick} />;
+};
+
+export const AlertDialogCancel = AlertDialogClose as unknown as typeof KAlertDialog.CloseButton;
+export const AlertDialogAction = AlertDialogClose as unknown as typeof KAlertDialog.CloseButton;
 
 export type AlertDialogOverlayProps = Omit<
   JSX.HTMLAttributes<HTMLDivElement>,

@@ -59,7 +59,7 @@ SKILL.md.
 - `title: string`
 - `subtitle?: string | undefined` — Second line, when the block is wide enough to show it.
 - `state?: PlanningAppointmentState | undefined`
-- `icon?: "file" | "search" | "filter" | "chevron-down" | "chevron-up" | "chevron-right" | "chevron-left" | "chevrons-up-down" | "arrow-right" | "arrow-left" | "arrow-up" | "arrow-down" | "external-link" | "menu" | "more" | "more-vertical" | "home" | "check" | "check-circle" | "x" | "x-circle" | "info" | "warn" | "error" | "dash" | "dot" | "pin" | "plus" | "minus" | "bell" | "calendar" | "clock" | "repeat" …`
+- `icon?: "file" | "search" | "filter" | "user" | "chevron-down" | "chevron-up" | "chevron-right" | "chevron-left" | "chevrons-up-down" | "arrow-right" | "arrow-left" | "arrow-up" | "arrow-down" | "external-link" | "menu" | "more" | "more-vertical" | "home" | "check" | "check-circle" | "x" | "x-circle" | "info" | "warn" | "error" | "dash" | "dot" | "pin" | "plus" | "minus" | "bell" | "calendar" | "clock" | …`
 - `busy?: boolean | undefined` — A save is in flight (an optimistic move, say). The block is dimmed, announced as busy, and cannot be moved again until it clears.
 
 ### PlanningAppointmentChange (type)

@@ -65,6 +65,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "tsconfig.spec.json",
+            "runnerConfig": "vitest-base.config.mts",
             "include": [
               "components/**/*.spec.ts",
               "lib/**/*.spec.ts"

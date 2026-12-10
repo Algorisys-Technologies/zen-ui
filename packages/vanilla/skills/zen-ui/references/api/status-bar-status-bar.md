@@ -26,7 +26,7 @@ SKILL.md.
 
 - `id: string`
 - `label?: React.ReactNode`
-- `icon?: "file" | "search" | "filter" | "chevron-down" | "chevron-up" | "chevron-right" | "chevron-left" | "chevrons-up-down" | "arrow-right" | "arrow-left" | "arrow-up" | "arrow-down" | "external-link" | "menu" | "more" | "more-vertical" | "home" | "check" | "check-circle" | "x" | "x-circle" | "info" | "warn" | "error" | "dash" | "dot" | "pin" | "plus" | "minus" | "bell" | "calendar" | "clock" | "repeat" …`
+- `icon?: "file" | "search" | "filter" | "user" | "chevron-down" | "chevron-up" | "chevron-right" | "chevron-left" | "chevrons-up-down" | "arrow-right" | "arrow-left" | "arrow-up" | "arrow-down" | "external-link" | "menu" | "more" | "more-vertical" | "home" | "check" | "check-circle" | "x" | "x-circle" | "info" | "warn" | "error" | "dash" | "dot" | "pin" | "plus" | "minus" | "bell" | "calendar" | "clock" | …`
 - `title?: string | undefined` — Tooltip, and part of the accessible name ("Problems 2"); the whole name of an icon-only item.
 - `color?: StatusBarColor | undefined` — Shows the item as a soft chip in that colour.
 - `onSelect?: (() => void) | undefined` — Makes the item a button.

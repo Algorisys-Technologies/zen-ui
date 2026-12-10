@@ -1,5 +1,5 @@
 import { cn } from "../../lib/cn";
-import { arrowStep } from "@algorisys/zen-ui-core";
+import { arrowStep, settleScroll } from "@algorisys/zen-ui-core";
 import {
   applyProps,
   Disposer,
@@ -101,10 +101,9 @@ const headingTag = (level: number) => `h${Math.min(Math.max(level, 1), 6)}`;
  * target honours the section's scroll-margin-top, as scrollIntoView did, so
  * it still lands just under the sticky bar.
  */
-const scrollWithin = (root: HTMLElement, el: HTMLElement, behavior: ScrollBehavior) => {
+const sectionTop = (root: HTMLElement, el: HTMLElement) => {
   const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-  const top = el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - margin;
-  root.scrollTo({ top, behavior });
+  return el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - margin;
 };
 
 /** A jump the user asked for should not also be an animation they didn't. */
@@ -164,6 +163,14 @@ export function ObjectPageLayout(
     current.selectedSectionId ?? current.defaultSelectedSectionId ?? firstId();
   // A click is already scrolling somewhere; mute the spy until it settles.
   let suppress = false;
+  // Detaches the in-flight scroll's settle watch; a newer jump, a re-render
+  // (which replaces the scroller) and destroy() all cancel it.
+  let cancelSettle: (() => void) | null = null;
+  const stopSettle = () => {
+    cancelSettle?.();
+    cancelSettle = null;
+    suppress = false;
+  };
   // Set by setupObserver; replays a fresh entry for every section.
   let recheck: (() => void) | null = null;
   // Measured, never hardcoded from the height utility, so the spy's band and the
@@ -217,28 +224,21 @@ export function ObjectPageLayout(
 
     // Mute the spy until the scroll settles. Otherwise the bar strobes through
     // every section the animation passes over and the last one to report wins.
+    // "Settled" means arrived, scrollend, or the user took over — not "120 ms
+    // of quiet", which a loaded thread outlasts mid-flight (see core's
+    // scroll-settle.ts). A jump made while another is still flying replaces it,
+    // so the older one cannot unmute the spy under the newer.
+    stopSettle();
     suppress = true;
-    let timer = 0;
-    const release = () => {
-      root.removeEventListener("scroll", onScroll);
-      window.clearTimeout(timer);
+    const top = sectionTop(root, target);
+    cancelSettle = settleScroll(root, top, () => {
+      cancelSettle = null;
       suppress = false;
       // Re-read where everything ended up. The callbacks that fired during the
       // jump were dropped by the mute above.
       recheck?.();
-    };
-    const onScroll = () => {
-      window.clearTimeout(timer);
-      // `scrollend` says exactly this, but Safari doesn't implement it. 120ms of
-      // quiet is the portable equivalent.
-      timer = window.setTimeout(release, 120);
-    };
-    root.addEventListener("scroll", onScroll);
-    // Nothing to scroll — already there, or no travel left. Release rather than
-    // stay muted forever.
-    timer = window.setTimeout(release, 1000);
-
-    scrollWithin(root, target, animate && !reducedMotion() ? "smooth" : "auto");
+    });
+    root.scrollTo({ top, behavior: animate && !reducedMotion() ? "smooth" : "auto" });
   };
 
   const tryInit = () => {
@@ -359,6 +359,7 @@ export function ObjectPageLayout(
   };
 
   const render = () => {
+    stopSettle();
     frame.dispose();
     frame = new Disposer();
     io?.disconnect();
@@ -574,6 +575,7 @@ export function ObjectPageLayout(
       }
     },
     destroy() {
+      stopSettle();
       disposer.dispose();
       el.remove();
     },
