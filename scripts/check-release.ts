@@ -11,13 +11,12 @@
  * Nothing makes them agree, and each is plausible while wrong. This is the
  * release procedure's seatbelt — see CLAUDE.md.
  *
- * ALL FOUR BINDINGS SHARE ONE VERSION, since 14.2.0 (the owner's decision,
- * 2026-12-02). From 13.8.0 to 14.1.0 each binding was versioned on its own, and
- * the npm numbers drifted (solid 13.12.0 beside react 14.1.0), which consumers
- * found confusing. So this asserts both things: every binding's package.json
- * names the same version, AND each binding's four places agree with it. A gap
- * waiting for a port still ships, through scripts/port-queue.mjs, at the shared
- * number.
+ * EACH BINDING HAS ITS OWN VERSION again, after 14.6.0 (the owner's decision,
+ * 2026-12-10): Solid is in production and ships ahead; the others take updates
+ * when they need them. From 14.2.0 to 14.6.0 all of them shared one version, and
+ * this asserted that. Now it asserts only that no binding is BELOW 14.6.0, the
+ * last shared release, so a version cannot be lowered by mistake, and that each
+ * binding's four places agree with its own version.
  *
  *   bun run check:release            every binding
  *   bun run check:release solid      one binding's four places (the lock is
@@ -94,13 +93,20 @@ const strayDirs = existsSync("release-notes")
   : [];
 t(strayDirs.length === 0, "every release-notes/ subfolder is a binding id", strayDirs.join(", "));
 
-console.log("\nevery binding is on one version");
-// Checked against ALL bindings, whatever was asked for: a one-binding run is
-// exactly how the versions would drift apart again.
+console.log("\nno binding is below the last shared version");
+// Checked against ALL bindings, whatever was asked for.
 {
-  const versions = BINDINGS.map((b) => `${b.id} ${pkgVersion(b.id)}`);
-  const distinct = new Set(BINDINGS.map((b) => pkgVersion(b.id)));
-  t(distinct.size === 1, `${BINDINGS.length} bindings, one version (${[...distinct].join(", ")})`, versions.join(", "));
+  const LAST_SHARED = "14.6.0";
+  const parts = (v: string) => v.split(".").map(Number);
+  const atLeast = (v: string, min: string) => {
+    const [a, b] = [parts(v), parts(min)];
+    for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+    return true;
+  };
+  for (const b of BINDINGS) {
+    const v = pkgVersion(b.id);
+    t(atLeast(v, LAST_SHARED), `${b.id} ${v} >= ${LAST_SHARED}`, `${b.id} is ${v}`);
+  }
 }
 
 console.log("\ncore is frozen and the lockfile agrees");

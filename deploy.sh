@@ -104,7 +104,7 @@ eval "$(ZEN_ONLY="$ONLY" node --input-type=module -e '
   console.log(`APP_SLUGS=(${q(built.map((b) => b.base.replace(/^\//, "")))})`);
   // A demo not built with vite names its own deploy build (bindings.mjs
   // \`deployBuild\`, given the base); "" means vite. Index-aligned like the rest.
-  console.log(`APP_BUILDS=(${q(built.map((b) => (b.deployBuild ? b.deployBuild("__BASE__") : "")))})`);
+  console.log(`APP_BUILDS=(${q(built.map((b) => (b.deployBuild ? b.deployBuild("__BASE__", "__OUT__") : "")))})`);
   // Longest-first: "builder" is a PREFIX of "builder-solid" and "builder-vanilla".
   const bySlug = live.map((b) => b.base.replace(/^\//, "")).sort((a, b) => b.length - a.length);
   // The 404 shim is JS, so it needs a JS array literal, not a bash one.
@@ -115,12 +115,11 @@ eval "$(ZEN_ONLY="$ONLY" node --input-type=module -e '
 say "Building for base $BASE  (${APP_SLUGS[*]})"
 
 # --- build ------------------------------------------------------------------
-# NOTE: these are the DEMO builds. Since ed0fcc9 they write to
-# packages/*/dist-demo, NOT dist — dist is the published library — so the
-# assemble step below must copy from dist-demo. It did not, and copied a stale
-# library build into the site instead; the verify step caught it because the
-# asset base was wrong, which is the whole reason that step exists.
-# apps/landing still builds to dist: it has no library to collide with.
+# NOTE: these are the DEMO builds, and they write to .deploy-build/ ($STAGE,
+# below), not to any app's own folder. A demo's dist is its published library
+# and its dist-demo is the LOCAL demo build; the assemble step once copied a
+# stale library build from dist into the site, and the verify step caught it
+# only because the asset base was wrong, which is why that step exists.
 # Catalogue thumbnails are gitignored and generated, so the published site would
 # otherwise ship text-only cards. Generated BEFORE the builds because they land
 # in each demo's public/ and are copied at build time.
@@ -145,14 +144,27 @@ for b in "${APP_IDS[@]}"; do
   timeout 900 node scripts/gen-previews.mjs "$b" || die "preview generation failed or timed out ($?): $b"
 done
 
-npx --yes vite build apps/landing      --base "$BASE"               --config apps/landing/vite.config.ts
+# Every build goes to $STAGE, never to an app's own dist / dist-demo. Those are
+# the LOCAL builds (preview, visual-check, the DOM checks), made with the local
+# base; building the deploy base into them left every local demo 404ing its
+# assets after each deploy until someone remembered to rebuild all of them.
+# Absolute, because the custom builds below run from inside the app's dir.
+STAGE="$PWD/.deploy-build"
+rm -rf "$STAGE"
+mkdir -p "$STAGE"
+npx --yes vite build apps/landing --base "$BASE" --config apps/landing/vite.config.ts \
+  --outDir "$STAGE/landing" --emptyOutDir
 for i in "${!APP_DIRS[@]}"; do
+  app_out="$STAGE/${APP_SLUGS[$i]}"
   if [ -n "${APP_BUILDS[$i]}" ]; then
-    # Its own build command, run in its dir, with the deploy base substituted.
-    ( cd "${APP_DIRS[$i]}" && eval "${APP_BUILDS[$i]//__BASE__/${BASE}${APP_SLUGS[$i]}/}" ) || die "demo build failed: ${APP_IDS[$i]}"
+    # Its own build command, run in its dir, with the deploy base and output substituted.
+    cmd="${APP_BUILDS[$i]//__BASE__/${BASE}${APP_SLUGS[$i]}/}"
+    ( cd "${APP_DIRS[$i]}" && eval "${cmd//__OUT__/$app_out}" ) || die "demo build failed: ${APP_IDS[$i]}"
   else
-    npx --yes vite build "${APP_DIRS[$i]}" --base "${BASE}${APP_SLUGS[$i]}/" --config "${APP_DIRS[$i]}/vite.config.demo.ts"
+    npx --yes vite build "${APP_DIRS[$i]}" --base "${BASE}${APP_SLUGS[$i]}/" --config "${APP_DIRS[$i]}/vite.config.demo.ts" \
+      --outDir "$app_out" --emptyOutDir
   fi
+  [ -f "$app_out/index.html" ] || die "$app_out/index.html missing after the ${APP_IDS[$i]} build"
 done
 
 # --- assemble ---------------------------------------------------------------
@@ -168,11 +180,11 @@ if [ -n "$ONLY" ]; then
   rm -rf "$OUT/assets" "$OUT/index.html"
   echo "  seeded from origin/$BRANCH @ $(git rev-parse --short "origin/$BRANCH"); rebuilding: ${APP_IDS[*]} + landing"
 fi
-cp -R apps/landing/dist/.      "$OUT/"
+cp -R "$STAGE/landing/." "$OUT/"
 for i in "${!APP_DIRS[@]}"; do
   rm -rf "$OUT/${APP_SLUGS[$i]}"
   mkdir -p "$OUT/${APP_SLUGS[$i]}"
-  cp -R "${APP_DIRS[$i]}/dist-demo/." "$OUT/${APP_SLUGS[$i]}/"
+  cp -R "$STAGE/${APP_SLUGS[$i]}/." "$OUT/${APP_SLUGS[$i]}/"
 done
 
 # GitHub Pages runs Jekyll unless told not to, and Jekyll drops files and
