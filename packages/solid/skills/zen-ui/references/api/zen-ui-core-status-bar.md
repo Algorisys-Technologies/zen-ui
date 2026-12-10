@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# zen-ui-core-status-bar — API (React, the parity reference)
+# zen-ui-core-status-bar API (React, the parity reference)
 
 Exports: `statusBarCollapse`, `statusBarSides`, `StatusBarAlign`, `StatusBarLayoutItem`
 
@@ -17,7 +17,7 @@ SKILL.md.
 
 - `id: string`
 - `align?: StatusBarAlign | undefined`
-- `priority?: number | undefined` — Higher stays longer when the bar is narrow. Default 0.
+- `priority?: number | undefined`: Higher stays longer when the bar is narrow. Default 0.
 - `hidden?: boolean | undefined`
 
 ### Other exports

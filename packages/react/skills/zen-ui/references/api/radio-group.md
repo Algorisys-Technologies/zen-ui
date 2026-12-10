@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# radio-group — API (React, the parity reference)
+# radio-group API (React, the parity reference)
 
 Exports: `RadioGroup`, `RadioGroupItem`, `RadioGroupProps`, `RadioGroupItemProps`, `RadioSize`
 
@@ -15,8 +15,8 @@ SKILL.md.
 
 ### RadioGroup
 
-- `label?: React.ReactNode` — Names the group — the question the options answer. Wired to the group's `aria-labelledby`, so a screen reader announces it before the options.
-- `description?: React.ReactNode` — Help text under the options, wired to the group's `aria-describedby`.
+- `label?: React.ReactNode`: Names the group: the question the options answer. Wired to the group's `aria-labelledby`, so a screen reader announces it before the options.
+- `description?: React.ReactNode`: Help text under the options, wired to the group's `aria-describedby`.
 - from `@radix-ui/react-radio-group`: `disabled?`, `form?`, `name?`, `required?`, `value?`, `defaultValue?`, `dir?`, `onValueChange?`, `orientation?`, `loop?`
 - from `@radix-ui/react-primitive`: `asChild?`
 - …plus the underlying element's standard props (278 inherited).
@@ -24,7 +24,7 @@ SKILL.md.
 ### RadioGroupItem
 
 - `size?: RadioSize | undefined`
-- `label?: React.ReactNode` — The option's text. Renders a `<label>` around the radio, so clicking the text selects it and the text becomes the radio's accessible name.
+- `label?: React.ReactNode`: The option's text. Renders a `<label>` around the radio, so clicking the text selects it and the text becomes the radio's accessible name.
 - from `@radix-ui/react-radio-group`: `checked?`, `required?`, `value`
 - from `@radix-ui/react-primitive`: `asChild?`
 - …plus the underlying element's standard props (288 inherited).
@@ -35,5 +35,5 @@ SKILL.md.
 
 ### Types
 
-- `RadioGroupProps` — type (see the component above)
-- `RadioGroupItemProps` — type (see the component above)
+- `RadioGroupProps` (type, see the component above)
+- `RadioGroupItemProps` (type, see the component above)

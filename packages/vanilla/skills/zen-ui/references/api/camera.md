@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# camera — API (React, the parity reference)
+# camera API (React, the parity reference)
 
 Exports: `Camera`, `CameraProps`
 
@@ -26,4 +26,4 @@ SKILL.md.
 
 ### Types
 
-- `CameraProps` — type (see the component above)
+- `CameraProps` (type, see the component above)

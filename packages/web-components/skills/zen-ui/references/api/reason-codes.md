@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# reason-codes — API (React, the parity reference)
+# reason-codes API (React, the parity reference)
 
 Exports: `filterReasons`, `reasonCategories`, `ReasonCode`
 
@@ -17,9 +17,9 @@ SKILL.md.
 
 - `id: string`
 - `label: string`
-- `code?: string | undefined` — The plant's short code ("M12"). Operators who know it type it.
+- `code?: string | undefined`: The plant's short code ("M12"). Operators who know it type it.
 - `category?: string | undefined`
-- `description?: string | undefined` — A longer explanation, searched but shown only where there is room.
+- `description?: string | undefined`: A longer explanation, searched but shown only where there is room.
 
 ### Other exports
 

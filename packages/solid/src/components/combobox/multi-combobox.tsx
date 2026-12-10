@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, splitProps } from "solid-js";
+import { For, Show, batch, createEffect, createMemo, createSignal, onCleanup, splitProps } from "solid-js";
 import { Combobox as KCombobox } from "@kobalte/core/combobox";
 import { cn } from "../../lib/cn";
 import type { ComboboxOption } from "./combobox";
@@ -16,13 +16,24 @@ import { useLocale } from "../locale/locale";
  *     onValueChange={setPicks}
  *     placeholder="Pick some"
  *   />
+ *
+ * Async mode, as in Combobox: pass `onSearch` instead of `options`. Chips keep
+ * their labels after the result page they came from has rotated away, and a
+ * selection the current page does not contain is kept, not dropped.
+ *
+ *   <MultiCombobox onSearch={async (q) => (await fetch(…)).json()} debounceMs={250} />
  */
 
 export type MultiComboboxProps = {
   options?: ComboboxOption[];
+  /** Async options: called with the typed text (and "" on first open). */
+  onSearch?: (query: string) => Promise<ComboboxOption[]>;
+  /** Wait this long after the last keystroke before calling onSearch. Default 250. */
+  debounceMs?: number;
   value?: string[];
   defaultValue?: string[];
-  onValueChange?: (value: string[]) => void;
+  /** The new values, and their options (resolved from every page seen). */
+  onValueChange?: (value: string[], options: ComboboxOption[]) => void;
   placeholder?: string;
   searchPlaceholder?: string;
   emptyMessage?: string;
@@ -45,6 +56,17 @@ export type MultiComboboxProps = {
   /** Verb on the create row — `Create "foo"`. Default "Create". */
   createLabel?: string;
   width?: number | string;
+  /**
+   * Show at most this many chips, then "+N more". Unset, every chip shows,
+   * as Solid always has (React defaults to 3; a default here would collapse
+   * chips on pages already in production).
+   */
+  maxDisplayed?: number;
+  /**
+   * A "Clear all (N)" row under the options while anything is selected.
+   * Default false in Solid, for the same reason (React defaults to true).
+   */
+  showClearAll?: boolean;
   disabled?: boolean;
   /** Names the field for assistive tech, when no visible label does. */
   "aria-label"?: string;
@@ -59,6 +81,10 @@ export const MultiCombobox = (rawProps: MultiComboboxProps) => {
   const loc = useLocale();
   const [props] = splitProps(rawProps, [
     "options",
+    "onSearch",
+    "debounceMs",
+    "maxDisplayed",
+    "showClearAll",
     "value",
     "defaultValue",
     "onValueChange",
@@ -81,19 +107,68 @@ export const MultiCombobox = (rawProps: MultiComboboxProps) => {
   const selectedValues = createMemo<string[]>(() =>
     isControlled() ? (props.value as string[]) : internalValues(),
   );
-  const selectedOptions = createMemo<ComboboxOption[]>(() => {
-    const set = new Set(selectedValues());
-    return (props.options ?? []).filter((o) => set.has(o.value));
-  });
+  // Async: the same debounce, token and settle as Combobox (see there).
+  const isAsync = () => typeof props.onSearch === "function";
+  const [asyncOptions, setAsyncOptions] = createSignal<ComboboxOption[]>([]);
+  const [asyncLoading, setAsyncLoading] = createSignal(false);
+  let debounceTimer: ReturnType<typeof setTimeout> | undefined;
+  let lastQueryToken = 0;
+  onCleanup(() => clearTimeout(debounceTimer));
+  const baseOptions = createMemo<ComboboxOption[]>(() =>
+    isAsync() ? asyncOptions() : (props.options ?? []),
+  );
+
+  // Every option seen, so a chip keeps its label once its result page has
+  // rotated away. Plain Map, read through the memo below: labels only ever get
+  // added, and the memo re-runs whenever the options or the selection change.
+  //
+  // Same values, same array: a search answering re-runs this memo, and a NEW
+  // array reaches Kobalte as a changed selection, which clears what the user
+  // is typing (measured: type "150" after one pick and the input empties as the
+  // results land). Compared by value, since a real fetch returns fresh objects.
+  const seen = new Map<string, ComboboxOption>();
+  const selectedOptions = createMemo<ComboboxOption[]>(
+    () => {
+      for (const o of baseOptions()) seen.set(o.value, o);
+      return selectedValues().map((v) => seen.get(v) ?? { value: v, label: v });
+    },
+    [],
+    { equals: (a, b) => a.length === b.length && a.every((o, i) => o.value === b[i].value && o.label === b[i].label) },
+  );
 
   const setValues = (next: string[]) => {
     if (!isControlled()) setInternalValues(next);
-    props.onValueChange?.(next);
+    props.onValueChange?.(next, next.map((v) => seen.get(v) ?? { value: v, label: v }));
   };
 
   const remove = (v: string) => setValues(selectedValues().filter((x) => x !== v));
 
   const [query, setQuery] = createSignal("");
+  const matchesTyped = (o: ComboboxOption, q: string) =>
+    !q || `${o.label} ${(o.keywords ?? []).join(" ")}`.toLowerCase().includes(q.toLowerCase());
+  const runSearch = (q: string) => {
+    if (!props.onSearch) return;
+    const token = ++lastQueryToken;
+    setAsyncLoading(true);
+    const settle = (res: ComboboxOption[]) => {
+      if (token !== lastQueryToken) return;
+      batch(() => {
+        setAsyncOptions(res);
+        setAsyncLoading(false);
+      });
+    };
+    void props.onSearch(q).then(settle, () => settle([]));
+  };
+  const onInputChange = (q: string) => {
+    setQuery(q);
+    if (!isAsync()) return;
+    setAsyncLoading(true);
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => runSearch(q), props.debounceMs ?? 250);
+  };
+  createEffect(() => {
+    if (isAsync()) runSearch("");
+  });
   // Compared against the LABEL, not the value: the user is typing what they
   // read, and "already exists" has to mean the same thing to them as to us.
   const typed = () => query().trim();
@@ -101,34 +176,51 @@ export const MultiCombobox = (rawProps: MultiComboboxProps) => {
     () =>
       Boolean(props.creatable && props.onCreate) &&
       typed().length > 0 &&
-      !(props.options ?? []).some(
+      !baseOptions().some(
         (o) => o.label.trim().toLowerCase() === typed().toLowerCase(),
       ),
   );
   const effectiveOptions = createMemo<ComboboxOption[]>(() =>
     showCreate()
       ? [
-          ...(props.options ?? []),
+          ...baseOptions(),
           { value: CREATE_SENTINEL, label: loc.t("combobox.createOption", { verb: props.createLabel ?? loc.t("combobox.create"), text: typed() }) },
         ]
-      : (props.options ?? []),
+      : baseOptions(),
   );
+
+  const shownChips = createMemo(() =>
+    props.maxDisplayed === undefined ? selectedOptions() : selectedOptions().slice(0, props.maxDisplayed),
+  );
+  const overflow = () => selectedOptions().length - shownChips().length;
 
   return (
     <KCombobox<ComboboxOption, ComboboxOption>
       multiple
       options={effectiveOptions()}
+      // Async: see Combobox. Open on an empty list while the first page loads,
+      // and do not re-filter what the server already matched.
+      allowsEmptyCollection={isAsync()}
+      defaultFilter={
+        isAsync() ? (opt, input) => !asyncLoading() || matchesTyped(opt, input) : "contains"
+      }
       optionValue="value"
       optionTextValue="label"
       optionLabel="label"
       optionDisabled="disabled"
       value={selectedOptions()}
-      onInputChange={setQuery}
+      onInputChange={onInputChange}
       onChange={(opts) => {
         const list = opts ?? [];
+        // Kobalte hands back the selection it can SEE. In async mode a chip
+        // whose option is not on the current result page is missing from it,
+        // and would be dropped by toggling something else; keep those.
+        const visible = new Set(effectiveOptions().map((o) => o.value));
+        const hidden = selectedValues().filter((v) => !visible.has(v));
         // Kobalte hands back the whole selection, so the sentinel arrives IN
         // it. Strip it or the create row becomes a chip.
-        const rest = list.filter((o) => o.value !== CREATE_SENTINEL).map((o) => o.value);
+        const picked = list.filter((o) => o.value !== CREATE_SENTINEL).map((o) => o.value);
+        const rest = [...hidden, ...picked.filter((v) => !hidden.includes(v))];
         if (!list.some((o) => o.value === CREATE_SENTINEL)) {
           setValues(rest);
           return;
@@ -166,7 +258,7 @@ export const MultiCombobox = (rawProps: MultiComboboxProps) => {
         )}
         style={{ width: typeof props.width === "number" ? `${props.width}px` : (props.width ?? "320px") }}
       >
-        <For each={selectedOptions()}>
+        <For each={shownChips()}>
           {(opt) => (
             <span
               class={cn(
@@ -192,6 +284,11 @@ export const MultiCombobox = (rawProps: MultiComboboxProps) => {
             </span>
           )}
         </For>
+        <Show when={overflow() > 0}>
+          <span class="zen-text-xs zen-text-zen-muted-fg zen-ms-0.5">
+            {loc.t("multiCombobox.more", { count: overflow() })}
+          </span>
+        </Show>
         <KCombobox.Input
           aria-label={props["aria-label"]}
           class="zen-flex-1 zen-min-w-[6rem] zen-bg-transparent zen-border-0 zen-outline-none zen-text-sm placeholder:zen-text-zen-muted-fg"
@@ -215,9 +312,27 @@ export const MultiCombobox = (rawProps: MultiComboboxProps) => {
         >
           {/* The Listbox is a <ul>: without preflight it keeps the browser's 40px inline padding and 1em block margin. */}
           <KCombobox.Listbox class="zen-m-0 zen-p-0 zen-list-none zen-max-h-72 zen-overflow-y-auto" />
-          <Show when={(props.options ?? []).length === 0}>
+          <Show when={baseOptions().length === 0}>
             <div class="zen-py-1.5 zen-px-2 zen-text-sm zen-text-zen-muted-fg">
-              {props.emptyMessage ?? loc.t("combobox.noResults")}
+              {isAsync() && asyncLoading()
+                ? loc.t("combobox.searching")
+                : (props.emptyMessage ?? loc.t("combobox.noResults"))}
+            </div>
+          </Show>
+          <Show when={props.showClearAll && selectedValues().length > 0}>
+            <div class="zen-border-t zen-border-zen-border zen-mt-1 zen-pt-1">
+              <button
+                type="button"
+                onClick={() => setValues([])}
+                class={cn(
+                  "zen-w-full zen-text-start zen-text-xs zen-px-2 zen-py-1 zen-rounded-zen-sm",
+                  "zen-text-zen-muted-fg hover:zen-text-zen-foreground hover:zen-bg-zen-muted",
+                  "zen-bg-transparent zen-border-0 zen-cursor-pointer",
+                  "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring",
+                )}
+              >
+                {loc.t("multiCombobox.clearAll", { count: selectedValues().length })}
+              </button>
             </div>
           </Show>
         </KCombobox.Content>

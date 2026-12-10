@@ -15,6 +15,49 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.6.0] [react 14.6.0] [vanilla 14.6.0] [web-components 14.6.0] [angular 14.6.0] - 2026-12-10
+
+Notes: `release-notes/<binding>/14.6.0.md`.
+
+### Added (Solid)
+
+- **MultiCombobox `onSearch`, `debounceMs`, `maxDisplayed`, `showClearAll`.**
+  Ported from React; the async path shares Combobox's debounce, query token and
+  settle. Chips resolve labels from a map of every option seen, and `onChange`
+  re-adds selected values Kobalte cannot see (not on the current result page),
+  which it would otherwise drop. `onValueChange` gains a second argument, the
+  options. Defaults differ from React's on purpose (unset `maxDisplayed` shows
+  every chip, `showClearAll` off) so existing Solid pages do not change.
+- **NotificationsInbox `align`**, mapped onto Kobalte's `placement`
+  (`bottom` / `bottom-start` / `bottom-end`). Unset keeps the old centred panel;
+  React and vanilla default to `end`.
+- Demo sections for both (Overflow, Async, Clear all; align).
+
+### Fixed (during the port, never released)
+
+- **Async MultiCombobox cleared the typed text when results landed** after any
+  pick: the selection memo returned a new array whenever the options changed,
+  and Kobalte treats a new `value` as a selection change, resetting the input.
+  The memo now compares by value and label. Measured with a replay (type "150"
+  after one pick: input emptied before, kept after, 3 of 3).
+
+### Changed (docs, every binding)
+
+- Consumer-facing docs carry no em dashes (owner's rule): READMEs,
+  `COMMERCIAL.md` (all 7 copies), the landing page, the agent-guide generator's
+  prose, and every `nav.ts` description the guide uses. `gen-skill-api.ts`
+  rewrites dashes on output (`plainDashes`: pair to parentheses, single to a
+  colon) and no longer emits one before each prop's doc; the React source
+  comments are untouched.
+- The agent guide said four bindings and four themes; it now lists five of
+  each, with Angular in the bindings table and the examples. The root README
+  no longer says the bindings can be on different versions.
+
+### Internal
+
+- `port-queue.mjs`: the five Solid entries (MultiCombobox x4,
+  NotificationsInbox `align`) are closed.
+
 ## [solid 14.5.0] [react 14.5.0] [vanilla 14.5.0] [web-components 14.5.0] [angular 14.5.0] - 2026-12-10
 
 Notes: `release-notes/<binding>/14.5.0.md`.

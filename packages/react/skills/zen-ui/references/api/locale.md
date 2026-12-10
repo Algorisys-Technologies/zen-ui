@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# locale — API (React, the parity reference)
+# locale API (React, the parity reference)
 
 Exports: `LocaleProvider`, `useLocale`, `LocaleProviderProps`, `LocaleContextValue`, `MessageKey`, `ZenMessages`
 
@@ -17,14 +17,14 @@ SKILL.md.
 
 - `locale?: string | undefined`
 - `currency?: string | undefined`
-- `messages?: Partial<ZenMessages> | undefined` — Translations for any of the built-in strings.
+- `messages?: Partial<ZenMessages> | undefined`: Translations for any of the built-in strings.
 - `children?: React.ReactNode`
 
 ### LocaleContextValue (type)
 
-- `locale: string | undefined` — BCP 47: "en-IN", "hi-IN", "de-DE". Undefined: the browser's.
-- `currency: string | undefined` — ISO 4217 for amounts that do not name their own: "INR".
-- `t: (key: MessageKey, values?: Record<string, string | number>) => string` — A built-in string, translated if the app supplied one, filled with `values`.
+- `locale: string | undefined`: BCP 47: "en-IN", "hi-IN", "de-DE". Undefined: the browser's.
+- `currency: string | undefined`: ISO 4217 for amounts that do not name their own: "INR".
+- `t: (key: MessageKey, values?: Record<string, string | number>) => string`: A built-in string, translated if the app supplied one, filled with `values`.
 
 ### MessageKey (type)
 
@@ -1116,4 +1116,4 @@ SKILL.md.
 
 ### Types
 
-- `LocaleProviderProps` — type (see the component above)
+- `LocaleProviderProps` (type, see the component above)

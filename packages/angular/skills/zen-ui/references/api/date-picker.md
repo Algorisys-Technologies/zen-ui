@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# date-picker — API (React, the parity reference)
+# date-picker API (React, the parity reference)
 
 Exports: `DatePicker`, `Calendar`, `DatePickerProps`, `CalendarProps`
 
@@ -21,8 +21,8 @@ SKILL.md.
 - `placeholder?: string | undefined`
 - `disabled?: import("react-day-picker/dist/esm/index").Matcher | import("react-day-picker/dist/esm/index").Matcher[] | undefined`
 - `className?: string | undefined`
-- `formatDate?: ((date: Date) => string) | undefined` — Format displayed in the trigger. Defaults to toLocaleDateString().
-- `initialFocus?: "first" | "selected" | undefined` — Where focus lands when the calendar opens. "first" (default, as before): the first control, "Previous month". "selected": the chosen day (else today), so the arrow keys move between days at once; the calendar then opens on the chosen day's month. "selected" becomes the default in the next major version.
+- `formatDate?: ((date: Date) => string) | undefined`: Format displayed in the trigger. Defaults to toLocaleDateString().
+- `initialFocus?: "first" | "selected" | undefined`: Where focus lands when the calendar opens. "first" (default, as before): the first control, "Previous month". "selected": the chosen day (else today), so the arrow keys move between days at once; the calendar then opens on the chosen day's month. "selected" becomes the default in the next major version.
 
 ### Calendar
 
@@ -30,5 +30,5 @@ SKILL.md.
 
 ### Types
 
-- `DatePickerProps` — type (see the component above)
-- `CalendarProps` — type (see the component above)
+- `DatePickerProps` (type, see the component above)
+- `CalendarProps` (type, see the component above)

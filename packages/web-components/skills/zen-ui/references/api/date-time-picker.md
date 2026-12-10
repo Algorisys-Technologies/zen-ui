@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# date-time-picker — API (React, the parity reference)
+# date-time-picker API (React, the parity reference)
 
 Exports: `DateTimePicker`, `DateTimePickerProps`
 
@@ -21,12 +21,12 @@ SKILL.md.
 - `placeholder?: string | undefined`
 - `disabled?: import("react-day-picker/dist/esm/index").Matcher | import("react-day-picker/dist/esm/index").Matcher[] | undefined`
 - `className?: string | undefined`
-- `format?: Format | undefined` — "24h" (default) or "12h" — controls only the displayed time format.
-- `showSeconds?: boolean | undefined` — Show seconds segment in the time picker.
-- `minuteStep?: number | undefined` — Minute stepping for ArrowUp/Down on the minutes segment. Default 1.
-- `formatDate?: ((date: Date) => string) | undefined` — Render the date portion of the trigger label.
-- `formatTime?: ((date: Date, format: Format) => string) | undefined` — Render the time portion of the trigger label.
+- `format?: Format | undefined`: "24h" (default) or "12h": controls only the displayed time format.
+- `showSeconds?: boolean | undefined`: Show seconds segment in the time picker.
+- `minuteStep?: number | undefined`: Minute stepping for ArrowUp/Down on the minutes segment. Default 1.
+- `formatDate?: ((date: Date) => string) | undefined`: Render the date portion of the trigger label.
+- `formatTime?: ((date: Date, format: Format) => string) | undefined`: Render the time portion of the trigger label.
 
 ### Types
 
-- `DateTimePickerProps` — type (see the component above)
+- `DateTimePickerProps` (type, see the component above)

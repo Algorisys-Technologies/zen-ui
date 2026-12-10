@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# sheet — API (React, the parity reference)
+# sheet API (React, the parity reference)
 
 Exports: `Sheet`, `SheetTrigger`, `SheetClose`, `SheetPortal`, `SheetOverlay`, `SheetContent`, `SheetHeader`, `SheetFooter`, `SheetTitle`, `SheetDescription`, `sheetContentVariants`, `SheetContentProps`
 
@@ -39,7 +39,7 @@ SKILL.md.
 
 ### SheetContent
 
-- `showCloseButton?: boolean | undefined` — Show a built-in close ✕ in the top-right. Default true.
+- `showCloseButton?: boolean | undefined`: Show a built-in close ✕ in the top-right. Default true.
 - `side?: "right" | "left" | "top" | "bottom" | null | undefined`
 - from `@radix-ui/react-primitive`: `asChild?`
 - from `@radix-ui/react-dismissable-layer`: `deferPointerDownOutside?`, `onEscapeKeyDown?`, `onPointerDownOutside?`, `onFocusOutside?`, `onInteractOutside?`
@@ -70,4 +70,4 @@ SKILL.md.
 
 ### Types
 
-- `SheetContentProps` — type (see the component above)
+- `SheetContentProps` (type, see the component above)

@@ -50,6 +50,29 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.6.0",
+    date: "2026-12-10",
+    kind: "new",
+    title: "MultiCombobox: search a server as you type",
+    detail: "onSearch and debounceMs, as in Combobox. Chips keep their labels and selections when the result page changes. Also maxDisplayed (\"+N more\") and showClearAll.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.6.0",
+    date: "2026-12-10",
+    kind: "new",
+    title: "NotificationsInbox: align",
+    detail: "Line the panel up with the bell's start, centre or end. align=\"end\" keeps a bell at the right edge of a header from opening off the page.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.6.0",
+    date: "2026-12-10",
+    kind: "improved",
+    title: "Agent guide: five bindings, five themes",
+    detail: "AGENTS.md and the bundled skill now list Angular and the blue theme, which they had left out.",
+  },
+  {
     version: "14.5.0",
     date: "2026-12-10",
     kind: "fixed",

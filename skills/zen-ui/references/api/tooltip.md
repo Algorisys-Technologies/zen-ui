@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# tooltip — API (React, the parity reference)
+# tooltip API (React, the parity reference)
 
 Exports: `Tooltip`, `TooltipTrigger`, `TooltipContent`, `TooltipProvider`, `TooltipPortal`, `TooltipContentProps`
 
@@ -24,7 +24,7 @@ SKILL.md.
 
 ### TooltipContent
 
-- `arrow?: boolean | undefined` — Render an arrow pointing at the trigger. Default false.
+- `arrow?: boolean | undefined`: Render an arrow pointing at the trigger. Default false.
 - from `@radix-ui/react-tooltip`: `aria-label?`, `onEscapeKeyDown?`, `onPointerDownOutside?`, `forceMount?`
 - from `@radix-ui/react-popper`: `align?`, `side?`, `sideOffset?`, `alignOffset?`, `arrowPadding?`, `avoidCollisions?`, `collisionBoundary?`, `collisionPadding?`, `sticky?`, `hideWhenDetached?`, `updatePositionStrategy?`
 - from `@radix-ui/react-primitive`: `asChild?`
@@ -40,4 +40,4 @@ SKILL.md.
 
 ### Types
 
-- `TooltipContentProps` — type (see the component above)
+- `TooltipContentProps` (type, see the component above)

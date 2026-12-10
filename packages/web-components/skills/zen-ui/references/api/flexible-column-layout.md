@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# flexible-column-layout — API (React, the parity reference)
+# flexible-column-layout API (React, the parity reference)
 
 Exports: `FlexibleColumnLayout`, `FlexibleColumnLayoutProps`, `FlexibleColumnLayoutType`, `FlexibleColumnLayoutChangeDetail`, `FlexibleColumnName`
 
@@ -16,7 +16,7 @@ SKILL.md.
 ### FlexibleColumnLayout
 
 - `layout?: FlexibleColumnLayoutType | undefined`
-- `onLayoutChange?: ((detail: FlexibleColumnLayoutChangeDetail) => void) | undefined` — Fires when the rendered result changes — layout prop, or container tier.
+- `onLayoutChange?: ((detail: FlexibleColumnLayoutChangeDetail) => void) | undefined`: Fires when the rendered result changes: layout prop, or container tier.
 - `startColumn?: React.ReactNode`
 - `midColumn?: React.ReactNode`
 - `endColumn?: React.ReactNode`
@@ -28,9 +28,9 @@ SKILL.md.
 
 ### FlexibleColumnLayoutChangeDetail (type)
 
-- `layout: FlexibleColumnLayoutType` — The `layout` prop in effect. Deliberately NOT rewritten by responsive collapse — same as Fiori, whose `layoutChange` reports the requested layout alongside the visibility it actually resolved to.
-- `maxColumnsCount: 1 | 2 | 3` — How many columns the CONTAINER is wide enough for: 1, 2 or 3.
-- `visibleColumns: FlexibleColumnName[]` — The columns actually rendered, in order.
+- `layout: FlexibleColumnLayoutType`: The `layout` prop in effect. Deliberately NOT rewritten by responsive collapse: same as Fiori, whose `layoutChange` reports the requested layout alongside the visibility it actually resolved to.
+- `maxColumnsCount: 1 | 2 | 3`: How many columns the CONTAINER is wide enough for: 1, 2 or 3.
+- `visibleColumns: FlexibleColumnName[]`: The columns actually rendered, in order.
 
 ### Other exports
 
@@ -38,4 +38,4 @@ SKILL.md.
 
 ### Types
 
-- `FlexibleColumnLayoutProps` — type (see the component above)
+- `FlexibleColumnLayoutProps` (type, see the component above)

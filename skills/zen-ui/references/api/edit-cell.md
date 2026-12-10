@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# edit-cell — API (React, the parity reference)
+# edit-cell API (React, the parity reference)
 
 Exports: `EditVariant`, `CellEditPayload`
 
@@ -15,9 +15,9 @@ SKILL.md.
 
 ### CellEditPayload (type)
 
-- `rowId: string` — Stable row id — pass `getRowId` on your column defs for reliable identity.
+- `rowId: string`: Stable row id: pass `getRowId` on your column defs for reliable identity.
 - `columnId: string`
-- `value: unknown` — Newly committed value. Stringified for text; number-or-null for number.
+- `value: unknown`: Newly committed value. Stringified for text; number-or-null for number.
 
 ### Other exports
 

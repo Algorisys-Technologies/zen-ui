@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# zen-ui-core-column-mapper — API (React, the parity reference)
+# zen-ui-core-column-mapper API (React, the parity reference)
 
 Exports: `autoMap`, `columnKeys`, `detectDelimiter`, `isNewFieldTarget`, `newFieldTarget`, `parseDelimited`, `parseImportDate`, `validateMapping`, `CellErrorKind`, `ColumnMapping`, `MapperField`, `MappingValidation`
 
@@ -19,13 +19,13 @@ SKILL.md.
 - `label: string`
 - `required?: boolean | undefined`
 - `type?: "number" | "date" | "text" | undefined`
-- `aliases?: string[] | undefined` — Other headers that mean this field ("Item code", "Material").
+- `aliases?: string[] | undefined`: Other headers that mean this field ("Item code", "Material").
 
 ### MappingValidation (type)
 
-- `missing: string[]` — Required field ids no column is mapped to.
-- `duplicates: string[]` — Field ids more than one column is mapped to.
-- `cellErrors: { row: number; column: string; index: number; field: string; kind: CellErrorKind; value: string; }[]` — Row is 1-based over the data (the header row is not counted); `column` is the column's key, `index` its 0-based position in the file.
+- `missing: string[]`: Required field ids no column is mapped to.
+- `duplicates: string[]`: Field ids more than one column is mapped to.
+- `cellErrors: { row: number; column: string; index: number; field: string; kind: CellErrorKind; value: string; }[]`: Row is 1-based over the data (the header row is not counted); `column` is the column's key, `index` its 0-based position in the file.
 - `validRows: number`
 - `totalRows: number`
 - `ok: boolean`
@@ -44,4 +44,4 @@ SKILL.md.
 
 ### Types
 
-- `ColumnMapping` — type
+- `ColumnMapping` (type)

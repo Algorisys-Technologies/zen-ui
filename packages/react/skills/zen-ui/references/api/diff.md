@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# diff — API (React, the parity reference)
+# diff API (React, the parity reference)
 
 Exports: `computeDiff`, `parseSnapshot`, `isKeyed`, `DiffRow`, `DiffKind`, `DiffOptions`, `DiffSnapshot`
 
@@ -16,16 +16,16 @@ SKILL.md.
 ### DiffRow (type)
 
 - `key: string`
-- `label: string` — `labels[key]` when given, else the key verbatim.
+- `label: string`: `labels[key]` when given, else the key verbatim.
 - `kind: DiffKind`
-- `before: unknown` — `undefined` when the key is absent from the before snapshot.
-- `after: unknown` — `undefined` when the key is absent from the after snapshot.
+- `before: unknown`: `undefined` when the key is absent from the before snapshot.
+- `after: unknown`: `undefined` when the key is absent from the after snapshot.
 
 ### DiffOptions (type)
 
-- `keys?: string[] | undefined` — Which keys to compare, in this order. Omitted compares every key on either side. An EMPTY array selects nothing — it is a filter the caller computed, not a missing argument.
-- `labels?: Record<string, string> | undefined` — Display names. A key with no entry renders verbatim; humanising it would be guessing at the caller's wording.
-- `changedOnly?: boolean | undefined` — Default `true` — an audit entry is about what changed.
+- `keys?: string[] | undefined`: Which keys to compare, in this order. Omitted compares every key on either side. An EMPTY array selects nothing: it is a filter the caller computed, not a missing argument.
+- `labels?: Record<string, string> | undefined`: Display names. A key with no entry renders verbatim; humanising it would be guessing at the caller's wording.
+- `changedOnly?: boolean | undefined`: Default `true`: an audit entry is about what changed.
 
 ### Other exports
 

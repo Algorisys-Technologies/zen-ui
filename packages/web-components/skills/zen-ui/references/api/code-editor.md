@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# code-editor — API (React, the parity reference)
+# code-editor API (React, the parity reference)
 
 Exports: `CodeEditor`, `IDEWindow`, `CODE_LANGUAGES`, `CodeEditorProps`, `IDEWindowProps`, `CodeFile`, `CodeLanguage`
 
@@ -17,46 +17,46 @@ SKILL.md.
 
 - `value?: string | undefined`
 - `onChange?: ((value: string) => void) | undefined`
-- `language?: CodeLanguage | undefined` — Monaco language id. Defaults to `plaintext` so an unset one is never a guess.
-- `theme?: "dark" | "light" | undefined` — Follows the zen theme when omitted.
-- `fontSize?: number | undefined` — px. Default 14.
+- `language?: CodeLanguage | undefined`: Monaco language id. Defaults to `plaintext` so an unset one is never a guess.
+- `theme?: "dark" | "light" | undefined`: Follows the zen theme when omitted.
+- `fontSize?: number | undefined`: px. Default 14.
 - `readOnly?: boolean | undefined`
-- `height?: string | undefined` — CSS height for the editor box. Default `"24rem"`.
-- `minimap?: boolean | undefined` — Off by default — it costs horizontal room and helps only in long files.
+- `height?: string | undefined`: CSS height for the editor box. Default `"24rem"`.
+- `minimap?: boolean | undefined`: Off by default: it costs horizontal room and helps only in long files.
 - `lineNumbers?: boolean | undefined`
-- `onRun?: ((value: string) => void) | undefined` — Wired to Ctrl/Cmd+Enter as well as any button you render.
-- `options?: Record<string, any> | undefined` — Raw Monaco options, merged over the defaults. Everything not named above lives here rather than being re-exported one prop at a time.
-- `onMount?: ((editor: any, monaco: any) => void) | undefined` — Monaco's own `onMount`, for a caller that needs the editor instance.
-- `loaderConfig?: Record<string, any> | undefined` — Passed to the Monaco loader's `config()` before the editor loads. Use `{ paths: { vs: "/vendor/monaco/vs" } }` to load a self-hosted copy instead of the default CDN. The loader is global and fetches Monaco once per page, so this only takes effect if it is set before the first editor loads — give every editor on a page the same value.
-- `loading?: React.ReactNode` — Shown while Monaco loads.
+- `onRun?: ((value: string) => void) | undefined`: Wired to Ctrl/Cmd+Enter as well as any button you render.
+- `options?: Record<string, any> | undefined`: Raw Monaco options, merged over the defaults. Everything not named above lives here rather than being re-exported one prop at a time.
+- `onMount?: ((editor: any, monaco: any) => void) | undefined`: Monaco's own `onMount`, for a caller that needs the editor instance.
+- `loaderConfig?: Record<string, any> | undefined`: Passed to the Monaco loader's `config()` before the editor loads. Use `{ paths: { vs: "/vendor/monaco/vs" } }` to load a self-hosted copy instead of the default CDN. The loader is global and fetches Monaco once per page, so this only takes effect if it is set before the first editor loads: give every editor on a page the same value.
+- `loading?: React.ReactNode`: Shown while Monaco loads.
 - `className?: string | undefined`
 
 ### IDEWindow
 
 - `files: CodeFile[]`
-- `activePath?: string | undefined` — Controlled active path.
+- `activePath?: string | undefined`: Controlled active path.
 - `defaultActivePath?: string | undefined`
 - `onActivePathChange?: ((path: string) => void) | undefined`
 - `onFileChange?: ((path: string, content: string) => void) | undefined`
-- `toolbar?: React.ReactNode` — Toolbar slot — a Run button, a language picker, whatever the screen needs.
+- `toolbar?: React.ReactNode`: Toolbar slot: a Run button, a language picker, whatever the screen needs.
 - `className?: string | undefined`
-- `height?: string | undefined` — CSS height for the editor box. Default `"24rem"`.
-- `options?: Record<string, any> | undefined` — Raw Monaco options, merged over the defaults. Everything not named above lives here rather than being re-exported one prop at a time.
-- `loading?: React.ReactNode` — Shown while Monaco loads.
-- `fontSize?: number | undefined` — px. Default 14.
-- `theme?: "dark" | "light" | undefined` — Follows the zen theme when omitted.
-- `minimap?: boolean | undefined` — Off by default — it costs horizontal room and helps only in long files.
+- `height?: string | undefined`: CSS height for the editor box. Default `"24rem"`.
+- `options?: Record<string, any> | undefined`: Raw Monaco options, merged over the defaults. Everything not named above lives here rather than being re-exported one prop at a time.
+- `loading?: React.ReactNode`: Shown while Monaco loads.
+- `fontSize?: number | undefined`: px. Default 14.
+- `theme?: "dark" | "light" | undefined`: Follows the zen theme when omitted.
+- `minimap?: boolean | undefined`: Off by default: it costs horizontal room and helps only in long files.
 - `lineNumbers?: boolean | undefined`
-- `onRun?: ((value: string) => void) | undefined` — Wired to Ctrl/Cmd+Enter as well as any button you render.
-- `onMount?: ((editor: any, monaco: any) => void) | undefined` — Monaco's own `onMount`, for a caller that needs the editor instance.
-- `loaderConfig?: Record<string, any> | undefined` — Passed to the Monaco loader's `config()` before the editor loads. Use `{ paths: { vs: "/vendor/monaco/vs" } }` to load a self-hosted copy instead of the default CDN. The loader is global and fetches Monaco once per page, so this only takes effect if it is set before the first editor loads — give every editor on a page the same value.
+- `onRun?: ((value: string) => void) | undefined`: Wired to Ctrl/Cmd+Enter as well as any button you render.
+- `onMount?: ((editor: any, monaco: any) => void) | undefined`: Monaco's own `onMount`, for a caller that needs the editor instance.
+- `loaderConfig?: Record<string, any> | undefined`: Passed to the Monaco loader's `config()` before the editor loads. Use `{ paths: { vs: "/vendor/monaco/vs" } }` to load a self-hosted copy instead of the default CDN. The loader is global and fetches Monaco once per page, so this only takes effect if it is set before the first editor loads: give every editor on a page the same value.
 
 ### CodeFile (type)
 
-- `path: string` — Unique; also the display name. Use a path for a tree, e.g. `src/app.ts`.
+- `path: string`: Unique; also the display name. Use a path for a tree, e.g. `src/app.ts`.
 - `content: string`
 - `language?: CodeLanguage | undefined`
-- `readOnly?: boolean | undefined` — Shows an "RO" badge and locks the editor on this file.
+- `readOnly?: boolean | undefined`: Shows an "RO" badge and locks the editor on this file.
 
 ### CodeLanguage (type)
 
@@ -68,5 +68,5 @@ SKILL.md.
 
 ### Types
 
-- `CodeEditorProps` — type (see the component above)
-- `IDEWindowProps` — type (see the component above)
+- `CodeEditorProps` (type, see the component above)
+- `IDEWindowProps` (type, see the component above)

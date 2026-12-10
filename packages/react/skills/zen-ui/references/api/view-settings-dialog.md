@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# view-settings-dialog — API (React, the parity reference)
+# view-settings-dialog API (React, the parity reference)
 
 Exports: `ViewSettingsDialog`, `ViewSettingsDialogProps`, `ViewSettingsValue`, `ViewSettingsItem`, `ViewSettingsFilterGroup`
 
@@ -18,12 +18,12 @@ SKILL.md.
 - `open: boolean`
 - `onOpenChange: (open: boolean) => void`
 - `title?: string | undefined`
-- `description?: string | undefined` — Optional subtitle. Also the dialog's accessible description.
+- `description?: string | undefined`: Optional subtitle. Also the dialog's accessible description.
 - `sortItems?: ViewSettingsItem[] | undefined`
 - `groupItems?: ViewSettingsItem[] | undefined`
 - `filterGroups?: ViewSettingsFilterGroup[] | undefined`
-- `value?: ViewSettingsValue | undefined` — The settings the dialog opens with. Read when `open` becomes true.
-- `onConfirm: (value: ViewSettingsValue) => void` — The only way settings escape.
+- `value?: ViewSettingsValue | undefined`: The settings the dialog opens with. Read when `open` becomes true.
+- `onConfirm: (value: ViewSettingsValue) => void`: The only way settings escape.
 - `confirmLabel?: string | undefined`
 - `cancelLabel?: string | undefined`
 - `resetLabel?: string | undefined`
@@ -38,21 +38,21 @@ SKILL.md.
 - `sortDescending?: boolean | undefined`
 - `groupBy?: string | null | undefined`
 - `groupDescending?: boolean | undefined`
-- `filters?: Record<string, string[]> | undefined` — Filter group id → selected item ids.
+- `filters?: Record<string, string[]> | undefined`: Filter group id → selected item ids.
 
 ### ViewSettingsItem (type)
 
 - `id: string`
 - `label: string`
-- `description?: string | undefined` — Secondary line under the label.
+- `description?: string | undefined`: Secondary line under the label.
 
 ### ViewSettingsFilterGroup (type)
 
 - `id: string`
 - `label: string`
-- `multiple?: boolean | undefined` — Checkbox rows. Default: true — filters are usually "any of these".
+- `multiple?: boolean | undefined`: Checkbox rows. Default: true: filters are usually "any of these".
 - `items: ViewSettingsItem[]`
 
 ### Types
 
-- `ViewSettingsDialogProps` — type (see the component above)
+- `ViewSettingsDialogProps` (type, see the component above)

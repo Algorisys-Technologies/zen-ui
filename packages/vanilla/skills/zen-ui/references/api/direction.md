@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# direction — API (React, the parity reference)
+# direction API (React, the parity reference)
 
 Exports: `DirectionProvider`, `Direction`, `DirectionProviderProps`
 
@@ -15,7 +15,7 @@ SKILL.md.
 
 ### DirectionProvider
 
-- `dir?: Direction | undefined` — Reading direction for everything inside. Omit it and the document's own `dir` is used and kept in sync — which is what an app that sets `dir` on <html> already wants, with no zen-ui code at all.
+- `dir?: Direction | undefined`: Reading direction for everything inside. Omit it and the document's own `dir` is used and kept in sync: which is what an app that sets `dir` on <html> already wants, with no zen-ui code at all.
 - `children?: React.ReactNode`
 
 ### Other exports
@@ -24,4 +24,4 @@ SKILL.md.
 
 ### Types
 
-- `DirectionProviderProps` — type (see the component above)
+- `DirectionProviderProps` (type, see the component above)

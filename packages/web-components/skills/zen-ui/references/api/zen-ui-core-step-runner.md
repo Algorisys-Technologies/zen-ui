@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# zen-ui-core-step-runner — API (React, the parity reference)
+# zen-ui-core-step-runner API (React, the parity reference)
 
 Exports: `canCompleteStep`, `stepRunnerState`, `StepBlock`, `StepDef`, `StepRecord`, `StepRecordStatus`, `StepRunnerState`, `StepRunStatus`
 
@@ -17,16 +17,16 @@ SKILL.md.
 
 - `id: string`
 - `title: string`
-- `checklist?: { id: string; label: string; }[] | undefined` — Things to confirm before the step can complete.
-- `measure?: { spec: MeasurementSpec; unit?: string; label?: string; } | undefined` — A reading to take.
-- `optional?: boolean | undefined` — May be skipped.
+- `checklist?: { id: string; label: string; }[] | undefined`: Things to confirm before the step can complete.
+- `measure?: { spec: MeasurementSpec; unit?: string; label?: string; } | undefined`: A reading to take.
+- `optional?: boolean | undefined`: May be skipped.
 
 ### StepRecord (type)
 
 - `status: StepRecordStatus`
-- `checked?: string[] | undefined` — Ticked checklist item ids.
+- `checked?: string[] | undefined`: Ticked checklist item ids.
 - `value?: number | null | undefined`
-- `at?: number | undefined` — When it happened, for the record.
+- `at?: number | undefined`: When it happened, for the record.
 - `note?: string | undefined`
 
 ### StepRunnerState (type)

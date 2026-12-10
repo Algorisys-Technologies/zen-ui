@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# carousel — API (React, the parity reference)
+# carousel API (React, the parity reference)
 
 Exports: `Carousel`, `CarouselProps`
 
@@ -15,14 +15,14 @@ SKILL.md.
 
 ### Carousel
 
-- `label?: string | undefined` — Names the carousel for a screen reader.
-- `arrows?: boolean | undefined` — Previous / next buttons. Default true.
-- `dots?: boolean | undefined` — The dots. Default true.
-- `perView?: number | undefined` — Slides visible at once. Default 1.
+- `label?: string | undefined`: Names the carousel for a screen reader.
+- `arrows?: boolean | undefined`: Previous / next buttons. Default true.
+- `dots?: boolean | undefined`: The dots. Default true.
+- `perView?: number | undefined`: Slides visible at once. Default 1.
 - `className?: string | undefined`
 - `children: React.ReactNode`
 - …plus the underlying element's standard props (277 inherited).
 
 ### Types
 
-- `CarouselProps` — type (see the component above)
+- `CarouselProps` (type, see the component above)

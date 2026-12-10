@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# pagination — API (React, the parity reference)
+# pagination API (React, the parity reference)
 
 Exports: `Pagination`, `usePaginationRange`, `PaginationProps`
 
@@ -15,12 +15,12 @@ SKILL.md.
 
 ### Pagination
 
-- `page: number` — current page, 1-based
-- `pageCount: number` — total number of pages
-- `onPageChange: (page: number) => void` — called with the next 1-based page
-- `siblingCount?: number | undefined` — pages shown either side of the current page (default 1)
-- `boundaryCount?: number | undefined` — pages pinned at each end (default 1)
-- `hidePrevNext?: boolean | undefined` — hide the Prev / Next controls
+- `page: number`: current page, 1-based
+- `pageCount: number`: total number of pages
+- `onPageChange: (page: number) => void`: called with the next 1-based page
+- `siblingCount?: number | undefined`: pages shown either side of the current page (default 1)
+- `boundaryCount?: number | undefined`: pages pinned at each end (default 1)
+- `hidePrevNext?: boolean | undefined`: hide the Prev / Next controls
 - …plus the underlying element's standard props (279 inherited).
 
 ### Other exports
@@ -29,4 +29,4 @@ SKILL.md.
 
 ### Types
 
-- `PaginationProps` — type (see the component above)
+- `PaginationProps` (type, see the component above)

@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# otp — API (React, the parity reference)
+# otp API (React, the parity reference)
 
 Exports: `InputOTP`, `InputOTPGroup`, `InputOTPSlot`, `InputOTPSeparator`, `InputOTPProps`
 
@@ -17,7 +17,7 @@ SKILL.md.
 
 - `value?: string | undefined`
 - `defaultValue?: string | undefined`
-- `onValueChange?: ((value: string) => void) | undefined` — Primary change handler.
+- `onValueChange?: ((value: string) => void) | undefined`: Primary change handler.
 - `onChange?: ((value: string) => void) | undefined`
 - `onComplete?: ((value: string) => void) | undefined`
 - `maxLength?: number | undefined`
@@ -27,10 +27,10 @@ SKILL.md.
 - `className?: string | undefined`
 - `containerClassName?: string | undefined`
 - `disabled?: boolean | undefined`
-- `pasteTransformer?: ((text: string) => string) | undefined` — Transform pasted text before extracting digits.
-- `borderColor?: string | undefined` — CSS color for the default slot border. Defaults to `--zen-color-border` (theme-aware — visible in dark mode).
-- `focusBorderColor?: string | undefined` — CSS color for the focused slot border. Defaults to `--zen-color-primary`.
-- `slotClassName?: string | undefined` — Extra classes applied to every digit input.
+- `pasteTransformer?: ((text: string) => string) | undefined`: Transform pasted text before extracting digits.
+- `borderColor?: string | undefined`: CSS color for the default slot border. Defaults to `--zen-color-border` (theme-aware: visible in dark mode).
+- `focusBorderColor?: string | undefined`: CSS color for the focused slot border. Defaults to `--zen-color-primary`.
+- `slotClassName?: string | undefined`: Extra classes applied to every digit input.
 - …plus the underlying element's standard props (276 inherited).
 
 ### InputOTPGroup
@@ -48,4 +48,4 @@ SKILL.md.
 
 ### Types
 
-- `InputOTPProps` — type (see the component above)
+- `InputOTPProps` (type, see the component above)

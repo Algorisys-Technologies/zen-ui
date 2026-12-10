@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# zen-ui-core-event-calendar — API (React, the parity reference)
+# zen-ui-core-event-calendar API (React, the parity reference)
 
 Exports: `expandRecurrence`, `parseRRule`, `formatRRule`, `RecurrenceError`, `eventCalendarRange`, `EventCalendarView`, `Weekday`, `RecurrenceRule`, `RecurrenceByDay`, `RecurrenceFrequency`, `Occurrence`
 
@@ -16,18 +16,18 @@ SKILL.md.
 ### RecurrenceRule (type)
 
 - `freq: RecurrenceFrequency`
-- `interval?: number | undefined` — Default 1.
-- `count?: number | undefined` — Total occurrences, counted from the first. Not with `until`.
-- `until?: Date | undefined` — Last possible start, inclusive. Not with `count`.
+- `interval?: number | undefined`: Default 1.
+- `count?: number | undefined`: Total occurrences, counted from the first. Not with `until`.
+- `until?: Date | undefined`: Last possible start, inclusive. Not with `count`.
 - `byDay?: RecurrenceByDay[] | undefined`
-- `byMonthDay?: number[] | undefined` — Days of the month; negative counts from the end (-1 = last).
-- `byMonth?: number[] | undefined` — Months, 1–12. YEARLY only.
-- `weekStart?: Weekday | undefined` — First day of the week for WEEKLY with an interval. Default Monday.
+- `byMonthDay?: number[] | undefined`: Days of the month; negative counts from the end (-1 = last).
+- `byMonth?: number[] | undefined`: Months, 1–12. YEARLY only.
+- `weekStart?: Weekday | undefined`: First day of the week for WEEKLY with an interval. Default Monday.
 
 ### RecurrenceByDay (type)
 
 - `weekday: Weekday`
-- `nth?: number | undefined` — 1 = first, -1 = last. Only in MONTHLY, or YEARLY with byMonth.
+- `nth?: number | undefined`: 1 = first, -1 = last. Only in MONTHLY, or YEARLY with byMonth.
 
 ### Occurrence (type)
 

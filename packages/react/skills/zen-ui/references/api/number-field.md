@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# number-field — API (React, the parity reference)
+# number-field API (React, the parity reference)
 
 Exports: `NumberField`, `NumberFieldProps`
 
@@ -20,9 +20,9 @@ SKILL.md.
 - `min?: number | undefined`
 - `max?: number | undefined`
 - `step?: number | undefined`
-- `onValueChange?: ((value: number | null) => void) | undefined` — Called with the new numeric value (or null when input is cleared).
+- `onValueChange?: ((value: number | null) => void) | undefined`: Called with the new numeric value (or null when input is cleared).
 - …plus the underlying element's standard props (303 inherited).
 
 ### Types
 
-- `NumberFieldProps` — type (see the component above)
+- `NumberFieldProps` (type, see the component above)

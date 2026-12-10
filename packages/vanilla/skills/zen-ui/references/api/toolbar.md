@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# toolbar — API (React, the parity reference)
+# toolbar API (React, the parity reference)
 
 Exports: `Toolbar`, `ToolbarProps`, `ToolbarAction`
 
@@ -16,7 +16,7 @@ SKILL.md.
 ### Toolbar
 
 - `actions: ToolbarAction[]`
-- `aria-label?: string | undefined` — Accessible name — a toolbar needs one.
+- `aria-label?: string | undefined`: Accessible name: a toolbar needs one.
 - `overflowLabel?: string | undefined`
 - `size?: "sm" | "md" | "lg" | "xs" | "xl" | null | undefined`
 - …plus the underlying element's standard props (279 inherited).
@@ -30,9 +30,9 @@ SKILL.md.
 - `disabled?: boolean | undefined`
 - `variant?: "link" | "solid" | "outline" | "soft" | "ghost" | null | undefined`
 - `color?: "info" | "error" | "primary" | "neutral" | "success" | "warning" | null | undefined`
-- `overflow?: "auto" | "never" | undefined` — `never` pins the action to the bar; anything else collapses when needed.
-- `separatorBefore?: boolean | undefined` — Renders a divider before this action, in the bar and in the menu.
+- `overflow?: "auto" | "never" | undefined`: `never` pins the action to the bar; anything else collapses when needed.
+- `separatorBefore?: boolean | undefined`: Renders a divider before this action, in the bar and in the menu.
 
 ### Types
 
-- `ToolbarProps` — type (see the component above)
+- `ToolbarProps` (type, see the component above)

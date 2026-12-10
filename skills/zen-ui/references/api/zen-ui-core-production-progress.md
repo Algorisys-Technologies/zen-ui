@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# zen-ui-core-production-progress — API (React, the parity reference)
+# zen-ui-core-production-progress API (React, the parity reference)
 
 Exports: `productionProgress`, `segmentFill`, `ProductionCounts`, `ProductionProgressResult`
 
@@ -24,11 +24,11 @@ SKILL.md.
 - `target: number`
 - `good: number`
 - `scrap: number`
-- `remaining: number` — Good still needed; never negative.
-- `over: number` — Good beyond the target.
+- `remaining: number`: Good still needed; never negative.
+- `over: number`: Good beyond the target.
 - `done: boolean`
-- `started: boolean` — Anything made at all, good or scrap.
-- `goodFraction: number` — Fractions of the bar, summing to at most 1.
+- `started: boolean`: Anything made at all, good or scrap.
+- `goodFraction: number`: Fractions of the bar, summing to at most 1.
 - `scrapFraction: number`
 
 ### Other exports

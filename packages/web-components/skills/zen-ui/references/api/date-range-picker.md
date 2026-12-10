@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# date-range-picker — API (React, the parity reference)
+# date-range-picker API (React, the parity reference)
 
 Exports: `DateRangePicker`, `DateRangePickerProps`, `DateRange`
 
@@ -21,10 +21,10 @@ SKILL.md.
 - `placeholder?: string | undefined`
 - `disabled?: import("react-day-picker/dist/esm/index").Matcher | import("react-day-picker/dist/esm/index").Matcher[] | undefined`
 - `className?: string | undefined`
-- `numberOfMonths?: number | undefined` — How many months to show side-by-side. Default 2.
-- `formatDate?: ((date: Date) => string) | undefined` — Format used in the trigger label for each side. Defaults to toLocaleDateString().
-- `cancelLabel?: string | undefined` — Label for the cancel action in the popover footer.
-- `doneLabel?: string | undefined` — Label for the apply action in the popover footer.
+- `numberOfMonths?: number | undefined`: How many months to show side-by-side. Default 2.
+- `formatDate?: ((date: Date) => string) | undefined`: Format used in the trigger label for each side. Defaults to toLocaleDateString().
+- `cancelLabel?: string | undefined`: Label for the cancel action in the popover footer.
+- `doneLabel?: string | undefined`: Label for the apply action in the popover footer.
 
 ### DateRange (type)
 
@@ -32,4 +32,4 @@ SKILL.md.
 
 ### Types
 
-- `DateRangePickerProps` — type (see the component above)
+- `DateRangePickerProps` (type, see the component above)

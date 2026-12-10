@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# color — API (React, the parity reference)
+# color API (React, the parity reference)
 
 Exports: `ColorOption`
 
@@ -16,4 +16,4 @@ SKILL.md.
 ### ColorOption (type)
 
 - `value: string`
-- `label?: string | undefined` — What a screen reader says. Without it the hex is read out, and "#3b82f6" tells a listener nothing — which is the whole reason this exists.
+- `label?: string | undefined`: What a screen reader says. Without it the hex is read out, and "#3b82f6" tells a listener nothing: which is the whole reason this exists.

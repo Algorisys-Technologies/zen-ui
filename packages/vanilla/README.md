@@ -1,8 +1,8 @@
 # @algorisys/zen-ui-vanilla
 
-**[Live demo →](https://algorisys-technologies.github.io/zen-ui/builder-vanilla/)** — every component, with code examples. [All bindings](https://algorisys-technologies.github.io/zen-ui/)
+**[Live demo →](https://algorisys-technologies.github.io/zen-ui/builder-vanilla/)**: every component, with code examples. [All bindings](https://algorisys-technologies.github.io/zen-ui/)
 
-> **Beta — in active development and internal testing.** zen-ui is used in
+> **Beta: in active development and internal testing.** zen-ui is used in
 > production in our own applications, but it is not yet a stable public release.
 > Expect frequent releases. Breaking changes always get a major version and an
 > upgrade note ([release notes](https://github.com/Algorisys-Technologies/zen-ui/tree/dev/release-notes)); pin an exact
@@ -48,11 +48,11 @@ file is what it found.
 
 The vanilla binding was built to answer one question the repo had never tested:
 **is `@algorisys/zen-ui-core` actually framework-agnostic?** Both existing bindings
-are JSX over a Radix-style primitive library, so they could not tell — they share
+are JSX over a Radix-style primitive library, so they could not tell: they share
 the assumptions that would hide a leak. A binding with no framework and no
 primitive library is the first real load on the seam.
 
-The answer is no, it was not — and the ways it leaked were all invisible to the
+The answer is no, it was not. The ways it leaked were all invisible to the
 build, the typecheck, and every screenshot. The binding paid for itself before its
 first component rendered.
 
@@ -60,25 +60,25 @@ first component rendered.
 
 These reached a frameworkless binding unchanged, exactly as the design promised:
 
-- **Design tokens** (`tokens.css`) and the **theme system** — CSS variables and a
+- **Design tokens** (`tokens.css`) and the **theme system**. CSS variables and a
   `data-theme` attribute need no framework.
-- **`cn()` and the `zen-` prefix** — the Button rendered by vanilla is styled by
+- **`cn()` and the `zen-` prefix.** The Button rendered by vanilla is styled by
   the identical class string React produces.
-- **The cva variant tables** — `buttonVariants` and `badgeVariants` moved into
+- **The cva variant tables.** `buttonVariants` and `badgeVariants` moved into
   core and all three bindings import one object. Proven CSS-invisible by diffing
   the published stylesheet across the move.
-- **Icon geometry** (`ZEN_ICONS`) — rendered straight, nothing redrawn.
-- **The pure logic** — `MaskInput` calls `applyMask` / `extractRaw` /
+- **Icon geometry** (`ZEN_ICONS`), rendered straight, nothing redrawn.
+- **The pure logic.** `MaskInput` calls `applyMask` / `extractRaw` /
   `isMaskComplete` from core directly. Driven in a browser: typing `123456` into
   `99-9999` gives `12-3456`, letters are rejected, backspace deletes data not the
   literal. Same engine, no reimplementation.
 
-## What leaked — four shipped bugs
+## What leaked: four shipped bugs
 
 1. **The entire animation layer was dead CSS, in every binding, since it was
    written.** All twelve `zen-anim-*` classes. They were hand-written rules in
    `tokens.css`, used only behind a state variant
-   (`data-[state=open]:zen-anim-accordion-down`) — 24 usages across the two
+   (`data-[state=open]:zen-anim-accordion-down`): 24 usages across the two
    bindings, zero bare. UnoCSS cannot build a variant of a class it does not own,
    so it emitted nothing and the rule matched no element on any page. The accordion,
    the Sheet's four slide directions, and the fades had never animated.
@@ -94,7 +94,7 @@ These reached a frameworkless binding unchanged, exactly as the design promised:
    animated. UnoCSS has no arbitrary-*value* form of `transition-*`.
 
 4. **The build assumed a framework.** UnoCSS's default scan list is
-   `.vue|.svelte|.tsx|.jsx|.html` — every framework that has a template syntax.
+   `.vue|.svelte|.tsx|.jsx|.html`, every framework that has a template syntax.
    Vanilla writes plain `.ts`, so on the default config *none* of its component
    classes were scanned and the whole binding rendered unstyled, green build and
    all. Only a frameworkless binding could surface this.
@@ -110,12 +110,12 @@ The eight modules in [`src/lib`](src/lib): the component contract, controlled/
 uncontrolled state, portal, focus-trap, dismissable, scroll-lock, roving-focus,
 and presence. That list is the honest measure of what Radix and Kobalte were doing
 for the other two bindings. It is verified end-to-end by
-`scripts/check-vanilla-ui.mjs` — 20 driven assertions covering focus containment,
+`scripts/check-vanilla-ui.mjs`, with 20 driven assertions covering focus containment,
 scroll lock with scrollbar compensation, Escape and click-outside, roving arrow
 navigation, and animation-aware unmount.
 
 `@algorisys/zen-ui-vanilla` has **zero** runtime dependencies. React externalises
-seven, Solid three. Yet a vanilla Button weighs the same 17 kB gzipped as React's —
+seven, Solid three. Yet a vanilla Button weighs the same 17 kB gzipped as React's,
 because 81 kB of the 92 kB raw payload is tailwind-merge, which `cn()` needs. The
 framework was never the weight; the design system is.
 
@@ -135,15 +135,15 @@ framework was never the weight; the design system is.
 
 ## Status
 
-It started as a slice — 8 component families, marked `partial` in the registry —
+It started as a slice (8 component families, marked `partial` in the registry)
 and is now a full binding at parity with React and Solid, published on npm since
 13.8.2.
 
 ## Licence
 
-Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE) — free
+Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Free
 for personal, hobby, educational, research, charity and government use.
 **Commercial use needs a separate licence**: ask through the
-[contact form](https://algorisys.com/contact/) (or by email — see
+[contact form](https://algorisys.com/contact/) (or by email, see
 [COMMERCIAL.md](COMMERCIAL.md)).
 This is not an open source licence.

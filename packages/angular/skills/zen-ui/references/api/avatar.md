@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# avatar — API (React, the parity reference)
+# avatar API (React, the parity reference)
 
 Exports: `Avatar`, `AvatarImage`, `AvatarFallback`, `AvatarGroup`, `AvatarProps`, `AvatarGroupProps`, `AvatarSize`
 
@@ -33,8 +33,8 @@ SKILL.md.
 
 ### AvatarGroup
 
-- `max?: number | undefined` — Maximum number of avatars to show. Excess collapses to "+N".
-- `spacing?: "tight" | "default" | "loose" | undefined` — Spacing between stacked avatars (negative left margin on children).
+- `max?: number | undefined`: Maximum number of avatars to show. Excess collapses to "+N".
+- `spacing?: "tight" | "default" | "loose" | undefined`: Spacing between stacked avatars (negative left margin on children).
 - `size?: AvatarSize | undefined`
 - …plus the underlying element's standard props (280 inherited).
 
@@ -44,5 +44,5 @@ SKILL.md.
 
 ### Types
 
-- `AvatarProps` — type (see the component above)
-- `AvatarGroupProps` — type (see the component above)
+- `AvatarProps` (type, see the component above)
+- `AvatarGroupProps` (type, see the component above)

@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# banner — API (React, the parity reference)
+# banner API (React, the parity reference)
 
 Exports: `Banner`, `BannerIcon`, `BannerContent`, `BannerTitle`, `BannerDescription`, `BannerActions`, `BannerClose`, `bannerVariants`, `BannerProps`, `BannerCloseProps`
 
@@ -49,5 +49,5 @@ SKILL.md.
 
 ### Types
 
-- `BannerProps` — type (see the component above)
-- `BannerCloseProps` — type (see the component above)
+- `BannerProps` (type, see the component above)
+- `BannerCloseProps` (type, see the component above)

@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# url-data-table — API (React, the parity reference)
+# url-data-table API (React, the parity reference)
 
 Exports: `UrlDataTable`, `parseSortParam`, `serializeSortParam`, `parseFilterParam`, `serializeFilterParam`, `UrlDataTableProps`, `UrlDataTableColumn`, `UrlDataTableFilter`, `UrlDataTableFilterOption`, `UrlDataTableParamNames`
 
@@ -16,21 +16,21 @@ SKILL.md.
 ### UrlDataTable
 
 - `columns: UrlDataTableColumn<TRow>[]`
-- `rows: TRow[]` — The current page of rows, already sorted and filtered by the server.
-- `params: URLSearchParams` — Current querystring.
-- `onParamsChange: (next: URLSearchParams) => void` — Called with the next querystring whenever the user changes table state.
-- `search?: boolean | undefined` — Show the global search box.
+- `rows: TRow[]`: The current page of rows, already sorted and filtered by the server.
+- `params: URLSearchParams`: Current querystring.
+- `onParamsChange: (next: URLSearchParams) => void`: Called with the next querystring whenever the user changes table state.
+- `search?: boolean | undefined`: Show the global search box.
 - `searchPlaceholder?: string | undefined`
-- `filters?: UrlDataTableFilter[] | undefined` — Dropdown filters rendered in the toolbar.
-- `actions?: ((row: TRow) => React.ReactNode) | undefined` — Trailing actions column.
+- `filters?: UrlDataTableFilter[] | undefined`: Dropdown filters rendered in the toolbar.
+- `actions?: ((row: TRow) => React.ReactNode) | undefined`: Trailing actions column.
 - `actionsLabel?: string | undefined`
-- `page?: number | undefined` — 1-based, to match the way page numbers appear in a URL.
+- `page?: number | undefined`: 1-based, to match the way page numbers appear in a URL.
 - `pageCount?: number | undefined`
 - `pageSize?: number | undefined`
 - `totalCount?: number | undefined`
 - `emptyMessage?: string | undefined`
 - `loading?: boolean | undefined`
-- `paramNames?: UrlDataTableParamNames | undefined` — Override the querystring keys if they collide with something else.
+- `paramNames?: UrlDataTableParamNames | undefined`: Override the querystring keys if they collide with something else.
 - `className?: string | undefined`
 
 ### UrlDataTableFilter (type)
@@ -61,4 +61,4 @@ SKILL.md.
 
 ### Types
 
-- `UrlDataTableProps` — type (see the component above)
+- `UrlDataTableProps` (type, see the component above)

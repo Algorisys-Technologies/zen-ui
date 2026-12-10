@@ -154,7 +154,7 @@ const BINDINGS: Binding[] = [
     package: "@algorisys/zen-ui-vanilla",
     status: "alpha",
     blurb:
-      "79 primitives, no framework and no primitive library — props in, a DOM node out. A full third binding at parity with React and Solid, on npm. Building it found four shipped bugs, including an animation layer that had never run in any binding.",
+      "79 primitives, no framework and no primitive library. Props in, a DOM node out. A full third binding at parity with React and Solid, on npm. Building it found four shipped bugs, including an animation layer that had never run in any binding.",
     features: [
       "Zero runtime dependencies",
       "Factory API: Button({…}).el",
@@ -171,10 +171,10 @@ const BINDINGS: Binding[] = [
     package: "@algorisys/zen-ui-web-components",
     status: "alpha",
     blurb:
-      "The same components as native custom elements — <zen-button>, <zen-tabs>, <zen-data-table>. Light-DOM wrappers over the vanilla factories, so they render byte-for-byte the same and drop into any framework, or none.",
+      "The same components as native custom elements: <zen-button>, <zen-tabs>, <zen-data-table>. Light-DOM wrappers over the vanilla factories, so they render byte-for-byte the same and drop into any framework, or none.",
     features: [
       "150+ <zen-*> custom elements",
-      "Light DOM — the shared zen-* stylesheet just works",
+      "Light DOM, so the shared zen-* stylesheet just works",
       "Attributes, JS properties, and JSON attrs for data",
       "Handle methods + CustomEvents: open(), zen-value-change",
       "Import one element: /elements/button",
@@ -189,7 +189,7 @@ const BINDINGS: Binding[] = [
     package: "@algorisys/zen-ui-angular",
     status: "alpha",
     blurb:
-      "Native Angular 22 — standalone components, signals, zoneless — at full parity with React. Nothing but Angular and its CDK underneath: the DataTable, charts, rich text and code editor are written here, not wrapped.",
+      "Native Angular 22 (standalone components, signals, zoneless) at full parity with React. Nothing but Angular and its CDK underneath: the DataTable, charts, rich text and code editor are written here, not wrapped.",
     features: [
       "Standalone components + signal inputs",
       "Attribute selectors on native elements: button[zenButton]",
@@ -206,7 +206,7 @@ const BINDINGS: Binding[] = [
     package: "@algorisys/zen-ui-vue",
     status: "planned",
     blurb:
-      "Composition-API binding planned. Will likely lean on Radix Vue / Reka UI for primitives and VueUse helpers — same tokens + UnoCSS preset from core.",
+      "Composition-API binding planned. Will likely lean on Radix Vue / Reka UI for primitives and VueUse helpers, on the same tokens and UnoCSS preset from core.",
     features: [
       "Radix Vue / Reka UI primitives",
       "Composition API + script setup",
@@ -454,8 +454,8 @@ const App = () => (
         <p class="text-lg text-zen-muted-fg mt-4 max-w-2xl mx-auto">
           Shared design tokens, UnoCSS preset, and theme primitives in{" "}
           <code class="text-zen-foreground">@algorisys/zen-ui-core</code>. Each
-          framework gets its own headless-style component library on top —
-          same look, same feel, same theme switching.
+          framework gets its own headless-style component library on top,
+          with the same look, same feel, same theme switching.
         </p>
         <div class="flex items-center justify-center gap-3 mt-6">
           <a
@@ -506,7 +506,7 @@ const App = () => (
           <p class="mt-4 m-0 text-zen-muted-fg">
             Every binding depends on <code>core</code> via{" "}
             <code>workspace:*</code>. Tokens and the UnoCSS preset are the
-            single source of truth — switch the theme in this page's header
+            single source of truth. Switch the theme in this page's header
             dropdown and every binding's demo picks up the change via the
             shared <code>zen:theme-change</code> event protocol.
           </p>
@@ -522,7 +522,7 @@ const App = () => (
             a consumer can say they relied on, so it states the actual terms and
             links to them. */}
         <span>
-          Built by Algorisys Technologies Pvt. Ltd · free for noncommercial use —{" "}
+          Built by Algorisys Technologies Pvt. Ltd · free for noncommercial use ·{" "}
           <a
             class="underline hover:text-zen-fg"
             href="https://github.com/Algorisys-Technologies/zen-ui/blob/main/COMMERCIAL.md"

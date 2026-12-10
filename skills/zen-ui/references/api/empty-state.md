@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# empty-state — API (React, the parity reference)
+# empty-state API (React, the parity reference)
 
 Exports: `EmptyState`, `EmptyStateIcon`, `EmptyStateTitle`, `EmptyStateDescription`, `EmptyStateActions`, `emptyStateVariants`, `EmptyStateProps`
 
@@ -41,4 +41,4 @@ SKILL.md.
 
 ### Types
 
-- `EmptyStateProps` — type (see the component above)
+- `EmptyStateProps` (type, see the component above)

@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# phone-input — API (React, the parity reference)
+# phone-input API (React, the parity reference)
 
 Exports: `PhoneInput`, `PhoneInputProps`, `PhoneValue`
 
@@ -18,7 +18,7 @@ SKILL.md.
 - `value?: PhoneValue | undefined`
 - `defaultValue?: PhoneValue | undefined`
 - `onValueChange?: ((next: PhoneValue) => void) | undefined`
-- `countries?: { dialCode: string; name: string; iso?: string; }[] | undefined` — Restrict the selectable country list. Defaults to all entries in COUNTRY_CODES.
+- `countries?: { dialCode: string; name: string; iso?: string; }[] | undefined`: Restrict the selectable country list. Defaults to all entries in COUNTRY_CODES.
 - `placeholder?: string | undefined`
 - `disabled?: boolean | undefined`
 - `name?: string | undefined`
@@ -27,9 +27,9 @@ SKILL.md.
 
 ### PhoneValue (type)
 
-- `country: string` — Dial code with leading "+" (e.g. "+91").
-- `number: string` — Local national number (no country prefix).
+- `country: string`: Dial code with leading "+" (e.g. "+91").
+- `number: string`: Local national number (no country prefix).
 
 ### Types
 
-- `PhoneInputProps` — type (see the component above)
+- `PhoneInputProps` (type, see the component above)

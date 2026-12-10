@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# divider — API (React, the parity reference)
+# divider API (React, the parity reference)
 
 Exports: `Separator`, `SeparatorProps`
 
@@ -21,4 +21,4 @@ SKILL.md.
 
 ### Types
 
-- `SeparatorProps` — type (see the component above)
+- `SeparatorProps` (type, see the component above)

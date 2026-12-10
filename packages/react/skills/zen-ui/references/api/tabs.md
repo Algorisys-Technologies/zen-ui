@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — do not edit by hand.
+<!-- GENERATED FILE: do not edit by hand.
      Source: packages/react/src types (via scripts/gen-skill-api.ts)
      Regenerate: bun run gen:skill-api  (checked by `bun run check`) -->
 
-# tabs — API (React, the parity reference)
+# tabs API (React, the parity reference)
 
 Exports: `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`, `tabsListVariants`, `tabsTriggerVariants`, `TabsListProps`, `TabsTriggerProps`
 
@@ -47,5 +47,5 @@ SKILL.md.
 
 ### Types
 
-- `TabsListProps` — type (see the component above)
-- `TabsTriggerProps` — type (see the component above)
+- `TabsListProps` (type, see the component above)
+- `TabsTriggerProps` (type, see the component above)

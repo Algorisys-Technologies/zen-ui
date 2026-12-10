@@ -1,5 +1,6 @@
 import { createSignal } from "solid-js";
 import { MultiCombobox } from "../components/combobox/multi-combobox";
+import type { ComboboxOption } from "../components/combobox/combobox";
 import { DemoPage, DemoSection } from "./demo-helpers";
 
 const SKILLS = [
@@ -12,7 +13,28 @@ const SKILLS = [
   { value: "elixir", label: "Elixir" },
 ];
 
+/* Fake server lookup for the async demo: a large in-memory list, filtered
+ * after a 300 ms delay. */
+const ALL_USERS: ComboboxOption[] = Array.from({ length: 200 }, (_, i) => ({
+  value: `user-${i + 1}`,
+  label: `User ${i + 1}`,
+  keywords: [`u${i + 1}`],
+}));
+const fakeSearch = (q: string): Promise<ComboboxOption[]> =>
+  new Promise((res) =>
+    setTimeout(() => {
+      const needle = q.toLowerCase();
+      res(
+        ALL_USERS.filter(
+          (o) => o.label.toLowerCase().includes(needle) || o.value.toLowerCase().includes(needle),
+        ).slice(0, 30),
+      );
+    }, 300),
+  );
+
 const NewMultiComboboxDemo = () => {
+  const [many, setMany] = createSignal<string[]>(["ts", "rs", "go", "py"]);
+  const [users, setUsers] = createSignal<string[]>([]);
   const [picks, setPicks] = createSignal<string[]>([]);
   const [tags, setTags] = createSignal([
     { value: "bug", label: "bug" },
@@ -98,6 +120,57 @@ const [picks, setPicks] = createSignal<string[]>([]);
         <div class="zen-text-xs zen-text-zen-muted-fg">
           Picked: {picks().join(", ") || "—"}
         </div>
+      </DemoSection>
+
+      <DemoSection
+        title="Overflow"
+        codeTitle="maxDisplayed caps the chips, then +N more"
+        codeDescription="With many selections the control would otherwise grow without limit. Unset, every chip shows."
+        code={`<MultiCombobox
+  options={SKILLS}
+  value={many()}
+  onValueChange={setMany}
+  maxDisplayed={2}
+/>`}
+      >
+        <MultiCombobox options={SKILLS} value={many()} onValueChange={setMany} maxDisplayed={2} aria-label="Skills, at most two chips shown" />
+      </DemoSection>
+
+      <DemoSection
+        title="Async"
+        codeTitle="onSearch replaces options"
+        codeDescription="Called with the typed text after debounceMs of quiet, and with an empty string on first open. A slow answer to an older query is dropped. Chips keep their labels when the result page changes, and a selection the current page does not show is kept when you pick another."
+        code={`<MultiCombobox
+  onSearch={async (q) => (await fetch(\`/api/users?q=\${q}\`)).json()}
+  value={users()}
+  onValueChange={setUsers}
+  debounceMs={300}
+/>`}
+      >
+        <MultiCombobox
+          onSearch={fakeSearch}
+          value={users()}
+          onValueChange={setUsers}
+          debounceMs={300}
+          placeholder="Assign users"
+          aria-label="Assign users"
+        />
+        <div class="zen-text-xs zen-text-zen-muted-fg">
+          Picked: {users().join(", ") || "—"}
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        title="Clear all"
+        codeTitle="showClearAll adds a Clear all row"
+        codeDescription="Under the options while anything is selected. Off unless you set it."
+        code={`<MultiCombobox
+  options={SKILLS}
+  defaultValue={["ts", "go"]}
+  showClearAll
+/>`}
+      >
+        <MultiCombobox options={SKILLS} defaultValue={["ts", "go"]} showClearAll aria-label="Skills, with Clear all" />
       </DemoSection>
     </DemoPage>
   );

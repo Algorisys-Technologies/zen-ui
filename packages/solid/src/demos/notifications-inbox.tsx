@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js";
+import { For, createSignal } from "solid-js";
 import { NotificationsInbox, type Notification } from "../components/notifications-inbox/notifications-inbox";
 import { DemoPage, DemoSection } from "./demo-helpers";
 
@@ -77,6 +77,25 @@ const NewNotificationsInboxDemo = () => {
             onViewAll={() => alert("Navigate to /notifications")}
           />
           <span class="zen-text-xs zen-text-zen-muted-fg">↑ click the bell</span>
+        </div>
+      </DemoSection>
+      <DemoSection
+        title="align"
+        codeTitle="Line the panel up with the bell's start, centre or end"
+        codeDescription="Unset, the panel is centred under the bell. Put a bell at the right edge of a header with align=&quot;end&quot;, so the panel opens back across the page instead of past its edge."
+        code={`<NotificationsInbox notifications={items()} align="start" />
+<NotificationsInbox notifications={items()} align="center" />
+<NotificationsInbox notifications={items()} align="end" />`}
+      >
+        <div class="zen-flex zen-w-full zen-items-center zen-justify-between zen-gap-3">
+          <For each={["start", "center", "end"] as const}>
+            {(a) => (
+              <div class="zen-flex zen-flex-col zen-items-center zen-gap-1">
+                <NotificationsInbox notifications={items()} align={a} />
+                <span class="zen-text-xs zen-text-zen-muted-fg">{a}</span>
+              </div>
+            )}
+          </For>
         </div>
       </DemoSection>
     </DemoPage>
