@@ -168,7 +168,12 @@ for (const binding of which) {
   live.server = server;
 
   const origin = `http://localhost:${cfg.port}${cfg.base}/`;
-  if (!(await waitForServer(origin))) {
+  // `ng serve` compiles the whole app before it answers, and re-optimises its
+  // deps whenever the lockfile changed — which every release's version bump
+  // does. Measured 52 s alone (2026-12-10); in a deploy, after four other
+  // bindings on a loaded machine, it missed the 60 s every vite server gets
+  // and failed the 14.5.0 deploy. A startup budget, not a render one.
+  if (!(await waitForServer(origin, own ? 300 : 120))) {
     await killGroup(server);
     throw new Error(`${binding}: dev server never came up on ${cfg.port}`);
   }
