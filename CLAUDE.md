@@ -397,10 +397,24 @@ its demos):
 - **Props** — `check:parity` compares EXPORTS and cannot see a missing PROP:
   vanilla's DataTable lacked 27 of React's and Solid's props through releases
   that called the bindings level. `check:props` (in `bun run check`) compares
-  every `XxxProps` interface declared in two or more bindings. Its `KNOWN`
+  every `XxxProps` declared in two or more bindings — interfaces AND
+  `type XxxProps = A & { … }` aliases. Its `KNOWN`
   list is the gap ledger and may only shrink: a new gap fails, and so does a
   listed gap that has been closed. Add a prop to one binding only with a
   `KNOWN` line saying why.
+  **Until 2026-12-10 it read interfaces only**, and Solid declares most of its
+  props as type aliases (180 to 79), so Solid was compared on under a third of
+  its components. Teaching it aliases surfaced 45 old gaps: 29 idioms now in
+  `KNOWN` (chiefly Kobalte's names — `onChange`, `minValue` — against Radix's
+  `onValueChange`, `min`) and 16 real ones in the port queue, including five in
+  Solid itself. Comments are blanked before an alias is scanned: JSDoc like
+  `[0, duration]` threw the bracket scan off by a whole alias.
+- **Angular's unit tests pre-bundle core.** Vitest's optimizer caches a copy of
+  each `@algorisys/zen-ui-core/*` subpath keyed by the lockfile, not core's
+  source, so a core edit never reached Angular's specs — measured with canary
+  throws. `optimizeDeps.exclude` loses to the builder's explicit include list;
+  `packages/angular/vitest-base.config.mts` sets `force: true` instead. If a
+  core change "has no effect" in an Angular test, suspect this first.
 
 Before adding anything new, check the delta:
 

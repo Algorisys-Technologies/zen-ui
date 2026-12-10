@@ -223,7 +223,7 @@ export const NAV: NavGroup[] = [
   {
     title: "Zen-shaped",
     items: [
-      { to: "/icon", label: "Icon", description: "zen-ui icon set (48 glyphs); inherits text colour, decorative by default", source: "packages/react/src/demos/icon.tsx" },
+      { to: "/icon", label: "Icon", description: "zen-ui icon set (64 glyphs); inherits text colour, decorative by default", source: "packages/react/src/demos/icon.tsx", updated: "14.5.0" },
       { to: "/object", label: "Object atoms", description: "ObjectStatus / ObjectNumber / ObjectIdentifier / ObjectMarker", source: "packages/react/src/demos/object.tsx", updated: "12.3.0" },
       { to: "/button-family", label: "Button family", description: "ToggleButton, SegmentedButton, SplitButton", source: "packages/react/src/demos/button-family.tsx", updated: "12.3.0" },
       { to: "/document-tabs", label: "Document tabs", description: "A workspace's open documents as closable, pinnable tabs with an all-tabs menu", source: "packages/react/src/demos/document-tabs.tsx", since: "12.3.0" },
@@ -251,7 +251,7 @@ export const NAV: NavGroup[] = [
       { to: "/status-bar", label: "StatusBar", description: "The strip along the bottom of an app or editor \u2014 text and clickable items on two sides, coloured chips for problems, and the least important items giving way first when it is narrow", source: "packages/react/src/demos/status-bar.tsx", since: "12.11.0" },
       { to: "/flexible-column-layout", label: "FlexibleColumnLayout", description: "1–3 column master-detail frame with responsive collapse", source: "packages/react/src/demos/flexible-column-layout.tsx" },
       { to: "/dynamic-page", label: "DynamicPage", description: "Title + header that snaps away on scroll; pinnable header", source: "packages/react/src/demos/dynamic-page.tsx" },
-      { to: "/object-page", label: "ObjectPageLayout", description: "Anchored sections with scroll-spy navigation", source: "packages/react/src/demos/object-page.tsx", updated: "12.3.1" },
+      { to: "/object-page", label: "ObjectPageLayout", description: "Anchored sections with scroll-spy navigation", source: "packages/react/src/demos/object-page.tsx", updated: "14.5.0" },
     ],
   },
   {

@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./cn": "./src/cn.ts",
+    "./scroll-settle": "./src/scroll-settle.ts",
     "./theme": "./src/theme.ts",
     "./uno-preset": "./src/uno-preset.ts",
     "./tokens.css": "./styles/tokens.css",

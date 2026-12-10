@@ -46,7 +46,9 @@
  * not been ported has no class, so it is not compared — the component itself is
  * QUEUED in check-parity.
  * The parser reads top-level members (two-space indent) of each interface
- * body. Measure, then add to KNOWN with a reason.
+ * body, and of each object literal in a `type XxxProps = A & { … }` alias
+ * (its other `&` parts are judged like an `extends` clause; a top-level union
+ * makes the props open). Measure, then add to KNOWN with a reason.
  *
  *   bun run check:props
  */
@@ -127,6 +129,58 @@ const KNOWN: Record<string, string> = {
   // it has no loader to configure and is there on first render.
   "CodeEditorProps.loaderConfig": "angular",
   "CodeEditorProps.loading": "angular",
+
+  /* Found 2026-12-10, when this parser learned `type XxxProps = …` aliases
+     (Solid declares most of its props that way, so these were invisible).
+     None is a regression; each predates the parser change. */
+
+  // KOBALTE'S NAMES. Solid's props are Kobalte's; React's are Radix's and
+  // vanilla and Angular follow React: onChange = onValueChange /
+  // onCheckedChange, minValue/maxValue = min/max, multiple = type="multiple",
+  // fallbackDelay = AvatarFallback's delayMs. Same prop, other name — React's
+  // interfaces are Radix-typed (open to this parser), so only vanilla and
+  // Angular show as lacking. Converging the names is an API decision (and a
+  // breaking one for whichever side renames), not a port.
+  "AccordionProps.multiple": "angular vanilla",
+  "AccordionProps.onChange": "angular vanilla",
+  "AvatarProps.fallbackDelay": "angular vanilla",
+  "CheckboxProps.onChange": "angular vanilla",
+  "DropdownMenuCheckboxItemProps.onChange": "angular",
+  "ProgressProps.maxValue": "angular vanilla",
+  "ProgressProps.minValue": "angular vanilla",
+  "RadioGroupProps.onChange": "angular vanilla",
+  "SelectableCardGroupProps.onChange": "angular vanilla",
+  "SliderProps.maxValue": "angular vanilla",
+  "SliderProps.minValue": "angular vanilla",
+  "SliderProps.onChange": "angular vanilla",
+  "SwitchProps.onChange": "angular vanilla",
+  "TabsProps.onChange": "angular",
+  // Radix's tri-state shape instead of Kobalte's flag: vanilla's Checkbox takes
+  // `checked: "indeterminate"`, and vanilla's and Angular's Progress mean
+  // indeterminate by `value: null`.
+  "CheckboxProps.indeterminate": "vanilla",
+  "ProgressProps.indeterminate": "angular vanilla",
+  // Angular's Tile and AndonTile are attributes on the caller's own element,
+  // as StatCard is (above): `<a zenTile href>` / `<button zenTile (click)>`.
+  // `as` is JSX's way to pick that element; vanilla picks it from href/onClick.
+  "AndonTileProps.onClick": "angular",
+  "TileProps.href": "angular",
+  "TileProps.onClick": "angular",
+  "TileProps.as": "angular vanilla",
+  // Solid's FormField binds a modular-forms store (`of`, `Field`); Angular's
+  // binds Angular's own forms (`name` in a [formGroup], or a signal `[field]`).
+  "FormFieldProps.Field": "angular",
+  "FormFieldProps.of": "angular",
+  // The pivot filter's INTERNAL windowed list (pivot/internal/, not exported):
+  // React's and Solid's are separate implementations with different shapes,
+  // and no consumer can pass either.
+  "UseWindowedOptionPagesProps.getSearch": "react",
+  "UseWindowedOptionPagesProps.search": "solid",
+  "WindowedVirtualListProps.formatValue": "solid",
+  "WindowedVirtualListProps.loadingWindow": "react",
+  "WindowedVirtualListProps.onToggle": "solid",
+  "WindowedVirtualListProps.renderRow": "react",
+  "WindowedVirtualListProps.singleSelect": "solid",
 };
 
 const files = (dir: string): string[] =>
@@ -176,8 +230,65 @@ function interfaces(dir: string): Map<string, Iface> {
       if (ext && extendsComponent(ext)) iface.open = true;
       out.set(m[1], iface);
     }
+    // `export type XxxProps = Base & { … }` — Solid declares most of its props
+    // this way (180 aliases to 79 interfaces, measured 2026-12-10), and an
+    // interface-only parser compared it on under a third of its components.
+    // Comments blanked first (same length, newlines kept): JSDoc in these
+    // bodies says things like `[0, duration]` and `a -> b`, and a bracket
+    // inside a comment threw the scan below off by a whole alias.
+    const code = blankComments(src);
+    for (const m of code.matchAll(/export type (\w+Props)\b(?:<[^=]*>)?\s*=/g)) {
+      // The right-hand side runs to the first `;` outside any bracket.
+      let depth = 0;
+      let k = m.index! + m[0].length;
+      const start = k;
+      for (; k < code.length; k++) {
+        const c = code[k];
+        if (c === "{" || c === "<" || c === "(" || c === "[") depth++;
+        else if (c === "}" || c === ">" || c === ")" || c === "]") {
+          // `=>` is not a closing bracket.
+          if (!(c === ">" && code[k - 1] === "=")) depth--;
+        } else if (c === ";" && depth === 0) break;
+      }
+      const rhs = code.slice(start, k);
+      const iface = out.get(m[1]) ?? { members: new Set<string>(), open: false };
+      // Top-level parts: split on `&` and `|` outside brackets.
+      const parts: { op: string; text: string }[] = [];
+      let d = 0;
+      let from = 0;
+      let op = "&";
+      for (let i = 0; i < rhs.length; i++) {
+        const c = rhs[i];
+        if (c === "{" || c === "<" || c === "(" || c === "[") d++;
+        else if (c === "}" || c === ">" || c === ")" || c === "]") {
+          if (!(c === ">" && rhs[i - 1] === "=")) d--;
+        } else if (d === 0 && (c === "&" || c === "|")) {
+          parts.push({ op, text: rhs.slice(from, i).trim() });
+          op = c;
+          from = i + 1;
+        }
+      }
+      parts.push({ op, text: rhs.slice(from).trim() });
+      const real = parts.filter((x) => x.text);
+      // A union: which members a caller may pass depends on the branch, so a
+      // member missing from it cannot be judged absent.
+      if (real.some((x) => x.op === "|")) iface.open = true;
+      for (const { text } of real) {
+        if (text.startsWith("{")) {
+          const body = text.slice(0, text.lastIndexOf("}") + 1);
+          const member = body.includes("\n") ? /^ {2}(\w+)\??\s*[:(]/gm : /[{;]\s*(\w+)\??\s*[:(]/g;
+          for (const mm of body.matchAll(member)) iface.members.add(rename(mm[1]!));
+        } else if (extendsComponent(text)) iface.open = true;
+      }
+      out.set(m[1], iface);
+    }
   }
   return out;
+}
+
+/** Comments replaced by spaces, newlines kept, so offsets and indents survive. */
+function blankComments(src: string): string {
+  return src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (c) => c.replace(/[^\n]/g, " "));
 }
 
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);

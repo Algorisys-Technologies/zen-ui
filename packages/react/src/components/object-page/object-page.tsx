@@ -1,5 +1,5 @@
 import * as React from "react";
-import { arrowStep } from "@algorisys/zen-ui-core";
+import { arrowStep, settleScroll } from "@algorisys/zen-ui-core";
 import { cn } from "../../lib/cn";
 import { useLocale } from "../locale/locale";
 
@@ -104,10 +104,9 @@ const headingTag = (level: number) =>
  * target honours the section's scroll-margin-top, as scrollIntoView did, so
  * it still lands just under the sticky bar.
  */
-const scrollWithin = (root: HTMLElement, el: HTMLElement, behavior: ScrollBehavior) => {
+const sectionTop = (root: HTMLElement, el: HTMLElement) => {
   const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-  const top = el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - margin;
-  root.scrollTo({ top, behavior });
+  return el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - margin;
 };
 
 /** A jump the user asked for should not also be an animation they didn't. */
@@ -158,6 +157,9 @@ export const ObjectPageLayout = React.forwardRef<HTMLDivElement, ObjectPageLayou
     const suppressRef = React.useRef(false);
     /** Set by the observer effect; replays a fresh entry for every section. */
     const recheckRef = React.useRef<(() => void) | null>(null);
+    /** Detaches the in-flight scroll's settle watch; a newer jump replaces it. */
+    const cancelSettleRef = React.useRef<(() => void) | null>(null);
+    React.useEffect(() => () => cancelSettleRef.current?.(), []);
 
     // Read through a ref so the observer, which is created once per section
     // list, never calls a stale handler.
@@ -303,29 +305,22 @@ export const ObjectPageLayout = React.forwardRef<HTMLDivElement, ObjectPageLayou
 
         // Mute the spy until the scroll settles. Otherwise the bar strobes
         // through every section the animation passes over and the last one to
-        // report wins — which is not the one that was clicked.
+        // report wins — which is not the one that was clicked. "Settled" means
+        // arrived, scrollend, or the user took over — not "120 ms of quiet",
+        // which a loaded thread outlasts mid-flight (see core's
+        // scroll-settle.ts). A jump made while another is still flying
+        // replaces it, so the older one cannot unmute the spy under the newer.
+        cancelSettleRef.current?.();
         suppressRef.current = true;
-        let timer = 0;
-        const release = () => {
-          root.removeEventListener("scroll", onScroll);
-          window.clearTimeout(timer);
+        const top = sectionTop(root, el);
+        cancelSettleRef.current = settleScroll(root, top, () => {
+          cancelSettleRef.current = null;
           suppressRef.current = false;
           // Re-read where everything ended up. The callbacks that fired during
           // the jump were dropped by the mute above.
           recheckRef.current?.();
-        };
-        const onScroll = () => {
-          window.clearTimeout(timer);
-          // `scrollend` says exactly this, but Safari doesn't implement it.
-          // 120ms of quiet is the portable equivalent.
-          timer = window.setTimeout(release, 120);
-        };
-        root.addEventListener("scroll", onScroll);
-        // Nothing to scroll — already there, or the scroller has no travel left.
-        // Release rather than stay muted forever.
-        timer = window.setTimeout(release, 1000);
-
-        scrollWithin(root, el, animate && !reducedMotion() ? "smooth" : "auto");
+        });
+        root.scrollTo({ top, behavior: animate && !reducedMotion() ? "smooth" : "auto" });
       },
       [commit],
     );

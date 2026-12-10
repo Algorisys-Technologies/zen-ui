@@ -15,6 +15,67 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.5.0] [react 14.5.0] [vanilla 14.5.0] [web-components 14.5.0] [angular 14.5.0] - 2026-12-10
+
+Notes: `release-notes/<binding>/14.5.0.md`.
+
+### Fixed
+
+- **ObjectPage scroll-spy race, all five bindings.** The spy was muted during
+  a programmatic jump until "120 ms without a scroll event"; on a loaded thread
+  frames arrive further apart than that, so it unmuted mid-flight and reported
+  the sections the jump passed (Angular's "controlled selectedSectionId" spec
+  caught it about once per full run). New core module `scroll-settle.ts`
+  (`settleScroll`): settled = arrived within 1 px then quiet (150 ms) or
+  `scrollend`; or `scrollend` short of the target; or a takeover (`wheel`,
+  `touchmove`, `pointerdown` on the scroller itself — not keydown or a press
+  inside, since the anchor bar lives in the scroller); or 1 s of quiet as the
+  last resort. On settling within a pixel it SNAPS scrollTop to the target:
+  Chrome ended a smooth scroll at 1082 of 1083 and moved the last pixel ~40 ms
+  later, and the section above still crossed the anchor line at 1082. A jump
+  made during another now cancels the first's watch (it used to unmute the spy
+  under the second); unmount cancels too. `check:scroll-settle` (39
+  assertions) runs the old rule against the slow-frame case to prove it fails.
+  Browser repro (fake 200 ms frames, real component and IntersectionObserver):
+  old code raced 7/7; new code 0 in 48 rounds across Solid, React, vanilla
+  and WC (single, double click, wheel takeover, no-scrollend); the Angular
+  spec 5/5 runs, full suite 1598/1598.
+- **Solid AlertDialogCancel / AlertDialogAction were named "Dismiss".**
+  Kobalte's CloseButton sets `aria-label={props["aria-label"] || "Dismiss"}`,
+  so even an explicit `undefined` got the default. They are now a Kobalte
+  `Button.Root` that closes via `useDialogContext()`, typed as CloseButton (no
+  consumer change). React (Radix), vanilla, WC and Angular were already right
+  (measured). Reported from Doctree.
+
+### Added
+
+- **Icon `user`** (core, so every binding): one person, `users`' front
+  figure. 64 icons; the React and Solid nav descriptions said 48.
+- **`check:props` reads `type XxxProps = …` aliases.** Solid declares 180 of
+  its props that way (79 interfaces), so it had been compared on under a third
+  of its components. Comments are blanked before the bracket scan. A planted
+  prop in a Solid alias fails the check. 45 pre-existing gaps surfaced: 29
+  idioms added to KNOWN (Kobalte vs Radix names, Radix tri-state shapes,
+  Angular host-element directives, FormField's forms libraries, the internal
+  pivot list) and 16 real gaps added to the port queue, five of them in Solid
+  (MultiCombobox async search, NotificationsInbox `align`).
+
+### Changed
+
+- **Angular unit tests always bundle core fresh.** Vitest pre-bundled each
+  `@algorisys/zen-ui-core/*` subpath into `node_modules/.vite/vitest`, keyed by
+  the lockfile, so core edits never reached Angular's specs (proved with
+  canary throws). `optimizeDeps.exclude` loses to the builder's explicit
+  include list; `packages/angular/vitest-base.config.mts` sets `force: true`,
+  wired through `runnerConfig` in angular.json.
+
+### Not reproduced
+
+- Doctree's "clicking a RadioGroupItem's label does not select it": label
+  clicks select in all five demos (12/12 each) and in the published Solid
+  14.4.0 tarball, on the page and inside a Dialog; every label's `for` matches
+  its input. Waiting on details from Doctree.
+
 ## [solid 14.4.0] [react 14.4.0] [vanilla 14.4.0] [web-components 14.4.0] [angular 14.4.0] - 2026-12-09
 
 Notes: `release-notes/<binding>/14.4.0.md`.
