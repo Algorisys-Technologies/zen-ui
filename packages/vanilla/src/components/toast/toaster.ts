@@ -115,8 +115,8 @@ export function ToastAction(props: ToastActionProps): ZenComponent<ToastActionPr
     const { class: className, altText, children, ...rest } = current;
     el.className = cn(
       "zen-ml-auto zen-inline-flex zen-h-8 zen-shrink-0 zen-items-center zen-justify-center",
-      "zen-rounded-zen-sm zen-border zen-border-current/30 zen-bg-transparent zen-px-3 zen-text-sm zen-font-medium",
-      "hover:zen-bg-current/10",
+      "zen-rounded-zen-sm zen-border zen-border-[color-mix(in_srgb,currentColor_30%,transparent)] zen-bg-transparent zen-px-3 zen-text-sm zen-font-medium",
+      "hover:zen-bg-[color-mix(in_srgb,currentColor_10%,transparent)]",
       "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring",
       className,
     );
@@ -414,7 +414,7 @@ function createToastItem(initial: ToastDescriptor, loc: LocaleContextValue): Toa
   close.className = cn(
     "zen-absolute zen-end-2 zen-top-2 zen-inline-flex zen-h-6 zen-w-6 zen-items-center zen-justify-center",
     "zen-rounded-zen-sm zen-bg-transparent zen-border-0 zen-cursor-pointer zen-opacity-70",
-    "hover:zen-opacity-100 hover:zen-bg-current/10",
+    "hover:zen-opacity-100 hover:zen-bg-[color-mix(in_srgb,currentColor_10%,transparent)]",
     "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring",
   );
   close.innerHTML = CLOSE_ICON; // our own trusted markup — never a caller's string
