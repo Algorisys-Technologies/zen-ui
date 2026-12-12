@@ -12,8 +12,10 @@ defineZenElement<DateRangePickerProps>({
     "number-of-months": "number",
     "cancel-label": "string",
     "done-label": "string",
+    // "label" (default) | "dropdown"; startMonth / endMonth are Dates, so properties.
+    "caption-layout": "string",
   },
-  props: ["value", "defaultValue", "disabled", "formatDate"],
+  props: ["value", "defaultValue", "disabled", "formatDate", "startMonth", "endMonth"],
   events: { onValueChange: "zen-value-change" },
   childrenProp: false,
 });

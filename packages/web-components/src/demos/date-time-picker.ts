@@ -121,6 +121,19 @@ picker.defaultValue = new Date();`,
           return picker;
         },
       },
+      {
+        title: "8. Jumping to a month and year",
+        codeTitle: 'caption-layout="dropdown"',
+        codeDescription:
+          "A month and a year select in the calendar header. The years run from 100 years ago to this year unless you set the startMonth and endMonth properties.",
+        code: `<zen-date-time-picker caption-layout="dropdown"></zen-date-time-picker>`,
+        render: () => {
+          const wrap = document.createElement("div");
+          wrap.dataset.testid = "caption-dropdown";
+          wrap.append(el("zen-date-time-picker", { "caption-layout": "dropdown" }));
+          return wrap;
+        },
+      },
     ],
   });
 }

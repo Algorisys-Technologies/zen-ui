@@ -25,6 +25,12 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   from `calendar.month` / `calendar.year`, and a caller's `labels` still win.
   One visible difference from Solid: react-day-picker puts the selects on every
   month of a multi-month calendar, Solid on the first only.
+- vanilla: the same three props on `Calendar`, `DatePicker`, `DateRangePicker`
+  and `DateTimePicker`, ported from Solid's month grid. The calendar re-renders
+  on every change, so a select that was just used gets focus back.
+- web-components: `caption-layout` attribute on `<zen-calendar>`,
+  `<zen-date-picker>`, `<zen-date-range-picker>` and `<zen-date-time-picker>`;
+  `startMonth` / `endMonth` are JS properties, as `value` and `selected` are.
 
 ## [solid 14.7.0] - 2026-12-12
 
