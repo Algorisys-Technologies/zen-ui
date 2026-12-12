@@ -78,18 +78,6 @@ export const QUEUED_PROPS = {
   "ContextMenuContentProps.onCloseAutoFocus": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
   "DialogContentProps.showCloseButton": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
   "TabsProps.disabled": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
-  // Month/year selects in the calendar header. Solid's Calendar has them too;
-  // React's CalendarProps is react-day-picker's (open to the parser), whose own
-  // captionLayout / startMonth / endMonth the React port maps onto.
-  "DatePickerProps.captionLayout": { lacking: ["react", "vanilla", "web-components", "angular"], from: "solid 14.7.0" },
-  "DatePickerProps.startMonth": { lacking: ["react", "vanilla", "web-components", "angular"], from: "solid 14.7.0" },
-  "DatePickerProps.endMonth": { lacking: ["react", "vanilla", "web-components", "angular"], from: "solid 14.7.0" },
-  "DateRangePickerProps.captionLayout": { lacking: ["react", "vanilla", "web-components", "angular"], from: "solid 14.7.0" },
-  "DateRangePickerProps.startMonth": { lacking: ["react", "vanilla", "web-components", "angular"], from: "solid 14.7.0" },
-  "DateRangePickerProps.endMonth": { lacking: ["react", "vanilla", "web-components", "angular"], from: "solid 14.7.0" },
-  "DateTimePickerProps.captionLayout": { lacking: ["react", "vanilla", "web-components", "angular"], from: "solid 14.7.0" },
-  "DateTimePickerProps.startMonth": { lacking: ["react", "vanilla", "web-components", "angular"], from: "solid 14.7.0" },
-  "DateTimePickerProps.endMonth": { lacking: ["react", "vanilla", "web-components", "angular"], from: "solid 14.7.0" },
 };
 
 /**

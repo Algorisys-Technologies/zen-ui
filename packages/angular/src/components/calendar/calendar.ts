@@ -145,6 +145,11 @@ interface DayCell {
 interface MonthView {
   key: string;
   caption: string;
+  /** captionLayout "dropdown": the month's place among those shown, its month and year, the month select's options. */
+  offset: number;
+  monthIndex: number;
+  year: number;
+  monthOptions: { value: number; label: string; disabled: boolean }[];
   weeks: { key: string; days: DayCell[] }[];
 }
 
@@ -183,6 +188,7 @@ const CALENDAR_CSS = `
   --rdp-disabled-opacity: 0.5;
   --rdp-outside-opacity: 0.75;
   --rdp-today-color: var(--rdp-accent-color);
+  --rdp-dropdown-gap: 0.5rem;
   --rdp-months-gap: 2rem;
   --rdp-nav_button-disabled-opacity: 0.5;
   --rdp-nav_button-height: 2.25rem;
@@ -221,6 +227,14 @@ const CALENDAR_CSS = `
 .rdp-button_next[aria-disabled="true"], .rdp-button_previous[aria-disabled="true"] { cursor: revert; opacity: var(--rdp-nav_button-disabled-opacity); }
 .rdp-chevron { display: inline-block; fill: var(--rdp-accent-color); }
 .rdp-root:dir(rtl) .rdp-nav .rdp-chevron { transform: rotate(180deg); transform-origin: 50%; }
+.rdp-dropdowns { position: relative; display: inline-flex; align-items: center; gap: var(--rdp-dropdown-gap); }
+.rdp-dropdown {
+  z-index: 2; opacity: 0; appearance: none; position: absolute; inset-block-start: 0; inset-block-end: 0;
+  inset-inline-start: 0; width: 100%; margin: 0; padding: 0; cursor: inherit; border: none; line-height: inherit;
+}
+.rdp-dropdown:focus-visible ~ .rdp-caption_label { outline: 5px auto Highlight; outline: 5px auto -webkit-focus-ring-color; }
+.rdp-dropdown_root { position: relative; display: inline-flex; align-items: center; }
+.rdp-dropdown_root[data-disabled="true"] .rdp-chevron { opacity: var(--rdp-disabled-opacity); }
 .rdp-month_caption { display: flex; align-content: center; height: var(--rdp-nav-height); font-weight: bold; font-size: large; }
 .rdp-months { position: relative; display: flex; flex-wrap: wrap; gap: var(--rdp-months-gap); max-width: fit-content; }
 .rdp-month_grid { border-collapse: collapse; }
@@ -319,7 +333,30 @@ const CALENDAR_CSS = `
       @for (m of months(); track m.key) {
         <div class="rdp-month">
           <div class="rdp-month_caption">
-            <span class="rdp-caption_label" role="status" aria-live="polite">{{ m.caption }}</span>
+            @if (captionLayout() === "dropdown") {
+              <!-- react-day-picker's DropdownNav: each select sits invisibly over its label, so the label is what shows. -->
+              <div class="rdp-dropdowns" [style.flex-direction]="yearFirst() ? 'row-reverse' : null">
+                <span class="rdp-dropdown_root">
+                  <select class="rdp-dropdown rdp-months_dropdown" [attr.aria-label]="loc.t('calendar.month')" (change)="onCaptionSelect($event, m, 'month')">
+                    @for (o of m.monthOptions; track o.value) {
+                      <option [value]="o.value" [selected]="o.value === m.monthIndex" [disabled]="o.disabled">{{ o.label }}</option>
+                    }
+                  </select>
+                  <span class="rdp-caption_label" aria-hidden="true">{{ m.monthOptions[m.monthIndex]!.label }}<svg class="rdp-chevron" width="18" height="18" viewBox="0 0 24 24"><polygon points="6.77 8 12.5 13.57 18.24 8 20 9.72 12.5 17 5 9.72" /></svg></span>
+                </span>
+                <span class="rdp-dropdown_root">
+                  <select class="rdp-dropdown rdp-years_dropdown" [attr.aria-label]="loc.t('calendar.year')" (change)="onCaptionSelect($event, m, 'year')">
+                    @for (y of years(); track y) {
+                      <option [value]="y" [selected]="y === m.year">{{ y }}</option>
+                    }
+                  </select>
+                  <span class="rdp-caption_label" aria-hidden="true">{{ m.year }}<svg class="rdp-chevron" width="18" height="18" viewBox="0 0 24 24"><polygon points="6.77 8 12.5 13.57 18.24 8 20 9.72 12.5 17 5 9.72" /></svg></span>
+                </span>
+                <span role="status" aria-live="polite" style="border: 0; clip: rect(0 0 0 0); height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; width: 1px; white-space: nowrap; word-wrap: normal">{{ m.caption }}</span>
+              </div>
+            } @else {
+              <span class="rdp-caption_label" role="status" aria-live="polite">{{ m.caption }}</span>
+            }
           </div>
           <table role="grid" class="rdp-month_grid" [attr.aria-multiselectable]="mode() !== 'single'" [attr.aria-label]="m.caption">
             <thead aria-hidden="true">
@@ -395,10 +432,16 @@ export class Calendar implements OnInit {
   readonly month = model<Date | undefined>(undefined);
   /** The month to open on, read once. Default: today's month. */
   readonly defaultMonth = input<Date>();
-  /** The earliest month navigation reaches. */
+  /** The earliest month navigation reaches. With captionLayout "dropdown", default January 100 years back. */
   readonly startMonth = input<Date>();
-  /** The latest month navigation reaches. */
+  /** The latest month navigation reaches. With captionLayout "dropdown", default December this year. */
   readonly endMonth = input<Date>();
+  /**
+   * How a month is named. "label" (default, as before): the month and year as
+   * text. "dropdown": a month and a year select, react-day-picker's, so a date
+   * of birth is two picks rather than hundreds of clicks on "Previous month".
+   */
+  readonly captionLayout = input<"label" | "dropdown">("label");
   /** Months shown side by side. Default 1. */
   readonly numberOfMonths = input(1, { transform: numberAttribute });
   /** Show the neighbouring months' days in the first and last weeks. */
@@ -460,13 +503,29 @@ export class Calendar implements OnInit {
 
   /** The first month shown. */
   protected readonly firstMonth = computed(() => monthStart(this.month() ?? this.initialMonth()));
+  // react-day-picker's getNavMonths: the dropdown's year select needs both ends.
   private readonly navStart = computed(() => {
     const s = this.startMonth();
-    return s ? monthStart(s) : undefined;
+    if (s) return monthStart(s);
+    if (this.captionLayout() !== "dropdown") return undefined;
+    return new Date((this.today() ?? new Date()).getFullYear() - 100, 0, 1);
   });
   private readonly navEnd = computed(() => {
     const e = this.endMonth();
-    return e ? monthStart(e) : undefined;
+    if (e) return monthStart(e);
+    if (this.captionLayout() !== "dropdown") return undefined;
+    return new Date((this.today() ?? new Date()).getFullYear(), 11, 1);
+  });
+  /** The year select's options: navStart's year to navEnd's. */
+  protected readonly years = computed(() => {
+    const from = this.navStart()?.getFullYear() ?? this.firstMonth().getFullYear();
+    const to = this.navEnd()?.getFullYear() ?? this.firstMonth().getFullYear();
+    return Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
+  });
+  /** The locale writes the year before the month (ja, zh, ko, hu…): react-day-picker's getMonthYearOrder. */
+  protected readonly yearFirst = computed(() => {
+    const parts = new Intl.DateTimeFormat(this.lang(), { month: "long", year: "numeric" }).formatToParts(new Date(2026, 0, 1));
+    return parts.findIndex((p) => p.type === "year") < parts.findIndex((p) => p.type === "month");
   });
   protected readonly previousMonth = computed(() => {
     const prev = addMonths(this.firstMonth(), -1);
@@ -485,6 +544,7 @@ export class Calendar implements OnInit {
   protected readonly months = computed<MonthView[]>(() => {
     const wso = this.wso();
     const caption = new Intl.DateTimeFormat(this.lang(), { month: "long", year: "numeric" });
+    const monthName = new Intl.DateTimeFormat(this.lang(), { month: "long" });
     const sel = this.selected();
     const mode = this.mode();
     const focused = this.focused();
@@ -526,7 +586,16 @@ export class Calendar implements OnInit {
         }
         weeks.push({ key: iso(days[0]!.date), days });
       }
-      out.push({ key: iso(m), caption: caption.format(m), weeks });
+      // react-day-picker's getMonthOptions: the twelve months of the shown year, those outside navigation disabled.
+      const monthOptions = Array.from({ length: 12 }, (_, k) => {
+        const at = new Date(m.getFullYear(), k, 1);
+        return {
+          value: k,
+          label: monthName.format(at),
+          disabled: (!!start && monthDiff(at, start) < 0) || (!!this.navEnd() && monthDiff(at, this.navEnd()!) > 0),
+        };
+      });
+      out.push({ key: iso(m), caption: caption.format(m), weeks, offset: i, monthIndex: m.getMonth(), year: m.getFullYear(), monthOptions });
     }
     return out;
   });
@@ -618,6 +687,13 @@ export class Calendar implements OnInit {
     if (start && monthDiff(m, start) < 0) m = start;
     if (end && monthDiff(m, end) > 0) m = end;
     this.month.set(m);
+  }
+
+  /** react-day-picker's handleMonthChange / handleYearChange: the picked month, less this one's place among those shown. */
+  protected onCaptionSelect(e: Event, m: MonthView, part: "month" | "year"): void {
+    const v = Number((e.target as HTMLSelectElement).value);
+    const picked = part === "month" ? new Date(m.year, v, 1) : new Date(v, m.monthIndex, 1);
+    this.goToMonth(addMonths(picked, -m.offset));
   }
 
   protected goToPrevious(): void {

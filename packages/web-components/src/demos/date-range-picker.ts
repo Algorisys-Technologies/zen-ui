@@ -159,6 +159,24 @@ picker.disabled = (d) => d.getDay() === 0 || d.getDay() === 6;`,
           return wrap;
         },
       },
+      {
+        title: "6. Jumping to a month and year",
+        codeTitle: 'caption-layout="dropdown"',
+        codeDescription:
+          "A month and a year select in the first month's header, for a range far from today. The startMonth and endMonth properties bound the selects, the arrows and the keyboard; with two months shown, the second never passes endMonth.",
+        code: `<zen-date-range-picker caption-layout="dropdown"></zen-date-range-picker>
+
+picker.startMonth = new Date(2015, 0);
+picker.endMonth = new Date(new Date().getFullYear(), 11);`,
+        render: () => {
+          const wrap = document.createElement("div");
+          wrap.dataset.testid = "caption-dropdown";
+          const picker = el("zen-date-range-picker", { "caption-layout": "dropdown" });
+          Object.assign(picker, { startMonth: new Date(2015, 0), endMonth: new Date(new Date().getFullYear(), 11) });
+          wrap.append(picker);
+          return wrap;
+        },
+      },
     ],
   });
 }

@@ -18,8 +18,11 @@ defineZenElement<CalendarProps>({
     mode: "string",
     "number-of-months": "number",
     disabled: "boolean",
+    // "label" (default) | "dropdown" (a month and a year select in the header).
+    "caption-layout": "string",
   },
-  props: ["selected", "disabled"],
+  // startMonth / endMonth are Dates, so properties, like `selected`.
+  props: ["selected", "disabled", "startMonth", "endMonth"],
   events: { onSelect: "zen-select" },
   childrenProp: false,
 });
@@ -32,8 +35,9 @@ defineZenElement<DatePickerProps>({
     disabled: "boolean",
     // "first" (default, the panel as before) | "selected" (the chosen day, else today).
     "initial-focus": "string",
+    "caption-layout": "string",
   },
-  props: ["value", "defaultValue", "disabled", "formatDate"],
+  props: ["value", "defaultValue", "disabled", "formatDate", "startMonth", "endMonth"],
   events: { onValueChange: "zen-value-change" },
   childrenProp: false,
 });

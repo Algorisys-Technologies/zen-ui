@@ -16,6 +16,33 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [react 14.7.0] [vanilla 14.7.0] [web-components 14.7.0] [angular 14.7.0] - 2026-12-12
+
+Notes: `release-notes/<binding>/14.7.0.md`. Every binding now carries core's
+`calendar.month` / `calendar.year`.
+
+### Added
+
+- react: `DatePicker`, `DateRangePicker` and `DateTimePicker` take
+  `captionLayout`, `startMonth` and `endMonth` (solid 14.7.0), passed to
+  react-day-picker's props of the same names. `Calendar` already accepted them
+  as a react-day-picker passthrough; it now names the month and year selects
+  from `calendar.month` / `calendar.year`, and a caller's `labels` still win.
+  One visible difference from Solid: react-day-picker puts the selects on every
+  month of a multi-month calendar, Solid on the first only.
+- vanilla: the same three props on `Calendar`, `DatePicker`, `DateRangePicker`
+  and `DateTimePicker`, ported from Solid's month grid. The calendar re-renders
+  on every change, so a select that was just used gets focus back.
+- web-components: `caption-layout` attribute on `<zen-calendar>`,
+  `<zen-date-picker>`, `<zen-date-range-picker>` and `<zen-date-time-picker>`;
+  `startMonth` / `endMonth` are JS properties, as `value` and `selected` are.
+- angular: `captionLayout` on `Calendar` (it already had `startMonth` /
+  `endMonth`), rendered to react-day-picker's dropdown DOM and stylesheet
+  (`rdp-dropdowns`, a transparent select over a chevron label) with its
+  defaults and its year-before-month order for locales that write it so; and
+  the three inputs on `DatePicker`, `DateRangePicker` and `DateTimePicker`.
+  Specs for the dropdown, its bounds and a date-of-birth pick.
+
 ## [solid 14.7.0] - 2026-12-12
 
 Notes: `release-notes/solid/14.7.0.md`.

@@ -154,4 +154,24 @@ describe("DatePicker", () => {
     await settle();
     expect(screen.getByRole("button")).toBeDisabled();
   });
+
+  it('captionLayout="dropdown": a date of birth is a year, a month and a day', async () => {
+    @Component({
+      imports: [DatePicker],
+      template: `<zen-date-picker captionLayout="dropdown" [(value)]="date" />`,
+    })
+    class DobHost {
+      date = signal<Date | null>(null);
+    }
+    const { fixture } = await render(DobHost);
+    await realUser.click(screen.getByRole("button", { name: "Pick a date" }));
+    await settle();
+    await realUser.selectOptions(screen.getByRole("combobox", { name: "Year" }), "1990");
+    await settle();
+    await realUser.selectOptions(screen.getByRole("combobox", { name: "Month" }), "2");
+    await settle();
+    await realUser.click(day("1990-03-15"));
+    await settle();
+    expect(fixture.componentInstance.date()?.toDateString()).toBe(new Date(1990, 2, 15).toDateString());
+  });
 });

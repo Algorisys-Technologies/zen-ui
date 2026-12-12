@@ -41,6 +41,21 @@ export interface DateRangePickerProps {
   cancelLabel?: string;
   /** Label for the apply action in the popover footer. */
   doneLabel?: string;
+  /**
+   * "dropdown" puts a month and a year select in the calendar header, for a
+   * date far from today. "label" (default, as before): the month as text.
+   */
+  captionLayout?: "label" | "dropdown";
+  /**
+   * The earliest month the user can reach. With captionLayout="dropdown" it
+   * defaults to January 100 years ago; otherwise there is no limit.
+   */
+  startMonth?: Date;
+  /**
+   * The latest month the user can reach. With captionLayout="dropdown" it
+   * defaults to December of the current year; otherwise there is no limit.
+   */
+  endMonth?: Date;
 }
 
 function isCompleteRange(range: DateRange | undefined): boolean {
@@ -58,6 +73,9 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   formatDate = (d) => d.toLocaleDateString(),
   cancelLabel: cancelLabelProp,
   doneLabel: doneLabelProp,
+  captionLayout,
+  startMonth,
+  endMonth,
 }) => {
   const loc = useLocale();
   const placeholder = placeholderProp ?? loc.t("dateRangePicker.placeholder");
@@ -145,6 +163,9 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
           numberOfMonths={numberOfMonths}
           defaultMonth={calendarMonth}
           disabled={typeof disabled === "boolean" ? undefined : disabled}
+          captionLayout={captionLayout}
+          startMonth={startMonth}
+          endMonth={endMonth}
         />
         <div className="zen-flex zen-justify-end zen-gap-2 zen-border-t zen-border-zen-border zen-px-3 zen-py-2">
           <Button

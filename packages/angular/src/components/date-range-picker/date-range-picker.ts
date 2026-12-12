@@ -59,6 +59,7 @@ const complete = (r: DateRange | null | undefined) => !!r?.from && !!r.to;
           [numberOfMonths]="numberOfMonths()"
           [defaultMonth]="draft()?.from ?? value()?.from"
           [disabled]="dayRules()"
+          [captionLayout]="captionLayout()" [startMonth]="startMonth()" [endMonth]="endMonth()"
           (selectedChange)="onSelect($event)"
         />
         <div class="zen-flex zen-justify-end zen-gap-2 zen-border-t zen-border-zen-border zen-px-3 zen-py-2">
@@ -88,6 +89,12 @@ export class DateRangePicker implements OnInit, ControlValueAccessor {
   readonly cancelLabel = input<string>();
   /** Label of the footer's apply action. Default: the catalogue's "Done". */
   readonly doneLabel = input<string>();
+  /** As Calendar's: "dropdown" puts a month and a year select in the header. */
+  readonly captionLayout = input<"label" | "dropdown">("label");
+  /** As Calendar's: the earliest month the user can reach. */
+  readonly startMonth = input<Date>();
+  /** As Calendar's: the latest month the user can reach. */
+  readonly endMonth = input<Date>();
   readonly userClass = input<string>("", { alias: "class" });
 
   private readonly loc = injectLocale();

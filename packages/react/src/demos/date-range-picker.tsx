@@ -125,6 +125,27 @@ const NewDateRangePickerDemo: React.FC = () => {
           </div>
         </CodeExample>
       </section>
+
+      <section className="demo-section">
+        <h2>6. Jumping to a month and year</h2>
+        <CodeExample
+          title={'captionLayout="dropdown"'}
+          description="A month and a year select in each month's header, for a range far from today. startMonth and endMonth bound the selects, the arrows and the keyboard; with two months shown, the second never passes endMonth."
+          code={`<DateRangePicker
+  captionLayout="dropdown"
+  startMonth={new Date(2015, 0)}
+  endMonth={new Date(new Date().getFullYear(), 11)}
+/>`}
+        >
+          <div data-testid="caption-dropdown">
+            <DateRangePicker
+              captionLayout="dropdown"
+              startMonth={new Date(2015, 0)}
+              endMonth={new Date(new Date().getFullYear(), 11)}
+            />
+          </div>
+        </CodeExample>
+      </section>
     </div>
   );
 };

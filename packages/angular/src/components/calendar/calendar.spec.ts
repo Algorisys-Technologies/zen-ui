@@ -25,6 +25,7 @@ const TODAY = new Date(2026, 2, 9); // Monday 9 March 2026
     [weekStartsOn]="weekStartsOn"
     [locale]="locale"
     [required]="required"
+    [captionLayout]="captionLayout"
   />`,
 })
 class Host {
@@ -40,6 +41,7 @@ class Host {
   weekStartsOn: number | undefined = undefined;
   locale: string | undefined = undefined;
   required = false;
+  captionLayout: "label" | "dropdown" = "label";
 }
 
 async function setup(props: Partial<Host> = {}) {
@@ -244,5 +246,47 @@ describe("Calendar", () => {
     await settle();
     r = fixture.componentInstance.selected() as DateRange;
     expect([r.from?.getDate(), r.to?.getDate()]).toEqual([5, 2]);
+  });
+
+  describe('captionLayout="dropdown"', () => {
+    const select = (name: "Month" | "Year") => screen.getByRole("combobox", { name }) as HTMLSelectElement;
+    const values = (el: HTMLSelectElement) => [...el.options].map((o) => o.value);
+
+    it("replaces the caption with a month and a year select, years 100 back to the end of this year, as react-day-picker", async () => {
+      await setup({ captionLayout: "dropdown" });
+      expect(select("Month").value).toBe("2");
+      const years = values(select("Year"));
+      expect(years.length).toBe(101);
+      expect([years[0], years.at(-1)]).toEqual(["1926", "2026"]);
+      // The month name and year still announce, from a hidden live region.
+      expect(screen.getByRole("status")).toHaveTextContent("March 2026");
+    });
+
+    it("goes to the picked year and month", async () => {
+      await setup({ captionLayout: "dropdown" });
+      await realUser.selectOptions(select("Year"), "1990");
+      await settle();
+      expect(screen.getByRole("grid", { name: "March 1990" })).toBeTruthy();
+      await realUser.selectOptions(select("Month"), "6");
+      await settle();
+      expect(screen.getByRole("grid", { name: "July 1990" })).toBeTruthy();
+    });
+
+    it("offers only the years and months startMonth / endMonth allow, and a year change stays inside them", async () => {
+      await setup({ captionLayout: "dropdown", startMonth: new Date(2026, 2, 1), endMonth: new Date(2027, 5, 1), defaultMonth: new Date(2027, 0, 1) });
+      expect(values(select("Year"))).toEqual(["2026", "2027"]);
+      const disabled = () => [...select("Month").options].filter((o) => o.disabled).map((o) => o.value);
+      expect(disabled()).toEqual(["6", "7", "8", "9", "10", "11"]); // 2027: after June
+      await realUser.selectOptions(select("Year"), "2026"); // January 2026 is before March
+      await settle();
+      expect(screen.getByRole("grid", { name: "March 2026" })).toBeTruthy();
+      expect(disabled()).toEqual(["0", "1"]);
+    });
+
+    it("leaves the label caption alone by default", async () => {
+      await setup();
+      expect(screen.queryByRole("combobox")).toBeNull();
+      expect(captions()).toEqual(["March 2026"]);
+    });
   });
 });

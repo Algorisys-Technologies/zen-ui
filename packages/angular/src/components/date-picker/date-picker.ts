@@ -64,6 +64,7 @@ export const toDisabled = (v: unknown): boolean | Matcher | Matcher[] => (v === 
           [selected]="value() ?? undefined"
           [defaultMonth]="initialFocus() === 'selected' ? (value() ?? undefined) : undefined"
           [disabled]="dayRules()"
+          [captionLayout]="captionLayout()" [startMonth]="startMonth()" [endMonth]="endMonth()"
           (selectedChange)="update($event)"
         />
       </ng-template>
@@ -88,6 +89,12 @@ export class DatePicker implements OnInit, ControlValueAccessor {
    * chosen day's month.
    */
   readonly initialFocus = input<"first" | "selected">("first");
+  /** As Calendar's: "dropdown" puts a month and a year select in the header. */
+  readonly captionLayout = input<"label" | "dropdown">("label");
+  /** As Calendar's: the earliest month the user can reach. */
+  readonly startMonth = input<Date>();
+  /** As Calendar's: the latest month the user can reach. */
+  readonly endMonth = input<Date>();
   readonly userClass = input<string>("", { alias: "class" });
 
   private readonly loc = injectLocale();

@@ -13,6 +13,11 @@ const CODE = {
 <!-- Disable weekends -->
 <zen-date-range-picker [disabled]="{ dayOfWeek: [0, 6] }" />`,
   plain: `<zen-date-range-picker [(value)]="range" />`,
+  dropdown: `<zen-date-range-picker
+  captionLayout="dropdown"
+  [startMonth]="jan2015"
+  [endMonth]="decThisYear"
+/>`,
 };
 
 const isoDay = (d: Date | undefined) => d?.toISOString().slice(0, 10);
@@ -93,6 +98,19 @@ const isoDay = (d: Date | undefined) => d?.toISOString().slice(0, 10);
           </div>
         </zen-code-example>
       </section>
+
+      <section class="demo-section">
+        <h2>6. Jumping to a month and year</h2>
+        <zen-code-example
+          title='captionLayout="dropdown"'
+          description="A month and a year select in each month's header, for a range far from today. startMonth and endMonth bound the selects, the arrows and the keyboard; with two months shown, the second never passes endMonth."
+          [code]="code.dropdown"
+        >
+          <div data-testid="caption-dropdown">
+            <zen-date-range-picker captionLayout="dropdown" [startMonth]="jan2015" [endMonth]="decThisYear" />
+          </div>
+        </zen-code-example>
+      </section>
     </div>
   `,
 })
@@ -100,6 +118,8 @@ export default class DateRangePickerDemo {
   protected readonly code = CODE;
   protected readonly iso = isoDay;
   protected readonly today = new Date();
+  protected readonly jan2015 = new Date(2015, 0, 1);
+  protected readonly decThisYear = new Date(new Date().getFullYear(), 11, 1);
   protected readonly seeded: DateRange = { from: new Date(2026, 0, 12), to: new Date(2026, 0, 19) };
   protected readonly range = signal<DateRange | null>(null);
   protected readonly stay = signal<DateRange | null>(

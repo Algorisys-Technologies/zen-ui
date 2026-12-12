@@ -110,6 +110,19 @@ const NewDateTimePickerDemo: React.FC = () => {
           <DateTimePicker disabled defaultValue={new Date()} />
         </CodeExample>
       </section>
+
+      <section className="demo-section">
+        <h2>8. Jumping to a month and year</h2>
+        <CodeExample
+          title={'captionLayout="dropdown"'}
+          description="A month and a year select in the calendar header. The years run from 100 years ago to this year unless you pass startMonth and endMonth."
+          code={`<DateTimePicker captionLayout="dropdown" />`}
+        >
+          <div data-testid="caption-dropdown">
+            <DateTimePicker captionLayout="dropdown" />
+          </div>
+        </CodeExample>
+      </section>
     </div>
   );
 };

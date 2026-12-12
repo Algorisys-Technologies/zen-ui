@@ -23,6 +23,9 @@ SKILL.md.
 - `className?: string | undefined`
 - `formatDate?: ((date: Date) => string) | undefined`: Format displayed in the trigger. Defaults to toLocaleDateString().
 - `initialFocus?: "first" | "selected" | undefined`: Where focus lands when the calendar opens. "first" (default, as before): the first control, "Previous month". "selected": the chosen day (else today), so the arrow keys move between days at once; the calendar then opens on the chosen day's month. "selected" becomes the default in the next major version.
+- `captionLayout?: "label" | "dropdown" | undefined`: "dropdown" puts a month and a year select in the calendar header, for a date far from today. "label" (default, as before): the month as text.
+- `startMonth?: Date | undefined`: The earliest month the user can reach. With captionLayout="dropdown" it defaults to January 100 years ago; otherwise there is no limit.
+- `endMonth?: Date | undefined`: The latest month the user can reach. With captionLayout="dropdown" it defaults to December of the current year; otherwise there is no limit.
 
 ### Calendar
 

@@ -12,8 +12,10 @@ defineZenElement<DateTimePickerProps>({
     format: "string",
     "show-seconds": "boolean",
     "minute-step": "number",
+    // "label" (default) | "dropdown"; startMonth / endMonth are Dates, so properties.
+    "caption-layout": "string",
   },
-  props: ["value", "defaultValue", "disabled", "formatDate", "formatTime"],
+  props: ["value", "defaultValue", "disabled", "formatDate", "formatTime", "startMonth", "endMonth"],
   events: { onValueChange: "zen-value-change" },
   childrenProp: false,
 });

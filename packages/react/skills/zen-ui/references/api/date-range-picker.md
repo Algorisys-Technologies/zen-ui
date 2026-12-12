@@ -25,6 +25,9 @@ SKILL.md.
 - `formatDate?: ((date: Date) => string) | undefined`: Format used in the trigger label for each side. Defaults to toLocaleDateString().
 - `cancelLabel?: string | undefined`: Label for the cancel action in the popover footer.
 - `doneLabel?: string | undefined`: Label for the apply action in the popover footer.
+- `captionLayout?: "label" | "dropdown" | undefined`: "dropdown" puts a month and a year select in the calendar header, for a date far from today. "label" (default, as before): the month as text.
+- `startMonth?: Date | undefined`: The earliest month the user can reach. With captionLayout="dropdown" it defaults to January 100 years ago; otherwise there is no limit.
+- `endMonth?: Date | undefined`: The latest month the user can reach. With captionLayout="dropdown" it defaults to December of the current year; otherwise there is no limit.
 
 ### DateRange (type)
 
