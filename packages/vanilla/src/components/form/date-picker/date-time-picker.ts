@@ -51,6 +51,12 @@ export interface DateTimePickerProps {
   formatDate?: (date: Date) => string;
   /** Render the time portion of the trigger label. */
   formatTime?: (date: Date, format: Format) => string;
+  /** As Calendar's: "dropdown" puts a month and a year select in the header. */
+  captionLayout?: "label" | "dropdown";
+  /** As Calendar's: the earliest month the user can reach. */
+  startMonth?: Date;
+  /** As Calendar's: the latest month the user can reach. */
+  endMonth?: Date;
 }
 
 export type DateTimePickerHandle = ZenComponent<DateTimePickerProps>;
@@ -168,11 +174,19 @@ export function DateTimePicker(props: DateTimePickerProps = {}): DateTimePickerH
     children: triggerLabel(),
   });
 
+  // Calendar's captionLayout / startMonth / endMonth, handed through as given.
+  const caption = () => ({
+    captionLayout: current.captionLayout,
+    startMonth: current.startMonth,
+    endMonth: current.endMonth,
+  });
+
   const calendar = Calendar({
     mode: "single",
     selected: state.get(),
     onSelect: onDaySelect,
     disabled: dayDisabled(),
+    ...caption(),
   });
 
   const timePicker = TimePicker({
@@ -206,7 +220,7 @@ export function DateTimePicker(props: DateTimePickerProps = {}): DateTimePickerH
       class: buttonClass(),
       disabled: triggerDisabled(),
     });
-    calendar.update({ selected: state.get(), disabled: dayDisabled() });
+    calendar.update({ selected: state.get(), disabled: dayDisabled(), ...caption() });
     timePicker.update({
       value: dateToTimeString(state.get(), showSeconds()),
       format: format(),

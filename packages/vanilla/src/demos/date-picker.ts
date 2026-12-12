@@ -133,6 +133,37 @@ const cal = Calendar({
           return wrap;
         },
       },
+      {
+        title: "7. Jumping to a month and year",
+        codeTitle: 'captionLayout: "dropdown"',
+        codeDescription:
+          "For a date far from today, such as a date of birth, the header gets a month and a year select. The years run from 100 years ago to this year unless you pass startMonth and endMonth, which also stop the arrows and the keyboard at those months.",
+        code: `// date of birth: 1926 to this year
+DatePicker({ captionLayout: "dropdown", value: dob, onValueChange: setDob })
+
+// a booking window: this month to the end of next year
+Calendar({
+  mode: "single",
+  captionLayout: "dropdown",
+  startMonth: new Date(),
+  endMonth: new Date(new Date().getFullYear() + 1, 11),
+})`,
+        render: () => {
+          const wrap = document.createElement("div");
+          wrap.dataset.testid = "caption-dropdown";
+          wrap.className = "zen-flex zen-flex-wrap zen-items-start zen-gap-6";
+          wrap.append(
+            DatePicker({ captionLayout: "dropdown", placeholder: "Date of birth" }).el,
+            Calendar({
+              mode: "single",
+              captionLayout: "dropdown",
+              startMonth: new Date(),
+              endMonth: new Date(new Date().getFullYear() + 1, 11),
+            }).el,
+          );
+          return wrap;
+        },
+      },
     ],
   });
 }

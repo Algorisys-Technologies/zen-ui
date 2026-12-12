@@ -110,6 +110,19 @@ const picker = DateTimePicker({
         code: `DateTimePicker({ disabled: true, defaultValue: new Date() })`,
         render: () => DateTimePicker({ disabled: true, defaultValue: new Date() }).el,
       },
+      {
+        title: "8. Jumping to a month and year",
+        codeTitle: 'captionLayout: "dropdown"',
+        codeDescription:
+          "A month and a year select in the calendar header. The years run from 100 years ago to this year unless you pass startMonth and endMonth.",
+        code: `DateTimePicker({ captionLayout: "dropdown" })`,
+        render: () => {
+          const wrap = document.createElement("div");
+          wrap.dataset.testid = "caption-dropdown";
+          wrap.append(DateTimePicker({ captionLayout: "dropdown" }).el);
+          return wrap;
+        },
+      },
     ],
   });
 }

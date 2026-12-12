@@ -57,6 +57,23 @@ export interface CalendarProps {
    * `selected`, then to today.
    */
   defaultMonth?: Date;
+  /**
+   * How the header names the month. "label" (default, as before): the month
+   * and year as text. "dropdown": a month and a year select, so a date of
+   * birth is two picks rather than hundreds of clicks on "Previous month".
+   */
+  captionLayout?: "label" | "dropdown";
+  /**
+   * The earliest month the user can reach, by any means: the arrows, the
+   * keyboard, the year select. With `captionLayout: "dropdown"` it defaults to
+   * January 100 years ago; otherwise there is no limit.
+   */
+  startMonth?: Date;
+  /**
+   * The latest month the user can reach. With `captionLayout: "dropdown"` it
+   * defaults to December of the current year; otherwise there is no limit.
+   */
+  endMonth?: Date;
   class?: string;
 }
 
@@ -85,6 +102,14 @@ const monthStart = (d: Date): Date => new Date(d.getFullYear(), d.getMonth(), 1)
 const addMonths = (d: Date, n: number): Date => new Date(d.getFullYear(), d.getMonth() + n, 1);
 
 /** Six weeks of Dates covering the month `anchor` falls in, Sunday-first. */
+const MONTH_INDEXES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
+const CAPTION_SELECT = cn(
+  "zen-h-7 zen-rounded-zen-sm zen-border zen-border-zen-border zen-bg-zen-background zen-px-1",
+  "zen-text-sm zen-font-medium zen-text-zen-foreground zen-cursor-pointer",
+  "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring",
+);
+
 const monthMatrix = (anchor: Date): Date[][] => {
   const first = monthStart(anchor);
   const offset = first.getDay();
@@ -126,12 +151,38 @@ export function Calendar(props: CalendarProps): ZenComponent<CalendarProps> {
   // `month` overrides all of that and makes it controlled — the escape hatch for
   // a caller who DOES want the view to follow the selection. Matches the Solid
   // binding, and react-day-picker before it.
-  let uncontrolledMonth = initialView(current);
+  // The reachable months. react-day-picker's defaults for its dropdown, so every
+  // binding offers the same years; with the label caption and no bounds passed,
+  // both are undefined and navigation is unlimited, as before.
+  function bounds(): { start?: Date; end?: Date } {
+    const dropdown = current.captionLayout === "dropdown";
+    const year = new Date().getFullYear();
+    const start = current.startMonth ? monthStart(current.startMonth) : dropdown ? new Date(year - 100, 0, 1) : undefined;
+    const end = current.endMonth ? monthStart(current.endMonth) : dropdown ? new Date(year, 11, 1) : undefined;
+    return { start, end };
+  }
+  function outOfBounds(m: Date): boolean {
+    const { start, end } = bounds();
+    return (!!start && m < start) || (!!end && m > end);
+  }
+  // The first month on screen, pulled inside the bounds: with several months
+  // shown, the LAST of them must not pass `endMonth`.
+  function clampFirst(m: Date): Date {
+    const { start, end } = bounds();
+    const shown = current.mode === "range" ? current.numberOfMonths ?? 1 : 1;
+    const lastFirst = end && addMonths(end, -(shown - 1));
+    if (lastFirst && m > lastFirst) m = lastFirst;
+    if (start && m < start) m = start;
+    return m;
+  }
+
+  let uncontrolledMonth = clampFirst(initialView(current));
   const viewMonth = (): Date => current.month ?? uncontrolledMonth;
   const setViewMonth = (m: Date) => {
     current.onMonthChange?.(m);
     if (current.month === undefined) uncontrolledMonth = m;
   };
+  const goTo = (m: Date) => setViewMonth(clampFirst(monthStart(m)));
 
   function initialView(p: CalendarProps): Date {
     if (p.defaultMonth) return p.defaultMonth;
@@ -194,12 +245,20 @@ export function Calendar(props: CalendarProps): ZenComponent<CalendarProps> {
   const navButton = (dir: -1 | 1): HTMLButtonElement => {
     const b = document.createElement("button");
     b.type = "button";
-    b.className =
-      "zen-h-7 zen-w-7 zen-inline-flex zen-items-center zen-justify-center zen-rounded-zen-sm zen-bg-transparent zen-border-0 zen-cursor-pointer hover:zen-bg-zen-muted";
+    b.className = cn(
+      "zen-h-7 zen-w-7 zen-inline-flex zen-items-center zen-justify-center zen-rounded-zen-sm zen-bg-transparent zen-border-0 zen-cursor-pointer hover:zen-bg-zen-muted",
+      "disabled:zen-opacity-30 disabled:zen-cursor-not-allowed disabled:hover:zen-bg-transparent",
+    );
     b.setAttribute("aria-label", loc.t(dir < 0 ? "calendar.previousMonth" : "calendar.nextMonth"));
     b.textContent = dir < 0 ? "‹" : "›";
+    // At startMonth / endMonth (the last of several shown months, for "next").
+    const { start, end } = bounds();
+    b.disabled =
+      dir < 0
+        ? !!start && monthStart(viewMonth()) <= start
+        : !!end && addMonths(viewMonth(), numberOfMonths() - 1) >= end;
     b.addEventListener("click", () => {
-      setViewMonth(addMonths(viewMonth(), dir));
+      goTo(addMonths(viewMonth(), dir));
       render();
     });
     return b;
@@ -269,6 +328,7 @@ export function Calendar(props: CalendarProps): ZenComponent<CalendarProps> {
     const next = onward ?? step;
     for (let i = 0; i < 365 && disabledFn(target); i++) target = next(target);
     if (disabledFn(target)) return;
+    if (outOfBounds(monthStart(target))) return; // past startMonth / endMonth: stay put
 
     const first = monthStart(viewMonth());
     const lastShown = addMonths(first, numberOfMonths() - 1);
@@ -320,6 +380,59 @@ export function Calendar(props: CalendarProps): ZenComponent<CalendarProps> {
     return td;
   };
 
+  /**
+   * The month and year selects of captionLayout "dropdown". Every render
+   * rebuilds them, so the one just used is focused again afterwards.
+   */
+  const captionSelects = (month: Date): HTMLElement => {
+    const wrap = document.createElement("div");
+    wrap.className = "zen-flex zen-gap-1";
+    const select = (key: "month" | "year", options: { value: number; text: string; disabled?: boolean }[], selected: number, pick: (v: number) => Date) => {
+      const el = document.createElement("select");
+      el.className = CAPTION_SELECT;
+      el.dataset.caption = key;
+      el.setAttribute("aria-label", loc.t(`calendar.${key}`));
+      for (const o of options) {
+        const opt = document.createElement("option");
+        opt.value = String(o.value);
+        opt.textContent = o.text;
+        opt.disabled = !!o.disabled;
+        opt.selected = o.value === selected;
+        el.append(opt);
+      }
+      el.addEventListener("change", () => {
+        goTo(pick(Number(el.value)));
+        render();
+        root.querySelector<HTMLSelectElement>(`select[data-caption="${key}"]`)?.focus();
+      });
+      return el;
+    };
+    const year = month.getFullYear();
+    const { start, end } = bounds();
+    // The bounds' years, stretched to cover a controlled `month` outside them so the select never shows blank.
+    const from = Math.min(start?.getFullYear() ?? year, year);
+    const to = Math.max(end?.getFullYear() ?? year, year);
+    wrap.append(
+      select(
+        "month",
+        MONTH_INDEXES.map((i) => ({
+          value: i,
+          text: new Date(2000, i, 1).toLocaleDateString(undefined, { month: "short" }),
+          disabled: outOfBounds(new Date(year, i, 1)),
+        })),
+        month.getMonth(),
+        (i) => new Date(year, i, 1),
+      ),
+      select(
+        "year",
+        Array.from({ length: to - from + 1 }, (_, i) => ({ value: from + i, text: String(from + i) })),
+        year,
+        (y) => new Date(y, month.getMonth(), 1),
+      ),
+    );
+    return wrap;
+  };
+
   const monthEl = (monthOffset: number): HTMLElement => {
     const month = addMonths(viewMonth(), monthOffset);
     const weeks = monthMatrix(month);
@@ -334,7 +447,13 @@ export function Calendar(props: CalendarProps): ZenComponent<CalendarProps> {
       label.className = "zen-text-sm zen-font-medium";
       label.setAttribute("aria-live", "polite");
       label.textContent = monthLabel;
-      header.append(navButton(-1), label, navButton(1));
+      if (current.captionLayout === "dropdown") {
+        // The selects announce themselves; the label stays, hidden, to announce the arrows and keys.
+        label.className = "zen-sr-only";
+        header.append(navButton(-1), captionSelects(month), label, navButton(1));
+      } else {
+        header.append(navButton(-1), label, navButton(1));
+      }
       col.append(header);
     } else {
       const label = document.createElement("div");
@@ -416,6 +535,12 @@ export interface DatePickerProps {
    * default in the next major version.
    */
   initialFocus?: "first" | "selected";
+  /** As Calendar's: "dropdown" puts a month and a year select in the header. */
+  captionLayout?: "label" | "dropdown";
+  /** As Calendar's: the earliest month the user can reach. */
+  startMonth?: Date;
+  /** As Calendar's: the latest month the user can reach. */
+  endMonth?: Date;
 }
 
 /**
@@ -457,6 +582,13 @@ export function DatePicker(props: DatePickerProps): ZenComponent<DatePickerProps
   const dayDisabled = (): ((d: Date) => boolean) | undefined =>
     typeof current.disabled === "function" ? current.disabled : undefined;
 
+  // Calendar's captionLayout / startMonth / endMonth, handed through as given.
+  const caption = () => ({
+    captionLayout: current.captionLayout,
+    startMonth: current.startMonth,
+    endMonth: current.endMonth,
+  });
+
   const button = Button({
     variant: "outline",
     color: "neutral",
@@ -480,6 +612,7 @@ export function DatePicker(props: DatePickerProps): ZenComponent<DatePickerProps
         if (d) popover.close();
       },
       disabled: dayDisabled(),
+      ...caption(),
     });
   let calendar = makeCalendar();
 
@@ -489,7 +622,7 @@ export function DatePicker(props: DatePickerProps): ZenComponent<DatePickerProps
       class: buttonClass(),
       disabled: triggerDisabled(),
     });
-    calendar.update({ selected: state.get(), disabled: dayDisabled() });
+    calendar.update({ selected: state.get(), disabled: dayDisabled(), ...caption() });
   };
 
   const popover = Popover({

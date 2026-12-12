@@ -45,6 +45,12 @@ export interface DateRangePickerProps {
   cancelLabel?: string;
   /** Label for the apply action in the popover footer. */
   doneLabel?: string;
+  /** As Calendar's: "dropdown" puts a month and a year select in the header. */
+  captionLayout?: "label" | "dropdown";
+  /** As Calendar's: the earliest month the user can reach. */
+  startMonth?: Date;
+  /** As Calendar's: the latest month the user can reach. */
+  endMonth?: Date;
 }
 
 function isCompleteRange(range: DateRange | undefined): boolean {
@@ -116,6 +122,13 @@ export function DateRangePicker(
     children: label(),
   });
 
+  // Calendar's captionLayout / startMonth / endMonth, handed through as given.
+  const caption = () => ({
+    captionLayout: current.captionLayout,
+    startMonth: current.startMonth,
+    endMonth: current.endMonth,
+  });
+
   const calendar = Calendar({
     mode: "range",
     selected: draft,
@@ -126,6 +139,7 @@ export function DateRangePicker(
     },
     numberOfMonths: numberOfMonths(),
     disabled: dayDisabled(),
+    ...caption(),
   });
 
   const cancelBtn = Button({
@@ -176,6 +190,7 @@ export function DateRangePicker(
       selected: draft,
       numberOfMonths: numberOfMonths(),
       disabled: dayDisabled(),
+      ...caption(),
     });
   };
 
