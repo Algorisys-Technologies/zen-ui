@@ -43,6 +43,21 @@ export interface DateTimePickerProps {
   formatDate?: (date: Date) => string;
   /** Render the time portion of the trigger label. */
   formatTime?: (date: Date, format: Format) => string;
+  /**
+   * "dropdown" puts a month and a year select in the calendar header, for a
+   * date far from today. "label" (default, as before): the month as text.
+   */
+  captionLayout?: "label" | "dropdown";
+  /**
+   * The earliest month the user can reach. With captionLayout="dropdown" it
+   * defaults to January 100 years ago; otherwise there is no limit.
+   */
+  startMonth?: Date;
+  /**
+   * The latest month the user can reach. With captionLayout="dropdown" it
+   * defaults to December of the current year; otherwise there is no limit.
+   */
+  endMonth?: Date;
 }
 
 const pad = (n: number) => n.toString().padStart(2, "0");
@@ -86,6 +101,9 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
   minuteStep = 1,
   formatDate = defaultFormatDate,
   formatTime = defaultFormatTime,
+  captionLayout,
+  startMonth,
+  endMonth,
 }) => {
   const loc = useLocale();
   const placeholder = placeholderProp ?? loc.t("dateTimePicker.placeholder");
@@ -153,6 +171,9 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
           selected={date}
           onSelect={onDaySelect}
           disabled={typeof disabled === "boolean" ? undefined : disabled}
+          captionLayout={captionLayout}
+          startMonth={startMonth}
+          endMonth={endMonth}
         />
         <div className="zen-flex zen-items-center zen-justify-between zen-gap-3 zen-border-t zen-border-zen-border zen-px-3 zen-py-2.5">
           <label className="zen-text-xs zen-text-zen-muted-fg">{loc.t("dateTimePicker.time")}</label>

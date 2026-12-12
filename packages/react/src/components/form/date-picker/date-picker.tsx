@@ -56,7 +56,8 @@ const DirectionalDayButton = (Inner: React.ComponentType<DayButtonProps>) => {
 };
 const MirroredDayButton = DirectionalDayButton(DayButton);
 
-const Calendar: React.FC<CalendarProps> = ({ className, components, ...props }) => {
+const Calendar: React.FC<CalendarProps> = ({ className, components, labels, ...props }) => {
+  const loc = useLocale();
   const Custom = components?.DayButton;
   const MirroredCustom = React.useMemo(() => (Custom ? DirectionalDayButton(Custom) : undefined), [Custom]);
   return (
@@ -68,6 +69,13 @@ const Calendar: React.FC<CalendarProps> = ({ className, components, ...props }) 
       components={
         props.dir === undefined ? { ...components, DayButton: MirroredCustom ?? MirroredDayButton } : components
       }
+      // The month and year selects (captionLayout="dropdown") are named from the
+      // catalogue, as Solid's are; a caller's own `labels` still win.
+      labels={{
+        labelMonthDropdown: () => loc.t("calendar.month"),
+        labelYearDropdown: () => loc.t("calendar.year"),
+        ...labels,
+      }}
       {...props}
     />
   );
@@ -98,6 +106,21 @@ export interface DatePickerProps {
    * next major version.
    */
   initialFocus?: "first" | "selected";
+  /**
+   * "dropdown" puts a month and a year select in the calendar header, for a
+   * date far from today. "label" (default, as before): the month as text.
+   */
+  captionLayout?: "label" | "dropdown";
+  /**
+   * The earliest month the user can reach. With captionLayout="dropdown" it
+   * defaults to January 100 years ago; otherwise there is no limit.
+   */
+  startMonth?: Date;
+  /**
+   * The latest month the user can reach. With captionLayout="dropdown" it
+   * defaults to December of the current year; otherwise there is no limit.
+   */
+  endMonth?: Date;
 }
 
 const DatePicker: React.FC<DatePickerProps> = ({
@@ -109,6 +132,9 @@ const DatePicker: React.FC<DatePickerProps> = ({
   className,
   formatDate = (d) => d.toLocaleDateString(),
   initialFocus = "first",
+  captionLayout,
+  startMonth,
+  endMonth,
 }) => {
   const loc = useLocale();
   const placeholder = placeholderProp ?? loc.t("datePicker.placeholder");
@@ -162,6 +188,9 @@ const DatePicker: React.FC<DatePickerProps> = ({
           defaultMonth={initialFocus === "selected" ? date : undefined}
           onSelect={update}
           disabled={typeof disabled === "boolean" ? undefined : disabled}
+          captionLayout={captionLayout}
+          startMonth={startMonth}
+          endMonth={endMonth}
         />
       </PopoverContent>
     </Popover>

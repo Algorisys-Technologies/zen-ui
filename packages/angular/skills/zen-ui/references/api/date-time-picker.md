@@ -26,6 +26,9 @@ SKILL.md.
 - `minuteStep?: number | undefined`: Minute stepping for ArrowUp/Down on the minutes segment. Default 1.
 - `formatDate?: ((date: Date) => string) | undefined`: Render the date portion of the trigger label.
 - `formatTime?: ((date: Date, format: Format) => string) | undefined`: Render the time portion of the trigger label.
+- `captionLayout?: "label" | "dropdown" | undefined`: "dropdown" puts a month and a year select in the calendar header, for a date far from today. "label" (default, as before): the month as text.
+- `startMonth?: Date | undefined`: The earliest month the user can reach. With captionLayout="dropdown" it defaults to January 100 years ago; otherwise there is no limit.
+- `endMonth?: Date | undefined`: The latest month the user can reach. With captionLayout="dropdown" it defaults to December of the current year; otherwise there is no limit.
 
 ### Types
 

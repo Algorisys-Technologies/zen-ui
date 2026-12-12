@@ -113,6 +113,34 @@ const NewDatePickerDemo: React.FC = () => {
           </div>
         </CodeExample>
       </section>
+
+      <section className="demo-section">
+        <h2>7. Jumping to a month and year</h2>
+        <CodeExample
+          title={'captionLayout="dropdown"'}
+          description="For a date far from today, such as a date of birth, the header gets a month and a year select. The years run from 100 years ago to this year unless you pass startMonth and endMonth, which also stop the arrows and the keyboard at those months."
+          code={`{/* date of birth: 1926 to this year */}
+<DatePicker captionLayout="dropdown" value={dob} onValueChange={setDob} />
+
+{/* a booking window: this month to the end of next year */}
+<Calendar
+  mode="single"
+  captionLayout="dropdown"
+  startMonth={new Date()}
+  endMonth={new Date(new Date().getFullYear() + 1, 11)}
+/>`}
+        >
+          <div data-testid="caption-dropdown" className="zen-flex zen-flex-wrap zen-items-start zen-gap-6">
+            <DatePicker captionLayout="dropdown" placeholder="Date of birth" />
+            <Calendar
+              mode="single"
+              captionLayout="dropdown"
+              startMonth={new Date()}
+              endMonth={new Date(new Date().getFullYear() + 1, 11)}
+            />
+          </div>
+        </CodeExample>
+      </section>
     </div>
   );
 };

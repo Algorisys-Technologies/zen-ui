@@ -16,6 +16,16 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- react: `DatePicker`, `DateRangePicker` and `DateTimePicker` take
+  `captionLayout`, `startMonth` and `endMonth` (solid 14.7.0), passed to
+  react-day-picker's props of the same names. `Calendar` already accepted them
+  as a react-day-picker passthrough; it now names the month and year selects
+  from `calendar.month` / `calendar.year`, and a caller's `labels` still win.
+  One visible difference from Solid: react-day-picker puts the selects on every
+  month of a multi-month calendar, Solid on the first only.
+
 ## [solid 14.7.0] - 2026-12-12
 
 Notes: `release-notes/solid/14.7.0.md`.
