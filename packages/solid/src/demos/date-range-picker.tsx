@@ -27,6 +27,24 @@ const NewDateRangePickerDemo = () => {
       >
         <DateRangePicker numberOfMonths={1} />
       </DemoSection>
+      <DemoSection
+        title="Jumping to a month and year"
+        codeTitle={'captionLayout="dropdown"'}
+        codeDescription="A month and a year select in the first month's header, for a range far from today. startMonth and endMonth bound the selects, the arrows and the keyboard; with two months shown, the second never passes endMonth."
+        code={`<DateRangePicker
+  captionLayout="dropdown"
+  startMonth={new Date(2015, 0)}
+  endMonth={new Date(new Date().getFullYear(), 11)}
+/>`}
+      >
+        <div data-testid="caption-dropdown">
+          <DateRangePicker
+            captionLayout="dropdown"
+            startMonth={new Date(2015, 0)}
+            endMonth={new Date(new Date().getFullYear(), 11)}
+          />
+        </div>
+      </DemoSection>
     </DemoPage>
   );
 };

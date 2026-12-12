@@ -270,11 +270,11 @@ export const NAV: NavGroup[] = [
     group: "Date & time",
     items: [
       { label: "DateInput", path: "/date-input", description: "Type a date the way clerks do (150326, t, +7) in the locale's order, with the calendar as a second way in; impossible dates are kept and flagged, never rolled over", source: "packages/solid/src/demos/date-input.tsx", since: "12.2.0", updated: "12.8.2" },
-      { label: "DatePicker", path: "/date-picker", description: "Calendar in a Popover; inline Calendar too", source: "packages/solid/src/demos/date-picker.tsx" },
-      { label: "DateRangePicker", path: "/date-range-picker", description: "Two-month side-by-side calendar; range anchoring", source: "packages/solid/src/demos/date-range-picker.tsx" },
+      { label: "DatePicker", path: "/date-picker", description: "Calendar in a Popover; inline Calendar too; month and year selects for dates far from today", source: "packages/solid/src/demos/date-picker.tsx", updated: "14.7.0" },
+      { label: "DateRangePicker", path: "/date-range-picker", description: "Two-month side-by-side calendar; range anchoring", source: "packages/solid/src/demos/date-range-picker.tsx", updated: "14.7.0" },
       { label: "DynamicDateRange", path: "/dynamic-date-range", description: "Semantic periods such as \"Last 7 days\" and \"This quarter\". Stores the period, not today's two dates", source: "packages/solid/src/demos/dynamic-date-range.tsx", updated: "13.3.0" },
       { label: "TimePicker", path: "/time-picker", description: "Segmented HH:MM(:SS), 12h / 24h, auto-advance + arrow stepping", source: "packages/solid/src/demos/time-picker.tsx" },
-      { label: "DateTimePicker", path: "/date-time-picker", description: "Calendar + TimePicker in one Popover", source: "packages/solid/src/demos/date-time-picker.tsx" },
+      { label: "DateTimePicker", path: "/date-time-picker", description: "Calendar + TimePicker in one Popover", source: "packages/solid/src/demos/date-time-picker.tsx", updated: "14.7.0" },
     ],
   },
   {

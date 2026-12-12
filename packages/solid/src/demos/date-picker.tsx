@@ -45,6 +45,31 @@ const NewDatePickerDemo = () => {
           <DatePicker initialFocus="selected" defaultValue={new Date(2026, 2, 15)} />
         </div>
       </DemoSection>
+      <DemoSection
+        title="Jumping to a month and year"
+        codeTitle={'captionLayout="dropdown"'}
+        codeDescription="For a date far from today, such as a date of birth, the header gets a month and a year select. The years run from 100 years ago to this year unless you pass startMonth and endMonth, which also stop the arrows and the keyboard at those months."
+        code={`{/* date of birth: 1926 to this year */}
+<DatePicker captionLayout="dropdown" value={dob()} onValueChange={setDob} />
+
+{/* a booking window: this month to the end of next year */}
+<Calendar
+  mode="single"
+  captionLayout="dropdown"
+  startMonth={new Date()}
+  endMonth={new Date(new Date().getFullYear() + 1, 11)}
+/>`}
+      >
+        <div data-testid="caption-dropdown" class="zen-flex zen-flex-wrap zen-items-start zen-gap-6">
+          <DatePicker captionLayout="dropdown" placeholder="Date of birth" />
+          <Calendar
+            mode="single"
+            captionLayout="dropdown"
+            startMonth={new Date()}
+            endMonth={new Date(new Date().getFullYear() + 1, 11)}
+          />
+        </div>
+      </DemoSection>
     </DemoPage>
   );
 };
