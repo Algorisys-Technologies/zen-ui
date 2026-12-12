@@ -50,6 +50,14 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.7.0",
+    date: "2026-12-12",
+    kind: "new",
+    title: "Calendar and date pickers: month and year selects",
+    detail: "captionLayout=\"dropdown\" puts a month and a year select in the header, so a date of birth is two picks. startMonth and endMonth limit how far the arrows, keys and selects can go.",
+    bindings: ["solid"],
+  },
+  {
     version: "14.6.1",
     date: "2026-12-10",
     kind: "fixed",

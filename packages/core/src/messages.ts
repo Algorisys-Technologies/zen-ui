@@ -125,6 +125,8 @@ export const BASE_MESSAGES = {
   // DatePicker, Calendar, DateInput, DateRangePicker, DateTimePicker, TimePicker
   "calendar.previousMonth": "Previous month",
   "calendar.nextMonth": "Next month",
+  "calendar.month": "Month",
+  "calendar.year": "Year",
   "datePicker.placeholder": "Pick a date",
   "dateInput.chooseDate": "Choose a date",
   "dateInput.hint": "Type a date as {pattern}, or t for today, +7 for a week ahead. Arrow keys move a day.",

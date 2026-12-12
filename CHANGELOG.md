@@ -16,6 +16,29 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.7.0] - 2026-12-12
+
+Notes: `release-notes/solid/14.7.0.md`.
+
+### Added
+
+- `Calendar`, `DatePicker`, `DateRangePicker` and `DateTimePicker` take
+  `captionLayout="dropdown"` (a month and a year `<select>` in the header) and
+  `startMonth` / `endMonth`, which bound the arrows, the keyboard and the
+  selects. With the dropdown and no bounds the years run from 100 years ago to
+  this year, react-day-picker's defaults, so the React port maps straight onto
+  its own props. The default `"label"` caption with no bounds behaves exactly
+  as before. Queued for react, vanilla, web-components and angular in
+  `port-queue.mjs`.
+- Demo: a "Jumping to a month and year" section on the DatePicker,
+  DateRangePicker and DateTimePicker pages.
+
+### Core
+
+- Two catalogue keys, `calendar.month` and `calendar.year`. Only solid carries
+  them so far; react, vanilla, web-components and angular take them with the
+  port.
+
 ## [react 14.6.1] [vanilla 14.6.1] [web-components 14.6.1] [angular 14.6.1] - 2026-12-10
 
 Notes: `release-notes/<binding>/14.6.1.md`.

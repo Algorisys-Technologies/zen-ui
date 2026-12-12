@@ -31,6 +31,16 @@ const NewDateTimePickerDemo = () => {
       >
         <DateTimePicker defaultValue={new Date()} format="12h" showSeconds />
       </DemoSection>
+      <DemoSection
+        title="Jumping to a month and year"
+        codeTitle={'captionLayout="dropdown"'}
+        codeDescription="A month and a year select in the calendar header. The years run from 100 years ago to this year unless you pass startMonth and endMonth."
+        code={`<DateTimePicker captionLayout="dropdown" />`}
+      >
+        <div data-testid="caption-dropdown">
+          <DateTimePicker captionLayout="dropdown" />
+        </div>
+      </DemoSection>
     </DemoPage>
   );
 };

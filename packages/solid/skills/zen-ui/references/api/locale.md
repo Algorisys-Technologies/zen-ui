@@ -49,6 +49,8 @@ SKILL.md.
 - `combobox.remove: string`
 - `calendar.previousMonth: string`
 - `calendar.nextMonth: string`
+- `calendar.month: string`
+- `calendar.year: string`
 - `datePicker.placeholder: string`
 - `dateInput.chooseDate: string`
 - `dateInput.hint: string`

@@ -27,6 +27,12 @@ export type DateRangePickerProps = {
   cancelLabel?: string;
   /** Label for the apply action in the popover footer. */
   doneLabel?: string;
+  /** As Calendar's: "dropdown" puts a month and a year select in the header. */
+  captionLayout?: "label" | "dropdown";
+  /** As Calendar's: the earliest month the user can reach. */
+  startMonth?: Date;
+  /** As Calendar's: the latest month the user can reach. */
+  endMonth?: Date;
 };
 
 const isCompleteRange = (range: DateRange | undefined): boolean =>
@@ -45,6 +51,9 @@ export const DateRangePicker = (rawProps: DateRangePickerProps) => {
     "formatDate",
     "cancelLabel",
     "doneLabel",
+    "captionLayout",
+    "startMonth",
+    "endMonth",
   ]);
   const isControlled = () => props.value !== undefined;
   const [open, setOpen] = createSignal(false);
@@ -125,6 +134,9 @@ export const DateRangePicker = (rawProps: DateRangePickerProps) => {
           onSelect={setDraft}
           numberOfMonths={props.numberOfMonths ?? 2}
           disabled={typeof props.disabled === "function" ? props.disabled : undefined}
+          captionLayout={props.captionLayout}
+          startMonth={props.startMonth}
+          endMonth={props.endMonth}
         />
         <div class="zen-flex zen-justify-end zen-gap-2 zen-border-t zen-border-zen-border zen-px-3 zen-py-2">
           <Button type="button" variant="ghost" color="neutral" size="sm" onClick={handleCancel}>

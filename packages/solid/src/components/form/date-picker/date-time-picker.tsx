@@ -27,6 +27,12 @@ export type DateTimePickerProps = {
   minuteStep?: number;
   formatDate?: (date: Date) => string;
   formatTime?: (date: Date, format: Format) => string;
+  /** As Calendar's: "dropdown" puts a month and a year select in the header. */
+  captionLayout?: "label" | "dropdown";
+  /** As Calendar's: the earliest month the user can reach. */
+  startMonth?: Date;
+  /** As Calendar's: the latest month the user can reach. */
+  endMonth?: Date;
 };
 
 const pad = (n: number) => n.toString().padStart(2, "0");
@@ -69,6 +75,9 @@ export const DateTimePicker = (rawProps: DateTimePickerProps) => {
     "minuteStep",
     "formatDate",
     "formatTime",
+    "captionLayout",
+    "startMonth",
+    "endMonth",
   ]);
   const isControlled = () => props.value !== undefined;
   const [inner, setInner] = createSignal<Date | undefined>(props.defaultValue);
@@ -132,6 +141,9 @@ export const DateTimePicker = (rawProps: DateTimePickerProps) => {
           selected={date()}
           onSelect={onDaySelect}
           disabled={typeof props.disabled === "function" ? props.disabled : undefined}
+          captionLayout={props.captionLayout}
+          startMonth={props.startMonth}
+          endMonth={props.endMonth}
         />
         <div class="zen-flex zen-items-center zen-justify-between zen-gap-3 zen-border-t zen-border-zen-border zen-px-3 zen-py-2.5">
           <label class="zen-text-xs zen-text-zen-muted-fg">{loc.t("dateTimePicker.time")}</label>
