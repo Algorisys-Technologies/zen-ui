@@ -16,6 +16,11 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [react 14.7.0] [vanilla 14.7.0] [web-components 14.7.0] [angular 14.7.0] - 2026-12-12
+
+Notes: `release-notes/<binding>/14.7.0.md`. Every binding now carries core's
+`calendar.month` / `calendar.year`.
+
 ### Added
 
 - react: `DatePicker`, `DateRangePicker` and `DateTimePicker` take
