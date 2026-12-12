@@ -73,7 +73,7 @@ const defaultFormatTime = (d: Date, format: Format) =>
         {{ label() }}
       </button>
       <ng-template zenPopoverContent panelClass="zen-w-auto zen-p-0" align="start" (closeAutoFocus)="onTouched()">
-        <zen-calendar mode="single" [selected]="value() ?? undefined" [disabled]="dayRules()" (selectedChange)="onDaySelect($event)" />
+        <zen-calendar mode="single" [selected]="value() ?? undefined" [disabled]="dayRules()" [captionLayout]="captionLayout()" [startMonth]="startMonth()" [endMonth]="endMonth()" (selectedChange)="onDaySelect($event)" />
         <div class="zen-flex zen-items-center zen-justify-between zen-gap-3 zen-border-t zen-border-zen-border zen-px-3 zen-py-2.5">
           <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -- React's caption; the time group names itself ("Time") -->
           <label class="zen-text-xs zen-text-zen-muted-fg">{{ loc.t("dateTimePicker.time") }}</label>
@@ -109,6 +109,12 @@ export class DateTimePicker implements OnInit, ControlValueAccessor {
   readonly formatDate = input<(date: Date) => string>(defaultFormatDate);
   /** The time part of the label. Default: `toLocaleTimeString` with 2-digit hour and minute. */
   readonly formatTime = input<(date: Date, format: Format) => string>(defaultFormatTime);
+  /** As Calendar's: "dropdown" puts a month and a year select in the header. */
+  readonly captionLayout = input<"label" | "dropdown">("label");
+  /** As Calendar's: the earliest month the user can reach. */
+  readonly startMonth = input<Date>();
+  /** As Calendar's: the latest month the user can reach. */
+  readonly endMonth = input<Date>();
   readonly userClass = input<string>("", { alias: "class" });
 
   protected readonly loc = injectLocale();

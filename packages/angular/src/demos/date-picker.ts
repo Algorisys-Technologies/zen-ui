@@ -22,6 +22,16 @@ long = (d: Date) => d.toLocaleDateString("en-US", { dateStyle: "long" });`,
 
 <zen-calendar mode="range" [(selected)]="range" [numberOfMonths]="2" />`,
   initialFocus: `<zen-date-picker initialFocus="selected" [(value)]="date" />`,
+  dropdown: `<!-- date of birth: 1926 to this year -->
+<zen-date-picker captionLayout="dropdown" [(value)]="dob" />
+
+<!-- a booking window: this month to the end of next year -->
+<zen-calendar
+  mode="single"
+  captionLayout="dropdown"
+  [startMonth]="today"
+  [endMonth]="endOfNextYear"
+/>`,
 };
 
 /** DatePicker + Calendar demo — the same sections and examples as React's demos/date-picker.tsx. */
@@ -94,6 +104,20 @@ long = (d: Date) => d.toLocaleDateString("en-US", { dateStyle: "long" });`,
           </div>
         </zen-code-example>
       </section>
+
+      <section class="demo-section">
+        <h2>7. Jumping to a month and year</h2>
+        <zen-code-example
+          title='captionLayout="dropdown"'
+          description="For a date far from today, such as a date of birth, the header gets a month and a year select. The years run from 100 years ago to this year unless you pass startMonth and endMonth, which also stop the arrows and the keyboard at those months."
+          [code]="code.dropdown"
+        >
+          <div data-testid="caption-dropdown" class="zen-flex zen-flex-wrap zen-items-start zen-gap-6">
+            <zen-date-picker captionLayout="dropdown" placeholder="Date of birth" />
+            <zen-calendar mode="single" captionLayout="dropdown" [startMonth]="today" [endMonth]="endOfNextYear" />
+          </div>
+        </zen-code-example>
+      </section>
     </div>
   `,
 })
@@ -103,6 +127,7 @@ export default class DatePickerDemo {
   protected readonly range = signal<DateRange | undefined>(undefined);
   protected readonly chosen = new Date(2026, 2, 15);
   protected readonly today = new Date();
+  protected readonly endOfNextYear = new Date(new Date().getFullYear() + 1, 11, 1);
   protected readonly long = (d: Date) => d.toLocaleDateString("en-US", { dateStyle: "long" });
   protected readonly asDate = (v: unknown) => (v instanceof Date ? v : null);
   protected readonly asRange = (v: unknown) => v as DateRange | undefined;

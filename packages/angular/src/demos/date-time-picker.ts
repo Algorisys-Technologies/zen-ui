@@ -19,6 +19,7 @@ const CODE = {
   format="12h"
 />`,
   locked: `<zen-date-time-picker disabled [defaultValue]="today" />`,
+  dropdown: `<zen-date-time-picker captionLayout="dropdown" />`,
 };
 
 /** DateTimePicker demo — the same sections and examples as React's demos/date-time-picker.tsx. */
@@ -98,6 +99,19 @@ const CODE = {
         <h2>7. Fully disabled</h2>
         <zen-code-example title="disabled" [code]="code.locked">
           <zen-date-time-picker disabled [defaultValue]="today" />
+        </zen-code-example>
+      </section>
+
+      <section class="demo-section">
+        <h2>8. Jumping to a month and year</h2>
+        <zen-code-example
+          title='captionLayout="dropdown"'
+          description="A month and a year select in the calendar header. The years run from 100 years ago to this year unless you pass startMonth and endMonth."
+          [code]="code.dropdown"
+        >
+          <div data-testid="caption-dropdown">
+            <zen-date-time-picker captionLayout="dropdown" />
+          </div>
         </zen-code-example>
       </section>
     </div>

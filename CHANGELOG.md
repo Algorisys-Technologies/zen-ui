@@ -31,6 +31,12 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - web-components: `caption-layout` attribute on `<zen-calendar>`,
   `<zen-date-picker>`, `<zen-date-range-picker>` and `<zen-date-time-picker>`;
   `startMonth` / `endMonth` are JS properties, as `value` and `selected` are.
+- angular: `captionLayout` on `Calendar` (it already had `startMonth` /
+  `endMonth`), rendered to react-day-picker's dropdown DOM and stylesheet
+  (`rdp-dropdowns`, a transparent select over a chevron label) with its
+  defaults and its year-before-month order for locales that write it so; and
+  the three inputs on `DatePicker`, `DateRangePicker` and `DateTimePicker`.
+  Specs for the dropdown, its bounds and a date-of-birth pick.
 
 ## [solid 14.7.0] - 2026-12-12
 

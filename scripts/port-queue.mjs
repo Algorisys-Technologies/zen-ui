@@ -78,17 +78,6 @@ export const QUEUED_PROPS = {
   "ContextMenuContentProps.onCloseAutoFocus": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
   "DialogContentProps.showCloseButton": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
   "TabsProps.disabled": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
-  // Month/year selects in the calendar header (solid 14.7.0); react, vanilla
-  // and web-components are ported, Angular is next.
-  "DatePickerProps.captionLayout": { lacking: ["angular"], from: "solid 14.7.0" },
-  "DatePickerProps.startMonth": { lacking: ["angular"], from: "solid 14.7.0" },
-  "DatePickerProps.endMonth": { lacking: ["angular"], from: "solid 14.7.0" },
-  "DateRangePickerProps.captionLayout": { lacking: ["angular"], from: "solid 14.7.0" },
-  "DateRangePickerProps.startMonth": { lacking: ["angular"], from: "solid 14.7.0" },
-  "DateRangePickerProps.endMonth": { lacking: ["angular"], from: "solid 14.7.0" },
-  "DateTimePickerProps.captionLayout": { lacking: ["angular"], from: "solid 14.7.0" },
-  "DateTimePickerProps.startMonth": { lacking: ["angular"], from: "solid 14.7.0" },
-  "DateTimePickerProps.endMonth": { lacking: ["angular"], from: "solid 14.7.0" },
 };
 
 /**
