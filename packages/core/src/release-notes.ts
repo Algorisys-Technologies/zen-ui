@@ -50,6 +50,22 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.8.0",
+    date: "2026-12-14",
+    kind: "fixed",
+    title: "Popover inside a Sheet or Dialog: screen readers can reach it",
+    detail: "An open Sheet or Dialog hid everything added to the page after it, and a popover opened inside one was added after it. Its whole panel was hidden from screen readers. It is not hidden now.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.8.0",
+    date: "2026-12-14",
+    kind: "new",
+    title: "Icons: key, grid, list and image",
+    detail: "grid and list are a pair for a gallery or table view switcher.",
+    bindings: ["solid"],
+  },
+  {
     version: "14.7.0",
     date: "2026-12-12",
     kind: "new",
