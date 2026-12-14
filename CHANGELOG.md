@@ -16,6 +16,63 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.8.1] [angular 14.7.1] - 2026-12-14
+
+Notes: `release-notes/solid/14.8.1.md`, `release-notes/angular/14.7.1.md`.
+Angular 14.7.1 is its first build with core's four new icons; React, vanilla
+and web-components still carry the core without them.
+
+### Fixed
+
+- **solid: every portalled non-modal panel was `aria-hidden` inside a modal**,
+  not only Popover (14.8.0). Measured inside a Sheet on a built page:
+  Tooltip, Select, Combobox, MultiCombobox, LookupField and TreeSelect each had
+  their one visible panel element under `aria-hidden="true"`; DropdownMenu and
+  ContextMenu were reachable (Kobalte's modal menus run their own
+  hide-outside). The attribute now lives in one place, `lib/top-layer.ts`
+  (`TOP_LAYER`), spread on Popover, Tooltip, Select, Combobox, MultiCombobox,
+  and on the `<Portal>` roots of LookupField, TreeSelect and the Pivot filter
+  menu. After: all eight reachable, plus DatePicker's calendar. The 14.8.0
+  "Known" Tooltip entry is closed. React, vanilla, web-components and angular
+  hide the background once on open (Radix `aria-hidden`, `aria-modal`, CDK)
+  and never observe later nodes; Popover was measured reachable in each.
+- **solid DataTable: the edited row was remounted.** New
+  `data-table/stable-rows.ts`: `createStableRows` returns one object per row
+  id, a Proxy over a signal holding the latest Row (TanStack's row methods
+  are closures over their row, not `this`), so <For> keeps the <tr> and its
+  bindings track the change; group rows, and rows whose sub-row count
+  changes, still get a fresh object. `keepCells` keeps a Cell while its column
+  uses TanStack's default renderer, its `meta.editable` is not a function of
+  the row, and its value is unchanged; any other cell of a changed row is drawn
+  again, since a custom renderer may read any field. Measured on a built page
+  (6 rows, a 400-row virtualized table, a grouped table): before, an edit kept
+  5 of 6 rows and none of the edited row's cells; after, 6 of 6 (32 of 32
+  virtualized), the unchanged default cells kept, `rowClassName` and custom
+  cells following the edit, selection, add/remove/reverse and inline editing
+  correct. Keyboard focus was never lost: the table already re-focused a
+  remounted row.
+- **angular DataTable: typing on a number cell threw.** The editor called
+  `setSelectionRange` on the number field's `<input type="number">`. A seeded
+  number editor is now only focused, which is what happened before the throw.
+  New spec types "1", "2", Enter and expects 12; on the old code it reports
+  the unhandled InvalidStateError.
+
+### Added
+
+- `check:table-dom`: "an edit keeps its row", in every binding (section 6c):
+  types a new Qty and asserts the `<tr>` and the unchanged Item cell are the
+  same nodes and the computed Amount redrew. Failed on solid 14.8.0 (row and
+  cell rebuilt), passes on solid, react and angular. `EDIT_REBUILDS` ledgers
+  vanilla (one renderer: `buildTable` swaps in a new `<table>` on every data
+  change) and web-components (vanilla's factory); a listed binding that starts
+  passing fails. The check also surfaced the Angular number-cell throw above.
+
+### Known
+
+- TanStack's `autoResetExpanded` collapses every expanded group when `data`
+  changes, in solid and react (neither sets it). Measured on solid before and
+  after this release; not changed here.
+
 ## [solid 14.8.0] - 2026-12-14
 
 Notes: `release-notes/solid/14.8.0.md`. React, vanilla, web-components and

@@ -102,7 +102,7 @@ export const NAV: NavGroup[] = [
       { to: "/phone-input", label: "PhoneInput", description: "Composition: Select (country) + Input (number); [(value)], reactive + signal forms", source: "packages/angular/src/demos/phone-input.ts" },
       { to: "/fab", label: "FAB", description: "Fixed-position Button wrapper + DropdownMenu for speed-dial", source: "packages/angular/src/demos/fab.ts" },
       { to: "/form", label: "Form (reactive + signal forms)", description: "Angular reactive or signal forms; FormField / FormItem / FormLabel / FormMessage wire ids, descriptions and errors", source: "packages/angular/src/demos/form.ts" },
-      { to: "/data-table", label: "DataTable", description: "Own table engine + row windowing; sorting, filtering, grouping, pinning, resizing, windowing", source: "packages/angular/src/demos/data-table.ts" },
+      { to: "/data-table", label: "DataTable", description: "Own table engine + row windowing; sorting, filtering, grouping, pinning, resizing, windowing", source: "packages/angular/src/demos/data-table.ts", updated: "14.7.1" },
       { to: "/tree-table", label: "TreeTable", description: "Hierarchical rows; chevron indents inside the first column, filter keeps ancestors", source: "packages/angular/src/demos/tree-table.ts" },
       { to: "/micro-chart", label: "Micro charts", description: "Sparkline-sized trend marks for a table cell or card: line, bar, bullet, delta, radial", source: "packages/angular/src/demos/micro-chart.ts" },
       { to: "/countdown", label: "TimerBadge / TestCountdownBar", description: "Exam clock that counts to a deadline, with colour thresholds, an auto-expire hook and a sticky bar", source: "packages/angular/src/demos/countdown.ts" },
@@ -198,7 +198,7 @@ export const NAV: NavGroup[] = [
   {
     title: "Zen-shaped",
     items: [
-      { to: "/icon", label: "Icon", description: "zen-ui icon set on the native <svg>; inherits text colour, decorative by default", source: "packages/angular/src/demos/icon.ts", updated: "14.5.0" },
+      { to: "/icon", label: "Icon", description: "zen-ui icon set on the native <svg>; inherits text colour, decorative by default", source: "packages/angular/src/demos/icon.ts", updated: "14.7.1" },
       { to: "/object", label: "Object atoms", description: "ObjectStatus / ObjectNumber / ObjectIdentifier / ObjectMarker", source: "packages/angular/src/demos/object.ts" },
       { to: "/button-family", label: "Button family", description: "ToggleButton, SegmentedButton, SplitButton", source: "packages/angular/src/demos/button-family.ts" },
       { to: "/document-tabs", label: "Document tabs", description: "A workspace's open documents as closable, pinnable tabs with an all-tabs menu", source: "packages/angular/src/demos/document-tabs.ts" },

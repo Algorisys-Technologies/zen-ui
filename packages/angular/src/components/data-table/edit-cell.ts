@@ -76,8 +76,12 @@ export class DataTableEditor implements OnInit {
       const field = this.el.querySelector<HTMLInputElement>("input");
       if (!field || this.variant() === "select") return;
       field.focus();
-      if (this.seeded()) field.setSelectionRange?.(field.value.length, field.value.length);
-      else field.select();
+      // The number variant's field is an <input type="number">, which has
+      // setSelectionRange and throws when it is called. Seeded by a typed
+      // digit, it is only focused: selecting would let the next digit replace
+      // the first. Only the text editor places the caret, as in the other bindings.
+      if (!this.seeded()) field.select();
+      else if (this.variant() !== "number") field.setSelectionRange(field.value.length, field.value.length);
     }));
   }
 

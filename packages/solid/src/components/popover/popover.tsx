@@ -1,6 +1,7 @@
 import { type JSX, splitProps } from "solid-js";
 import { Popover as KPopover } from "@kobalte/core/popover";
 import { cn } from "../../lib/cn";
+import { TOP_LAYER } from "../../lib/top-layer";
 
 /**
  * Popover — Solid port built on Kobalte Popover.
@@ -42,13 +43,8 @@ export const PopoverContent = (props: PopoverContentProps) => {
   const [local, rest] = splitProps(props, ["class", "children"]);
   return (
     <KPopover.Portal>
-      {/* data-kb-top-layer: an open modal (Sheet, Dialog) watches <body> and
-          sets aria-hidden on every node added to it. A popover is not modal,
-          so nothing exempted its portal, and inside a Sheet the whole panel
-          was invisible to screen readers. Kobalte's hide-outside leaves any
-          node carrying this attribute, and its ancestors, visible. */}
       <KPopover.Content
-        data-kb-top-layer=""
+        {...TOP_LAYER}
         {...rest}
         class={cn(
           "zen-z-50 zen-w-72 zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-p-4 zen-text-zen-foreground zen-shadow-md zen-outline-none",

@@ -1,6 +1,7 @@
 import { For, Show, batch, createEffect, createMemo, createSignal, onCleanup, splitProps } from "solid-js";
 import { Combobox as KCombobox } from "@kobalte/core/combobox";
 import { cn } from "../../lib/cn";
+import { TOP_LAYER } from "../../lib/top-layer";
 import type { ComboboxOption } from "./combobox";
 import { useLocale } from "../locale/locale";
 
@@ -306,6 +307,7 @@ export const MultiCombobox = (rawProps: MultiComboboxProps) => {
       </KCombobox.Control>
       <KCombobox.Portal>
         <KCombobox.Content
+          {...TOP_LAYER}
           class={cn(
             "zen-z-50 zen-min-w-44 zen-overflow-hidden zen-rounded-zen-md zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md",
           )}

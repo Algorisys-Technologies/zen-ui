@@ -1,6 +1,7 @@
 import { type JSX, splitProps, Show } from "solid-js";
 import { Tooltip as KTooltip } from "@kobalte/core/tooltip";
 import { cn } from "../../lib/cn";
+import { TOP_LAYER } from "../../lib/top-layer";
 
 /**
  * Tooltip — Solid port built on Kobalte's Tooltip primitive.
@@ -38,6 +39,7 @@ export const TooltipContent = (props: TooltipContentProps) => {
   return (
     <KTooltip.Portal>
       <KTooltip.Content
+        {...TOP_LAYER}
         {...rest}
         class={cn(
           "zen-z-50 zen-max-w-xs zen-px-2.5 zen-py-1.5",

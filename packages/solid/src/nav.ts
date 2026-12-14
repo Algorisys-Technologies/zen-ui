@@ -136,7 +136,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Avatar", path: "/avatar", description: "Image + initials fallback + stacked group, with status dot", source: "packages/solid/src/demos/avatar.tsx" },
       { label: "Progress", path: "/progress", description: "Determinate bar; sizes \u00d7 colours, accessible value", source: "packages/solid/src/demos/progress.tsx" },
-      { label: "Tooltip", path: "/tooltip", description: "Positioning, dismissal and a11y on Kobalte", source: "packages/solid/src/demos/tooltip.tsx" },
+      { label: "Tooltip", path: "/tooltip", description: "Positioning, dismissal and a11y on Kobalte", source: "packages/solid/src/demos/tooltip.tsx", updated: "14.8.1" },
     ],
   },
   {
@@ -146,7 +146,7 @@ export const NAV: NavGroup[] = [
       { label: "Checkbox", path: "/checkbox", description: "Binary + indeterminate tri-state; sizes, form submission", source: "packages/solid/src/demos/checkbox.tsx", updated: "13.8.1" },
       { label: "RadioGroup", path: "/radio-group", description: "Roving tabindex, arrow-key nav, form submission", source: "packages/solid/src/demos/radio-group.tsx", updated: "13.8.1" },
       { label: "Slider", path: "/slider", description: "Single + range, vertical, full keyboard control", source: "packages/solid/src/demos/slider.tsx", updated: "13.8.1" },
-      { label: "Select", path: "/select", description: "Keyboard nav, option groups, form submission", source: "packages/solid/src/demos/select.tsx" , updated: "13.5.1" },
+      { label: "Select", path: "/select", description: "Keyboard nav, option groups, form submission", source: "packages/solid/src/demos/select.tsx" , updated: "14.8.1" },
     ],
   },
   {
@@ -204,7 +204,7 @@ export const NAV: NavGroup[] = [
   {
     group: "Data",
     items: [
-      { label: "DataTable", path: "/data-table", description: "TanStack Table + Virtual; sorting, filtering, grouping, windowing", source: "packages/solid/src/demos/data-table.tsx", updated: "14.3.0" },
+      { label: "DataTable", path: "/data-table", description: "TanStack Table + Virtual; sorting, filtering, grouping, windowing", source: "packages/solid/src/demos/data-table.tsx", updated: "14.8.1" },
       { label: "TreeTable", path: "/tree-table", description: "Hierarchical rows; chevron indents inside the first column, filter keeps ancestors", source: "packages/solid/src/demos/tree-table.tsx", updated: "12.11.0" },
       { label: "Micro charts", path: "/micro-chart", description: "Sparkline-sized trend marks for a table cell or card: line, bar, bullet, delta, radial", source: "packages/solid/src/demos/micro-chart.tsx" , updated: "12.2.0" },
       { label: "TimerBadge / TestCountdownBar", path: "/countdown", description: "Exam clock that counts to a deadline, with colour thresholds, an auto-expire hook and a sticky bar", source: "packages/solid/src/demos/countdown.tsx" },
@@ -243,11 +243,11 @@ export const NAV: NavGroup[] = [
       { label: "ColumnMapper", path: "/column-mapper", description: "Map a spreadsheet\u2019s columns onto your fields: matched by name, never guessed, with every problem in words and a preview of the first rows marking each cell that will not import", source: "packages/solid/src/demos/column-mapper.tsx", since: "12.9.0", updated: "14.3.0" },
       { label: "GenealogyGraph", path: "/genealogy-graph", description: "Trace a lot, order or unit both ways: what it was made from and what it went into, each step a column, click any item to trace from it, and a trace cut short says so", source: "packages/solid/src/demos/genealogy-graph.tsx", since: "12.9.0" },
       { label: "RoutingGraph", path: "/routing-graph", description: "A process\u2019s steps and which must finish before which: laid out by longest path, step status for the operator, and editing by keyboard or pointer that refuses any link closing a loop", source: "packages/solid/src/demos/routing-graph.tsx", since: "12.9.0" },
-      { label: "Pivot", path: "/pivot", description: "Drag-and-drop pivot builder; fields into zones, 2D-windowed grid", source: "packages/solid/src/demos/pivot.tsx", updated: "13.3.0" },
-      { label: "Combobox", path: "/combobox", description: "Sync options or async onSearch with debounced loading", source: "packages/solid/src/demos/combobox.tsx" , updated: "13.5.1" },
-      { label: "TreeSelect", path: "/tree-select", description: "Pick one node from a hierarchy (accounts, item groups): type to search, matches shown under their ancestors", source: "packages/solid/src/demos/tree-select.tsx", since: "12.2.0" },
-      { label: "LookupField", path: "/lookup-field", description: "Pick a row from a table of choices (items, customers): column headers, search across the columns in any order, server results, the chosen row returned whole; F4 opens the full search", source: "packages/solid/src/demos/lookup-field.tsx", since: "12.2.0" },
-      { label: "MultiCombobox", path: "/multi-combobox", description: "Multi-select with chip trigger + overflow collapse", source: "packages/solid/src/demos/multi-combobox.tsx", updated: "14.6.0" },
+      { label: "Pivot", path: "/pivot", description: "Drag-and-drop pivot builder; fields into zones, 2D-windowed grid", source: "packages/solid/src/demos/pivot.tsx", updated: "14.8.1" },
+      { label: "Combobox", path: "/combobox", description: "Sync options or async onSearch with debounced loading", source: "packages/solid/src/demos/combobox.tsx" , updated: "14.8.1" },
+      { label: "TreeSelect", path: "/tree-select", description: "Pick one node from a hierarchy (accounts, item groups): type to search, matches shown under their ancestors", source: "packages/solid/src/demos/tree-select.tsx", since: "12.2.0", updated: "14.8.1" },
+      { label: "LookupField", path: "/lookup-field", description: "Pick a row from a table of choices (items, customers): column headers, search across the columns in any order, server results, the chosen row returned whole; F4 opens the full search", source: "packages/solid/src/demos/lookup-field.tsx", since: "12.2.0", updated: "14.8.1" },
+      { label: "MultiCombobox", path: "/multi-combobox", description: "Multi-select with chip trigger + overflow collapse", source: "packages/solid/src/demos/multi-combobox.tsx", updated: "14.8.1" },
       { label: "VirtualizedItems", path: "/lazy-options", description: "Drop-in windowing for huge option lists", source: "packages/solid/src/demos/lazy-options.tsx" },
       { label: "Virtualized items", path: "/virtualized-items", description: "A windowed scrolling viewport that mounts only the visible rows of a huge list, from a dense array or a server-paged sparse source", source: "packages/solid/src/demos/virtualized-items.tsx" },
     ],

@@ -20,6 +20,7 @@ import {
   type TreeSelectNode,
 } from "@algorisys/zen-ui-core/tree-select";
 import { cn } from "../../lib/cn";
+import { TOP_LAYER } from "../../lib/top-layer";
 import { createAnchoredPlacement } from "../../lib/anchored";
 import { Icon } from "../icon/icon";
 import { useLocale } from "../locale/locale";
@@ -318,6 +319,7 @@ export const TreeSelect = (props: TreeSelectProps) => {
       <Show when={open()}>
         <Portal>
         <div
+          {...TOP_LAYER}
           ref={list}
           dir={placement.dir()}
           style={placement.style()}

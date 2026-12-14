@@ -50,6 +50,38 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.8.1",
+    date: "2026-12-14",
+    kind: "fixed",
+    title: "Select, Combobox, Tooltip and more inside a Sheet or Dialog: screen readers can reach them",
+    detail: "Select, Combobox, MultiCombobox, LookupField, TreeSelect, Tooltip and the Pivot filter menu were hidden from screen readers when opened inside a Sheet or Dialog, as Popover was until 14.8.0.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.8.1",
+    date: "2026-12-14",
+    kind: "fixed",
+    title: "DataTable: editing a cell keeps its row",
+    detail: "The edited row was rebuilt with every cell in it. It stays now, and cells drawn by the default renderer keep their DOM while their value is the same.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.7.1",
+    date: "2026-12-14",
+    kind: "fixed",
+    title: "DataTable: typing into a number cell no longer throws",
+    detail: "Starting an edit by typing on a number cell threw a setSelectionRange error on every first key.",
+    bindings: ["angular"],
+  },
+  {
+    version: "14.7.1",
+    date: "2026-12-14",
+    kind: "new",
+    title: "Icons: key, grid, list and image",
+    detail: "grid and list are a pair for a gallery or table view switcher.",
+    bindings: ["angular"],
+  },
+  {
     version: "14.8.0",
     date: "2026-12-14",
     kind: "fixed",

@@ -57,6 +57,7 @@ import {
 
 import { cellKeyTarget, ownsArrowKeys, rowKeyTarget, type GridCell } from "@algorisys/zen-ui-core/row-keys";
 import { createRowReuser } from "@algorisys/zen-ui-core/row-reuse";
+import { createStableRows, keepCells } from "./stable-rows";
 import { clampColumnSize, columnCellClass, columnHeaderClass, columnLabel, columnMinWidth, columnResizeDelta, moveColumn, respectsColumnSizes, withUtilityPins, withoutUtilityPins } from "@algorisys/zen-ui-core/columns";
 import {
   clampRange,
@@ -2093,15 +2094,20 @@ function BodyTable<TData>(props: BodyTableProps<TData>) {
   // `data` changes, and <For> keys by object, so a one-cell edit used to
   // unmount and remount every visible row. An unchanged row now keeps its
   // object, and with it its DOM (core's row-reuse says what "unchanged" is).
+  // A row that did change keeps its object too (stable-rows.ts): the object is
+  // a proxy over the latest Row, so the <tr> stays and its bindings follow.
   // Being a memo also matters to the key handlers, which read it outside any
   // owner: a getter there re-evaluated the props it reads, and a compound
   // prop expression creates a computation on each read that nothing disposes.
   const reuse = createRowReuser<Row<TData>>();
+  const stable = createStableRows<TData>();
   const rows = createMemo(() =>
-    reuse(
-      props.rowPinning
-        ? [...props.table.getTopRows(), ...props.table.getCenterRows(), ...props.table.getBottomRows()]
-        : props.table.getRowModel().rows,
+    stable(
+      reuse(
+        props.rowPinning
+          ? [...props.table.getTopRows(), ...props.table.getCenterRows(), ...props.table.getBottomRows()]
+          : props.table.getRowModel().rows,
+      ),
     ),
   );
 
@@ -2786,7 +2792,12 @@ function BodyTable<TData>(props: BodyTableProps<TData>) {
   // solid-dnd. It is the same row otherwise: it used to be a separate, plainer
   // one, which dropped the context menu (no data-row-id), keyboard rows and
   // cell navigation whenever enableRowOrdering was on.
-  const dataRow = (row: Row<TData>, index: () => number, virt?: VirtRow, sortable?: Sortable) => (
+  const dataRow = (row: Row<TData>, index: () => number, virt?: VirtRow, sortable?: Sortable) => {
+    // Cells drawn by the default renderer keep their DOM while their value
+    // does (stable-rows.ts); the rest are drawn again when the row changes.
+    // eslint-disable-next-line solid/reactivity -- keepCells returns the memo's own function: createMemo IS the tracked scope
+    const cells = createMemo(keepCells(() => row.getVisibleCells(), () => props.table._getDefaultColumnDef().cell));
+    return (
     <TableRow
       ref={(el: HTMLTableRowElement) => {
         sortable?.ref(el);
@@ -2822,7 +2833,7 @@ function BodyTable<TData>(props: BodyTableProps<TData>) {
         props.rowClassName?.(row),
       )}
     >
-      <For each={row.getVisibleCells()}>
+      <For each={cells()}>
         {(cell) => {
           const pin = props.pinStyle(cell.column);
           const isEditing = () =>
@@ -2903,7 +2914,8 @@ function BodyTable<TData>(props: BodyTableProps<TData>) {
         }}
       </For>
     </TableRow>
-  );
+    );
+  };
   const subRowPanel = (row: Row<TData>, virt?: VirtRow) => (
     <TableRow
       ref={(el: HTMLTableRowElement) => measureRow(el, virt)}
