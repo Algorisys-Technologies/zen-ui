@@ -16,6 +16,38 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.8.0] - 2026-12-14
+
+Notes: `release-notes/solid/14.8.0.md`. React, vanilla, web-components and
+angular still carry the core without the four new icons until their next
+release.
+
+### Fixed
+
+- **Solid Popover inside a Sheet or Dialog was `aria-hidden`.** Kobalte's
+  modal Dialog runs `ariaHideOutside`, whose MutationObserver hides every node
+  later added to `<body>` unless it is (or contains) a `data-kb-top-layer` /
+  live-announcer node. A non-modal Popover portals to `<body>` and never runs
+  its own hide-outside, so its panel was hidden. `PopoverContent` now sets
+  `data-kb-top-layer`. Measured in a browser on a built page: before, the
+  panel sat under `aria-hidden="true"` and its button was absent from the
+  accessibility tree; after, the panel is in the tree inside both a Sheet and
+  a Dialog, the content behind the modal stays hidden, the page is restored
+  on close, and a plain Popover is unchanged. DropdownMenu was never affected
+  (modal menus run their own hide-outside). Reported from Doctree.
+
+### Added
+
+- **Icons `key`, `grid`, `list`, `image`** (core). 68 icons. Requested by
+  Doctree. `gen:skill-api` regenerated the `IconName` unions in every
+  binding's skill references (9 files each, plus the root skill).
+
+### Known
+
+- Solid `TooltipContent` inside a Sheet is hidden the same way (measured). A
+  tooltip is referenced by `aria-describedby`, which most screen readers read
+  even from a hidden node, so it is not fixed here.
+
 ## [react 14.7.0] [vanilla 14.7.0] [web-components 14.7.0] [angular 14.7.0] - 2026-12-12
 
 Notes: `release-notes/<binding>/14.7.0.md`. Every binding now carries core's

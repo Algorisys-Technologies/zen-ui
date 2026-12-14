@@ -160,7 +160,7 @@ export const NAV: NavGroup[] = [
   {
     group: "Overlays (Kobalte)",
     items: [
-      { label: "Popover", path: "/popover", description: "Non-modal overlay anchored to a trigger", source: "packages/solid/src/demos/popover.tsx" },
+      { label: "Popover", path: "/popover", description: "Non-modal overlay anchored to a trigger", source: "packages/solid/src/demos/popover.tsx", updated: "14.8.0" },
       { label: "Dialog", path: "/dialog", description: "Modal surface, plus AlertDialog for destructive confirms", source: "packages/solid/src/demos/dialog.tsx", updated: "14.5.0" },
       { label: "Sheet", path: "/sheet", description: "Slide-in side panel; right / left / top / bottom", source: "packages/solid/src/demos/sheet.tsx" },
       { label: "DropdownMenu", path: "/dropdown-menu", description: "Action menus, sub-menus, checkbox / radio items", source: "packages/solid/src/demos/dropdown-menu.tsx", updated: "12.5.0" },
@@ -298,7 +298,7 @@ export const NAV: NavGroup[] = [
   {
     group: "Zen-shaped",
     items: [
-      { label: "Icon", path: "/icon", description: "zen-ui icon set (64 glyphs); inherits text colour, decorative by default", source: "packages/solid/src/demos/icon.tsx", updated: "14.5.0" },
+      { label: "Icon", path: "/icon", description: "zen-ui icon set (68 glyphs); inherits text colour, decorative by default", source: "packages/solid/src/demos/icon.tsx", updated: "14.8.0" },
       { label: "Object atoms", path: "/object", description: "ObjectStatus / ObjectNumber / ObjectIdentifier / ObjectMarker", source: "packages/solid/src/demos/object.tsx" , updated: "12.2.0" },
       { label: "Button family", path: "/button-family", description: "ToggleButton, SegmentedButton, SplitButton", source: "packages/solid/src/demos/button-family.tsx" , updated: "12.2.0" },
       { label: "Document tabs", path: "/document-tabs", description: "A workspace's open documents as closable, pinnable tabs with an all-tabs menu", source: "packages/solid/src/demos/document-tabs.tsx" , since: "12.2.0" },
