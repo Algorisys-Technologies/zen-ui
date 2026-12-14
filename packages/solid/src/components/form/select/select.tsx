@@ -1,6 +1,7 @@
 import { type JSX, splitProps, Show } from "solid-js";
 import { Select as KSelect } from "@kobalte/core/select";
 import { cn } from "../../../lib/cn";
+import { TOP_LAYER } from "../../../lib/top-layer";
 
 /**
  * Select — Solid port built on Kobalte Select.
@@ -150,6 +151,7 @@ export const Select = (props: SelectProps) => {
       </Show>
       <KSelect.Portal>
         <KSelect.Content
+          {...TOP_LAYER}
           class={cn(
             "zen-z-50 zen-min-w-32 zen-overflow-hidden",
             "zen-rounded-zen-md zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md",

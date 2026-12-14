@@ -17,6 +17,7 @@ import type {
 import { isFilterActive } from "@algorisys/zen-ui-core/pivot";
 import { usePivotFilterOptions } from "./internal/use-pivot-filter-options";
 import { cn } from "../../lib/cn";
+import { TOP_LAYER } from "../../lib/top-layer";
 import { Icon } from "../icon/icon";
 import { useLocale } from "../locale/locale";
 
@@ -322,6 +323,7 @@ export const PivotFilterMenu: Component<PivotFilterMenuProps> = (props) => {
       <Show when={open()}>
         <Portal>
           <div
+            {...TOP_LAYER}
             ref={panelRef}
             role="dialog"
             aria-label={loc.t("pivot.filterFor", { label: props.label })}

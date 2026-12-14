@@ -129,6 +129,18 @@ const insetSign = (shadow) => {
  * is held to every assertion: a table that fails to render there still fails.
  */
 let ported = new Set();
+/** The binding being checked, for the per-binding ledger below. */
+let bindingId = "";
+
+/**
+ * Bindings that redraw the edited row, or more, on purpose for now. The ledger
+ * may only shrink: a listed binding that starts keeping its row FAILS, so the
+ * line is deleted with the change that earned it.
+ */
+const EDIT_REBUILDS = {
+  vanilla: "one renderer: every data change builds a new <table> (buildTable) and swaps it in",
+  "web-components": "renders through vanilla's DataTable factory",
+};
 const navRoutes = (binding) =>
   new Set([...readFileSync(join(binding.dir, "src/nav.ts"), "utf8").matchAll(binding.navRe)].map((m) => m[1]));
 
@@ -258,6 +270,85 @@ const dataTable = async (page, origin) => {
     return th ? getComputedStyle(th).position + ":" + (th.style.insetInlineEnd !== "" ? "end" : "-") : "missing";
   });
   t("Enter, ArrowDown…, ArrowRight, Pin to right pins the column", customer, "sticky:end");
+  return true;
+};
+
+/**
+ * An edit keeps its row. Section 6c (cell navigation) in every binding: type a
+ * new Qty into the first row, then assert the row's <tr> is the same node, a
+ * cell whose value did not change (Item) kept its DOM, and the computed Amount
+ * redrew. Solid rebuilt the whole edited row until 14.8.1: TanStack hands it a
+ * new Row object and <For> keyed rows by object.
+ */
+const editKeepsRow = async (page, origin) => {
+  if (!ported.has("/data-table")) return false;
+  await page.goto(`${origin}/data-table`);
+  await page.waitForSelector("table tbody tr");
+  if (!(await page.$('[data-testid="cells-edited"]'))) return false;
+  // The 6c table: the nearest ancestor of its status line that holds a table.
+  const before = await page.evaluate(() => {
+    let box = document.querySelector('[data-testid="cells-edited"]');
+    while (box && !box.querySelector("table tbody tr td")) box = box.parentElement;
+    const table = box?.querySelector("table");
+    if (!table) return null;
+    table.setAttribute("data-edit-probe", "");
+    const heads = [...table.querySelectorAll("thead th")].map((h) => h.textContent.trim());
+    const col = (re) => heads.findIndex((h) => re.test(h));
+    const tr = [...table.querySelectorAll("tbody tr")].find((r) => r.querySelector("td"));
+    const td = (re) => tr.children[col(re)];
+    tr.__editProbe = true;
+    td(/^Item/).querySelectorAll("*").forEach((n) => (n.__editProbe = true));
+    for (const n of td(/^Item/).childNodes) n.__editProbe = true;
+    tr.setAttribute("data-edit-probe-row", "");
+    return {
+      item: td(/^Item/).textContent.trim(),
+      qty: Number(td(/^Qty/).textContent.replace(/[^\d.]/g, "")),
+      rate: Number(td(/^Rate/).textContent.replace(/[^\d.]/g, "")),
+      said: document.querySelector('[data-testid="cells-edited"]').textContent,
+      qtyCol: col(/^Qty/),
+    };
+  });
+  if (!before) return false;
+  const qty = before.qty + 1;
+  await page.locator("[data-edit-probe-row]").locator(`:scope > :nth-child(${before.qtyCol + 1})`).click();
+  await page.keyboard.type(String(qty));
+  await page.keyboard.press("Enter");
+  await page
+    .waitForFunction((was) => document.querySelector('[data-testid="cells-edited"]').textContent !== was, before.said, { timeout: 5000 })
+    .catch(() => {});
+  await sleep(150);
+  const after = await page.evaluate((item) => {
+    // A binding that redraws the whole table leaves no marked table behind:
+    // find the 6c table again the way it was found before.
+    let box = document.querySelector('[data-testid="cells-edited"]');
+    while (box && !box.querySelector("table tbody tr td")) box = box.parentElement;
+    const table = box?.querySelector("table");
+    if (!table) return { found: false };
+    const tableKept = table.hasAttribute("data-edit-probe");
+    const heads = [...table.querySelectorAll("thead th")].map((h) => h.textContent.trim());
+    const col = (re) => heads.findIndex((h) => re.test(h));
+    const tr = [...table.querySelectorAll("tbody tr")].find((r) => r.children[col(/^Item/)]?.textContent.trim() === item);
+    if (!tr) return { found: false };
+    const itemTd = tr.children[col(/^Item/)];
+    return {
+      found: true,
+      tableKept,
+      rowKept: tr.__editProbe === true,
+      itemKept: [...itemTd.childNodes].length > 0 && [...itemTd.childNodes].every((n) => n.__editProbe === true),
+      qty: Number(tr.children[col(/^Qty/)].textContent.replace(/[^\d.]/g, "")),
+      amount: Number(tr.children[col(/^Amount/)].textContent.replace(/[^\d.]/g, "")),
+    };
+  }, before.item);
+  console.log("  -- an edit keeps its row");
+  t("the edit landed (Qty and the computed Amount show it)", [after.found, after.qty, after.amount], [true, qty, qty * before.rate]);
+  const known = EDIT_REBUILDS[bindingId];
+  if (known) {
+    console.log(`  KNOWN the edited row is redrawn: ${known}`);
+    t("…KNOWN: still redrawn (delete its EDIT_REBUILDS line once it is kept)", [after.rowKept, after.itemKept], [false, false]);
+    return true;
+  }
+  t("the edited row's <tr> is the same node", after.rowKept, true);
+  t("its unchanged Item cell kept its DOM", after.itemKept, true);
   return true;
 };
 
@@ -438,6 +529,7 @@ for (const id of wanted) {
   const binding = BINDINGS.find((b) => b.id === id);
   console.log(`\n${id}`);
   ported = navRoutes(binding);
+  bindingId = id;
   const { origin, stop } = await serve(binding);
   if (!origin) {
     console.log(`  FAIL preview server never came up (build the demo first: bun run build:${id === "react" ? "" : id})`);
@@ -448,7 +540,7 @@ for (const id of wanted) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    for (const [name, run] of [["DataTable", dataTable], ["PivotGrid", pivot], ["schedule headers", scheduleHeaders], ["density", densities]]) {
+    for (const [name, run] of [["DataTable", dataTable], ["DataTable edit", editKeepsRow], ["PivotGrid", pivot], ["schedule headers", scheduleHeaders], ["density", densities]]) {
       if (!(await run(page, origin))) {
         notPorted.push(`${id} ${name}`);
         console.log(`  NOT PORTED ${name}`);

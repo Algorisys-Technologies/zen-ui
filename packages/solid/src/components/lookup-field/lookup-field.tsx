@@ -2,6 +2,7 @@ import { For, Show, createEffect, createMemo, createSignal, createUniqueId, on, 
 import { Portal } from "solid-js/web";
 import { filterLookup, highlightRanges, queryWords } from "@algorisys/zen-ui-core/lookup";
 import { cn } from "../../lib/cn";
+import { TOP_LAYER } from "../../lib/top-layer";
 import { createAnchoredPlacement } from "../../lib/anchored";
 import { Icon } from "../icon/icon";
 import { useLocale } from "../locale/locale";
@@ -404,6 +405,7 @@ export function LookupField<T>(props: LookupFieldProps<T>) {
       <Show when={open()}>
         <Portal>
           <div
+            {...TOP_LAYER}
             ref={list}
             id={listId}
             role="listbox"

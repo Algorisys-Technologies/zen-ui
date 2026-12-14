@@ -35,7 +35,7 @@
     },
     "packages/angular": {
       "name": "@algorisys/zen-ui-angular",
-      "version": "14.7.0",
+      "version": "14.7.1",
       "devDependencies": {
         "@algorisys/zen-ui-core": "workspace:*",
         "@angular/aria": "22.3.2",
@@ -188,7 +188,7 @@
     },
     "packages/solid": {
       "name": "@algorisys/zen-ui-solid",
-      "version": "14.8.0",
+      "version": "14.8.1",
       "dependencies": {
         "@kobalte/core": "^0.13.7",
         "@modular-forms/solid": "^0.25.0",

@@ -454,6 +454,30 @@ describe("DataTable", () => {
     expect(edits).toHaveLength(1);
   });
 
+  // Typing on a number cell opens its editor seeded with the digit. The editor
+  // then called setSelectionRange on the <input type="number">, which throws:
+  // an uncaught error on every type-to-edit of a number cell.
+  it("cell navigation: typing digits on a number cell edits it, without an error", async () => {
+    const edits: CellEditPayload[] = [];
+    const cols: ColumnDef<Order>[] = [
+      { accessorKey: "customer", header: "Customer" },
+      { accessorKey: "qty", header: "Qty", meta: { editable: true, editVariant: "number" } },
+    ];
+    await render(`<zen-data-table [data]="data" [columns]="cols" [getRowId]="getId" enableCellNavigation (cellEdit)="edits.push($event)" />`, {
+      imports: [DataTable],
+      componentProperties: { data, cols, getId, edits },
+    });
+    const cells = screen.getAllByRole("gridcell");
+    cells[0]!.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(cells[1]).toHaveFocus();
+    await realUser.keyboard("1");
+    const input = await screen.findByRole("spinbutton");
+    await vi.waitFor(() => expect(input).toHaveFocus());
+    await realUser.keyboard("2{Enter}");
+    expect(edits).toEqual([{ rowId: "o1", columnId: "qty", value: 12 }]);
+  });
+
   it("an editable cell without cell navigation: a button that opens its editor", async () => {
     const edits: CellEditPayload[] = [];
     const cols: ColumnDef<Order>[] = [
