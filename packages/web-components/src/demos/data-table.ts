@@ -1064,8 +1064,8 @@ table.addEventListener("zen-row-order-change", (e) => {
         title: "19. Inline cell editing",
         codeTitle: "meta.editable opts a column in; zen-cell-edit carries the commit",
         codeDescription:
-          "Double-click (or focus + Enter / Space) any editable cell. Text columns get an Input, number columns get a NumberField (with ± steppers), select columns open a list of their options. Enter or blur commits, Esc cancels. The caller owns the data array — zen-cell-edit hands you the new value and you decide how to apply it.",
-        code: `<zen-data-table></zen-data-table>
+          "Double-click (or focus + Enter / Space) any editable cell. Edit a row on page 2, or inside a group opened from Group by, and the table stays where you were. Text columns get an Input, number columns get a NumberField (with ± steppers), select columns open a list of their options. Enter or blur commits, Esc cancels. The caller owns the data array — zen-cell-edit hands you the new value and you decide how to apply it.",
+        code: `<zen-data-table enable-pagination page-size="5" enable-grouping></zen-data-table>
 
 table.columns = [
   { accessorKey: "name",   header: "Name",   meta: { editable: true } },
@@ -1085,7 +1085,7 @@ table.addEventListener("zen-cell-edit", (e) => {
 });`,
         render: () => {
           let rows = makePeople(8);
-          const dt = zenTable(rows, editColumns, {}, { getRowId: (row: Person) => row.id });
+          const dt = zenTable(rows, editColumns, { "enable-pagination": "", "page-size": "5", "enable-grouping": "" }, { getRowId: (row: Person) => row.id });
           dt.addEventListener("zen-cell-edit", (e) => {
             const { rowId, columnId, value } = (e as CustomEvent<CellEditPayload>).detail;
             rows = rows.map((r) =>

@@ -127,7 +127,7 @@ export const NAV: NavGroup[] = [
       { to: "/phone-input", label: "PhoneInput", description: "Composition: Select (country) + Input (number)", source: "packages/react/src/demos/phone-input.tsx" },
       { to: "/fab", label: "FAB", description: "Fixed-position Button wrapper + DropdownMenu for speed-dial", source: "packages/react/src/demos/fab.tsx" },
       { to: "/form", label: "Form (RHF + Zod)", description: "react-hook-form + Zod resolver; FormField / FormItem / FormLabel / FormMessage", source: "packages/react/src/demos/form.tsx" },
-      { to: "/data-table", label: "DataTable", description: "TanStack Table + Virtual; sorting, filtering, grouping, pinning, resizing, windowing", source: "packages/react/src/demos/data-table.tsx", updated: "14.2.4" },
+      { to: "/data-table", label: "DataTable", description: "TanStack Table + Virtual; sorting, filtering, grouping, pinning, resizing, windowing", source: "packages/react/src/demos/data-table.tsx", updated: "14.8.0" },
       { to: "/tree-table", label: "TreeTable", description: "Hierarchical rows; chevron indents inside the first column, filter keeps ancestors", source: "packages/react/src/demos/tree-table.tsx", updated: "12.12.0" },
       { to: "/micro-chart", label: "Micro charts", description: "Sparkline-sized trend marks for a table cell or card: line, bar, bullet, delta, radial", source: "packages/react/src/demos/micro-chart.tsx", updated: "12.3.0" },
       { to: "/countdown", label: "TimerBadge / TestCountdownBar", description: "Exam clock that counts to a deadline, with colour thresholds, an auto-expire hook and a sticky bar", source: "packages/react/src/demos/countdown.tsx" },
@@ -223,7 +223,7 @@ export const NAV: NavGroup[] = [
   {
     title: "Zen-shaped",
     items: [
-      { to: "/icon", label: "Icon", description: "zen-ui icon set (64 glyphs); inherits text colour, decorative by default", source: "packages/react/src/demos/icon.tsx", updated: "14.5.0" },
+      { to: "/icon", label: "Icon", description: "zen-ui icon set (68 glyphs); inherits text colour, decorative by default", source: "packages/react/src/demos/icon.tsx", updated: "14.8.0" },
       { to: "/object", label: "Object atoms", description: "ObjectStatus / ObjectNumber / ObjectIdentifier / ObjectMarker", source: "packages/react/src/demos/object.tsx", updated: "12.3.0" },
       { to: "/button-family", label: "Button family", description: "ToggleButton, SegmentedButton, SplitButton", source: "packages/react/src/demos/button-family.tsx", updated: "12.3.0" },
       { to: "/document-tabs", label: "Document tabs", description: "A workspace's open documents as closable, pinnable tabs with an all-tabs menu", source: "packages/react/src/demos/document-tabs.tsx", since: "12.3.0" },

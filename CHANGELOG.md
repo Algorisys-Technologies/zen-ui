@@ -16,6 +16,48 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.8.2] [react 14.8.0] [angular 14.7.2] - 2026-12-15
+
+Notes: `release-notes/solid/14.8.2.md`, `release-notes/react/14.8.0.md`,
+`release-notes/angular/14.7.2.md`. React 14.8.0 is its first build with core's
+four new icons; vanilla and web-components still carry the core without them.
+
+### Fixed
+
+- **solid, react DataTable: an edit went back to page 1 and closed every open
+  group.** TanStack's `autoResetPageIndex` and `autoResetExpanded` default on
+  and fire on any `data` change, and an edit is one. Both are now `false`; two
+  effects keep what was wanted: page 1 on a new sort, column filter, global
+  filter or grouping (watched on the state, so controlled props count too;
+  React compares by value, so an inline `grouping={[]}` is not a change), and
+  a clamp to the last page when the page index passes the page count (rows
+  deleted from the last page). Measured on built demos (section 19, 8 rows, 5
+  a page): before, an edit on page 2 showed page 1 and an edit inside an open
+  group closed it; after, both stay. Sort and global filter from page 3 of
+  section 25 still land on page 1, and dropping rows below the current page
+  (a temporary demo button, removed) clamps to "Page 1 of 1". Behaviour change
+  worth knowing: replacing `data` with a different set no longer goes to page
+  1; the release notes give the `key` / `<Show keyed>` recipe.
+  This closes the 14.8.1 "Known" entry.
+- **angular DataTable: a sort, filter or grouping kept the old page.** Its own
+  engine (core `table-model.ts`) never reset the page: sort from page 3 stayed
+  on page 3, and Group by from page 2 drew "Page 2 of 1" over "No results."
+  Two effects in the component, the same rules as above (state compared as
+  JSON). New spec: edit keeps page 2, sort / search / grouping go to page 1,
+  rows deleted from the last page clamp. On the old code it fails at the sort.
+  Angular suite: 156 files, 1605 tests.
+
+### Added
+
+- Demo section 19 (inline editing) is paginated, 5 a page, and has Group by,
+  in all five bindings; it is the fixture for the next item.
+- `check:table-dom`: "an edit keeps the page and the open group" (section 19):
+  edits a name on page 2 and asserts the page, then groups by Role, opens a
+  group, edits inside it and asserts it is still open. Failed on solid 14.8.1
+  and react 14.7.0 (2 assertions each); it is what found the Angular bug.
+  Vanilla and web-components already passed: vanilla keeps its own page and
+  expanded state across `update({ data })`.
+
 ## [solid 14.8.1] [angular 14.7.1] - 2026-12-14
 
 Notes: `release-notes/solid/14.8.1.md`, `release-notes/angular/14.7.1.md`.
@@ -71,7 +113,7 @@ and web-components still carry the core without them.
 
 - TanStack's `autoResetExpanded` collapses every expanded group when `data`
   changes, in solid and react (neither sets it). Measured on solid before and
-  after this release; not changed here.
+  after this release; not changed here. (Fixed in solid 14.8.2, react 14.8.0.)
 
 ## [solid 14.8.0] - 2026-12-14
 

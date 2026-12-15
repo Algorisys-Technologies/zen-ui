@@ -1082,7 +1082,7 @@ const handleOrderChange = (orderedIds: string[]) => {
         <h2 class="zen-text-base zen-font-semibold zen-mb-2">19. Inline cell editing</h2>
         <CodeExample
           title="meta.editable opts a column in; onCellEdit gets the commit"
-          description="Double-click (or focus + Enter / Space) any editable cell."
+          description="Double-click (or focus + Enter / Space) any editable cell. Edit a row on page 2, or inside a group opened from Group by, and the table stays where you were."
           code={`const [rows, setRows] = createSignal(makePeople(8));
 
 const columns = [
@@ -1098,6 +1098,9 @@ const columns = [
   data={rows()}
   columns={columns}
   getRowId={(r) => r.id}
+  enablePagination
+  pageSize={5}
+  enableGrouping // edit on page 2, or inside an open group: you stay there
   onCellEdit={({ rowId, columnId, value }) =>
     setRows(prev => prev.map(r =>
       r.id === rowId ? { ...r, [columnId]: value } : r))}
@@ -1107,6 +1110,9 @@ const columns = [
             data={editRows()}
             columns={editColumns}
             getRowId={(row) => row.id}
+            enablePagination
+            pageSize={5}
+            enableGrouping
             onCellEdit={({ rowId, columnId, value }) => {
               setEditRows((prev) =>
                 prev.map((r) =>

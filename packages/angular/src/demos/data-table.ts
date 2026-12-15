@@ -487,7 +487,9 @@ const columns: ColumnDef<Person>[] = [
     meta: { editable: true, editVariant: "number" } },
 ];
 
-<zen-data-table [data]="rows()" [columns]="columns" (cellEdit)="apply($event)" />
+<zen-data-table [data]="rows()" [columns]="columns" [getRowId]="id"
+  enablePagination pageSize="5" enableGrouping
+  (cellEdit)="apply($event)" />
 
 apply({ rowId, columnId, value }: CellEditPayload) {
   this.rows.update(prev => prev.map(r =>
@@ -1077,10 +1079,10 @@ columns = computed<ColumnDef<Person>[]>(() => [
         <h2>19. Inline cell editing</h2>
         <zen-code-example
           title="meta.editable opts a column in; onCellEdit gets the commit"
-          description="Double-click (or focus + Enter / Space) any editable cell. Text columns get an <Input>, number columns get <NumberField> (with ± steppers), select columns open the Select primitive. Enter or blur commits, Esc cancels. The caller owns the data array — onCellEdit returns the new value and you decide how to apply it."
+          description="Double-click (or focus + Enter / Space) any editable cell. Edit a row on page 2, or inside a group opened from Group by, and the table stays where you were. Text columns get an <Input>, number columns get <NumberField> (with ± steppers), select columns open the Select primitive. Enter or blur commits, Esc cancels. The caller owns the data array — onCellEdit returns the new value and you decide how to apply it."
           [code]="code.inlineEdit"
         >
-          <zen-data-table [data]="editRows()" [columns]="editColumns" [getRowId]="personId" (cellEdit)="applyPersonEdit($event)" />
+          <zen-data-table [data]="editRows()" [columns]="editColumns" [getRowId]="personId" enablePagination pageSize="5" enableGrouping (cellEdit)="applyPersonEdit($event)" />
         </zen-code-example>
       </section>
 

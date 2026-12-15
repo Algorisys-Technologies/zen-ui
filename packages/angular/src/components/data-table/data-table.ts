@@ -963,6 +963,26 @@ export class DataTable<TData = any> implements OnInit {
   private cellsEditListened = false;
 
   constructor() {
+    /* A new sort, filter or grouping starts at page 1, as in React and Solid.
+       Without it a sort kept the user on page 3 of a different order, and
+       Group by from page 2 showed "Page 2 of 1" over an empty table. An edit
+       (a new `data`) is NOT one: it keeps the page the user is on. Compared
+       by value: a bound `[grouping]="[]"` that is a new array each time is
+       not a new grouping. */
+    let was: string | null = null;
+    effect(() => {
+      const now = JSON.stringify([this.sorting(), this.columnFilters(), this.globalFilter(), this.grouping()]);
+      const changed = was !== null && now !== was;
+      was = now;
+      if (changed) untracked(() => this.innerPagination.update((p) => (p.pageIndex === 0 ? p : { ...p, pageIndex: 0 })));
+    });
+    // A page that no longer exists (rows were deleted from the last one)
+    // falls back to the last page that does, instead of an empty page.
+    effect(() => {
+      if (this.manualPagination() || !this.enablePagination()) return;
+      const last = Math.max(0, this.api.getPageCount() - 1);
+      if (this.innerPagination().pageIndex > last) untracked(() => this.innerPagination.update((p) => ({ ...p, pageIndex: last })));
+    });
     effect(() => {
       const key = this.persistKey();
       const snapshot: PersistedState = {

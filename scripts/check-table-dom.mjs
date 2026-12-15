@@ -352,6 +352,69 @@ const editKeepsRow = async (page, origin) => {
   return true;
 };
 
+/**
+ * An edit changes `data`, and TanStack's defaults answer any data change by
+ * going back to page 1 and closing every open group: an edit on page 2 threw
+ * the user to page 1, and one inside an open group closed it (solid 14.8.1 and
+ * earlier). Section 19 is paginated (5 a page, 8 rows) and has Group by.
+ */
+const editStaysPut = async (page, origin) => {
+  if (!ported.has("/data-table")) return false;
+  await page.goto(`${origin}/data-table`);
+  await page.waitForSelector("table tbody tr");
+  const sec = page.locator("section", { has: page.locator("h2", { hasText: "19. Inline cell editing" }) }).first();
+  if (!(await sec.count())) return false;
+  if (!(await sec.getByRole("button", { name: "Next page" }).count())) return false;
+  if (!(await sec.getByRole("button", { name: /^Group by/ }).count())) return false;
+  await sec.scrollIntoViewIfNeeded();
+  const state = () =>
+    sec.evaluate((s) => ({
+      pager: (s.textContent.match(/Page \d+ of \d+/) || [null])[0],
+      rows: [...s.querySelectorAll("table tbody tr")].map((r) => r.textContent.trim()),
+    }));
+  const isGroup = sec.page().locator('[aria-label="Collapse group"], [aria-label="Expand group"]');
+  const editFirstName = async (text) => {
+    const idx = await sec.evaluate((s) =>
+      [...s.querySelector("table thead tr").children].findIndex((th) => /^Name/.test(th.textContent.trim())),
+    );
+    const td = sec.locator("table tbody tr").filter({ hasNot: isGroup }).first().locator(`:scope > :nth-child(${idx + 1})`);
+    const target = (await td.locator(":scope > *").count()) ? td.locator(":scope > *").first() : td;
+    await target.dblclick();
+    await sleep(200);
+    await page.keyboard.press("Control+a");
+    await page.keyboard.type(text);
+    await page.keyboard.press("Enter");
+    await sleep(400);
+  };
+  console.log("  -- an edit keeps the page and the open group");
+  await sec.getByRole("button", { name: "Next page" }).click();
+  await sleep(200);
+  const p2 = await state();
+  await editFirstName("Zed Probe");
+  const after = await state();
+  t("on page 2 before the edit (8 rows, 5 a page)", p2.pager, "Page 2 of 2");
+  t("…and still on it after, showing the edit", [after.pager, after.rows.some((r) => r.includes("Zed Probe"))], ["Page 2 of 2", true]);
+  await sec.getByRole("button", { name: /^Group by/ }).click();
+  await sleep(200);
+  await page
+    .getByRole("menuitemcheckbox", { name: /Role/ })
+    .or(page.getByRole("menuitem", { name: /Role/ }))
+    .or(page.getByRole("checkbox", { name: /Role/ }))
+    .first()
+    .click();
+  await page.keyboard.press("Escape");
+  await sleep(300);
+  await sec.getByRole("button", { name: "Expand group" }).first().click();
+  await sleep(300);
+  const open = await sec.getByRole("button", { name: "Collapse group" }).count();
+  await editFirstName("Yan Probe");
+  const ga = await state();
+  const openAfter = await sec.getByRole("button", { name: "Collapse group" }).count();
+  t("grouped by Role, one group opened", open, 1);
+  t("…and still open after an edit inside it, showing the edit", [openAfter, ga.rows.some((r) => r.includes("Yan Probe"))], [1, true]);
+  return true;
+};
+
 const pivotGeo = (page, id) =>
   page.$eval(`[data-testid="${id}"]`, (w) => {
     const sc = w.querySelector('[role="region"]');
@@ -540,7 +603,7 @@ for (const id of wanted) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    for (const [name, run] of [["DataTable", dataTable], ["DataTable edit", editKeepsRow], ["PivotGrid", pivot], ["schedule headers", scheduleHeaders], ["density", densities]]) {
+    for (const [name, run] of [["DataTable", dataTable], ["DataTable edit", editKeepsRow], ["DataTable edit stays put", editStaysPut], ["PivotGrid", pivot], ["schedule headers", scheduleHeaders], ["density", densities]]) {
       if (!(await run(page, origin))) {
         notPorted.push(`${id} ${name}`);
         console.log(`  NOT PORTED ${name}`);

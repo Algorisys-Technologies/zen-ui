@@ -567,6 +567,9 @@ function InlineEditDemo(): HTMLElement {
     data: rows,
     columns: editColumns,
     getRowId: (row) => row.id,
+    enablePagination: true,
+    pageSize: 5,
+    enableGrouping: true,
     onCellEdit: ({ rowId, columnId, value }) => {
       rows = rows.map((r) =>
         r.id === rowId
@@ -1212,7 +1215,7 @@ const table = DataTable({
         title: "19. Inline cell editing",
         codeTitle: "meta.editable opts a column in; onCellEdit gets the commit",
         codeDescription:
-          "Double-click (or focus + Enter / Space) any editable cell. Text columns get an Input, number columns get a NumberField (with ± steppers), select columns open a list of their options. Enter or blur commits, Esc cancels. The caller owns the data array — onCellEdit hands you the new value and you decide how to apply it.",
+          "Double-click (or focus + Enter / Space) any editable cell. Edit a row on page 2, or inside a group opened from Group by, and the table stays where you were. Text columns get an Input, number columns get a NumberField (with ± steppers), select columns open a list of their options. Enter or blur commits, Esc cancels. The caller owns the data array — onCellEdit hands you the new value and you decide how to apply it.",
         code: `let rows = makePeople(8);
 
 const columns: DataTableColumn<Person>[] = [
@@ -1229,6 +1232,9 @@ const table = DataTable({
   data: rows,
   columns,
   getRowId: (r) => r.id,
+  enablePagination: true,
+  pageSize: 5,
+  enableGrouping: true, // edit on page 2, or inside an open group: you stay there
   onCellEdit: ({ rowId, columnId, value }) => {
     rows = rows.map((r) => (r.id === rowId ? { ...r, [columnId]: value } : r));
     table.update({ data: rows });
