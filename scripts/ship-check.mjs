@@ -69,6 +69,8 @@ if (SKIP_BROWSER) {
   step(`visual-check ${b.id}`, "node", ["scripts/visual-check.mjs", b.id]);
   step(`check:schedule-dom ${b.id}`, "node", ["scripts/check-schedule-dom.mjs", b.id]);
   step(`check:table-dom ${b.id}`, "node", ["scripts/check-table-dom.mjs", b.id]);
+  // vanilla's in-place data update; web-components renders through it.
+  if (b.id === "vanilla" || b.id === "web-components") step("check:table-patch", "node", ["scripts/check-table-patch.mjs"]);
   step(`check:calendar-dom ${b.id}`, "node", ["scripts/check-calendar-dom.mjs", b.id]);
 }
 

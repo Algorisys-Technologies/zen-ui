@@ -138,8 +138,8 @@ let bindingId = "";
  * line is deleted with the change that earned it.
  */
 const EDIT_REBUILDS = {
-  vanilla: "one renderer: every data change builds a new <table> (buildTable) and swaps it in",
-  "web-components": "renders through vanilla's DataTable factory",
+  // Empty since vanilla 14.7.1 / web-components 14.7.1: vanilla's patchData()
+  // updates a data-only change in place instead of rebuilding the <table>.
 };
 const navRoutes = (binding) =>
   new Set([...readFileSync(join(binding.dir, "src/nav.ts"), "utf8").matchAll(binding.navRe)].map((m) => m[1]));
@@ -347,6 +347,7 @@ const editKeepsRow = async (page, origin) => {
     t("…KNOWN: still redrawn (delete its EDIT_REBUILDS line once it is kept)", [after.rowKept, after.itemKept], [false, false]);
     return true;
   }
+  t("the <table> is the same node", after.tableKept, true);
   t("the edited row's <tr> is the same node", after.rowKept, true);
   t("its unchanged Item cell kept its DOM", after.itemKept, true);
   return true;

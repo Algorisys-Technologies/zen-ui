@@ -50,6 +50,22 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.8.0",
+    date: "2026-12-15",
+    kind: "fixed",
+    title: "DataTable: an edit no longer rebuilds the whole table",
+    detail: "Editing one cell threw away the table and drew every row again. Now only the rows that changed are updated, and in them only the cells that can differ.",
+    bindings: ["vanilla", "web-components"],
+  },
+  {
+    version: "14.8.0",
+    date: "2026-12-15",
+    kind: "new",
+    title: "Icons: key, grid, list and image",
+    detail: "Four new icons. grid and list are drawn as a pair, for a switch between a gallery view and a table view.",
+    bindings: ["vanilla", "web-components"],
+  },
+  {
     version: "14.8.2",
     date: "2026-12-15",
     kind: "fixed",
