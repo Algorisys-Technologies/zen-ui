@@ -107,6 +107,7 @@
     "check:calendar-dom": "node scripts/check-calendar-dom.mjs",
     "check:calendar-dom:all": "node scripts/check-calendar-dom.mjs all",
     "check:table-dom:all": "node scripts/check-table-dom.mjs all",
+    "check:table-patch": "node scripts/check-table-patch.mjs",
     "check:schedule-parity": "node scripts/check-schedule-parity.mjs",
     "check:dist": "bun run build:lib && bun run build:lib:solid && bun run build:lib:vanilla && bun run build:lib:wc && bun run build:lib:angular && bun run check:package && bun run check:size",
     "dev": "bun --filter @algorisys/zen-ui-react dev",

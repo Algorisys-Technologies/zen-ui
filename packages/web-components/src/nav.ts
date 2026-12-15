@@ -158,7 +158,7 @@ export const NAV: NavGroup[] = [
       { to: "/toast", label: "Toast", description: "Radix-parity toasts — imperative toast() plus a Toaster() viewport; variants, actions, plus hand-written timer, hover-pause, swipe-to-dismiss and ARIA live region", source: "packages/web-components/src/demos/toast.ts", updated: "14.6.1" },
       { to: "/barcode", label: "QRCode and Barcode", description: "Draw codes as SVG for screens and print: QR (the e-invoice's signed QR, gate passes; error correction L to H), Code 128, EAN-13 and Code 39, dark on light in every theme", source: "packages/web-components/src/demos/barcode.ts", since: "12.3.0" },
       { to: "/qr-scanner", label: "QRScanner", description: "Camera-based QR / barcode scanner; native BarcodeDetector + custom-decoder escape hatch", source: "packages/web-components/src/demos/qr-scanner.ts" },
-      { to: "/data-table", label: "DataTable", description: "A headless data grid — columns, sorting, pagination, row selection, and row virtualization — hand-written with no table library", source: "packages/web-components/src/demos/data-table.ts", updated: "13.12.0" },
+      { to: "/data-table", label: "DataTable", description: "A headless data grid — columns, sorting, pagination, row selection, and row virtualization — hand-written with no table library", source: "packages/web-components/src/demos/data-table.ts", updated: "14.8.0" },
       { to: "/tree-table", label: "TreeTable", description: "Hierarchical rows; chevron indents inside the first column, filter keeps ancestors", source: "packages/web-components/src/demos/tree-table.ts", updated: "13.3.0" },
       { to: "/micro-chart", label: "Micro charts", description: "Sparkline-sized trend marks for a table cell or card: line, bar, bullet, delta, radial", source: "packages/web-components/src/demos/micro-chart.ts", updated: "12.3.0" },
       { to: "/timeline", label: "Timeline", description: "Ordered list of events with a rail, markers, timestamps and date groups", source: "packages/web-components/src/demos/timeline.ts" },
@@ -216,7 +216,7 @@ export const NAV: NavGroup[] = [
   {
     title: "Zen-shaped",
     items: [
-      { to: "/icon", label: "Icon", description: "The shared zen-ui icon set, rendered straight from core's geometry", source: "packages/web-components/src/demos/icon.ts", updated: "14.5.0" },
+      { to: "/icon", label: "Icon", description: "The shared zen-ui icon set, rendered straight from core's geometry", source: "packages/web-components/src/demos/icon.ts", updated: "14.8.0" },
       { to: "/object", label: "Object atoms", description: "ObjectStatus / ObjectNumber / ObjectIdentifier / ObjectMarker", source: "packages/web-components/src/demos/object.ts", updated: "12.3.0" },
       { to: "/button-family", label: "Button family", description: "ToggleButton, SegmentedButton, SplitButton", source: "packages/web-components/src/demos/button-family.ts", updated: "12.3.0" },
       { to: "/document-tabs", label: "Document tabs", description: "A workspace's open documents as closable, pinnable tabs with an all-tabs menu", source: "packages/web-components/src/demos/document-tabs.ts", since: "12.3.0" },

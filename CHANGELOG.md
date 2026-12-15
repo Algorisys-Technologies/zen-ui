@@ -16,6 +16,52 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [vanilla 14.8.0] [web-components 14.8.0] - 2026-12-15
+
+Notes: `release-notes/vanilla/14.8.0.md`, `release-notes/web-components/14.8.0.md`.
+Their first builds with core's four new icons; every binding now carries them.
+
+### Fixed
+
+- **vanilla DataTable: an edit rebuilt the whole table.** `update()` called
+  `sync()`, which builds a new `<table>` (`buildTable`) and swaps it in, for
+  any change. New `patchData()`: when the only prop that changed is `data`
+  (compared by value; an `on*` callback swapped for another counts as
+  unchanged, since web-components sends every prop with fresh event wrappers)
+  and the body shows the same row ids in the same places, it updates in place.
+  Each mounted row remembers what it was drawn from (`drawnOf`: the row
+  object, its accessor values, its classes); a row is changed when it is a new
+  object or any of those differ, so a row object changed in place and passed
+  in a new array is caught. In a changed row it repaints, through the existing
+  `paintCell`, the cells whose value changed, and those with a `cell` renderer
+  or a function `editable` when the object is new; it updates the row's
+  classes and `rowLabel`; it redraws the tfoot (`buildFoot`, split out of
+  `buildTable`, with its components in `footMounted`) and repaints the pager,
+  chips, menus and bulk bar. Falls back to `sync()` for: a different row count
+  or order, grouping, loading, virtualization (the div grid), a drag, a
+  function `meta.className`, an open detail row on a changed row, and the same
+  array passed again (it may have been changed in place). `computeView()` is
+  split out of `sync()` so the fast path can see the new body without side
+  effects. A row's keydown handler now reads the row by id, not the object it
+  was built with.
+  Measured: `check:table-dom` section 6c (2000 rows, row virtualization, cell
+  navigation): table, edited `<tr>` and unchanged Item cell kept, Amount
+  recomputed; a pasted 2-row block, focus after Enter, and scrolling the edited
+  row out and back all correct; section 19's non-navigation editor returns
+  focus to the kept cell. Same results through web-components.
+
+### Added
+
+- `scripts/check-table-patch.mjs` (`check:table-patch`, in `ship:check` for
+  vanilla and web-components): bundles a page from vanilla's source with
+  `bun build` and drives it in Chromium. 12 assertions: totals footer,
+  rowClassName and a `cell` renderer following the row, selection kept, a
+  sorted edit that moves the row (rebuilt, right order), a deleted row, the same
+  array again, a row changed in place, a non-data prop. On the code before
+  `patchData` 4 fail (every "kept"); after, 12 of 12.
+- `check:table-dom`: "the <table> is the same node" after an edit;
+  `EDIT_REBUILDS` is empty.
+
 ## [solid 14.8.2] [react 14.8.0] [angular 14.7.2] - 2026-12-15
 
 Notes: `release-notes/solid/14.8.2.md`, `release-notes/react/14.8.0.md`,

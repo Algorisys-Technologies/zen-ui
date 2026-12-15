@@ -730,6 +730,8 @@ export function DataTable<TData>(
   let displayById = new Map<string, DisplayRow>();
   let displayIndexById = new Map<string, number>();
   const rowIdOfEl = new WeakMap<Element, string>();
+  /** What a mounted row was drawn from, so patchData can tell what changed, even in a row object changed in place. */
+  const drawnOf = new WeakMap<Element, { row: TData; index: number; values: unknown[]; cls: string[] }>();
   /* What each mounted body row created (checkboxes, cell content), so a row
    * leaving the window releases it. */
   let rowComps = new Map<string, AnyZenComponent[]>();
@@ -758,9 +760,13 @@ export function DataTable<TData>(
    * pagination controls). Cleared and rebuilt on every sync. Virtualized-body row
    * checkboxes are owned by VirtualizedItems, not tracked here. */
   let mounted: AnyZenComponent[] = [];
+  /** What the footer cells created: a footer is redrawn on its own when only the data changed. */
+  let footMounted: AnyZenComponent[] = [];
   const clearMounted = () => {
     for (const c of mounted) c.destroy();
     mounted = [];
+    for (const c of footMounted) c.destroy();
+    footMounted = [];
   };
 
   let virt: ZenComponent<{ items: DisplayRow[] }> | null = null;
@@ -1025,6 +1031,9 @@ export function DataTable<TData>(
         : undefined;
   const rowIdOf = (row: TData, index: number): string =>
     current.getRowId ? current.getRowId(row, index) : String(index);
+  /** A body row's own classes: the row style and the caller's rowClassName. */
+  const rowClassOf = (r: { row: TData; index: number }): string[] =>
+    cn(TABLE_ROW_CLASS, current.rowClassName?.(r.row, r.index)).split(/\s+/).filter(Boolean);
   const canSort = (col: DataTableColumn<TData>): boolean =>
     !!current.enableSorting && col.enableSorting !== false && !!(col.accessorKey || col.accessorFn);
   const isEditable = (col: DataTableColumn<TData>, row: TData): boolean => {
@@ -2347,10 +2356,8 @@ export function DataTable<TData>(
     const id = rowIdOf(r.row, r.index);
     const selected = effSelection().has(id);
     const comps: AnyZenComponent[] = [];
-    const tr = h(
-      "tr",
-      cn(TABLE_ROW_CLASS, current.rowClassName?.(r.row, r.index)),
-    );
+    const tr = h("tr", rowClassOf(r).join(" "));
+    drawnOf.set(tr, { row: r.row, index: r.index, values: leafColumns().map((c) => getValue(c, r.row, r.index)), cls: rowClassOf(r) });
     // Added past cn(): its merge reads `outline` and `outline-2` as one
     // conflict and would keep only the width, leaving the browser's ring.
     if (keyboard) tr.classList.add(...ROW_FOCUS_CLASS);
@@ -2369,7 +2376,8 @@ export function DataTable<TData>(
       const label = current.rowLabel?.(r.row, r.index);
       if (label !== undefined) tr.setAttribute("aria-label", label);
       if (current.enableRowSelection) tr.setAttribute("aria-selected", selected ? "true" : "false");
-      tr.addEventListener("keydown", (e) => onRowKeyDown(e, tr, r, i));
+      // The row's latest data: an edit updates a kept row in place (patchData).
+      tr.addEventListener("keydown", (e) => onRowKeyDown(e, tr, displayById.get(id) ?? r, i));
       // focusin, not focus: a control inside the row makes it the tab stop too.
       tr.addEventListener("focusin", () => {
         if (focusIndex !== i || tr.getAttribute("tabindex") !== "0") setTabStop(i);
@@ -3498,6 +3506,88 @@ export function DataTable<TData>(
     });
   }
 
+  /** The tfoot, or null when no column has a footer or a total. Its components live in footMounted. */
+  function buildFoot(processed: DisplayRow[], display: DisplayRow[], stickyActive: boolean): HTMLElement | null {
+    /* tfoot — only when a column declares a footer or a total, so every
+     * existing table keeps its exact markup. */
+    const footerCols = leafColumns().filter((c) => c.footer);
+    const hasTotals = leafColumns().some((c) => c.meta?.aggregate);
+    if (footerCols.length || hasTotals) {
+      const tfoot = h("tfoot", "zen-border-t zen-bg-zen-muted zen-font-medium");
+      const tr = h("tr", "");
+      // Totals: right-aligned figures, kept in view at the bottom while the
+      // rows scroll under them. A footer without totals renders exactly as it
+      // always has.
+      // stickyFooter keeps a footer without totals in view too.
+      const footerSticky = stickyActive && (hasTotals || !!current.stickyFooter);
+      const totalCellClass = (isTotal: boolean): string =>
+        cn(
+          TABLE_CELL_CLASS,
+          sepCellClass(),
+          hasTotals && isTotal && "zen-text-end zen-tabular-nums",
+          footerSticky && "zen-sticky zen-bottom-0 zen-z-[1] zen-bg-zen-muted",
+        );
+      // A pinned footer cell paints its own background: opaque, so the cells
+      // passing under it do not show through the footer's translucent tint.
+      const footPin = (td: HTMLElement): void => {
+        if (!td.dataset.pin) return;
+        td.style.background = footerSticky
+          ? "var(--zen-color-muted)"
+          : "color-mix(in srgb, var(--zen-color-muted) 50%, var(--zen-color-background))";
+        td.style.zIndex = footerSticky ? "2" : "1";
+      };
+      // The drag column's cell, so the footer sits under its columns.
+      if (rowOrderingActive()) {
+        const td = h("td", totalCellClass(false));
+        markUtilityPin(td, "__drag__");
+        footPin(td);
+        tr.append(td);
+      }
+      if (expansionActive()) {
+        const td = h("td", totalCellClass(false));
+        markUtilityPin(td, "__expand__");
+        footPin(td);
+        tr.append(td);
+      }
+      if (hasTotals) tfoot.setAttribute("data-totals", "");
+      // The select column's cell, so the footer sits under its columns — with
+      // or without totals. A plain footer used to skip it, and every footer
+      // cell sat one column to the left of its column (React and Solid get the
+      // cell from TanStack's footer groups, which cover every column).
+      if (current.enableRowSelection) {
+        const td = h("td", totalCellClass(false));
+        markUtilityPin(td, "__select__");
+        footPin(td);
+        tr.append(td);
+      }
+      const labelCol = hasTotals
+        ? leafColumns().find((c) => !c.meta?.aggregate && !c.footer)
+        : undefined;
+      // The filtered rows (every page), or this page's own rows.
+      const totalRows = current.totalsOver === "page" ? display : processed;
+      for (const col of leafColumns()) {
+        const td = h("td", cn(totalCellClass(!!col.meta?.aggregate), columnCellClass(col.meta)));
+        markPin(td, col);
+        footPin(td);
+        if (col.footer) {
+          const content = col.footer(display.map((r: (typeof display)[number]) => r.row));
+          collectInto(content, footMounted);
+          td.append(...toNodes(content));
+        } else if (col.meta?.aggregate) {
+          const content = totalOf(col, totalRows);
+          collectInto(content, footMounted);
+          td.append(...toNodes(content));
+        } else if (col === labelCol) {
+          td.textContent = loc.t("dataTable.total");
+        }
+        tr.append(td);
+      }
+      tfoot.append(tr);
+      return tfoot;
+    }
+    return null;
+  }
+
   function buildTable(processed: DisplayRow[], display: DisplayRow[]): HTMLElement {
     const virtual = rowVirt();
     // Row virtualization scrolls the rows inside the table, so its header sticks.
@@ -3673,85 +3763,9 @@ export function DataTable<TData>(
       }
     }
 
-    /* tfoot — only when a column declares a footer or a total, so every
-     * existing table keeps its exact markup. */
-    const footerCols = leafColumns().filter((c) => c.footer);
-    const hasTotals = leafColumns().some((c) => c.meta?.aggregate);
-    if (footerCols.length || hasTotals) {
-      const tfoot = h("tfoot", "zen-border-t zen-bg-zen-muted zen-font-medium");
-      const tr = h("tr", "");
-      // Totals: right-aligned figures, kept in view at the bottom while the
-      // rows scroll under them. A footer without totals renders exactly as it
-      // always has.
-      // stickyFooter keeps a footer without totals in view too.
-      const footerSticky = stickyActive && (hasTotals || !!current.stickyFooter);
-      const totalCellClass = (isTotal: boolean): string =>
-        cn(
-          TABLE_CELL_CLASS,
-          sepCellClass(),
-          hasTotals && isTotal && "zen-text-end zen-tabular-nums",
-          footerSticky && "zen-sticky zen-bottom-0 zen-z-[1] zen-bg-zen-muted",
-        );
-      // A pinned footer cell paints its own background: opaque, so the cells
-      // passing under it do not show through the footer's translucent tint.
-      const footPin = (td: HTMLElement): void => {
-        if (!td.dataset.pin) return;
-        td.style.background = footerSticky
-          ? "var(--zen-color-muted)"
-          : "color-mix(in srgb, var(--zen-color-muted) 50%, var(--zen-color-background))";
-        td.style.zIndex = footerSticky ? "2" : "1";
-      };
-      // The drag column's cell, so the footer sits under its columns.
-      if (rowOrderingActive()) {
-        const td = h("td", totalCellClass(false));
-        markUtilityPin(td, "__drag__");
-        footPin(td);
-        tr.append(td);
-      }
-      if (expansionActive()) {
-        const td = h("td", totalCellClass(false));
-        markUtilityPin(td, "__expand__");
-        footPin(td);
-        tr.append(td);
-      }
-      if (hasTotals) tfoot.setAttribute("data-totals", "");
-      // The select column's cell, so the footer sits under its columns — with
-      // or without totals. A plain footer used to skip it, and every footer
-      // cell sat one column to the left of its column (React and Solid get the
-      // cell from TanStack's footer groups, which cover every column).
-      if (current.enableRowSelection) {
-        const td = h("td", totalCellClass(false));
-        markUtilityPin(td, "__select__");
-        footPin(td);
-        tr.append(td);
-      }
-      const labelCol = hasTotals
-        ? leafColumns().find((c) => !c.meta?.aggregate && !c.footer)
-        : undefined;
-      // The filtered rows (every page), or this page's own rows.
-      const totalRows = current.totalsOver === "page" ? display : processed;
-      for (const col of leafColumns()) {
-        const td = h("td", cn(totalCellClass(!!col.meta?.aggregate), columnCellClass(col.meta)));
-        markPin(td, col);
-        footPin(td);
-        if (col.footer) {
-          const content = col.footer(display.map((r: (typeof display)[number]) => r.row));
-          collectInto(content, mounted);
-          td.append(...toNodes(content));
-        } else if (col.meta?.aggregate) {
-          const content = totalOf(col, totalRows);
-          collectInto(content, mounted);
-          td.append(...toNodes(content));
-        } else if (col === labelCol) {
-          td.textContent = loc.t("dataTable.total");
-        }
-        tr.append(td);
-      }
-      tfoot.append(tr);
-      table.append(thead, tbody, tfoot);
-    } else {
-      table.append(thead, tbody);
-    }
+    const tfoot = buildFoot(processed, display, stickyActive);
+    if (tfoot) table.append(thead, tbody, tfoot);
+    else table.append(thead, tbody);
     wrapper.append(table);
     watchPins(table);
     return wrapper;
@@ -4016,6 +4030,46 @@ export function DataTable<TData>(
    * would start at the top: a row selected far down a scrolling table would
    * jump the list back to its first row under the user. */
   let tableWrapper: HTMLElement | null = null;
+  /** What the body shows for the current props, computed without touching the DOM or the table's state. */
+  function computeView(): {
+    processed: DisplayRow[];
+    pageItems: BodyItem[] | null;
+    pagingLength: number | null;
+    display: DisplayRow[];
+    pinnedTop: Set<string>;
+    pinnedBottom: Set<string>;
+  } {
+    const processed = processRows();
+    // Grouping pages over group rows and rows alike (TanStack's
+    // paginateExpandedRows); the rows on the page stay the table's display.
+    const items = groupingActive() ? groupItems(processed) : null;
+    let page: BodyItem[] | null = items;
+    if (items && current.enablePagination && !current.manualPagination) {
+      const size = effPageSize();
+      const start = Math.min(effPageIndex(), Math.max(0, Math.ceil(items.length / size) - 1)) * size;
+      page = items.slice(start, start + size);
+    }
+    let display = page
+      ? page.flatMap((it) => (it.kind === "row" ? [it.r] : []))
+      : computeDisplay(processed);
+    // Pinned rows first and last, taken from all the data so a filter or the
+    // page cannot hide them (TanStack's keepPinnedRows, in React and Solid).
+    let top = new Set<string>();
+    let bottom = new Set<string>();
+    if (rowPinningActive()) {
+      const pinned = pinnedRowOrder(
+        current.data.map((row, index) => ({ row, index })),
+        display,
+        (r) => rowIdOf(r.row, r.index),
+        current.rowPinning ?? rowPinningInner,
+      );
+      display = pinned.rows;
+      top = pinned.top;
+      bottom = pinned.bottom;
+    }
+    return { processed, pageItems: page, pagingLength: items ? items.length : null, display, pinnedTop: top, pinnedBottom: bottom };
+  }
+
   function sync(): void {
     invalidateColumns();
     const filterFocus = captureFilterFocus();
@@ -4025,34 +4079,12 @@ export function DataTable<TData>(
       : null;
     clearMounted();
     clearBody();
-    const processed = processRows();
-    // Grouping pages over group rows and rows alike (TanStack's
-    // paginateExpandedRows); the rows on the page stay the table's display.
-    const items = groupingActive() ? groupItems(processed) : null;
-    pagingLength = items ? items.length : null;
-    if (items && current.enablePagination && !current.manualPagination) {
-      const size = effPageSize();
-      const start = Math.min(effPageIndex(), Math.max(0, Math.ceil(items.length / size) - 1)) * size;
-      pageItems = items.slice(start, start + size);
-    } else pageItems = items;
-    let display = pageItems
-      ? pageItems.flatMap((it) => (it.kind === "row" ? [it.r] : []))
-      : computeDisplay(processed);
-    // Pinned rows first and last, taken from all the data so a filter or the
-    // page cannot hide them (TanStack's keepPinnedRows, in React and Solid).
-    pinnedTop = new Set();
-    pinnedBottom = new Set();
-    if (rowPinningActive()) {
-      const pinned = pinnedRowOrder(
-        current.data.map((row, index) => ({ row, index })),
-        display,
-        (r) => rowIdOf(r.row, r.index),
-        current.rowPinning ?? rowPinningInner,
-      );
-      display = pinned.rows;
-      pinnedTop = pinned.top;
-      pinnedBottom = pinned.bottom;
-    }
+    const view = computeView();
+    const { processed, display } = view;
+    pagingLength = view.pagingLength;
+    pageItems = view.pageItems;
+    pinnedTop = view.pinnedTop;
+    pinnedBottom = view.pinnedBottom;
     lastDisplay = display;
     rowElById = new Map();
     subElById = new Map();
@@ -4149,11 +4181,120 @@ export function DataTable<TData>(
     restoreFocus(focusMark);
   }
 
+  /* ----- a data change in place -----
+   * An edit is a new `data` with one row changed. sync() rebuilds the whole
+   * table for it, so every <tr> and cell was thrown away and drawn again (and
+   * a focused control inside it lost). When only `data` changed and the body
+   * shows the same rows in the same places, this updates the rows that
+   * changed instead: their class and label, and the cells that can differ (a
+   * changed value, a `cell` renderer, which may read any field, or an
+   * `editable` that depends on the row). Everything else is kept, the footer
+   * is redrawn, and the pager and bulk bar repaint. Anything it does not
+   * cover (a different row order or count, grouping, an open detail row on a
+   * changed row, a per-row cell class) falls back to sync(). */
+  function patchData(): boolean {
+    if (builtMode !== "table" || current.loading || dragRowId !== null) return false;
+    const table = tableWrapper?.querySelector("table");
+    if (!table || !table.isConnected) return false;
+    if (leafColumns().some((c) => typeof (c.meta as { className?: unknown } | undefined)?.className === "function")) return false;
+    const view = computeView();
+    if (view.pageItems) return false;
+    const next = view.display;
+    if (next.length === 0 || next.length !== lastDisplay.length) return false;
+    for (let i = 0; i < next.length; i++) {
+      if (rowIdOf(next[i].row, next[i].index) !== rowIdOf(lastDisplay[i].row, lastDisplay[i].index)) return false;
+    }
+    if (view.pinnedTop.size !== pinnedTop.size || view.pinnedBottom.size !== pinnedBottom.size) return false;
+    const nextById = new Map(next.map((r) => [rowIdOf(r.row, r.index), r] as const));
+    const cols = leafColumns();
+    /* What each mounted row needs, worked out before anything is touched. A
+       row counts as changed when it is a new object, or when a value, its
+       class or its label differs from what it was drawn with (a row object
+       changed in place, then passed in a new array, is caught that way). */
+    const plans: Array<{ tr: HTMLElement; id: string; now: DisplayRow; values: unknown[]; cls: string[]; cells: string[] }> = [];
+    for (const [id, tr] of rowElById) {
+      const now = nextById.get(id);
+      const drawn = drawnOf.get(tr);
+      if (!now || !drawn) return false;
+      const values = cols.map((c) => getValue(c, now.row, now.index));
+      const cls = rowClassOf(now);
+      const newObject = drawn.row !== now.row || drawn.index !== now.index;
+      const cells = cols
+        .filter((c, i) =>
+          (newObject && (!!c.cell || typeof c.meta?.editable === "function")) ||
+          !Object.is(values[i], drawn.values[i]) ||
+          drawn.values.length !== values.length,
+        )
+        .map((c) => colId(c));
+      const clsChanged = cls.join(" ") !== drawn.cls.join(" ");
+      if (!newObject && cells.length === 0 && !clsChanged) continue;
+      // A detail row shows the row however its renderer likes: draw it all again.
+      if (expansionActive() && isExpanded(id)) return false;
+      plans.push({ tr, id, now, values, cls, cells });
+    }
+
+    const focusMark = captureFocus();
+    lastDisplay = next;
+    pagingLength = view.pagingLength;
+    displayById = nextById;
+    displayIndexById = new Map();
+    next.forEach((r, i) => displayIndexById.set(rowIdOf(r.row, r.index), i));
+    const keyboard = keyboardActive();
+    for (const { tr, id, now, values, cls, cells } of plans) {
+      const drawn = drawnOf.get(tr)!;
+      tr.classList.remove(...drawn.cls.filter((c) => !cls.includes(c)));
+      tr.classList.add(...cls);
+      drawnOf.set(tr, { row: now.row, index: now.index, values, cls });
+      if (keyboard) {
+        tr.classList.add(...ROW_FOCUS_CLASS);
+        const label = current.rowLabel?.(now.row, now.index);
+        if (label !== undefined) tr.setAttribute("aria-label", label);
+        else tr.removeAttribute("aria-label");
+      }
+      for (const columnId of cells) {
+        if (groupingActive() && effGrouping().includes(columnId)) continue;
+        paintCell(id, columnId);
+      }
+    }
+
+    // Totals and footers read every row.
+    const oldFoot = table.querySelector(":scope > tfoot");
+    for (const c of footMounted) c.destroy();
+    footMounted = [];
+    const stickyActive = !!(current.stickyHeader || current.fillHeight || rowVirt()) && !isVirt();
+    const foot = buildFoot(view.processed, next, stickyActive);
+    if (oldFoot && foot) oldFoot.replaceWith(foot);
+    else if (oldFoot) oldFoot.remove();
+    else if (foot) table.append(foot);
+    if (current.enableColumnPinning) applyPinOffsets(table);
+    if (rowPinningActive()) applyRowPins(table);
+
+    vw?.paint();
+    paintNav();
+    paintPagination(view.processed);
+    paintMenus();
+    paintChips();
+    paintBulk(view.processed);
+    pagerMenusEl.style.display = pagerMenusEl.childElementCount ? "" : "none";
+    restoreFocus(focusMark);
+    return true;
+  }
+
   sync();
 
   return {
     el,
     update(next: Partial<DataTableProps<TData>>) {
+      const prev = current as unknown as Record<string, unknown>;
+      // What really changed. A web component sends every prop on every update,
+      // with fresh wrappers for its event callbacks: a callback swapped for
+      // another callback draws nothing differently.
+      const changedKeys = Object.keys(next).filter((k) => {
+        const a = prev[k];
+        const b = (next as Record<string, unknown>)[k];
+        if (Object.is(a, b)) return false;
+        return !(/^on[A-Z]/.test(k) && typeof a === "function" && typeof b === "function");
+      });
       current = { ...current, ...next };
       if (
         next.class !== undefined || next.fillHeight !== undefined || next.respectColumnSizes !== undefined ||
@@ -4163,6 +4304,7 @@ export function DataTable<TData>(
       if (next.globalFilter !== undefined && filterInput) {
         filterInput.update({ value: current.globalFilter });
       }
+      if (changedKeys.length === 1 && changedKeys[0] === "data" && patchData()) return;
       sync();
     },
     destroy() {
