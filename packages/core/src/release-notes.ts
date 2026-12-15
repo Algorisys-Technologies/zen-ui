@@ -50,6 +50,38 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.8.2",
+    date: "2026-12-15",
+    kind: "fixed",
+    title: "DataTable: an edit keeps your page and your open groups",
+    detail: "Editing a cell sent a paginated table back to page 1 and closed every open group. Now the table stays where you were; a new sort, filter or grouping still starts at page 1.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.8.0",
+    date: "2026-12-15",
+    kind: "fixed",
+    title: "DataTable: an edit keeps your page and your open groups",
+    detail: "Editing a cell sent a paginated table back to page 1 and closed every open group. Now the table stays where you were; a new sort, filter or grouping still starts at page 1.",
+    bindings: ["react"],
+  },
+  {
+    version: "14.8.0",
+    date: "2026-12-15",
+    kind: "new",
+    title: "Icons: key, grid, list and image",
+    detail: "Four new icons. grid and list are drawn as a pair, for a switch between a gallery view and a table view.",
+    bindings: ["react"],
+  },
+  {
+    version: "14.7.2",
+    date: "2026-12-15",
+    kind: "fixed",
+    title: "DataTable: a sort, filter or grouping starts at page 1",
+    detail: "A sort kept you on page 3 of a different order, and Group by from page 2 showed an empty \"Page 2 of 1\". Rows deleted from the last page now fall back to the last page left.",
+    bindings: ["angular"],
+  },
+  {
     version: "14.8.1",
     date: "2026-12-14",
     kind: "fixed",

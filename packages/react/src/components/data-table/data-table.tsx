@@ -961,6 +961,12 @@ export function DataTable<TData, TValue = unknown>({
     enableGrouping: groupingActive,
     getRowId,
     manualPagination: !!manualPagination,
+    // TanStack's defaults go back to page 1 and close every open group and
+    // detail panel on ANY change to `data`, and an edit is one: an edit on
+    // page 2 threw the user to page 1, one inside a group closed it. Off; the
+    // effects below the table do the part of it that was wanted.
+    autoResetPageIndex: false,
+    autoResetExpanded: false,
     manualSorting,
     manualFiltering,
     pageCount: manualPagination?.pageCount,
@@ -1055,6 +1061,25 @@ export function DataTable<TData, TValue = unknown>({
 
   tableRef.current = table;
   const rows = table.getRowModel().rows;
+
+  /* What autoResetPageIndex did that is still wanted. A new sort, filter or
+     grouping starts at page 1, as it always has; controlled or not, so this
+     watches the state, not the handlers. And a page that no longer exists
+     (rows were deleted from the last one) falls back to the last page that
+     does, instead of drawing an empty page. Compared by value: an inline
+     `grouping={[]}` is a new array on every render, not a new grouping. */
+  const resetKey = JSON.stringify([sorting, filters, globalFilter, grouping]);
+  const lastResetKey = React.useRef(resetKey);
+  React.useEffect(() => {
+    if (lastResetKey.current === resetKey) return;
+    lastResetKey.current = resetKey;
+    setPaginationInner((p) => (p.pageIndex === 0 ? p : { ...p, pageIndex: 0 }));
+  }, [resetKey]);
+  const lastPage = Math.max(0, table.getPageCount() - 1);
+  React.useEffect(() => {
+    if (manualPagination || !enablePagination) return;
+    setPaginationInner((p) => (p.pageIndex > lastPage ? { ...p, pageIndex: lastPage } : p));
+  }, [lastPage, manualPagination, enablePagination]);
 
   /* Cell-content renderer that handles the four TanStack cell modes
    *   - grouped:     this column is the group-by key on a group-header

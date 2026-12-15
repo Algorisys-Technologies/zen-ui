@@ -7,6 +7,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  on,
   onCleanup,
   onMount,
   splitProps,
@@ -871,6 +872,12 @@ export function DataTable<TData, TValue = unknown>(rawProps: DataTableProps<TDat
     get manualPagination() {
       return !!props.manualPagination;
     },
+    // TanStack's defaults go back to page 1 and close every open group and
+    // detail panel on ANY change to `data`, and an edit is one: an edit on
+    // page 2 threw the user to page 1, one inside a group closed it. Off; the
+    // effects below the table do the part of it that was wanted.
+    autoResetPageIndex: false,
+    autoResetExpanded: false,
     get manualSorting() {
       return !!props.manualSorting;
     },
@@ -966,6 +973,26 @@ export function DataTable<TData, TValue = unknown>(rawProps: DataTableProps<TDat
     get getGroupedRowModel() {
       return groupingActive() ? getGroupedRowModel() : undefined;
     },
+  });
+
+  /* What autoResetPageIndex did that is still wanted. A new sort, filter or
+     grouping starts at page 1, as it always has; controlled or not, so these
+     watch the state, not the handlers. And a page that no longer exists (rows
+     were deleted from the last one) falls back to the last page that does,
+     instead of drawing an empty page. */
+  createEffect(
+    on(
+      [sorting, filters, globalFilter, grouping],
+      () => {
+        if (paginationInner().pageIndex !== 0) setPaginationInner((p) => ({ ...p, pageIndex: 0 }));
+      },
+      { defer: true },
+    ),
+  );
+  createEffect(() => {
+    if (props.manualPagination || !props.enablePagination) return;
+    const last = Math.max(0, table.getPageCount() - 1);
+    if (paginationInner().pageIndex > last) setPaginationInner((p) => ({ ...p, pageIndex: last }));
   });
 
   /* "Reset columns": back to the layout the table was given. Through the

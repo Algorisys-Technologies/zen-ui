@@ -184,6 +184,37 @@ describe("DataTable", () => {
     expect(screen.getByText("Page 1 of 2")).toBeInTheDocument();
   });
 
+  it("client pagination: an edit keeps the page; a sort, filter or grouping goes back to page 1; a page that went away clamps", async () => {
+    const { rerender } = await render(
+      `<zen-data-table [data]="people" [columns]="cols" [getRowId]="getId" enablePagination enableSorting enableColumnFilters enableGrouping [grouping]="grouping" [pageSize]="10" />`,
+      { imports: [DataTable], componentProperties: { people, cols: peopleCols, getId, grouping: [] as string[] } },
+    );
+    const next = () => userEvent.click(screen.getByRole("button", { name: "Next page" }));
+    await next();
+    // An edit is a new `data` with one row changed: the page stays.
+    const edited = people.map((p) => (p.id === "p12" ? { ...p, name: "Edited" } : p));
+    await rerender({ componentProperties: { people: edited, cols: peopleCols, getId, grouping: [] } });
+    expect(screen.getByText("Page 2 of 3")).toBeInTheDocument();
+    expect(bodyText(1)[1]).toBe("Edited"); // column 0 is the group toggle
+    // A sort is a different order: page 1 of it.
+    await userEvent.click(within(screen.getAllByRole("columnheader")[1]!).getByRole("button"));
+    expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
+    await next();
+    await userEvent.type(screen.getByPlaceholderText("Search…"), "Person");
+    expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
+    await next();
+    // Grouping from page 2 used to show "Page 2 of 1" over an empty table.
+    await rerender({ componentProperties: { people: edited, cols: peopleCols, getId, grouping: ["role"] } });
+    expect(screen.getByText("Page 1 of 1")).toBeInTheDocument();
+    await rerender({ componentProperties: { people: edited, cols: peopleCols, getId, grouping: [] } });
+    await userEvent.click(screen.getByRole("button", { name: "Last page" }));
+    expect(screen.getByText("Page 3 of 3")).toBeInTheDocument();
+    // Rows deleted from the last page: the last page that is left, not an empty one.
+    await rerender({ componentProperties: { people: edited.slice(0, 12), cols: peopleCols, getId, grouping: [] } });
+    expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
+    expect(bodyRows()).toHaveLength(1); // 11 rows: the "Person" search still hides "Edited"
+  });
+
   it("manual pagination: the data is the page; the server's page count; a page change goes to onPageChange", async () => {
     const pages: number[] = [];
     await render(`<zen-data-table [data]="page" [columns]="cols" [manualPagination]="mp" />`, {
