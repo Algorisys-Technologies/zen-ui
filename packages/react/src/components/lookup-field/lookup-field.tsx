@@ -5,6 +5,7 @@ import { cn } from "../../lib/cn";
 import { useAnchoredPlacement } from "../../lib/anchored";
 import { Icon } from "../icon/icon";
 import { useLocale } from "../locale/locale";
+import { useIsomorphicLayoutEffect } from "../../lib/ssr";
 
 /**
  * LookupField — pick a row from a table of choices: an item, a customer, an
@@ -230,7 +231,7 @@ export function LookupField<T>({
   // there (the TreeSelect port found this). The sticky header covers the top
   // of the scroller, so a row is in sight only below it.
   const fromPointer = React.useRef(false);
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const list = listRef.current;
     if (!open || !list) return;
     if (fromPointer.current) {
@@ -457,7 +458,7 @@ export function LookupField<T>({
               minWidth: `max(${placement.style.minWidth ?? "0px"}, var(--zen-lookup-list-width))`,
               maxWidth: "min(var(--zen-lookup-list-max-width), calc(100vw - 16px))", // the placement keeps 8px off each edge
             }}
-            className="zen-z-50 zen-gap-x-3 zen-overflow-y-auto zen-rounded-zen-md zen-border zen-border-solid zen-border-zen-border zen-bg-zen-background zen-text-sm zen-shadow-md"
+            className="zen-z-[var(--zen-z-overlay,50)] zen-gap-x-3 zen-overflow-y-auto zen-rounded-zen-md zen-border zen-border-solid zen-border-zen-border zen-bg-zen-background zen-text-sm zen-shadow-md"
           >
             <div
               data-lookup-head=""

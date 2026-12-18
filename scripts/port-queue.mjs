@@ -77,6 +77,9 @@ export const QUEUED_PROPS = {
   "BreadcrumbProps.separator": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
   "ContextMenuContentProps.onCloseAutoFocus": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
   "DialogContentProps.showCloseButton": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
+  // From the SkillzEngine migration handoff: the backdrop is rendered for the
+  // caller and otherwise unreachable. Solid's name is `overlayClass`.
+  "DialogContentProps.overlayClass": { lacking: ["angular", "solid"], from: "react 14.9.0" },
   "TabsProps.disabled": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
 };
 

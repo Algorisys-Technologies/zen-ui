@@ -97,6 +97,11 @@ export interface LikertProps {
   className?: string;
   /** Hidden input name for native form submission. */
   name?: string;
+  /** Lands on the radiogroup. */
+  id?: string;
+  /** Names the radiogroup from elsewhere on the page, in place of `question`
+   *  (leave `question` out and nothing is printed above the scale). */
+  "aria-labelledby"?: string;
 }
 
 export const Likert = React.forwardRef<HTMLDivElement, LikertProps>(
@@ -114,6 +119,8 @@ export const Likert = React.forwardRef<HTMLDivElement, LikertProps>(
       readOnly,
       className,
       name,
+      id,
+      "aria-labelledby": ariaLabelledBy,
     },
     ref,
   ) => {
@@ -144,17 +151,19 @@ export const Likert = React.forwardRef<HTMLDivElement, LikertProps>(
               ? -1
               : 0
           : arrowStep(e.key, e.currentTarget);
-      if (step) {
-        e.preventDefault();
-        const bounded = Math.max(0, Math.min(options.length - 1, currentIndex + step));
-        update(options[bounded].value);
-      } else if (e.key === "Home") {
-        e.preventDefault();
-        update(options[0].value);
-      } else if (e.key === "End") {
-        e.preventDefault();
-        update(options[options.length - 1].value);
-      }
+      const target = step
+        ? Math.max(0, Math.min(options.length - 1, currentIndex + step))
+        : e.key === "Home"
+          ? 0
+          : e.key === "End"
+            ? options.length - 1
+            : -1;
+      if (target < 0) return;
+      e.preventDefault();
+      update(options[target].value);
+      // Focus follows the selection, or the ring stays on the old option while
+      // the dot moves to the new one.
+      e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[target]?.focus();
     };
 
     const inputName = name;
@@ -171,7 +180,9 @@ export const Likert = React.forwardRef<HTMLDivElement, LikertProps>(
         ) : null}
         <div
           role="radiogroup"
-          aria-label={question}
+          id={id}
+          aria-labelledby={ariaLabelledBy}
+          aria-label={ariaLabelledBy ? undefined : question}
           aria-disabled={disabled || undefined}
           aria-readonly={readOnly || undefined}
           onKeyDown={onKeyDown}

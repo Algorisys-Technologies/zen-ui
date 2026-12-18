@@ -9,6 +9,7 @@ import {
 } from "@algorisys/zen-ui-core/number-format";
 import { cn } from "../../../lib/cn";
 import { useLocale } from "../../locale/locale";
+import { useIsomorphicLayoutEffect } from "../../../lib/ssr";
 
 type Common = {
   value?: number | null;
@@ -109,7 +110,7 @@ const NumberText = React.forwardRef<HTMLInputElement, Inner>(
 
     // Select the raw digits once the focus render has put them in the input.
     const selectPending = React.useRef(false);
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       if (selectPending.current) {
         selectPending.current = false;
         inputRef.current?.select();

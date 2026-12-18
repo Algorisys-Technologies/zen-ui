@@ -47,6 +47,23 @@ import "@algorisys/zen-ui-react/styles";
 
 This is opt-in rather than automatic because it uses global element selectors (`*`, `button`, `input`, `:disabled`) — exactly the kind of reach a library shouldn't take without being asked. Don't import it if you already use Tailwind: you'd be applying the same reset twice.
 
+### Next to another CSS framework (React)
+
+If the page still runs Bootstrap or another framework, the plain preflight can restyle that framework's elements: its `[type="button"]` rule has the same specificity as `.btn`, so whichever loads later wins. Load the layered copy instead. It is the same reset inside `@layer zen-preflight`, so any unlayered rule on the page beats it, and it still beats the browser's defaults:
+
+```ts
+import "@algorisys/zen-ui-react/preflight-layered";  // instead of /preflight
+import "@algorisys/zen-ui-react/styles";
+```
+
+Overlays (Dialog, AlertDialog, Sheet, Popover, Tooltip, DropdownMenu, ContextMenu, Select, TreeSelect, LookupField) stack at `z-index: var(--zen-z-overlay, 50)`. If the host has its own modals or full-screen layers above 50, raise it once:
+
+```css
+:root { --zen-z-overlay: 1100; }
+```
+
+Both are React-only for now; the other bindings still ship the plain preflight and a fixed 50.
+
 ## Overriding component styles
 
 Pass `className` (React) / `class` (Solid) as usual. `cn()` runs tailwind-merge, so **your classes win over ours**, even though they're in different namespaces:

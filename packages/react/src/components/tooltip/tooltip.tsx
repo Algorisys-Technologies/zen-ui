@@ -18,8 +18,26 @@ import { cn } from "../../lib/cn";
  * Theming flows through --zen-* CSS variables.
  */
 
-const TooltipProvider = TooltipPrimitive.Provider;
-const Tooltip = TooltipPrimitive.Root;
+/**
+ * A `<Tooltip>` outside any `<TooltipProvider>` gets a default one of its own.
+ * Radix throws instead, and on a server render that throw is a 500 for the
+ * whole page. Wrap a region in `<TooltipProvider>` to share one delay and the
+ * skip-delay between neighbouring tips; that is all a provider adds.
+ */
+const InsideProvider = React.createContext(false);
+
+const TooltipProvider = (props: React.ComponentProps<typeof TooltipPrimitive.Provider>) => (
+  <InsideProvider.Provider value={true}>
+    <TooltipPrimitive.Provider {...props} />
+  </InsideProvider.Provider>
+);
+TooltipProvider.displayName = "TooltipProvider";
+
+const Tooltip = (props: React.ComponentProps<typeof TooltipPrimitive.Root>) => {
+  const root = <TooltipPrimitive.Root {...props} />;
+  return React.useContext(InsideProvider) ? root : <TooltipProvider>{root}</TooltipProvider>;
+};
+Tooltip.displayName = "Tooltip";
 const TooltipTrigger = TooltipPrimitive.Trigger;
 const TooltipPortal = TooltipPrimitive.Portal;
 
@@ -37,7 +55,7 @@ const TooltipContent = React.forwardRef<
     ref={ref}
     sideOffset={sideOffset}
     className={cn(
-      "zen-z-50 zen-max-w-xs zen-px-2.5 zen-py-1.5",
+      "zen-z-[var(--zen-z-overlay,50)] zen-max-w-xs zen-px-2.5 zen-py-1.5",
       "zen-rounded-zen-md zen-bg-zen-neutral zen-text-xs zen-text-zen-neutral-fg",
       "zen-shadow-md",
       // Radix sets data-state="delayed-open" / "instant-open" / "closed".

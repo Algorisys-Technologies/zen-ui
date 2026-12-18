@@ -50,6 +50,46 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.9.0",
+    date: "2026-12-19",
+    kind: "fixed",
+    title: "A Tooltip without a TooltipProvider no longer crashes the page",
+    detail: "It threw, which is a 500 for a server-rendered page. A bare Tooltip now brings its own provider.",
+    bindings: ["react"],
+  },
+  {
+    version: "14.9.0",
+    date: "2026-12-19",
+    kind: "fixed",
+    title: "Focus returns to where it was when a dialog opened without a trigger closes",
+    detail: "Dialog, AlertDialog and Sheet opened from state sent focus to the top of the page.",
+    bindings: ["react"],
+  },
+  {
+    version: "14.9.0",
+    date: "2026-12-19",
+    kind: "fixed",
+    title: "React 18: inert and server-render warnings fixed",
+    detail: "Sidebar and DynamicPage collapsed content stayed focusable, and fourteen components warned about useLayoutEffect on the server.",
+    bindings: ["react"],
+  },
+  {
+    version: "14.9.0",
+    date: "2026-12-19",
+    kind: "new",
+    title: "--zen-z-overlay lifts every overlay above a host app's own layers",
+    detail: "Plus a preflight-layered stylesheet that loses to a host framework's rules, and DialogContent showCloseButton / overlayClassName.",
+    bindings: ["react"],
+  },
+  {
+    version: "14.9.0",
+    date: "2026-12-19",
+    kind: "fixed",
+    title: "Likert focus follows the arrow keys; menu links, Checkbox and AlertDescription fixed",
+    detail: "Likert also takes id and aria-labelledby, and Combobox takes aria-describedby.",
+    bindings: ["react"],
+  },
+  {
     version: "14.8.0",
     date: "2026-12-15",
     kind: "fixed",

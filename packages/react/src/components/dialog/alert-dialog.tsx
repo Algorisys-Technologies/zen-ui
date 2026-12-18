@@ -1,6 +1,7 @@
 import * as React from "react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 import { cn } from "../../lib/cn";
+import { useRestoreFocus } from "../../lib/restore-focus";
 
 /**
  * AlertDialog — destructive-confirm modal on @radix-ui/react-alert-dialog.
@@ -39,7 +40,7 @@ const AlertDialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Overlay
     ref={ref}
-    className={cn("zen-fixed zen-inset-0 zen-z-50 zen-bg-black/50", className)}
+    className={cn("zen-fixed zen-inset-0 zen-z-[var(--zen-z-overlay,50)] zen-bg-black/50", className)}
     {...props}
   />
 ));
@@ -48,22 +49,26 @@ AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName;
 const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>
->(({ className, ...props }, ref) => (
+>(({ className, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
+  const focus = useRestoreFocus(onOpenAutoFocus, onCloseAutoFocus);
+  return (
   <AlertDialogPortal>
     <AlertDialogOverlay />
     <AlertDialogPrimitive.Content
       ref={ref}
       className={cn(
-        "zen-fixed zen-left-1/2 zen-top-1/2 zen-z-50 -zen-translate-x-1/2 -zen-translate-y-1/2",
+        "zen-fixed zen-left-1/2 zen-top-1/2 zen-z-[var(--zen-z-overlay,50)] -zen-translate-x-1/2 -zen-translate-y-1/2",
         "zen-w-full zen-max-w-lg zen-max-h-[85vh] zen-overflow-y-auto",
         "zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-text-zen-foreground zen-p-6 zen-shadow-zen-lg",
         "focus:zen-outline-none",
         className,
       )}
       {...props}
+      {...focus}
     />
   </AlertDialogPortal>
-));
+  );
+});
 AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName;
 
 const AlertDialogHeader = ({

@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
 } from "../dropdown-menu/dropdown-menu";
 import { useLocale } from "../locale/locale";
+import { useIsomorphicLayoutEffect } from "../../lib/ssr";
 
 /**
  * Toolbar — a row of actions that collapses into an overflow menu when it runs
@@ -70,7 +71,7 @@ export const Toolbar = React.forwardRef<HTMLDivElement, ToolbarProps>(
     const pinned = React.useMemo(() => actions.filter((a) => a.overflow === "never"), [actions]);
     const collapsible = React.useMemo(() => actions.filter((a) => a.overflow !== "never"), [actions]);
 
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       const container = containerRef.current;
       if (!container || typeof ResizeObserver === "undefined") return;
 

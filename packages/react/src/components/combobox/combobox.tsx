@@ -131,6 +131,8 @@ export interface ComboboxProps {
   id?: string;
   /** Names the field for assistive tech when no visible label does. */
   "aria-label"?: string;
+  /** Ids of the elements that describe the field (a hint, an error), read after its name. */
+  "aria-describedby"?: string;
   className?: string;
 }
 
@@ -152,6 +154,7 @@ const Combobox: React.FC<ComboboxProps> = ({
   invalid,
   id,
   "aria-label": ariaLabel,
+  "aria-describedby": ariaDescribedBy,
   className,
 }) => {
   const loc = useLocale();
@@ -272,6 +275,7 @@ const Combobox: React.FC<ComboboxProps> = ({
           // labelable): `id` and `aria-label` land on it.
           id={id}
           aria-label={ariaLabel}
+          aria-describedby={ariaDescribedBy}
           aria-invalid={invalid ? "true" : undefined}
           disabled={disabled}
           className={cn(

@@ -19,6 +19,7 @@ import {
   type CellRange,
   type CellRect,
 } from "@algorisys/zen-ui-core/grid-range";
+import { useIsomorphicLayoutEffect } from "../../lib/ssr";
 
 import { cn } from "../../lib/cn";
 import { columnCellClass } from "@algorisys/zen-ui-core/columns";
@@ -879,7 +880,7 @@ export function BodyTable<TData>(props: BodyTableProps<TData>) {
   const pinnedKey = props.rowPinning
     ? [...table.getTopRows(), ...table.getBottomRows()].map((r) => r.id).join("\u0000")
     : "";
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!props.rowPinning || !tableEl || typeof ResizeObserver === "undefined") return;
     const measure = () => {
       const head = tableEl.querySelector("thead")?.getBoundingClientRect().height ?? 0;
@@ -1091,7 +1092,7 @@ function VirtualRows<TData>({
   // The header shares the rows' scroller but sticks at its top: the rows
   // start below it, and a row scrolled to must not land underneath it.
   const [headerHeight, setHeaderHeight] = React.useState(0);
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const head = tableEl?.tHead;
     if (!head) return;
     setHeaderHeight(head.offsetHeight);
@@ -1151,7 +1152,7 @@ function VirtualRows<TData>({
     // re-render from there is what flushSync warns about.
     useFlushSync: false,
   });
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     onReady({
       scrollToItem: (index) => virtualizer.scrollToIndex(index, { align: "auto" }),
       itemAt: (offset) => {
@@ -1173,7 +1174,7 @@ function VirtualRows<TData>({
     const body = tableEl?.tBodies[0];
     held.current = body && a instanceof HTMLElement && body.contains(a) ? a : null;
   }
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const el = held.current;
     if (!el || !el.isConnected || document.activeElement === el) return;
     if (document.activeElement && document.activeElement !== document.body) return;

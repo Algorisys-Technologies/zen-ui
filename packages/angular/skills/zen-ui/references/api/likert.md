@@ -27,6 +27,8 @@ SKILL.md.
 - `readOnly?: boolean | undefined`
 - `className?: string | undefined`
 - `name?: string | undefined`: Hidden input name for native form submission.
+- `id?: string | undefined`: Lands on the radiogroup.
+- `aria-labelledby?: string | undefined`: Names the radiogroup from elsewhere on the page, in place of `question` (leave `question` out and nothing is printed above the scale).
 - …plus the underlying element's standard props (2 inherited).
 
 ### LikertOption (type)

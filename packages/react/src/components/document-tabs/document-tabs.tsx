@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
 } from "../dropdown-menu/dropdown-menu";
 import { useLocale } from "../locale/locale";
+import { useIsomorphicLayoutEffect } from "../../lib/ssr";
 
 /**
  * DocumentTabs — a workspace's open documents, as closable, pinnable tabs.
@@ -109,7 +110,7 @@ export const DocumentTabs = React.forwardRef<HTMLDivElement, DocumentTabsProps>(
     // live observer; tabs that attached first are picked up from the map.
     const roRef = React.useRef<ResizeObserver | null>(null);
     const wrapperNodes = React.useRef(new Map<string, HTMLDivElement>());
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       measure();
       if (typeof ResizeObserver === "undefined") return;
       const ro = new ResizeObserver(() => {
@@ -127,7 +128,7 @@ export const DocumentTabs = React.forwardRef<HTMLDivElement, DocumentTabsProps>(
 
     // Keep the active tab in view, and re-measure, as tabs come and go. A
     // layout effect runs after the strip has drawn the change.
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       measure();
       reveal(activeId);
     }, [activeId, tabs.length, measure, reveal]);

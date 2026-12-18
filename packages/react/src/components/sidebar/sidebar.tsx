@@ -4,6 +4,7 @@ import { afterTransition, afterWidthTransition } from "@algorisys/zen-ui-core/si
 import { cn } from "../../lib/cn";
 import { Popover, PopoverAnchor, PopoverContent } from "../popover/popover";
 import { useLocale } from "../locale/locale";
+import { inertProps, useIsomorphicLayoutEffect } from "../../lib/ssr";
 
 /**
  * Sidebar — collapsible navigation shell. A lightweight, context-driven app
@@ -164,7 +165,7 @@ export const Sidebar = React.forwardRef<
   // the right layout rather than a full sidebar that then closes.
   const below = typeof overlayOption === "object" ? overlayOption.below : undefined;
   const [narrow, setNarrow] = React.useState(false);
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const parent = asideRef.current?.parentElement;
     if (!parent || below === undefined) {
       setNarrow(false);
@@ -184,7 +185,7 @@ export const Sidebar = React.forwardRef<
   // guard makes this run on a CHANGE of mode only, not on every collapse.
   const wasOverlay = React.useRef(false);
   const beforeOverlay = React.useRef(false);
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (overlay === wasOverlay.current) return;
     wasOverlay.current = overlay;
     setOverlayActive(overlay);
@@ -205,7 +206,7 @@ export const Sidebar = React.forwardRef<
   // Read through a ref by the effect below, so a new onCollapsedChange from
   // the caller does not re-run it (and re-capture where focus returns to).
   const setCollapsedRef = React.useRef(setCollapsed);
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     setCollapsedRef.current = setCollapsed;
   });
 
@@ -254,7 +255,7 @@ export const Sidebar = React.forwardRef<
   const [transitioning, setTransitioning] = React.useState(false);
   const prevCollapsed = React.useRef(collapsed);
   const cancelMove = React.useRef<(() => void) | undefined>(undefined);
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (prevCollapsed.current === collapsed) return;
     prevCollapsed.current = collapsed;
     cancelMove.current?.();
@@ -292,7 +293,7 @@ export const Sidebar = React.forwardRef<
       data-collapsed={collapsed || undefined}
       data-transitioning={transitioning || undefined}
       data-overlay={overlay ? "" : undefined}
-      inert={hidden || undefined}
+      {...inertProps(hidden)}
       className={cn(
         // Only the width animates, and everything inside is laid out so it
         // does not have to: rows keep their place and the aside clips
@@ -679,7 +680,7 @@ export function SidebarMenuSub({
   const [listMounted, setListMounted] = React.useState(inline);
   const [listOpen, setListOpen] = React.useState(inline);
   const disclosureRef = React.useRef<HTMLDivElement>(null);
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (inline) {
       setListMounted(true);
       const frame = requestAnimationFrame(() => {
@@ -724,7 +725,7 @@ export function SidebarMenuSub({
       {listMounted ? (
         <div
           ref={disclosureRef}
-          inert={!listOpen || undefined}
+          {...inertProps(!listOpen)}
           className={cn(
             "zen-grid zen-transition-[grid-template-rows,margin]",
             MOTION,

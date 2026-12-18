@@ -4,6 +4,7 @@ import { statusBarItemVariants, statusBarSeparatorClass, statusBarVariants } fro
 import { cn } from "../../lib/cn";
 import { Icon, type IconName } from "../icon/icon";
 import { useLocale } from "../locale/locale";
+import { useIsomorphicLayoutEffect } from "../../lib/ssr";
 
 /**
  * StatusBar — the strip along the bottom of an app, an editor or a panel.
@@ -106,7 +107,7 @@ export const StatusBar = React.forwardRef<HTMLDivElement, StatusBarProps>(
     }, []);
 
     const ro = React.useRef<ResizeObserver | null>(null);
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       if (typeof ResizeObserver === "undefined" || !barRef.current) return;
       const observer = new ResizeObserver(() => recompute());
       ro.current = observer;

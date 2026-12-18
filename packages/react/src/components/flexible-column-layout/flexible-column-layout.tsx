@@ -6,6 +6,7 @@ import {
   resolveFlexibleColumns,
   type FlexibleColumnShare,
 } from "@algorisys/zen-ui-core/flexible-column-layout";
+import { useIsomorphicLayoutEffect } from "../../lib/ssr";
 
 /**
  * FlexibleColumnLayout — 1–3 columns for the master-detail pattern
@@ -127,7 +128,7 @@ export const FlexibleColumnLayout = React.forwardRef<HTMLDivElement, FlexibleCol
     // column that snaps open — same reasoning as Toolbar's visibleCount.
     const [maxColumnsCount, setMaxColumnsCount] = React.useState<1 | 2 | 3>(3);
 
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       const container = containerRef.current;
       if (!container || typeof ResizeObserver === "undefined") return;
 

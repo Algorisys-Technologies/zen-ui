@@ -13,6 +13,7 @@ import {
   DropdownMenuSeparator,
 } from "../dropdown-menu/dropdown-menu";
 import { useLocale } from "../locale/locale";
+import { useIsomorphicLayoutEffect } from "../../lib/ssr";
 
 /**
  * ShellBar — the global application header: logo, product title, search,
@@ -184,7 +185,7 @@ export const ShellBar = React.forwardRef<HTMLElement, ShellBarProps>(
       [allItems],
     );
 
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       const container = containerRef.current;
       if (!container || typeof ResizeObserver === "undefined") return;
 
