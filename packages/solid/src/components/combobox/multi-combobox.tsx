@@ -71,6 +71,8 @@ export type MultiComboboxProps = {
   disabled?: boolean;
   /** Names the field for assistive tech, when no visible label does. */
   "aria-label"?: string;
+  /** Ids of the elements that describe the field (a hint, an error), read after its name. */
+  "aria-describedby"?: string;
   class?: string;
 };
 
@@ -98,6 +100,7 @@ export const MultiCombobox = (rawProps: MultiComboboxProps) => {
     "width",
     "disabled",
     "aria-label",
+    "aria-describedby",
     "class",
   ]);
 
@@ -292,6 +295,7 @@ export const MultiCombobox = (rawProps: MultiComboboxProps) => {
         </Show>
         <KCombobox.Input
           aria-label={props["aria-label"]}
+          aria-describedby={props["aria-describedby"]}
           class="zen-flex-1 zen-min-w-[6rem] zen-bg-transparent zen-border-0 zen-outline-none zen-text-sm placeholder:zen-text-zen-muted-fg"
           placeholder={
             selectedValues().length === 0
@@ -309,7 +313,7 @@ export const MultiCombobox = (rawProps: MultiComboboxProps) => {
         <KCombobox.Content
           {...TOP_LAYER}
           class={cn(
-            "zen-z-50 zen-min-w-44 zen-overflow-hidden zen-rounded-zen-md zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md",
+            "zen-z-[var(--zen-z-overlay,50)] zen-min-w-44 zen-overflow-hidden zen-rounded-zen-md zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md",
           )}
         >
           {/* The Listbox is a <ul>: without preflight it keeps the browser's 40px inline padding and 1em block margin. */}

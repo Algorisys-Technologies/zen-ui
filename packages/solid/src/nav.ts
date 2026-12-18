@@ -112,7 +112,7 @@ export const NAV: NavGroup[] = [
   {
     group: "Surfaces",
     items: [
-      { label: "Alert", path: "/alert", description: "Inline semantic callout; compound Icon / Title / Description / Actions", source: "packages/solid/src/demos/alert.tsx", updated: "14.6.1" },
+      { label: "Alert", path: "/alert", description: "Inline semantic callout; compound Icon / Title / Description / Actions", source: "packages/solid/src/demos/alert.tsx", updated: "14.9.0" },
       { label: "Banner", path: "/banner", description: "Page-top persistent callout: maintenance windows, impersonation", source: "packages/solid/src/demos/banner.tsx" },
       { label: "EmptyState", path: "/empty-state", description: "First-run / no-data / no-results surface; icon + title + actions", source: "packages/solid/src/demos/empty-state.tsx" },
     ],
@@ -128,7 +128,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Rating", path: "/rating", description: "5-star rating input; hover preview, arrow-key nav, sm / md / lg", source: "packages/solid/src/demos/rating.tsx" },
       { label: "NPS", path: "/nps", description: "Net Promoter Score 0-10 strip with detractor / passive / promoter buckets", source: "packages/solid/src/demos/nps.tsx" },
-      { label: "Likert", path: "/likert", description: "n-point attitudinal scale; segmented + stacked layouts", source: "packages/solid/src/demos/likert.tsx" },
+      { label: "Likert", path: "/likert", description: "n-point attitudinal scale; segmented + stacked layouts", source: "packages/solid/src/demos/likert.tsx", updated: "14.9.0" },
     ],
   },
   {
@@ -161,8 +161,8 @@ export const NAV: NavGroup[] = [
     group: "Overlays (Kobalte)",
     items: [
       { label: "Popover", path: "/popover", description: "Non-modal overlay anchored to a trigger", source: "packages/solid/src/demos/popover.tsx", updated: "14.8.0" },
-      { label: "Dialog", path: "/dialog", description: "Modal surface, plus AlertDialog for destructive confirms", source: "packages/solid/src/demos/dialog.tsx", updated: "14.5.0" },
-      { label: "Sheet", path: "/sheet", description: "Slide-in side panel; right / left / top / bottom", source: "packages/solid/src/demos/sheet.tsx" },
+      { label: "Dialog", path: "/dialog", description: "Modal surface, plus AlertDialog for destructive confirms", source: "packages/solid/src/demos/dialog.tsx", updated: "14.9.0" },
+      { label: "Sheet", path: "/sheet", description: "Slide-in side panel; right / left / top / bottom", source: "packages/solid/src/demos/sheet.tsx", updated: "14.9.0" },
       { label: "DropdownMenu", path: "/dropdown-menu", description: "Action menus, sub-menus, checkbox / radio items", source: "packages/solid/src/demos/dropdown-menu.tsx", updated: "12.5.0" },
       { label: "ContextMenu", path: "/context-menu", description: "Right-click menus at the pointer, from the keyboard (menu key, Shift+F10) and on long press", source: "packages/solid/src/demos/context-menu.tsx" , since: "12.2.0" },
       { label: "Shortcuts", path: "/shortcuts", description: "Kbd key caps, useShortcut with scopes, and a ? overlay listing every key: one chord string, spelled per platform", source: "packages/solid/src/demos/shortcuts.tsx", since: "12.2.0" },
@@ -244,7 +244,7 @@ export const NAV: NavGroup[] = [
       { label: "GenealogyGraph", path: "/genealogy-graph", description: "Trace a lot, order or unit both ways: what it was made from and what it went into, each step a column, click any item to trace from it, and a trace cut short says so", source: "packages/solid/src/demos/genealogy-graph.tsx", since: "12.9.0" },
       { label: "RoutingGraph", path: "/routing-graph", description: "A process\u2019s steps and which must finish before which: laid out by longest path, step status for the operator, and editing by keyboard or pointer that refuses any link closing a loop", source: "packages/solid/src/demos/routing-graph.tsx", since: "12.9.0" },
       { label: "Pivot", path: "/pivot", description: "Drag-and-drop pivot builder; fields into zones, 2D-windowed grid", source: "packages/solid/src/demos/pivot.tsx", updated: "14.8.1" },
-      { label: "Combobox", path: "/combobox", description: "Sync options or async onSearch with debounced loading", source: "packages/solid/src/demos/combobox.tsx" , updated: "14.8.1" },
+      { label: "Combobox", path: "/combobox", description: "Sync options or async onSearch with debounced loading", source: "packages/solid/src/demos/combobox.tsx" , updated: "14.9.0" },
       { label: "TreeSelect", path: "/tree-select", description: "Pick one node from a hierarchy (accounts, item groups): type to search, matches shown under their ancestors", source: "packages/solid/src/demos/tree-select.tsx", since: "12.2.0", updated: "14.8.1" },
       { label: "LookupField", path: "/lookup-field", description: "Pick a row from a table of choices (items, customers): column headers, search across the columns in any order, server results, the chosen row returned whole; F4 opens the full search", source: "packages/solid/src/demos/lookup-field.tsx", since: "12.2.0", updated: "14.8.1" },
       { label: "MultiCombobox", path: "/multi-combobox", description: "Multi-select with chip trigger + overflow collapse", source: "packages/solid/src/demos/multi-combobox.tsx", updated: "14.8.1" },

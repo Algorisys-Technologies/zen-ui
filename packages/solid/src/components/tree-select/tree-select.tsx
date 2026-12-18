@@ -328,7 +328,7 @@ export const TreeSelect = (props: TreeSelectProps) => {
           aria-label={local["aria-label"] ?? local.placeholder}
           // Presses in the list must not take focus from the field.
           onMouseDown={(e) => e.preventDefault()}
-          class="zen-z-50 zen-overflow-y-auto zen-rounded-zen-md zen-border zen-border-solid zen-border-zen-border zen-bg-zen-background zen-p-1 zen-shadow-md"
+          class="zen-z-[var(--zen-z-overlay,50)] zen-overflow-y-auto zen-rounded-zen-md zen-border zen-border-solid zen-border-zen-border zen-bg-zen-background zen-p-1 zen-shadow-md"
         >
           <Show
             when={rows().length > 0}

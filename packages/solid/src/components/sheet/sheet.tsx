@@ -2,6 +2,7 @@ import { type JSX, splitProps } from "solid-js";
 import * as KDialog from "@kobalte/core/dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { restoreFocus } from "../../lib/restore-focus";
 import { useLocale } from "../locale/locale";
 
 /**
@@ -48,7 +49,7 @@ export const SheetOverlay = (props: SheetOverlayProps) => {
     <KDialog.Overlay
       {...rest}
       class={cn(
-        "zen-fixed zen-inset-0 zen-z-50 zen-bg-black/40",
+        "zen-fixed zen-inset-0 zen-z-[var(--zen-z-overlay,50)] zen-bg-black/40",
         "data-[expanded]:zen-anim-fade-in",
         "data-[closed]:zen-anim-fade-out",
         local.class,
@@ -61,7 +62,7 @@ export const SheetOverlay = (props: SheetOverlayProps) => {
 
 const sheetContentVariants = cva(
   [
-    "zen-fixed zen-z-50 zen-flex zen-flex-col zen-gap-4 zen-bg-zen-background zen-text-zen-foreground zen-p-6 zen-shadow-zen-lg",
+    "zen-fixed zen-z-[var(--zen-z-overlay,50)] zen-flex zen-flex-col zen-gap-4 zen-bg-zen-background zen-text-zen-foreground zen-p-6 zen-shadow-zen-lg",
     "zen-transition zen-ease-in-out",
     "focus-visible:zen-outline-none",
   ].join(" "),
@@ -106,17 +107,23 @@ export type SheetContentProps = Omit<
     children?: JSX.Element;
     /** Show a built-in close ✕ in the top-right. Default true. */
     showCloseButton?: boolean;
+    /** Runs when the dialog opens, before focus moves into it. */
+    onOpenAutoFocus?: (event: Event) => void;
+    /** Runs when the dialog closes, before focus returns. Call `preventDefault()` to place focus yourself. */
+    onCloseAutoFocus?: (event: Event) => void;
   };
 
 export const SheetContent = (props: SheetContentProps) => {
   const loc = useLocale();
-  const [local, rest] = splitProps(props, ["class", "side", "showCloseButton", "children"]);
+  const [local, rest] = splitProps(props, ["class", "side", "showCloseButton", "children", "onOpenAutoFocus", "onCloseAutoFocus"]);
+  const focus = restoreFocus(local);
   const showClose = () => local.showCloseButton ?? true;
   return (
     <KDialog.Portal>
       <SheetOverlay />
       <KDialog.Content
         {...rest}
+        {...focus}
         class={cn(sheetContentVariants({ side: local.side }), local.class)}
       >
         {local.children}

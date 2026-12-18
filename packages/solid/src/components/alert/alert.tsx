@@ -132,12 +132,23 @@ export const AlertTitle = (props: ParagraphProps) => {
   );
 };
 
-export const AlertDescription = (props: ParagraphProps) => {
-  const [local, rest] = splitProps(props, ["class", "children"]);
+// A <div>, not a <p>: a description often holds a list, and a list inside a
+// <p> is invalid HTML. The ref accepts one written for the old <p>.
+type DescriptionProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "class" | "ref"> & {
+  class?: string;
+  ref?: HTMLElement | ((el: HTMLDivElement & HTMLParagraphElement) => void);
+};
+
+export const AlertDescription = (props: DescriptionProps) => {
+  const [local, rest] = splitProps(props, ["class", "children", "ref"]);
   return (
-    <p class={cn("zen-text-sm zen-opacity-90 zen-leading-snug", local.class)} {...rest}>
+    <div
+      ref={local.ref as HTMLDivElement | ((el: HTMLDivElement) => void)}
+      class={cn("zen-text-sm zen-opacity-90 zen-leading-snug", local.class)}
+      {...rest}
+    >
       {local.children}
-    </p>
+    </div>
   );
 };
 

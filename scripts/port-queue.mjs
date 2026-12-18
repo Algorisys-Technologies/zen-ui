@@ -78,8 +78,14 @@ export const QUEUED_PROPS = {
   "ContextMenuContentProps.onCloseAutoFocus": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
   "DialogContentProps.showCloseButton": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
   // From the SkillzEngine migration handoff: the backdrop is rendered for the
-  // caller and otherwise unreachable. Solid's name is `overlayClass`.
-  "DialogContentProps.overlayClass": { lacking: ["angular", "solid"], from: "react 14.9.0" },
+  // caller and otherwise unreachable.
+  "DialogContentProps.overlayClass": { lacking: ["angular"], from: "react 14.9.0" },
+  // Solid typed them for focus restore (trigger-less dialogs); React has them
+  // through Radix.
+  "DialogContentProps.onOpenAutoFocus": { lacking: ["angular"], from: "solid 14.9.0" },
+  "DialogContentProps.onCloseAutoFocus": { lacking: ["angular"], from: "solid 14.9.0" },
+  "AlertDialogContentProps.onOpenAutoFocus": { lacking: ["angular"], from: "solid 14.9.0" },
+  "AlertDialogContentProps.onCloseAutoFocus": { lacking: ["angular"], from: "solid 14.9.0" },
   "TabsProps.disabled": { lacking: ["angular"], from: "check:props type aliases (2026-12-10)" },
 };
 

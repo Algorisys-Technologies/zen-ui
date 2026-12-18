@@ -218,7 +218,7 @@ export const ContextMenuContent = (props: ContextMenuContentProps) => {
         }}
         onCloseAutoFocus={onCloseAutoFocus}
         class={cn(
-          "zen-z-50 zen-min-w-32 zen-overflow-hidden zen-rounded-zen-md zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md",
+          "zen-z-[var(--zen-z-overlay,50)] zen-min-w-32 zen-overflow-hidden zen-rounded-zen-md zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md",
           local.class,
         )}
       >

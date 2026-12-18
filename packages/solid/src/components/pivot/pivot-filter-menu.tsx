@@ -327,7 +327,7 @@ export const PivotFilterMenu: Component<PivotFilterMenuProps> = (props) => {
             ref={panelRef}
             role="dialog"
             aria-label={loc.t("pivot.filterFor", { label: props.label })}
-            class="zen-fixed zen-z-50 zen-flex zen-w-72 zen-flex-col zen-rounded-md zen-border zen-border-zen-border zen-bg-zen-background zen-text-zen-foreground zen-shadow-md"
+            class="zen-fixed zen-z-[var(--zen-z-overlay,50)] zen-flex zen-w-72 zen-flex-col zen-rounded-md zen-border zen-border-zen-border zen-bg-zen-background zen-text-zen-foreground zen-shadow-md"
             style={{
               top: `${position().top}px`,
               left: `${position().left}px`,

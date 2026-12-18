@@ -153,7 +153,7 @@ export const Select = (props: SelectProps) => {
         <KSelect.Content
           {...TOP_LAYER}
           class={cn(
-            "zen-z-50 zen-min-w-32 zen-overflow-hidden",
+            "zen-z-[var(--zen-z-overlay,50)] zen-min-w-32 zen-overflow-hidden",
             "zen-rounded-zen-md zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md",
           )}
         >

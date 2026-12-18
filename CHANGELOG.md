@@ -16,6 +16,39 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.9.0] - 2026-12-19
+
+Notes: `release-notes/solid/14.9.0.md`. The react 14.9.0 port, from the
+SkillzEngine migration handoff. Core changed only in `release-notes.ts`.
+
+The SkillzEngine handoff fixes that apply to Solid. Not ported, because the bug
+does not exist there: `inert` (Solid writes booleans correctly), the
+isomorphic layout effect, the Tooltip provider fallback (Kobalte has no
+provider), Checkbox padding (Kobalte's control is a `<div>`), menu-item link
+colour (Solid's DropdownMenuItem has no `asChild`).
+
+- Added: `--zen-z-overlay` on every overlay surface, including Combobox,
+  MultiCombobox, ContextMenu and the PivotGrid filter menu; Kobalte copies the
+  content's computed z-index onto its positioner as Radix does.
+- Added: `preflight-layered` export.
+- Added: DialogContent `overlayClass`; Likert `id` and `aria-labelledby`;
+  Combobox / MultiCombobox `aria-describedby` (on the input; Kobalte merges it
+  with its own description ids).
+- Added: `onOpenAutoFocus` / `onCloseAutoFocus` typed on DialogContent,
+  AlertDialogContent and SheetContent (Kobalte already took them).
+- Fixed: focus went to `<body>` when a Dialog, AlertDialog or Sheet opened
+  without a trigger closed (`lib/restore-focus.ts`). Kobalte can hand over the
+  event already prevented, so only a prevent by the caller's own handler opts
+  out.
+- Fixed: Likert focus follows the arrow keys.
+- Fixed: AlertDescription is a `<div>`; its ref accepts one typed for the `<p>`.
+- port-queue: the Dialog focus callbacks queued for Angular;
+  `DialogContentProps.overlayClass` now Angular only.
+
+Verified on the packed tarball in a Solid 1.9.21 app in Chromium, against the
+14.8.2 tarball as the before (focus `<body>`, z 50, `<p>`, no `id` /
+`aria-labelledby` / `aria-describedby`, focus left behind by the arrow keys).
+
 ## [react 14.9.0] - 2026-12-19
 
 Notes: `release-notes/react/14.9.0.md`. From the SkillzEngine migration
