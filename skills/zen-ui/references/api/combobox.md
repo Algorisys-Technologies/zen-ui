@@ -32,6 +32,7 @@ SKILL.md.
 - `invalid?: boolean | undefined`: The value is not acceptable (a required field left empty, say): the field is marked aria-invalid and its border takes the error colour, as Select's does.
 - `id?: string | undefined`: Lands on the trigger (the control that takes focus), so `<label for>` names it.
 - `aria-label?: string | undefined`: Names the field for assistive tech when no visible label does.
+- `aria-describedby?: string | undefined`: Ids of the elements that describe the field (a hint, an error), read after its name.
 - `className?: string | undefined`
 
 ### ComboboxOption (type)

@@ -3,6 +3,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { useLocale } from "../locale/locale";
+import { useRestoreFocus } from "../../lib/restore-focus";
 
 /**
  * Sheet — slide-in side panel built on Radix Dialog. Use when a Dialog
@@ -53,7 +54,7 @@ const SheetOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "zen-fixed zen-inset-0 zen-z-50 zen-bg-black/40",
+      "zen-fixed zen-inset-0 zen-z-[var(--zen-z-overlay,50)] zen-bg-black/40",
       "data-[state=open]:zen-anim-fade-in",
       "data-[state=closed]:zen-anim-fade-out",
       className,
@@ -65,7 +66,7 @@ SheetOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const sheetContentVariants = cva(
   [
-    "zen-fixed zen-z-50 zen-flex zen-flex-col zen-gap-4 zen-bg-zen-background zen-text-zen-foreground zen-p-6 zen-shadow-zen-lg",
+    "zen-fixed zen-z-[var(--zen-z-overlay,50)] zen-flex zen-flex-col zen-gap-4 zen-bg-zen-background zen-text-zen-foreground zen-p-6 zen-shadow-zen-lg",
     "zen-transition zen-ease-in-out",
     "focus-visible:zen-outline-none",
   ].join(" "),
@@ -111,8 +112,9 @@ export interface SheetContentProps
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   SheetContentProps
->(({ className, side = "right", showCloseButton = true, children, ...props }, ref) => {
+>(({ className, side = "right", showCloseButton = true, children, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
   const loc = useLocale();
+  const focus = useRestoreFocus(onOpenAutoFocus, onCloseAutoFocus);
   return (
   <SheetPortal>
     <SheetOverlay />
@@ -120,6 +122,7 @@ const SheetContent = React.forwardRef<
       ref={ref}
       className={cn(sheetContentVariants({ side }), className)}
       {...props}
+      {...focus}
     >
       {children}
       {showCloseButton ? (

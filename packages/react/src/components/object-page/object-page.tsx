@@ -2,6 +2,7 @@ import * as React from "react";
 import { arrowStep, settleScroll } from "@algorisys/zen-ui-core";
 import { cn } from "../../lib/cn";
 import { useLocale } from "../locale/locale";
+import { useIsomorphicLayoutEffect } from "../../lib/ssr";
 
 /**
  * ObjectPageLayout — the object detail page: a title bar that stays, an
@@ -178,7 +179,7 @@ export const ObjectPageLayout = React.forwardRef<HTMLDivElement, ObjectPageLayou
     // it. Measured rather than hardcoded from the height utility, so the two
     // cannot drift.
     const [barHeight, setBarHeight] = React.useState(0);
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       const el = barRef.current;
       if (!el) {
         setBarHeight(0);
@@ -199,7 +200,7 @@ export const ObjectPageLayout = React.forwardRef<HTMLDivElement, ObjectPageLayou
     // height, and neither term below reads it.
     const [tailSpace, setTailSpace] = React.useState(0);
     const lastId = sections[sections.length - 1]?.id;
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       const root = scrollRef.current;
       const last = lastId ? sectionRefs.current.get(lastId) : undefined;
       if (!root || !last) return;

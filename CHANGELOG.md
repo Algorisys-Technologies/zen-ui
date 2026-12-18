@@ -16,6 +16,58 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [react 14.9.0] - 2026-12-19
+
+Notes: `release-notes/react/14.9.0.md`. From the SkillzEngine migration
+handoff (React 18.3, Remix SSR, Bootstrap loaded alongside). React only: the
+other bindings are not changed and carry no new core; what
+they need is in `port-queue.mjs` (`DialogContentProps.overlayClass`) and in
+the list below.
+
+### Added (react)
+
+- `@algorisys/zen-ui-react/preflight-layered`: the preflight inside
+  `@layer zen-preflight`, so a host framework's unlayered rules (`.btn`) win
+  over its `[type="button"]` reset. Written by `scripts/layer-preflight.mjs`
+  in `build:lib`.
+- `--zen-z-overlay` (default 50): the z-index of every overlay surface
+  (`zen-z-[var(--zen-z-overlay,50)]`): Dialog, AlertDialog, Sheet, Popover,
+  Tooltip, menus, Select, TreeSelect, LookupField. Not defined in
+  `tokens.css`; the fallback is the default.
+- `DialogContent` `showCloseButton` (already on Sheet, and on Solid's and
+  vanilla's DialogContent) and `overlayClassName`.
+- `Likert` `id` and `aria-labelledby`, on the radiogroup.
+- `Combobox` / `MultiCombobox` `aria-describedby`, on the trigger.
+
+### Fixed (react)
+
+- React 18: `inert={true}` was warned about and dropped (Sidebar, a closing
+  SidebarMenuSub, a collapsed DynamicPageHeader), so hidden content stayed
+  focusable. `lib/ssr.ts` `inertProps()` passes `""` to React 18 and `true` to
+  React 19, which reads `""` as false.
+- React 18 SSR: `useLayoutEffect` warnings on every server render. The 14
+  component files that used it now use `useIsomorphicLayoutEffect`
+  (`lib/ssr.ts`); ESLint's `exhaustive-deps` checks it via `additionalHooks`.
+- A `Tooltip` outside a `TooltipProvider` threw (a 500 under SSR). It now
+  provides its own. `TooltipProvider` is a wrapper component rather than
+  Radix's `Provider` itself.
+- Focus went to `<body>` when a Dialog, AlertDialog or Sheet opened without a
+  trigger closed. `lib/restore-focus.ts` returns it to whatever had focus at
+  open; a caller's `onCloseAutoFocus` that prevents the default still wins.
+- `Likert`: arrow keys moved the selection but not the focus.
+- `Checkbox` had no `padding: 0`, so without the preflight it kept the
+  browser's `1px 6px` and the tick drew 2px wide.
+- `AlertDescription` rendered a `<p>`, so a list inside it was invalid HTML
+  and a hydration mismatch. It is a `<div>`; the ref type is `HTMLElement` so
+  refs typed for the `<p>` still compile.
+- Menu items rendered `asChild` as a link took the page's link colour and
+  underline.
+
+Verified on the packed tarball in React 18.3.1 and 19.3.1 consumer apps (SSR
+and Chromium), against the 14.8.0 tarball as the before.
+`check:size` React "both schedules" 92,577 B: about 95 B under the point
+where it rounds past its 90 kB budget.
+
 ## [vanilla 14.8.0] [web-components 14.8.0] - 2026-12-15
 
 Notes: `release-notes/vanilla/14.8.0.md`, `release-notes/web-components/14.8.0.md`.

@@ -80,6 +80,8 @@ export interface MultiComboboxProps {
   disabled?: boolean;
   /** Names the field for assistive tech, when no visible label does. */
   "aria-label"?: string;
+  /** Ids of the elements that describe the field (a hint, an error), read after its name. */
+  "aria-describedby"?: string;
   className?: string;
   /** Show a "Clear all" button inside the popover when ≥ 1 selected.
    *  Default true. */
@@ -103,6 +105,7 @@ const MultiCombobox: React.FC<MultiComboboxProps> = ({
   maxDisplayed = 3,
   disabled,
   "aria-label": ariaLabel,
+  "aria-describedby": ariaDescribedBy,
   className,
   showClearAll = true,
 }) => {
@@ -243,6 +246,7 @@ const MultiCombobox: React.FC<MultiComboboxProps> = ({
           role="combobox"
           aria-expanded={open}
           aria-label={ariaLabel}
+          aria-describedby={ariaDescribedBy}
           disabled={disabled}
           className={cn(
             "zen-justify-between zen-font-normal zen-text-start zen-min-h-10 zen-h-auto zen-py-1.5",

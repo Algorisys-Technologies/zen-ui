@@ -338,6 +338,7 @@ rest.
 | Status indicators | `--zen-status-{online, offline, away, busy}` | Avatar status dot |
 | Chart series | `--zen-chart-{1…8}` (categorical, stepped per theme; the order is colour-blind-validated, so re-check before reordering); optional `--zen-chart-{positive, negative}` (default: success / error) | AnalyticChart series, slices and tiles; waterfall up / down steps |
 | Radii | `--zen-radius-{sm, md, lg, full}` | `rounded-zen-*` utility |
+| Layering | `--zen-z-overlay` (default 50) | z-index of every overlay surface in React: dialogs, sheets, popovers, tooltips, menus, Select. Raise it above a host's own modals. The other bindings use a fixed 50 for now |
 | Shadows | `--zen-shadow-{xs, sm, md, lg, xl, 2xl}` | `shadow-zen-*` utility |
 | Spacing | `--zen-space-{0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16}` | Reserved; not yet used by primitives |
 | Zen-only scales | `--zen-color-<role>-{20, 50, 100, …, 900}` | Available for direct lookup when `data-theme="zen-theme"` |

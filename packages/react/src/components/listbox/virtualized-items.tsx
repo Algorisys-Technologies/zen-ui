@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "../../lib/cn";
+import { useIsomorphicLayoutEffect } from "../../lib/ssr";
 
 /**
  * VirtualizedItems — drop-in scrolling viewport that renders only the
@@ -110,7 +111,7 @@ export function VirtualizedItems<T>(props: VirtualizedItemsProps<T>): React.Reac
   const report = React.useRef(onRange);
   report.current = onRange;
   const last = React.useRef("");
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!virtualItems.length || !report.current) return;
     const min = virtualItems[0].index;
     const max = virtualItems[virtualItems.length - 1].index;

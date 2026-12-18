@@ -2,6 +2,7 @@ import * as React from "react";
 import { cn } from "../../lib/cn";
 import { Icon } from "../icon/icon";
 import { useLocale } from "../locale/locale";
+import { inertProps, useIsomorphicLayoutEffect } from "../../lib/ssr";
 
 /**
  * DynamicPage — a page whose header COLLAPSES ("snaps") as the content scrolls,
@@ -143,7 +144,7 @@ export const DynamicPage = React.forwardRef<HTMLDivElement, DynamicPageProps>(
     // title's height as an offset. Published as a custom property and written
     // imperatively: this changes on resize, not on render, and re-rendering the
     // whole page to move a header by 2px would be a poor trade.
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       const root = rootRef.current;
       if (!root || !titleEl || typeof ResizeObserver === "undefined") return;
       const sync = () =>
@@ -331,7 +332,7 @@ export const DynamicPageHeader = React.forwardRef<HTMLDivElement, DynamicPageHea
         style={pinned ? { top: "var(--zen-dynamic-page-title-h, 0px)" } : undefined}
         // Collapsed content is clipped, not removed — without this it keeps its
         // place in the tab order and the accessibility tree.
-        inert={!headerExpanded ? true : undefined}
+        {...inertProps(!headerExpanded)}
         {...props}
       >
         <div className="zen-min-h-0 zen-overflow-hidden">

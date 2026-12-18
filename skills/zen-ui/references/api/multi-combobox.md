@@ -31,6 +31,7 @@ SKILL.md.
 - `maxDisplayed?: number | undefined`: Cap how many chips show in the trigger before collapsing into "+N more". Default 3.
 - `disabled?: boolean | undefined`
 - `aria-label?: string | undefined`: Names the field for assistive tech, when no visible label does.
+- `aria-describedby?: string | undefined`: Ids of the elements that describe the field (a hint, an error), read after its name.
 - `className?: string | undefined`
 - `showClearAll?: boolean | undefined`: Show a "Clear all" button inside the popover when ≥ 1 selected. Default true.
 

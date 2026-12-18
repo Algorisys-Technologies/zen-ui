@@ -30,6 +30,7 @@ import { cn } from "../../lib/cn";
 import { Button } from "../button/button";
 import { Icon } from "../icon/icon";
 import { useLocale, type MessageKey } from "../locale/locale";
+import { useIsomorphicLayoutEffect } from "../../lib/ssr";
 
 /**
  * ScheduleGrid — the chrome every schedule chart needs, and none of what any
@@ -542,7 +543,7 @@ export function useScrollerMetrics(ref: React.RefObject<HTMLDivElement | null>) 
     );
   }, [ref]);
 
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     /* Coalesced into one frame. A wheel gesture fires scroll far faster than
@@ -573,7 +574,7 @@ export function useScrollerMetrics(ref: React.RefObject<HTMLDivElement | null>) 
      screenful would otherwise leave the axis ~15px too wide and trade the
      vertical scrollbar for a horizontal one. `measure` bails when nothing
      changed, so this cannot loop. */
-  React.useLayoutEffect(measure);
+  useIsomorphicLayoutEffect(measure);
 
   return { metrics, setMetrics, measure };
 }
@@ -728,7 +729,7 @@ export function ScheduleGrid<R extends ScheduleRowShape>({
      and the axis, not with anything a dependency list could name. Bails when
      nothing changed, so it cannot loop — which is the chain the rule warns of. */
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
     const edge = el.clientTop;
@@ -751,7 +752,7 @@ export function ScheduleGrid<R extends ScheduleRowShape>({
     return () => el.removeEventListener("scroll", follow);
   }, [axisBar, scrollerRef]);
   /* The bar mounts, or its range changes, with the chart already scrolled. */
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (axisBar) copyScroll(scrollerRef.current, axisBarRef.current);
   }, [axisBar, axisWidth, metrics.width, scrollerRef]);
 
@@ -887,7 +888,7 @@ export function ScheduleGrid<R extends ScheduleRowShape>({
     scrollRowIntoView(row);
   };
 
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const pending = pendingFocusRef.current;
     const el = scrollerRef.current;
     if (!pending || !el) return;

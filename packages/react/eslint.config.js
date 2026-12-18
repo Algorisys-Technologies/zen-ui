@@ -19,6 +19,9 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      // src/lib/ssr.ts wraps useLayoutEffect for server rendering; without this
+      // the rule stops checking the dependency lists of every effect using it.
+      'react-hooks/exhaustive-deps': ['warn', { additionalHooks: '^useIsomorphicLayoutEffect$' }],
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true }

@@ -10,7 +10,7 @@ import { cn } from "../../lib/cn";
 
 export const menuContentClass = (className?: string) =>
   cn(
-    "zen-z-50 zen-min-w-32 zen-overflow-hidden zen-rounded-zen-md zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md",
+    "zen-z-[var(--zen-z-overlay,50)] zen-min-w-32 zen-overflow-hidden zen-rounded-zen-md zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md",
     className,
   );
 
@@ -24,6 +24,8 @@ export const menuSubTriggerClass = (inset?: boolean, className?: string) =>
 
 export const menuItemClass = (variant: "default" | "destructive", inset?: boolean, className?: string) =>
   cn(
+    // An `asChild` link would otherwise take the page's link colour and underline.
+    "zen-text-inherit zen-no-underline",
     "zen-relative zen-flex zen-cursor-default zen-select-none zen-items-center zen-gap-2 zen-rounded-zen-sm zen-px-2 zen-py-zen-menu-y zen-text-sm zen-outline-none",
     "data-[highlighted]:zen-bg-zen-muted",
     "data-[disabled]:zen-pointer-events-none data-[disabled]:zen-opacity-50",

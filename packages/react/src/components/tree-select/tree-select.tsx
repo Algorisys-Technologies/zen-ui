@@ -14,6 +14,7 @@ import { cn } from "../../lib/cn";
 import { useAnchoredPlacement } from "../../lib/anchored";
 import { Icon } from "../icon/icon";
 import { useLocale } from "../locale/locale";
+import { useIsomorphicLayoutEffect } from "../../lib/ssr";
 
 export type { TreeSelectNode };
 
@@ -167,7 +168,7 @@ export const TreeSelect = React.forwardRef<HTMLInputElement, TreeSelectProps>(
     // changes: the list is only a scroller once its height is capped, so a
     // list opening on a row far down has to start there.
     const fromPointer = React.useRef(false);
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       const list = listRef.current;
       if (!open || !list) return;
       if (fromPointer.current) {
@@ -329,7 +330,7 @@ export const TreeSelect = React.forwardRef<HTMLInputElement, TreeSelectProps>(
               aria-label={ariaLabel ?? placeholder}
               // Presses in the list must not take focus from the field.
               onMouseDown={(e) => e.preventDefault()}
-              className="zen-z-50 zen-overflow-y-auto zen-rounded-zen-md zen-border zen-border-solid zen-border-zen-border zen-bg-zen-background zen-p-1 zen-shadow-md"
+              className="zen-z-[var(--zen-z-overlay,50)] zen-overflow-y-auto zen-rounded-zen-md zen-border zen-border-solid zen-border-zen-border zen-bg-zen-background zen-p-1 zen-shadow-md"
             >
               {rows.length === 0 ? (
                 <div className="zen-px-2 zen-py-1.5 zen-text-sm zen-text-zen-muted-fg">{emptyMessage ?? loc.t("treeSelect.noMatches")}</div>

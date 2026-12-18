@@ -137,12 +137,15 @@ const AlertTitle = React.forwardRef<
 AlertTitle.displayName = "AlertTitle";
 
 /* ----------------------------- Description --------------------------- */
+// A <div>, not a <p>: a description often holds a list, and a list inside a
+// <p> is invalid HTML that fails hydration. Typed as HTMLElement so a ref
+// written for the old <p> still compiles.
 const AlertDescription = React.forwardRef<
-  HTMLParagraphElement,
-  React.HTMLAttributes<HTMLParagraphElement>
+  HTMLElement,
+  React.HTMLAttributes<HTMLElement>
 >(({ className, ...props }, ref) => (
-  <p
-    ref={ref}
+  <div
+    ref={ref as React.Ref<HTMLDivElement>}
     className={cn("zen-text-sm zen-opacity-90 zen-leading-snug", className)}
     {...props}
   />

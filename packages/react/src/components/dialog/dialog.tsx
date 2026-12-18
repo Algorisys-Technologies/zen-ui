@@ -2,6 +2,7 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { cn } from "../../lib/cn";
 import { useLocale } from "../locale/locale";
+import { useRestoreFocus } from "../../lib/restore-focus";
 
 /**
  * Dialog — modal overlay on @radix-ui/react-dialog.
@@ -40,7 +41,7 @@ const DialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
-    className={cn("zen-fixed zen-inset-0 zen-z-50 zen-bg-black/50", className)}
+    className={cn("zen-fixed zen-inset-0 zen-z-[var(--zen-z-overlay,50)] zen-bg-black/50", className)}
     {...props}
   />
 ));
@@ -60,19 +61,25 @@ export interface DialogContentProps
    * panel, and widens the cap so the measure has room to do its work.
    */
   variant?: "default" | "paper";
+  /** Show the built-in close ✕. Default true. Turn it off for a dialog that
+   *  must be answered rather than dismissed. */
+  showCloseButton?: boolean;
+  /** Classes for the backdrop, which is rendered for you and otherwise out of reach. */
+  overlayClassName?: string;
 }
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContentProps
->(({ className, children, variant = "default", ...props }, ref) => {
+>(({ className, children, variant = "default", showCloseButton = true, overlayClassName, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
   const loc = useLocale();
+  const focus = useRestoreFocus(onOpenAutoFocus, onCloseAutoFocus);
   const paper = variant === "paper";
   const content = (
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "zen-z-50 focus:zen-outline-none",
+        "zen-z-[var(--zen-z-overlay,50)] focus:zen-outline-none",
         paper
           ? [
               /* Relative inside the scroll container, so it flows with the
@@ -97,25 +104,28 @@ const DialogContent = React.forwardRef<
         className,
       )}
       {...props}
+      {...focus}
     >
       {children}
-      <DialogPrimitive.Close
-        aria-label={loc.t("common.close")}
-        className={cn(
-          "zen-absolute zen-end-3 zen-top-3 zen-h-7 zen-w-7 zen-inline-flex zen-items-center zen-justify-center",
-          "zen-rounded-zen-sm zen-bg-transparent zen-border-0 zen-cursor-pointer zen-text-zen-muted-fg",
-          "hover:zen-text-zen-foreground hover:zen-bg-zen-muted",
-          "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring",
-        )}
-      >
-        <XIcon />
-      </DialogPrimitive.Close>
+      {showCloseButton ? (
+        <DialogPrimitive.Close
+          aria-label={loc.t("common.close")}
+          className={cn(
+            "zen-absolute zen-end-3 zen-top-3 zen-h-7 zen-w-7 zen-inline-flex zen-items-center zen-justify-center",
+            "zen-rounded-zen-sm zen-bg-transparent zen-border-0 zen-cursor-pointer zen-text-zen-muted-fg",
+            "hover:zen-text-zen-foreground hover:zen-bg-zen-muted",
+            "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring",
+          )}
+        >
+          <XIcon />
+        </DialogPrimitive.Close>
+      ) : null}
     </DialogPrimitive.Content>
   );
 
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay className={overlayClassName} />
       {/*
        * Paper mode needs a scroll CONTAINER, and it has to be a real element
        * rather than `overflow-y-auto` on the overlay: Radix, like Kobalte,
@@ -127,7 +137,7 @@ const DialogContent = React.forwardRef<
        * overflow-y-auto` and needs no wrapper.
        */}
       {paper ? (
-        <div className="zen-fixed zen-inset-0 zen-z-50 zen-overflow-y-auto">{content}</div>
+        <div className="zen-fixed zen-inset-0 zen-z-[var(--zen-z-overlay,50)] zen-overflow-y-auto">{content}</div>
       ) : (
         content
       )}
