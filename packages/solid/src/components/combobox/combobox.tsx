@@ -94,6 +94,8 @@ export type ComboboxProps = {
   id?: string;
   /** Names the field for assistive tech when no visible label does. */
   "aria-label"?: string;
+  /** Ids of the elements that describe the field (a hint, an error), read after its name. */
+  "aria-describedby"?: string;
   class?: string;
 };
 
@@ -126,6 +128,7 @@ export const Combobox = (rawProps: ComboboxProps) => {
     "class",
     "id",
     "aria-label",
+    "aria-describedby",
   ]);
 
   const isAsync = () => typeof props.onSearch === "function";
@@ -289,6 +292,7 @@ export const Combobox = (rawProps: ComboboxProps) => {
         <KCombobox.Input
           id={props.id}
           aria-label={props["aria-label"]}
+          aria-describedby={props["aria-describedby"]}
           class="zen-flex-1 zen-min-w-0 zen-bg-transparent zen-border-0 zen-outline-none zen-text-sm placeholder:zen-text-zen-muted-fg"
           placeholder={props.searchPlaceholder ?? loc.t("combobox.searchPlaceholder")}
         />
@@ -302,7 +306,7 @@ export const Combobox = (rawProps: ComboboxProps) => {
         <KCombobox.Content
           {...TOP_LAYER}
           class={cn(
-            "zen-z-50 zen-min-w-44 zen-overflow-hidden zen-rounded-zen-md zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md",
+            "zen-z-[var(--zen-z-overlay,50)] zen-min-w-44 zen-overflow-hidden zen-rounded-zen-md zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md",
           )}
         >
           <Show when={asyncLoading()}>

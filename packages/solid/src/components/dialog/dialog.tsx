@@ -1,6 +1,7 @@
 import { type JSX, Show, splitProps } from "solid-js";
 import * as KDialog from "@kobalte/core/dialog";
 import { cn } from "../../lib/cn";
+import { restoreFocus } from "../../lib/restore-focus";
 import { useLocale } from "../locale/locale";
 
 /**
@@ -52,7 +53,7 @@ export const DialogOverlay = (props: DialogOverlayProps) => {
   return (
     <KDialog.Overlay
       {...rest}
-      class={cn("zen-fixed zen-inset-0 zen-z-50 zen-bg-black/50", local.class)}
+      class={cn("zen-fixed zen-inset-0 zen-z-[var(--zen-z-overlay,50)] zen-bg-black/50", local.class)}
     >
       {local.children}
     </KDialog.Overlay>
@@ -67,6 +68,12 @@ export type DialogContentProps = Omit<
   children?: JSX.Element;
   /** Render the ✕ close affordance in the top-right corner. Default true. */
   showCloseButton?: boolean;
+  /** Classes for the backdrop, which is rendered for you and otherwise out of reach. */
+  overlayClass?: string;
+  /** Runs when the dialog opens, before focus moves into it. */
+  onOpenAutoFocus?: (event: Event) => void;
+  /** Runs when the dialog closes, before focus returns. Call `preventDefault()` to place focus yourself. */
+  onCloseAutoFocus?: (event: Event) => void;
   /**
    * `paper` turns the panel into a document sheet — see <Paper>. Default
    * `default`, so existing dialogs are byte-identical.
@@ -83,12 +90,13 @@ export type DialogContentProps = Omit<
 
 export const DialogContent = (props: DialogContentProps) => {
   const loc = useLocale();
-  const [local, rest] = splitProps(props, ["class", "children", "showCloseButton", "variant"]);
+  const [local, rest] = splitProps(props, ["class", "children", "showCloseButton", "variant", "overlayClass", "onOpenAutoFocus", "onCloseAutoFocus"]);
+  const focus = restoreFocus(local);
   const showClose = () => local.showCloseButton ?? true;
   const paper = () => local.variant === "paper";
   return (
     <KDialog.Portal>
-      <DialogOverlay />
+      <DialogOverlay class={local.overlayClass} />
       {/*
        * Paper mode needs a scroll CONTAINER, and it has to be a real element
        * rather than `overflow-y-auto` on the overlay: Kobalte renders Overlay
@@ -102,7 +110,7 @@ export const DialogContent = (props: DialogContentProps) => {
        * two cannot drift; only one ever renders.
        */}
       <Show when={paper()} fallback={content()}>
-        <div class="zen-fixed zen-inset-0 zen-z-50 zen-overflow-y-auto">{content()}</div>
+        <div class="zen-fixed zen-inset-0 zen-z-[var(--zen-z-overlay,50)] zen-overflow-y-auto">{content()}</div>
       </Show>
     </KDialog.Portal>
   );
@@ -111,8 +119,9 @@ export const DialogContent = (props: DialogContentProps) => {
     return (
       <KDialog.Content
         {...rest}
+        {...focus}
         class={cn(
-          "zen-z-50 focus:zen-outline-none",
+          "zen-z-[var(--zen-z-overlay,50)] focus:zen-outline-none",
           paper()
             ? [
                 /* Relative inside the scroll container, so it flows with the

@@ -3,6 +3,7 @@ import * as KAlertDialog from "@kobalte/core/alert-dialog";
 import * as KButton from "@kobalte/core/button";
 import { useDialogContext } from "@kobalte/core/dialog";
 import { cn } from "../../lib/cn";
+import { restoreFocus } from "../../lib/restore-focus";
 
 /**
  * AlertDialog — destructive-confirm modal built on Kobalte AlertDialog.
@@ -80,7 +81,7 @@ export const AlertDialogOverlay = (props: AlertDialogOverlayProps) => {
   return (
     <KAlertDialog.Overlay
       {...rest}
-      class={cn("zen-fixed zen-inset-0 zen-z-50 zen-bg-black/50", local.class)}
+      class={cn("zen-fixed zen-inset-0 zen-z-[var(--zen-z-overlay,50)] zen-bg-black/50", local.class)}
     >
       {local.children}
     </KAlertDialog.Overlay>
@@ -93,17 +94,23 @@ export type AlertDialogContentProps = Omit<
 > & {
   class?: string;
   children?: JSX.Element;
+  /** Runs when the dialog opens, before focus moves into it. */
+  onOpenAutoFocus?: (event: Event) => void;
+  /** Runs when the dialog closes, before focus returns. Call `preventDefault()` to place focus yourself. */
+  onCloseAutoFocus?: (event: Event) => void;
 };
 
 export const AlertDialogContent = (props: AlertDialogContentProps) => {
-  const [local, rest] = splitProps(props, ["class", "children"]);
+  const [local, rest] = splitProps(props, ["class", "children", "onOpenAutoFocus", "onCloseAutoFocus"]);
+  const focus = restoreFocus(local);
   return (
     <KAlertDialog.Portal>
       <AlertDialogOverlay />
       <KAlertDialog.Content
         {...rest}
+        {...focus}
         class={cn(
-          "zen-fixed zen-left-1/2 zen-top-1/2 zen-z-50 -zen-translate-x-1/2 -zen-translate-y-1/2",
+          "zen-fixed zen-left-1/2 zen-top-1/2 zen-z-[var(--zen-z-overlay,50)] -zen-translate-x-1/2 -zen-translate-y-1/2",
           "zen-w-full zen-max-w-lg zen-max-h-[85vh] zen-overflow-y-auto",
           "zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-text-zen-foreground zen-p-6 zen-shadow-zen-lg",
           "focus:zen-outline-none",

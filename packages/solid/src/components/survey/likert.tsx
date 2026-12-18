@@ -79,6 +79,11 @@ export interface LikertProps {
   readOnly?: boolean;
   class?: string;
   name?: string;
+  /** Lands on the radiogroup. */
+  id?: string;
+  /** Names the radiogroup from elsewhere on the page, in place of `question`
+   *  (leave `question` out and nothing is printed above the scale). */
+  "aria-labelledby"?: string;
 }
 
 export const Likert = (props: LikertProps) => {
@@ -115,21 +120,19 @@ export const Likert = (props: LikertProps) => {
             : 0
         : arrowStep(e.key, e.currentTarget as Element);
     const opts = options();
-    if (step === 1) {
-      e.preventDefault();
-      const next = opts[Math.min(opts.length - 1, idx + 1)];
-      update(next.value);
-    } else if (step === -1) {
-      e.preventDefault();
-      const next = opts[Math.max(0, idx - 1)];
-      update(next.value);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      update(opts[0].value);
-    } else if (e.key === "End") {
-      e.preventDefault();
-      update(opts[opts.length - 1].value);
-    }
+    const target = step
+      ? Math.max(0, Math.min(opts.length - 1, idx + step))
+      : e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? opts.length - 1
+          : -1;
+    if (target < 0) return;
+    e.preventDefault();
+    update(opts[target].value);
+    // Focus follows the selection, or the ring stays on the old option while
+    // the dot moves to the new one.
+    (e.currentTarget as Element).querySelectorAll<HTMLElement>('[role="radio"]')[target]?.focus();
   };
 
   return (
@@ -149,7 +152,9 @@ export const Likert = (props: LikertProps) => {
       </Show>
       <div
         role="radiogroup"
-        aria-label={props.question}
+        id={props.id}
+        aria-labelledby={props["aria-labelledby"]}
+        aria-label={props["aria-labelledby"] ? undefined : props.question}
         aria-disabled={props.disabled || undefined}
         aria-readonly={props.readOnly || undefined}
         onKeyDown={onKeyDown}
