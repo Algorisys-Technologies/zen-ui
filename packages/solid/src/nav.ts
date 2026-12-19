@@ -128,7 +128,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Rating", path: "/rating", description: "5-star rating input; hover preview, arrow-key nav, sm / md / lg", source: "packages/solid/src/demos/rating.tsx" },
       { label: "NPS", path: "/nps", description: "Net Promoter Score 0-10 strip with detractor / passive / promoter buckets", source: "packages/solid/src/demos/nps.tsx" },
-      { label: "Likert", path: "/likert", description: "n-point attitudinal scale; segmented + stacked layouts", source: "packages/solid/src/demos/likert.tsx", updated: "14.9.0" },
+      { label: "Likert", path: "/likert", description: "n-point attitudinal scale; segmented + stacked layouts", source: "packages/solid/src/demos/likert.tsx", updated: "14.10.0" },
     ],
   },
   {
@@ -142,9 +142,9 @@ export const NAV: NavGroup[] = [
   {
     group: "Form (Kobalte)",
     items: [
-      { label: "Switch", path: "/switch", description: "Toggle for immediate settings; sizes, controlled / uncontrolled", source: "packages/solid/src/demos/switch.tsx", updated: "13.8.1" },
-      { label: "Checkbox", path: "/checkbox", description: "Binary + indeterminate tri-state; sizes, form submission", source: "packages/solid/src/demos/checkbox.tsx", updated: "13.8.1" },
-      { label: "RadioGroup", path: "/radio-group", description: "Roving tabindex, arrow-key nav, form submission", source: "packages/solid/src/demos/radio-group.tsx", updated: "13.8.1" },
+      { label: "Switch", path: "/switch", description: "Toggle for immediate settings; sizes, controlled / uncontrolled", source: "packages/solid/src/demos/switch.tsx", updated: "14.10.0" },
+      { label: "Checkbox", path: "/checkbox", description: "Binary + indeterminate tri-state; sizes, form submission", source: "packages/solid/src/demos/checkbox.tsx", updated: "14.10.0" },
+      { label: "RadioGroup", path: "/radio-group", description: "Roving tabindex, arrow-key nav, form submission", source: "packages/solid/src/demos/radio-group.tsx", updated: "14.10.0" },
       { label: "Slider", path: "/slider", description: "Single + range, vertical, full keyboard control", source: "packages/solid/src/demos/slider.tsx", updated: "13.8.1" },
       { label: "Select", path: "/select", description: "Keyboard nav, option groups, form submission", source: "packages/solid/src/demos/select.tsx" , updated: "14.8.1" },
     ],

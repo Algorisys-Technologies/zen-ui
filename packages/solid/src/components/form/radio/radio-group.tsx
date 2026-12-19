@@ -146,7 +146,7 @@ export const RadioGroupItem = (props: RadioGroupItemProps) => {
       />
       <KRadioGroup.ItemControl
         class={cn(
-          "zen-aspect-square zen-rounded-zen-full zen-border zen-border-zen-border zen-text-zen-primary zen-bg-zen-background",
+          "zen-aspect-square zen-rounded-zen-full zen-border zen-border-[color:var(--zen-color-control-border,var(--zen-color-border))] zen-text-zen-primary zen-bg-zen-background",
           "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring focus-visible:zen-ring-offset-2",
           "data-[disabled]:zen-cursor-not-allowed data-[disabled]:zen-opacity-50",
           "data-[checked]:zen-border-zen-primary",

@@ -189,7 +189,7 @@ export const Likert = React.forwardRef<HTMLDivElement, LikertProps>(
           className={cn(
             layout === "segmented" &&
               // scroll the scale horizontally on narrow widths (keep corner clip vertically)
-              "zen-flex zen-max-w-full zen-items-stretch zen-rounded-zen-md zen-border zen-border-zen-border zen-overflow-x-auto zen-overflow-y-hidden zen-bg-zen-background",
+              "zen-flex zen-max-w-full zen-items-stretch zen-rounded-zen-md zen-border zen-border-[color:var(--zen-color-control-border,var(--zen-color-border))] zen-overflow-x-auto zen-overflow-y-hidden zen-bg-zen-background",
             layout === "stacked" && "zen-flex zen-flex-col zen-gap-1",
             // No border or fill: the marks are the affordance, and the ends are
             // named by the captions underneath rather than by a frame.
@@ -242,7 +242,7 @@ export const Likert = React.forwardRef<HTMLDivElement, LikertProps>(
                       "zen-h-4 zen-w-4 zen-rounded-zen-full zen-border",
                       selected
                         ? "zen-border-zen-primary zen-bg-zen-primary"
-                        : "zen-border-zen-border zen-bg-zen-background",
+                        : "zen-border-[color:var(--zen-color-control-border,var(--zen-color-border))] zen-bg-zen-background",
                     )}
                   >
                     {selected ? (
@@ -285,7 +285,7 @@ export const Likert = React.forwardRef<HTMLDivElement, LikertProps>(
                       "zen-h-4 zen-w-4 zen-rounded-zen-full zen-border",
                       selected
                         ? "zen-border-zen-primary zen-bg-zen-primary"
-                        : "zen-border-zen-border zen-bg-zen-background",
+                        : "zen-border-[color:var(--zen-color-control-border,var(--zen-color-border))] zen-bg-zen-background",
                     )}
                   >
                     {selected ? (

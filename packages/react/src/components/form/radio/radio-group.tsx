@@ -118,7 +118,7 @@ const RadioGroupRadio = React.forwardRef<
     className={cn(
       // zen-p-0: a <button>'s default padding is 1px 6px, which left a 16px
       // radio 2px of content width and squeezed the dot into a 2×8 bar.
-      "zen-aspect-square zen-p-0 zen-rounded-zen-full zen-border zen-border-zen-border zen-text-zen-primary",
+      "zen-aspect-square zen-p-0 zen-rounded-zen-full zen-border zen-border-[color:var(--zen-color-control-border,var(--zen-color-border))] zen-text-zen-primary",
       "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring focus-visible:zen-ring-offset-2",
       "disabled:zen-cursor-not-allowed disabled:zen-opacity-50",
       "data-[state=checked]:zen-border-zen-primary",
