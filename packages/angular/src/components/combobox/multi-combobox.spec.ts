@@ -208,4 +208,14 @@ describe("MultiCombobox", () => {
     await settle();
     expect(control.value).toEqual(["sales", "engineer"]);
   });
+
+  it("aria-describedby lands on the trigger, not the host", async () => {
+    const { container } = await render(
+      `<zen-multi-combobox aria-describedby="hint" [options]="opts" /><p id="hint">Pick any roles.</p>`,
+      { imports: [MultiCombobox], componentProperties: { opts: ROLES } },
+    );
+    const trigger = document.querySelector<HTMLButtonElement>('button[role="combobox"]')!;
+    await vi.waitFor(() => expect(trigger).toHaveAccessibleDescription("Pick any roles."));
+    expect(container.querySelector("zen-multi-combobox")).not.toHaveAttribute("aria-describedby");
+  });
 });

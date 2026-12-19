@@ -157,7 +157,7 @@ const initialsFrom = (name: string) =>
 
 const menuContentClass = (align: "start" | "end") =>
   cn(
-    "zen-absolute zen-top-full zen-mt-1 zen-z-50 zen-min-w-32 zen-overflow-hidden",
+    "zen-absolute zen-top-full zen-mt-1 zen-z-[var(--zen-z-overlay,50)] zen-min-w-32 zen-overflow-hidden",
     align === "end" ? "zen-right-0" : "zen-left-0",
     "zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-zen-md",
     "data-[state=open]:zen-anim-fade-in data-[state=closed]:zen-anim-fade-out",

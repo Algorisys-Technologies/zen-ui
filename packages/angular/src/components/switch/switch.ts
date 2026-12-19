@@ -115,7 +115,7 @@ export class Switch implements OnInit, ControlValueAccessor, FormCheckboxControl
       "zen-transition-colors",
       "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring focus-visible:zen-ring-offset-2",
       "disabled:zen-cursor-not-allowed disabled:zen-opacity-50",
-      "data-[state=checked]:zen-bg-zen-primary data-[state=unchecked]:zen-bg-zen-muted",
+      "data-[state=checked]:zen-bg-zen-primary data-[state=unchecked]:zen-bg-[color:var(--zen-color-control-border,var(--zen-color-muted))]",
       TRACK_SIZES[this.size()],
       this.userClass(),
     ),

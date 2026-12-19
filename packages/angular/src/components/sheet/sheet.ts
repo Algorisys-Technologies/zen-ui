@@ -8,6 +8,7 @@ import {
   forwardRef,
   inject,
   input,
+  output,
 } from "@angular/core";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@algorisys/zen-ui-core/cn";
@@ -47,7 +48,7 @@ import { Dialog, DialogClose, DialogDescription, DialogTitle, DialogTrigger, typ
 
 export const sheetContentVariants = cva(
   [
-    "zen-fixed zen-z-50 zen-flex zen-flex-col zen-gap-4 zen-bg-zen-background zen-text-zen-foreground zen-p-6 zen-shadow-zen-lg",
+    "zen-fixed zen-z-[var(--zen-z-overlay,50)] zen-flex zen-flex-col zen-gap-4 zen-bg-zen-background zen-text-zen-foreground zen-p-6 zen-shadow-zen-lg",
     "zen-transition zen-ease-in-out",
     "focus-visible:zen-outline-none",
   ],
@@ -96,7 +97,7 @@ export class Sheet extends Dialog {
   override overlayClasses = [
     "zen-fixed",
     "zen-inset-0",
-    "zen-z-50",
+    "zen-z-[var(--zen-z-overlay,50)]",
     "zen-bg-black/40",
     "data-[state=open]:zen-anim-fade-in",
     "data-[state=closed]:zen-anim-fade-out",
@@ -119,6 +120,10 @@ export class SheetContent implements DialogPanel {
   readonly side = input<NonNullable<VariantProps<typeof sheetContentVariants>["side"]>>("right");
   /** Show the built-in ✕ in the top end corner. */
   readonly showCloseButton = input(true, { transform: booleanAttribute });
+  /** Before focus moves into the sheet. `preventDefault()` to place it yourself. */
+  readonly openAutoFocus = output<Event>();
+  /** Before focus returns to the opener. `preventDefault()` to place it yourself. */
+  readonly closeAutoFocus = output<Event>();
   /**
    * Classes for the panel — React's `className` on SheetContent. Not `class`:
    * Angular drops a static `class` on an `<ng-template>` (see DialogContent).

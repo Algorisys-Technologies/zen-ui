@@ -373,4 +373,14 @@ describe("Combobox", () => {
     await settle();
     expect(trigger()).toBeDisabled();
   });
+
+  it("aria-describedby lands on the trigger, not the host", async () => {
+    const { container } = await render(
+      `<zen-combobox aria-describedby="hint" [options]="opts" /><p id="hint">Pick one framework.</p>`,
+      { imports: [Combobox], componentProperties: { opts: FRAMEWORKS } },
+    );
+    await settle();
+    expect(trigger()).toHaveAccessibleDescription("Pick one framework.");
+    expect(container.querySelector("zen-combobox")).not.toHaveAttribute("aria-describedby");
+  });
 });

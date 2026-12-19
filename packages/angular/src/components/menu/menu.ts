@@ -440,7 +440,7 @@ export class MenuPanel {
 /* ------------------------------------------------------------------------ */
 
 const MENU_CONTENT = [
-  "zen-block zen-z-50 zen-min-w-32 zen-overflow-hidden zen-rounded-zen-md zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md",
+  "zen-block zen-z-[var(--zen-z-overlay,50)] zen-min-w-32 zen-overflow-hidden zen-rounded-zen-md zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md",
 ];
 
 /** A menu's content template. Subclassed by DropdownMenuContent / SubContent. */

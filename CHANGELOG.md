@@ -16,6 +16,66 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [angular 14.8.0] - 2026-12-19
+
+Notes: `release-notes/angular/14.8.0.md`. Angular changes are in the vanilla
+14.9.0 section below, under "angular".
+
+## [web-components 14.9.0] - 2026-12-19
+
+Notes: `release-notes/web-components/14.9.0.md`. Changes are in the vanilla
+14.9.0 section below, under "web-components", plus everything vanilla ships.
+
+## [vanilla 14.9.0] - 2026-12-19
+
+Notes: `release-notes/vanilla/14.9.0.md`. Released in one commit with
+web-components 14.9.0 and angular 14.8.0: the react/solid 14.9.0 batch
+(SkillzEngine handoff) and 14.10.0's `--zen-color-control-border`. Core
+changed only in `release-notes.ts`.
+
+### Ported (vanilla, web-components, angular)
+
+- `--zen-color-control-border` on the unchecked Checkbox, RadioGroupItem and
+  Likert outlines and the Switch off-track, in all three. Chromium on the
+  built output: unset, the four colours equal today's; set, all four take it.
+- `--zen-z-overlay`: vanilla's overlays and popup lists (Dialog, AlertDialog,
+  Sheet, ValueHelp, Popover, Tooltip, menus, ShellBar/Toolbar/ButtonFamily
+  menus, Select, Combobox, TreeSelect, LookupField, DataTable edit list).
+  Angular: the same panels, plus `src/overlay-layer.css` (in `style.css`)
+  setting `.cdk-overlay-container` to `var(--zen-z-overlay, 1000)`. The
+  container is the stacking context that competes with the host page, and
+  1000 is the CDK's own value, so nothing moves until the token is set.
+  Pivot drag and SkipToContent keep `z-50`, as in React.
+- `/preflight-layered` export in vanilla, web-components and Angular.
+- vanilla: Checkbox `zen-p-0` (was `1px 6px` without the preflight);
+  AlertDescription is a `<div>`; Likert focus follows the arrow keys, and
+  `id` / `aria-labelledby` land on the radiogroup (they were on the wrapper);
+  Combobox and MultiCombobox `aria-describedby` on the trigger; Dialog
+  `overlayClass`. Focus restore for a dialog opened without a trigger already
+  worked (`lib/focus-trap.ts` returns focus to the element focused at open);
+  verified in Chromium against vanilla 14.8.0 from npm.
+- web-components: `<zen-likert aria-labelledby>`, `<zen-combobox
+  aria-describedby>`, `<zen-multi-combobox aria-describedby>` forwarded to
+  the control (`withAria` learns `aria-describedby`); `<zen-dialog
+  overlay-class>`. Likert's `id` stays on the host element.
+- angular: DialogContent `showCloseButton` (beside `hideClose`),
+  `overlayClass`, and `(openAutoFocus)` / `(closeAutoFocus)` outputs, also
+  on AlertDialogContent (inherited) and SheetContent. Open overrides CDK's
+  protected `_captureInitialFocus`; close cannot override the private
+  `_restoreFocus`, so `Dialog.hide()` emits first and clears
+  `restoreFocus` on the shared config when prevented. Likert `id` /
+  `aria-labelledby` (stripped from the host, as NumberField does);
+  Combobox / MultiCombobox `aria-describedby`. Already correct and not
+  changed: Checkbox padding, Likert focus-follow, focus restore (CDK
+  `restoreFocus`). AlertDescription is a directive on the caller's
+  element, so its JSDoc now shows `<div zenAlertDescription>` and says why.
+  Port-queue: six DialogContent / AlertDialogContent entries closed.
+- Not applicable outside React: Tooltip provider, `inert`, the
+  `useLayoutEffect` server warning. Menu-link colour: React's fix is for an
+  `asChild` link that IS the item. Vanilla builds its items from data, and
+  Angular's items are their own elements with no `asChild`, so in neither can
+  an `<a>` be the item.
+
 ## [react 14.10.0] - 2026-12-19
 
 Notes: `release-notes/react/14.10.0.md`. The same change as solid 14.10.0,

@@ -225,7 +225,7 @@ export function ValueHelp(props: ValueHelpProps): ZenComponent<ValueHelpProps> {
 
   const overlay = document.createElement("div");
   overlay.className = cn(
-    "zen-fixed zen-inset-0 zen-z-50 zen-bg-black/50",
+    "zen-fixed zen-inset-0 zen-z-[var(--zen-z-overlay,50)] zen-bg-black/50",
     "data-[state=open]:zen-anim-fade-in data-[state=closed]:zen-anim-fade-out",
   );
 
@@ -236,7 +236,7 @@ export function ValueHelp(props: ValueHelpProps): ZenComponent<ValueHelpProps> {
 
   const setContentClass = () => {
     content.className = cn(
-      "zen-fixed zen-left-1/2 zen-top-1/2 zen-z-50 -zen-translate-x-1/2 -zen-translate-y-1/2",
+      "zen-fixed zen-left-1/2 zen-top-1/2 zen-z-[var(--zen-z-overlay,50)] -zen-translate-x-1/2 -zen-translate-y-1/2",
       "zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-text-zen-foreground zen-shadow-zen-lg",
       "focus:zen-outline-none",
       // The tab panels scroll on their own, so the dialog's padding and scroller

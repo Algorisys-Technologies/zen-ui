@@ -119,7 +119,7 @@ export function Tooltip(props: TooltipProps): TooltipHandle {
 
   const renderContent = () => {
     content.className = cn(
-      "zen-z-50 zen-max-w-xs zen-px-2.5 zen-py-1.5",
+      "zen-z-[var(--zen-z-overlay,50)] zen-max-w-xs zen-px-2.5 zen-py-1.5",
       "zen-rounded-zen-md zen-bg-zen-neutral zen-text-xs zen-text-zen-neutral-fg",
       "zen-shadow-md zen-pointer-events-none",
       // Radix keys the fade on data-state; open shows, closed fades out before unmount.

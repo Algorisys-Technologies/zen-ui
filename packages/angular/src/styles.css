@@ -7,6 +7,7 @@
 @import "../../core/styles/preflight.css";
 /* CDK overlay structure — inside dist/style.css for consumers. */
 @import "@angular/cdk/overlay-prebuilt.css";
+@import "./overlay-layer.css";
 @import "./app.css";
 @import "./demos/demo-helpers.css";
 @unocss all;

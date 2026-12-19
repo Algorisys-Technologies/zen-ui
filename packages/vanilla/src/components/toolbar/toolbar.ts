@@ -71,7 +71,7 @@ export interface ToolbarProps extends BaseProps {
 const GAP = 8; // zen-gap-2, in px — the row's gap, needed to sum measured widths
 
 const MENU_CONTENT_CLASS = cn(
-  "zen-absolute zen-right-0 zen-top-full zen-mt-1 zen-z-50 zen-min-w-32 zen-overflow-hidden",
+  "zen-absolute zen-right-0 zen-top-full zen-mt-1 zen-z-[var(--zen-z-overlay,50)] zen-min-w-32 zen-overflow-hidden",
   "zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-zen-md",
   "data-[state=open]:zen-anim-fade-in data-[state=closed]:zen-anim-fade-out",
 );

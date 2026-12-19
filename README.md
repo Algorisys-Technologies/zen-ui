@@ -335,11 +335,11 @@ rest.
 |---|---|---|
 | Colour roles | `--zen-color-{primary, neutral, info, success, warning, error}` (+ `-fg`, `-soft`, `-soft-fg`) | Buttons, badges, alerts, switches, etc. |
 | Surfaces | `--zen-color-{background, foreground, muted, muted-fg, border, ring}` | Cards, inputs, popovers, table rows |
-| Control boundary (opt-in) | `--zen-color-control-border` (unset by default) | React and Solid: the unchecked outline of Checkbox, RadioGroupItem and Likert, and the unchecked Switch track. Unset, they use `--zen-color-border` and `--zen-color-muted`, which are about 1.5:1 and 1.1:1 on white; WCAG 1.4.11 asks 3:1 for a control's boundary. `#8A8A8A` meets it on the light themes (3.4:1), `#64748B` on `dark` (3.7:1) |
+| Control boundary (opt-in) | `--zen-color-control-border` (unset by default) | The unchecked outline of Checkbox, RadioGroupItem and Likert, and the unchecked Switch track. Unset, they use `--zen-color-border` and `--zen-color-muted`, which are about 1.5:1 and 1.1:1 on white; WCAG 1.4.11 asks 3:1 for a control's boundary. `#8A8A8A` meets it on the light themes (3.4:1), `#64748B` on `dark` (3.7:1) |
 | Status indicators | `--zen-status-{online, offline, away, busy}` | Avatar status dot |
 | Chart series | `--zen-chart-{1…8}` (categorical, stepped per theme; the order is colour-blind-validated, so re-check before reordering); optional `--zen-chart-{positive, negative}` (default: success / error) | AnalyticChart series, slices and tiles; waterfall up / down steps |
 | Radii | `--zen-radius-{sm, md, lg, full}` | `rounded-zen-*` utility |
-| Layering | `--zen-z-overlay` (default 50) | z-index of every overlay surface in React and Solid: dialogs, sheets, popovers, tooltips, menus, Select, Combobox. Raise it above a host's own modals. Vanilla, web-components and Angular use a fixed 50 for now |
+| Layering | `--zen-z-overlay` (default 50) | z-index of every overlay surface: dialogs, sheets, popovers, tooltips, menus, Select, Combobox. Raise it above a host's own modals. In Angular it sets the CDK overlay container instead, whose default is 1000 |
 | Shadows | `--zen-shadow-{xs, sm, md, lg, xl, 2xl}` | `shadow-zen-*` utility |
 | Spacing | `--zen-space-{0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16}` | Reserved; not yet used by primitives |
 | Zen-only scales | `--zen-color-<role>-{20, 50, 100, …, 900}` | Available for direct lookup when `data-theme="zen-theme"` |

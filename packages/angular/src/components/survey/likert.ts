@@ -83,6 +83,10 @@ const DEFAULT_SCALE: readonly (readonly [string, MessageKey, MessageKey])[] = [
     // On the host rather than the radiogroup div: the radios are its only
     // focusable content, and arrows from anywhere else in it have no meaning.
     "(keydown)": "onKeydown($event)",
+    // id and aria-labelledby belong to the radiogroup (as in React); left on
+    // the host too they would duplicate the id and name a role-less element.
+    "[attr.id]": "null",
+    "[attr.aria-labelledby]": "null",
   },
   template: `
     @if (question()) {
@@ -90,7 +94,9 @@ const DEFAULT_SCALE: readonly (readonly [string, MessageKey, MessageKey])[] = [
     }
     <div
       role="radiogroup"
-      [attr.aria-label]="question() || null"
+      [attr.id]="id() ?? null"
+      [attr.aria-labelledby]="ariaLabelledby() ?? null"
+      [attr.aria-label]="ariaLabelledby() ? null : question() || null"
       [attr.aria-disabled]="isDisabled() || null"
       [attr.aria-readonly]="readOnly() || null"
       [attr.aria-invalid]="invalid() || null"
@@ -173,6 +179,11 @@ export class Likert implements OnInit, ControlValueAccessor, FormValueControl<st
   readonly defaultValue = input<string>();
   /** Renders above the scale and names the radiogroup. */
   readonly question = input<string>();
+  /** Lands on the radiogroup. */
+  readonly id = input<string>();
+  /** Names the radiogroup from elsewhere on the page, in place of `question`
+   *  (leave `question` out and nothing is printed above the scale). */
+  readonly ariaLabelledby = input<string>(undefined, { alias: "aria-labelledby" });
   /** The option set. Defaults to the locale's 5-point agreement scale. */
   readonly options = input<LikertOption[]>();
   readonly layout = input<LikertLayout>("segmented");
@@ -208,7 +219,7 @@ export class Likert implements OnInit, ControlValueAccessor, FormValueControl<st
     return cn(
       layout === "segmented" &&
         // scroll the scale horizontally on narrow widths (keep corner clip vertically)
-        "zen-flex zen-max-w-full zen-items-stretch zen-rounded-zen-md zen-border zen-border-zen-border zen-overflow-x-auto zen-overflow-y-hidden zen-bg-zen-background",
+        "zen-flex zen-max-w-full zen-items-stretch zen-rounded-zen-md zen-border zen-border-[color:var(--zen-color-control-border,var(--zen-color-border))] zen-overflow-x-auto zen-overflow-y-hidden zen-bg-zen-background",
       layout === "stacked" && "zen-flex zen-flex-col zen-gap-1",
       // No border or fill: the marks are the affordance, and the ends are
       // named by the captions underneath rather than by a frame.
@@ -224,7 +235,7 @@ export class Likert implements OnInit, ControlValueAccessor, FormValueControl<st
   );
   protected readonly dotOff = cn(
     "zen-inline-flex zen-items-center zen-justify-center zen-h-4 zen-w-4 zen-rounded-zen-full zen-border",
-    "zen-border-zen-border zen-bg-zen-background",
+    "zen-border-[color:var(--zen-color-control-border,var(--zen-color-border))] zen-bg-zen-background",
   );
 
   private onChange: (v: string | null) => void = () => {};

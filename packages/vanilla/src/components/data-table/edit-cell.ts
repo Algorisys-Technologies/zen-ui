@@ -226,7 +226,7 @@ function selectEditor(opts: CellEditorOptions): CellEditor {
   listbox.setAttribute("role", "listbox");
   listbox.setAttribute("aria-labelledby", trigger.id);
   listbox.className = cn(
-    "zen-z-50 zen-min-w-32 zen-overflow-y-auto",
+    "zen-z-[var(--zen-z-overlay,50)] zen-min-w-32 zen-overflow-y-auto",
     "zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-zen-md",
   );
   const items: HTMLElement[] = [];

@@ -60,7 +60,7 @@ export type SheetSide = "right" | "left" | "top" | "bottom";
  */
 export const sheetContentVariants = cva(
   [
-    "zen-fixed zen-z-50 zen-flex zen-flex-col zen-gap-4 zen-bg-zen-background zen-text-zen-foreground zen-p-6 zen-shadow-zen-lg",
+    "zen-fixed zen-z-[var(--zen-z-overlay,50)] zen-flex zen-flex-col zen-gap-4 zen-bg-zen-background zen-text-zen-foreground zen-p-6 zen-shadow-zen-lg",
     "zen-transition zen-ease-in-out",
     "focus-visible:zen-outline-none",
   ].join(" "),
@@ -135,7 +135,7 @@ export function Sheet(props: SheetProps): SheetHandle {
 
   const overlay = document.createElement("div");
   overlay.className = cn(
-    "zen-fixed zen-inset-0 zen-z-50 zen-bg-black/40",
+    "zen-fixed zen-inset-0 zen-z-[var(--zen-z-overlay,50)] zen-bg-black/40",
     "data-[state=open]:zen-anim-fade-in data-[state=closed]:zen-anim-fade-out",
   );
 

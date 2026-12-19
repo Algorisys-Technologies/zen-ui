@@ -124,7 +124,7 @@ const ROW = "zen-flex zen-cursor-default zen-select-none zen-items-center zen-ga
         role="tree"
         [attr.aria-label]="ariaLabel() ?? placeholder() ?? null"
         (mousedown)="$event.preventDefault()"
-        class="zen-z-50 zen-overflow-y-auto zen-rounded-zen-md zen-border zen-border-solid zen-border-zen-border zen-bg-zen-background zen-p-1 zen-shadow-md"
+        class="zen-z-[var(--zen-z-overlay,50)] zen-overflow-y-auto zen-rounded-zen-md zen-border zen-border-solid zen-border-zen-border zen-bg-zen-background zen-p-1 zen-shadow-md"
       >
         @for (row of rows(); track row.node.id; let i = $index) {
           <!-- Focus stays in the field (aria-activedescendant names the row), whose keydown drives the list. -->

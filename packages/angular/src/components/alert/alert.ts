@@ -10,7 +10,7 @@ import { injectLocale } from "../locale/locale";
  *     <zen-alert-icon><svg …></svg></zen-alert-icon>
  *     <zen-alert-content>
  *       <p zenAlertTitle>Heads up</p>
- *       <p zenAlertDescription>Your trial expires in 3 days.</p>
+ *       <div zenAlertDescription>Your trial expires in 3 days.</div>
  *     </zen-alert-content>
  *     <zen-alert-actions>
  *       <button zenButton size="sm">Action</button>
@@ -23,11 +23,13 @@ import { injectLocale } from "../locale/locale";
  * localised ✕ button — the caller decides what dismissing means, through the
  * native `(click)`, exactly as React's `onClick`.
  *
- * Title and description are attributes on the caller's element: React renders
- * both as `<p>`, so `<p zenAlertTitle>` is the same DOM (and, without
- * preflight, the same default paragraph margins); `<h3 zenAlertTitle>` gives a
- * real heading. `<zen-alert-title>` / `<zen-alert-description>` also work, as
- * blocks with no margins.
+ * Title and description are attributes on the caller's element. React renders
+ * the title as a `<p>` and, since 14.9.0, the description as a `<div>`, so
+ * `<p zenAlertTitle>` and `<div zenAlertDescription>` are the same DOM. Use a
+ * `<div>` (or `<zen-alert-description>`) for a description that holds a list:
+ * a `<ul>` inside a `<p>` is invalid HTML and the parser closes the paragraph
+ * before it. `<h3 zenAlertTitle>` gives a real heading. `<zen-alert-title>` /
+ * `<zen-alert-description>` also work, as blocks with no margins.
  */
 
 export const alertVariants = cva(["zen-relative zen-w-full zen-rounded-zen-md zen-p-3", "zen-flex zen-items-start zen-gap-2"], {

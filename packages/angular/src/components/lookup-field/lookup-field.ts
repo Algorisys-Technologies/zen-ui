@@ -158,7 +158,7 @@ const ICON_BUTTON =
         [style.grid-template-columns]="template()"
         [style.align-content]="'start'"
         [style.width]="listWidth() ?? 'max-content'"
-        class="zen-z-50 zen-gap-x-3 zen-overflow-y-auto zen-rounded-zen-md zen-border zen-border-solid zen-border-zen-border zen-bg-zen-background zen-text-sm zen-shadow-md"
+        class="zen-z-[var(--zen-z-overlay,50)] zen-gap-x-3 zen-overflow-y-auto zen-rounded-zen-md zen-border zen-border-solid zen-border-zen-border zen-bg-zen-background zen-text-sm zen-shadow-md"
       >
         <div
           data-lookup-head=""
