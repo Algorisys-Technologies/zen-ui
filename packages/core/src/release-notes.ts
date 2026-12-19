@@ -50,6 +50,14 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.8.1",
+    date: "2026-12-19",
+    kind: "fixed",
+    title: "DataTable: fast typing in a cell no longer loses the edit",
+    detail: "Keys typed before the editor had opened went to the cell, and Enter saved nothing.",
+    bindings: ["angular"],
+  },
+  {
     version: "14.9.0",
     date: "2026-12-19",
     kind: "new",

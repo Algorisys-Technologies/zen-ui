@@ -16,6 +16,35 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [angular 14.8.1] - 2026-12-19
+
+Notes: `release-notes/angular/14.8.1.md`. Core unchanged except `release-notes.ts`.
+
+### Fixed
+
+- DataTable (cell navigation): keys typed before the cell editor had focus went
+  to the cell. `startEdit` set the editing state and left the render to the
+  scheduler; Chrome runs queued input ahead of that task, so after a typed
+  digit the next digit re-seeded the edit and Enter re-opened it unseeded, and
+  nothing committed. Measured with real CDP key events sent back to back:
+  17 of 20 trials lost the edit. `startEdit` now runs `detectChanges()` and
+  focuses the editor (`DataTableEditor.focusField()`) before returning; the
+  editor's after-render focus is kept as a fallback and runs once, so it cannot
+  select over typed text. React, Solid, vanilla and web-components were measured
+  and are not affected (React flushes the discrete-event render and its effects
+  in a microtask, before the next input task).
+- This is what failed `check:table-dom angular` ("the edit landed",
+  `got=[true,0,50]`) once in the 14.8.0 release gate under load.
+
+### Tests
+
+- `check:table-dom`: "keys typed faster than a render" sends `1`, `2`, Enter as
+  real input with no wait between, five trials, in every binding. Failed 5 of 5
+  on angular 14.8.0; passes in all five bindings.
+- Angular spec: the editor has focus in the same task as the key that opened
+  it, and the after-render fallback does not select it again. Fails without the
+  fix and without the run-once guard.
+
 ## [angular 14.8.0] - 2026-12-19
 
 Notes: `release-notes/angular/14.8.0.md`. Angular changes are in the vanilla
