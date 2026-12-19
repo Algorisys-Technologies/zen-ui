@@ -509,6 +509,41 @@ describe("DataTable", () => {
     expect(edits).toEqual([{ rowId: "o1", columnId: "qty", value: 12 }]);
   });
 
+  // The editor is rendered and focused before the opening keydown returns.
+  // It used to wait for the next render, and Chrome runs queued input ahead of
+  // that task: fast typing sent the next keys to the cell, whose Enter
+  // re-opened the edit unseeded, so nothing was committed.
+  it("cell navigation: the editor has focus in the same task as the key that opened it", async () => {
+    const cols: ColumnDef<Order>[] = [
+      { accessorKey: "customer", header: "Customer", meta: { editable: true } },
+      { accessorKey: "qty", header: "Qty", meta: { editable: true, editVariant: "number" } },
+    ];
+    await render(`<zen-data-table [data]="data" [columns]="cols" [getRowId]="getId" enableCellNavigation />`, {
+      imports: [DataTable],
+      componentProperties: { data, cols, getId },
+    });
+    const cells = screen.getAllByRole("gridcell");
+    const press = (cell: HTMLElement, key: string) => {
+      cell.focus();
+      cell.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      return document.activeElement as HTMLInputElement | null;
+    };
+    // Typed digit: seeded, focused, not selected (the next digit appends).
+    const num = press(cells[1]!, "7");
+    expect([num?.tagName, num?.type]).toEqual(["INPUT", "number"]);
+    expect(num?.value).toBe("7");
+    await userEvent.keyboard("{Escape}");
+    // Enter: the current text, focused and selected (typing replaces it).
+    const text = press(cells[0]!, "Enter");
+    expect(text?.tagName).toBe("INPUT");
+    expect(text?.value).toBe(data[0]!.customer);
+    expect([text?.selectionStart, text?.selectionEnd]).toEqual([0, data[0]!.customer.length]);
+    // …and the next render does not select it again over what was typed.
+    text!.setSelectionRange(text!.value.length, text!.value.length);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(text?.selectionStart).toBe(data[0]!.customer.length);
+  });
+
   it("an editable cell without cell navigation: a button that opens its editor", async () => {
     const edits: CellEditPayload[] = [];
     const cols: ColumnDef<Order>[] = [

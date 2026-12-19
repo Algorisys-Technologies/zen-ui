@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   ElementRef,
@@ -770,6 +771,9 @@ export class DataTable<TData = any> implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly frame = viewChild<ElementRef<HTMLElement>>("frame");
   private readonly ctxMenu = viewChild(ContextMenu);
+  private readonly cdr = inject(ChangeDetectorRef);
+  /** The open cell editor, if any (one at a time). */
+  private readonly editor = viewChild(DataTableEditor);
   /** Context-menu rows find their menu here (the template is declared outside it). */
   protected readonly menuInjector = Injector.create({
     providers: [{ provide: MENU_LAYER_HOST, useFactory: () => this.ctxMenu() }],
@@ -2086,6 +2090,12 @@ export class DataTable<TData = any> implements OnInit {
   }
   protected startEdit(rowId: string, columnId: string, seed?: string): void {
     this.editing.set(seed === undefined ? { rowId, columnId } : { rowId, columnId, seed });
+    // Render the editor and focus it before this handler returns. Chrome runs
+    // queued input ahead of the task that would render it, so keys typed fast
+    // went to the cell instead: Enter re-opened the edit unseeded and nothing
+    // committed (check:table-dom "keys typed faster than a render").
+    this.cdr.detectChanges();
+    this.editor()?.focusField();
   }
   protected commitEdit(rowId: string, columnId: string, value: unknown): void {
     this.editing.set(null);

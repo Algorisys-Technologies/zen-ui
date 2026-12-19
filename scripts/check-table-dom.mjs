@@ -354,6 +354,67 @@ const editKeepsRow = async (page, origin) => {
 };
 
 /**
+ * Keys typed faster than a render still reach the edit. Section 6c: select a
+ * Qty cell and send "1", "2", Enter as real browser input with no wait between
+ * them. Chrome runs queued input ahead of an ordinary task, so an editor that
+ * renders or focuses in a later task loses them: the "2" went to the cell,
+ * Enter re-opened the edit unseeded and nothing committed (angular 14.8.0 and
+ * earlier, 17 of 20 trials; it failed release-gate 14.8.0 once under load).
+ * Playwright's keyboard waits between keys, which is why editKeepsRow passes
+ * on a quiet machine. Five trials: the bug lost at least one in every run.
+ */
+const fastTypingCommits = async (page, origin) => {
+  if (!ported.has("/data-table")) return false;
+  const cdp = await page.context().newCDPSession(page);
+  const key = (k) =>
+    k === "Enter"
+      ? [
+          { type: "rawKeyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 },
+          { type: "char", text: "\r", key: "Enter" },
+          { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 },
+        ]
+      : [
+          { type: "keyDown", key: k, code: `Digit${k}`, text: k, windowsVirtualKeyCode: 48 + Number(k) },
+          { type: "keyUp", key: k, code: `Digit${k}`, windowsVirtualKeyCode: 48 + Number(k) },
+        ];
+  const got = [];
+  for (let i = 0; i < 5; i++) {
+    await page.goto(`${origin}/data-table`);
+    await page.waitForSelector("table tbody tr");
+    if (!(await page.$('[data-testid="cells-edited"]'))) return false;
+    const qtyCol = await page.evaluate(() => {
+      let box = document.querySelector('[data-testid="cells-edited"]');
+      while (box && !box.querySelector("table tbody tr td")) box = box.parentElement;
+      const table = box?.querySelector("table");
+      if (!table) return -1;
+      table.setAttribute("data-fast-probe", "");
+      const heads = [...table.querySelectorAll("thead th")].map((h) => h.textContent.trim());
+      [...table.querySelectorAll("tbody tr")].find((r) => r.querySelector("td")).setAttribute("data-fast-row", "");
+      return heads.findIndex((h) => /^Qty/.test(h));
+    });
+    if (qtyCol < 0) return false;
+    await page.locator("[data-fast-row]").locator(`:scope > :nth-child(${qtyCol + 1})`).click();
+    await sleep(200);
+    // Not awaited one by one: every event is queued before the first is handled.
+    await Promise.all(["1", "2", "Enter"].flatMap(key).map((e) => cdp.send("Input.dispatchKeyEvent", e)));
+    await sleep(700);
+    got.push(
+      await page.evaluate((qi) => {
+        const tr = [...document.querySelectorAll("[data-fast-probe] tbody tr")].find((r) => r.querySelector("td"));
+        const td = tr?.children[qi];
+        if (!td) return "missing";
+        const open = td.querySelector("input");
+        return open ? `still editing (${open.value})` : td.textContent.trim();
+      }, qtyCol),
+    );
+  }
+  await cdp.detach();
+  console.log("  -- keys typed faster than a render");
+  t("1, 2, Enter sent back to back commit 12 (5 trials)", got, Array(5).fill("12"));
+  return true;
+};
+
+/**
  * An edit changes `data`, and TanStack's defaults answer any data change by
  * going back to page 1 and closing every open group: an edit on page 2 threw
  * the user to page 1, and one inside an open group closed it (solid 14.8.1 and
@@ -604,7 +665,7 @@ for (const id of wanted) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    for (const [name, run] of [["DataTable", dataTable], ["DataTable edit", editKeepsRow], ["DataTable edit stays put", editStaysPut], ["PivotGrid", pivot], ["schedule headers", scheduleHeaders], ["density", densities]]) {
+    for (const [name, run] of [["DataTable", dataTable], ["DataTable edit", editKeepsRow], ["DataTable edit stays put", editStaysPut], ["DataTable fast typing", fastTypingCommits],["PivotGrid", pivot], ["schedule headers", scheduleHeaders], ["density", densities]]) {
       if (!(await run(page, origin))) {
         notPorted.push(`${id} ${name}`);
         console.log(`  NOT PORTED ${name}`);

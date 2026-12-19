@@ -67,22 +67,33 @@ export class DataTableEditor implements OnInit {
   protected readonly numberValue = signal<number | null>(null);
   protected readonly selectValue = computed(() => String(this.initialValue() ?? ""));
   private done = false;
+  private focused = false;
   private readonly el: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
 
   constructor() {
     // Focused after the render, not during it: a focus inside Angular's tick
-    // re-enters change detection through any focus listener that runs it.
-    afterNextRender(() => queueMicrotask(() => {
-      const field = this.el.querySelector<HTMLInputElement>("input");
-      if (!field || this.variant() === "select") return;
-      field.focus();
-      // The number variant's field is an <input type="number">, which has
-      // setSelectionRange and throws when it is called. Seeded by a typed
-      // digit, it is only focused: selecting would let the next digit replace
-      // the first. Only the text editor places the caret, as in the other bindings.
-      if (!this.seeded()) field.select();
-      else if (this.variant() !== "number") field.setSelectionRange(field.value.length, field.value.length);
-    }));
+    // re-enters change detection through any focus listener that runs it. The
+    // grid normally focuses it sooner (startEdit); this is the fallback.
+    afterNextRender(() => queueMicrotask(() => this.focusField()));
+  }
+
+  /**
+   * Focuses the field, once. Called by the grid straight after it renders the
+   * editor, outside change detection, and again after the next render, where
+   * it does nothing: selecting a second time would replace what was typed.
+   */
+  focusField(): void {
+    if (this.focused) return;
+    const field = this.el.querySelector<HTMLInputElement>("input");
+    if (!field || this.variant() === "select") return;
+    this.focused = true;
+    field.focus();
+    // The number variant's field is an <input type="number">, which has
+    // setSelectionRange and throws when it is called. Seeded by a typed
+    // digit, it is only focused: selecting would let the next digit replace
+    // the first. Only the text editor places the caret, as in the other bindings.
+    if (!this.seeded()) field.select();
+    else if (this.variant() !== "number") field.setSelectionRange(field.value.length, field.value.length);
   }
 
   ngOnInit(): void {
