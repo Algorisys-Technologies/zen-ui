@@ -95,7 +95,7 @@ export const Switch = (props: SwitchProps) => {
           "zen-transition-colors",
           "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring focus-visible:zen-ring-offset-2",
           "data-[disabled]:zen-cursor-not-allowed data-[disabled]:zen-opacity-50",
-          "data-[checked]:zen-bg-zen-primary zen-bg-zen-muted",
+          "data-[checked]:zen-bg-zen-primary zen-bg-[color:var(--zen-color-control-border,var(--zen-color-muted))]",
           TRACK_SIZES[size()],
         )}
       >

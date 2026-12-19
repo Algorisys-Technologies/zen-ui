@@ -16,6 +16,35 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [react 14.10.0] - 2026-12-19
+
+Notes: `release-notes/react/14.10.0.md`. The same change as solid 14.10.0,
+released in the same commit. Core changed only in `release-notes.ts`.
+
+### Added
+
+- `--zen-color-control-border`, opt-in. See solid 14.10.0 below.
+
+## [solid 14.10.0] - 2026-12-19
+
+Notes: `release-notes/solid/14.10.0.md`. Core changed only in
+`release-notes.ts`.
+
+### Added
+
+- `--zen-color-control-border`, opt-in: the unchecked outline of Checkbox,
+  RadioGroupItem and Likert (its segmented frame and its radio dots), and the
+  unchecked Switch track. Not defined in `tokens.css`; each use falls back to
+  the colour it has today (`--zen-color-border` for outlines,
+  `--zen-color-muted` for the track), so nothing changes until a host sets it.
+  Declaring it in `:root` as `var(--zen-color-border)` would have frozen it to
+  the root theme's border for every `data-theme` subtree, since a custom
+  property computes where it is declared. Owner's choice over a 3:1 default,
+  which would change every control's look (breaking by this repo's rule).
+  Verified in Chromium for both bindings: unset, the four computed colours
+  equal 14.9.0's (213,213,213 / 245,245,245); set, all four take it.
+  Vanilla, web-components and Angular not done.
+
 ## [solid 14.9.0] - 2026-12-19
 
 Notes: `release-notes/solid/14.9.0.md`. The react 14.9.0 port, from the

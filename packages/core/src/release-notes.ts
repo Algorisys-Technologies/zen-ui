@@ -50,6 +50,22 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "14.10.0",
+    date: "2026-12-19",
+    kind: "new",
+    title: "--zen-color-control-border makes unchecked controls easier to see",
+    detail: "Opt-in. Checkbox, Radio and Likert outlines and the Switch off-track take it; unset, nothing changes.",
+    bindings: ["solid"],
+  },
+  {
+    version: "14.10.0",
+    date: "2026-12-19",
+    kind: "new",
+    title: "--zen-color-control-border makes unchecked controls easier to see",
+    detail: "Opt-in. Checkbox, Radio and Likert outlines and the Switch off-track take it; unset, nothing changes.",
+    bindings: ["react"],
+  },
+  {
     version: "14.9.0",
     date: "2026-12-19",
     kind: "fixed",
