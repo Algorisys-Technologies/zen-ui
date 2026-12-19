@@ -30,7 +30,7 @@ import { useLocale, type LocaleContextValue } from "../locale/locale";
  * Semantically a radiogroup. `question` renders above the scale and becomes the
  * radiogroup's accessible name. Keyboard nav (Arrow/Home/End) is handled on the
  * container, matching React — the container owns the keydown regardless of which
- * radio holds focus, so selection follows without an explicit focus move.
+ * radio holds focus, and focus moves with the selection.
  */
 
 export interface LikertOption {
@@ -83,6 +83,11 @@ export interface LikertProps extends BaseProps {
   readOnly?: boolean;
   /** Hidden input name for native form submission. */
   name?: string;
+  /** Lands on the radiogroup. */
+  id?: string;
+  /** Names the radiogroup from elsewhere on the page, in place of `question`
+   *  (leave `question` out and nothing is printed above the scale). */
+  "aria-labelledby"?: string;
 }
 
 interface OptionRef {
@@ -131,19 +136,22 @@ export function Likert(props: LikertProps): ZenComponent<LikertProps> {
             ? -1
             : 0
         : arrowStep(e.key, e.currentTarget as Element);
-    if (step === 1) {
-      e.preventDefault();
-      state.set(options[Math.min(options.length - 1, currentIndex + 1)].value);
-    } else if (step === -1) {
-      e.preventDefault();
-      state.set(options[Math.max(0, currentIndex - 1)].value);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      state.set(options[0].value);
-    } else if (e.key === "End") {
-      e.preventDefault();
-      state.set(options[options.length - 1].value);
-    }
+    const target =
+      step === 1
+        ? Math.min(options.length - 1, currentIndex + 1)
+        : step === -1
+          ? Math.max(0, currentIndex - 1)
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? options.length - 1
+              : -1;
+    if (target < 0) return;
+    e.preventDefault();
+    state.set(options[target].value);
+    // Focus follows the answer. Without this the ring stayed on the old option
+    // while the dot moved; paint() has already moved the roving tabindex.
+    refs[target]?.button.focus();
   };
 
   const optionMark = (opt: LikertOption): Node => {
@@ -169,6 +177,8 @@ export function Likert(props: LikertProps): ZenComponent<LikertProps> {
       minLabel: _min,
       maxLabel: _max,
       children: _ch,
+      id,
+      "aria-labelledby": ariaLabelledBy,
       ...rest
     } = current;
 
@@ -191,13 +201,15 @@ export function Likert(props: LikertProps): ZenComponent<LikertProps> {
 
     const group = document.createElement("div");
     group.setAttribute("role", "radiogroup");
-    if (question) group.setAttribute("aria-label", question);
+    if (id) group.id = id;
+    if (ariaLabelledBy) group.setAttribute("aria-labelledby", ariaLabelledBy);
+    else if (question) group.setAttribute("aria-label", question);
     if (disabled) group.setAttribute("aria-disabled", "true");
     if (readOnly) group.setAttribute("aria-readonly", "true");
     group.className = cn(
       layout === "segmented" &&
         // scroll the scale horizontally on narrow widths (keep corner clip vertically)
-        "zen-flex zen-max-w-full zen-items-stretch zen-rounded-zen-md zen-border zen-border-zen-border zen-overflow-x-auto zen-overflow-y-hidden zen-bg-zen-background",
+        "zen-flex zen-max-w-full zen-items-stretch zen-rounded-zen-md zen-border zen-border-[color:var(--zen-color-control-border,var(--zen-color-border))] zen-overflow-x-auto zen-overflow-y-hidden zen-bg-zen-background",
       layout === "stacked" && "zen-flex zen-flex-col zen-gap-1",
       // No border or fill: the marks are the affordance, and the ends are named
       // by the captions underneath rather than by a frame.
@@ -263,7 +275,7 @@ export function Likert(props: LikertProps): ZenComponent<LikertProps> {
             "zen-h-4 zen-w-4 zen-rounded-zen-full zen-border",
             selected
               ? "zen-border-zen-primary zen-bg-zen-primary"
-              : "zen-border-zen-border zen-bg-zen-background",
+              : "zen-border-[color:var(--zen-color-control-border,var(--zen-color-border))] zen-bg-zen-background",
           );
           inner.hidden = !selected;
         };
@@ -295,7 +307,7 @@ export function Likert(props: LikertProps): ZenComponent<LikertProps> {
             "zen-h-4 zen-w-4 zen-rounded-zen-full zen-border",
             selected
               ? "zen-border-zen-primary zen-bg-zen-primary"
-              : "zen-border-zen-border zen-bg-zen-background",
+              : "zen-border-[color:var(--zen-color-control-border,var(--zen-color-border))] zen-bg-zen-background",
           );
           inner.hidden = !selected;
         };

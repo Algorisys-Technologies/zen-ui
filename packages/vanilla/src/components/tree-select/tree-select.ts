@@ -125,7 +125,7 @@ export function TreeSelect(props: TreeSelectProps): ZenComponent<TreeSelectProps
   list.id = listId;
   list.setAttribute("role", "tree");
   list.className =
-    "zen-z-50 zen-overflow-y-auto zen-rounded-zen-md zen-border zen-border-solid zen-border-zen-border zen-bg-zen-background zen-p-1 zen-shadow-md";
+    "zen-z-[var(--zen-z-overlay,50)] zen-overflow-y-auto zen-rounded-zen-md zen-border zen-border-solid zen-border-zen-border zen-bg-zen-background zen-p-1 zen-shadow-md";
   // Presses in the list must not take focus from the field.
   const keepFocus = (e: Event) => e.preventDefault();
   list.addEventListener("mousedown", keepFocus);

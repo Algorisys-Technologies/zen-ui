@@ -250,4 +250,17 @@ describe("Likert", () => {
       expect(fixture.componentInstance.f.answer().touched()).toBe(true);
     });
   });
+
+  it("id and aria-labelledby land on the radiogroup, not the host", async () => {
+    const { container } = await render(
+      `<h3 id="q7">How was onboarding?</h3><zen-likert id="lk" aria-labelledby="q7" [options]="opts" question="Ignored name" />`,
+      { imports: [Likert], componentProperties: { opts: SHORT } },
+    );
+    const group = screen.getByRole("radiogroup", { name: "How was onboarding?" });
+    expect(group.id).toBe("lk");
+    expect(group).not.toHaveAttribute("aria-label");
+    const host = container.querySelector("zen-likert")!;
+    expect(host).not.toHaveAttribute("id");
+    expect(host).not.toHaveAttribute("aria-labelledby");
+  });
 });

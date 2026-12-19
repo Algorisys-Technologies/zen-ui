@@ -1,0 +1,11 @@
+/*
+ * --zen-z-overlay for Angular. Every zen-ui overlay that portals (Dialog,
+ * Sheet, Popover, Tooltip, menus, Select) renders inside the CDK's single
+ * .cdk-overlay-container, which is the stacking context that competes with
+ * the host page. The z-index utilities on the panels only order them inside
+ * it. The fallback is the CDK's own 1000 (overlay-prebuilt.css), so nothing
+ * moves until a host sets the token.
+ */
+.cdk-overlay-container {
+  z-index: var(--zen-z-overlay, 1000);
+}

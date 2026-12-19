@@ -121,7 +121,7 @@ describe("Sheet", () => {
   it("the overlay dims the page and fades with data-state", async () => {
     await openSheet();
     const b = backdrop()!;
-    expect(b).toHaveClass("zen-bg-black/40", "zen-z-50");
+    expect(b).toHaveClass("zen-bg-black/40", "zen-z-[var(--zen-z-overlay,50)]");
     expect(b).toHaveAttribute("data-state", "open");
     expect(keyframes(b)).toBe("fade-in");
     // CDK's own 400ms transition is off; the fade is the overlay's.

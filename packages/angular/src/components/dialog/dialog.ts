@@ -14,6 +14,7 @@ import {
   input,
   linkedSignal,
   model,
+  output,
   signal,
   untracked,
 } from "@angular/core";
@@ -76,7 +77,16 @@ export interface DialogPanel {
   paneClasses(): string[];
   /** The ✕ icon's stroke width (Sheet's is heavier, as in React). */
   readonly closeStroke?: number;
+  /** Extra classes for the backdrop. */
+  readonly overlayClass?: () => string;
+  /** Radix's onOpenAutoFocus: fired before focus moves in; cancelable. */
+  readonly openAutoFocus?: { emit(e: Event): void };
+  /** Radix's onCloseAutoFocus: fired before focus goes back; cancelable. */
+  readonly closeAutoFocus?: { emit(e: Event): void };
 }
+
+/** A cancelable event for the two focus hooks, as Radix hands its callers. */
+const focusEvent = (type: string): Event => new Event(type, { cancelable: true });
 
 /** What a DialogContent hands its container. */
 interface PanelData {
@@ -86,6 +96,7 @@ interface PanelData {
   state: () => PresenceState;
   closeStroke: number;
   dialog: Dialog;
+  panel: DialogPanel;
 }
 
 /**
@@ -126,6 +137,16 @@ export class DialogContainer extends CdkDialogContainer {
   protected readonly closeClasses = CLOSE_CLASSES;
   /** @internal The role=dialog element — what Presence waits on to finish its exit. */
   readonly element: HTMLElement = this._elementRef.nativeElement;
+
+  /**
+   * The content is attached and focus is about to move in. A caller that
+   * prevents the event places focus itself (Radix's onOpenAutoFocus).
+   */
+  protected override _captureInitialFocus(): void {
+    const e = focusEvent("openautofocus");
+    this.panel.panel.openAutoFocus?.emit(e);
+    if (!e.defaultPrevented) super._captureInitialFocus();
+  }
 }
 
 @Component({
@@ -219,7 +240,7 @@ export class Dialog {
       role: this.role,
       ariaModal: modal,
       hasBackdrop: modal,
-      backdropClass: this.overlayClasses,
+      backdropClass: [...this.overlayClasses, ...(content.overlayClass?.() ?? "").split(/\s+/).filter(Boolean)],
       disableAnimations: this.animatedOverlay,
       panelClass: content.paneClasses(),
       // CDK would close at once on Esc and outside-click, skipping the exit
@@ -234,6 +255,7 @@ export class Dialog {
         state: this.state,
         closeStroke: content.closeStroke ?? 2,
         dialog: this,
+        panel: content,
       } satisfies PanelData,
     });
     this.ref = ref;
@@ -261,7 +283,16 @@ export class Dialog {
   }
 
   private hide(): void {
-    this.ref?.close();
+    const ref = this.ref;
+    if (ref) {
+      // Radix's onCloseAutoFocus. CDK restores focus as the container is
+      // destroyed and reads restoreFocus from this same config object then, so
+      // a caller that prevents the event keeps focus where it puts it.
+      const e = focusEvent("closeautofocus");
+      this.content?.closeAutoFocus?.emit(e);
+      if (e.defaultPrevented) ref.config.restoreFocus = false;
+      ref.close();
+    }
     this.ref = null;
   }
 
@@ -308,6 +339,14 @@ export class DialogContent implements DialogPanel {
   readonly variant = input<DialogContentVariant>("default");
   /** Hide the built-in ✕ (keep Esc and the footer's own Close). */
   readonly hideClose = input(false, { transform: booleanAttribute });
+  /** React's name for the same switch: `[showCloseButton]="false"` hides the ✕. */
+  readonly showCloseButton = input(true, { transform: booleanAttribute });
+  /** Classes for the backdrop, which is CDK's element and not reachable otherwise. */
+  readonly overlayClass = input<string>("");
+  /** Before focus moves into the dialog. `preventDefault()` to place it yourself. */
+  readonly openAutoFocus = output<Event>();
+  /** Before focus returns to the opener. `preventDefault()` to place it yourself. */
+  readonly closeAutoFocus = output<Event>();
   /**
    * Classes for the panel (the role=dialog element) — React's `className` on
    * DialogContent. Not `class`: Angular silently drops a static `class` on an
@@ -322,13 +361,13 @@ export class DialogContent implements DialogPanel {
   private readonly locale = injectLocale();
 
   /** @internal */
-  readonly showClose = computed(() => !this.hideClose());
+  readonly showClose = computed(() => this.showCloseButton() && !this.hideClose());
   /** @internal */
   readonly closeLabel = () => this.locale.t("common.close");
   /** @internal */
   readonly classes = computed(() =>
     cn(
-      "zen-z-50 focus:zen-outline-none",
+      "zen-z-[var(--zen-z-overlay,50)] focus:zen-outline-none",
       this.variant() === "paper"
         ? [
             "zen-relative zen-block zen-mx-auto zen-my-12 zen-w-full zen-max-w-3xl",

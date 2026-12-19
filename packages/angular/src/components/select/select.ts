@@ -48,7 +48,7 @@ const TRIGGER = [
 ];
 
 const CONTENT = [
-  "zen-relative zen-z-50 zen-flex zen-flex-col zen-max-h-96 zen-min-w-32 zen-overflow-hidden zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-text-zen-foreground zen-shadow-md",
+  "zen-relative zen-z-[var(--zen-z-overlay,50)] zen-flex zen-flex-col zen-max-h-96 zen-min-w-32 zen-overflow-hidden zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-text-zen-foreground zen-shadow-md",
   "data-[side=bottom]:zen-translate-y-1 data-[side=left]:-zen-translate-x-1 data-[side=right]:zen-translate-x-1 data-[side=top]:-zen-translate-y-1",
 ];
 

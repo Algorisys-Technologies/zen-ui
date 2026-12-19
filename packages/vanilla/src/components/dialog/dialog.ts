@@ -51,6 +51,9 @@ export interface DialogProps extends BaseProps {
   showCloseButton?: boolean;
   /** Allow Escape and click-outside. Default true. False = AlertDialog semantics. */
   dismissable?: boolean;
+  /** Class for the backdrop, which is a sibling of the panel and not reachable
+   *  through `class`. */
+  overlayClass?: string;
   /**
    * `paper` turns the panel into a document sheet — see Paper. Default
    * `default`, so existing dialogs are byte-identical.
@@ -87,10 +90,6 @@ export function Dialog(props: DialogProps): DialogHandle {
   const p = portal();
 
   const overlay = document.createElement("div");
-  overlay.className = cn(
-    "zen-fixed zen-inset-0 zen-z-50 zen-bg-black/50",
-    "data-[state=open]:zen-anim-fade-in data-[state=closed]:zen-anim-fade-out",
-  );
 
   /*
    * Paper mode needs a scroll CONTAINER, and it has to be a real element rather
@@ -103,7 +102,7 @@ export function Dialog(props: DialogProps): DialogHandle {
    * `max-h-[85vh] overflow-y-auto` and never sees this node.
    */
   const scroller = document.createElement("div");
-  scroller.className = "zen-fixed zen-inset-0 zen-z-50 zen-overflow-y-auto";
+  scroller.className = "zen-fixed zen-inset-0 zen-z-[var(--zen-z-overlay,50)] zen-overflow-y-auto";
 
   const content = document.createElement("div");
   content.id = id;
@@ -118,11 +117,18 @@ export function Dialog(props: DialogProps): DialogHandle {
       children,
       footer,
       showCloseButton = true,
+      overlayClass,
       ...rest
     } = current;
 
+    overlay.className = cn(
+      "zen-fixed zen-inset-0 zen-z-[var(--zen-z-overlay,50)] zen-bg-black/50",
+      "data-[state=open]:zen-anim-fade-in data-[state=closed]:zen-anim-fade-out",
+      overlayClass,
+    );
+
     content.className = cn(
-      "zen-z-50 focus:zen-outline-none",
+      "zen-z-[var(--zen-z-overlay,50)] focus:zen-outline-none",
       current.variant === "paper"
         ? [
             /* Relative inside the scroll container, so it flows with the scroll

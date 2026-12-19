@@ -391,7 +391,7 @@ export function SplitButton(props: SplitButtonProps): ZenComponent<SplitButtonPr
     });
 
     menu.className = cn(
-      "zen-absolute zen-top-full zen-mt-1 zen-z-50 zen-min-w-32 zen-overflow-hidden",
+      "zen-absolute zen-top-full zen-mt-1 zen-z-[var(--zen-z-overlay,50)] zen-min-w-32 zen-overflow-hidden",
       "zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md",
       ALIGN[menuAlign],
       "data-[state=open]:zen-anim-fade-in data-[state=closed]:zen-anim-fade-out",

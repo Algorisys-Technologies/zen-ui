@@ -81,6 +81,8 @@ export interface MultiComboboxProps {
   /** Cap how many chips show in the trigger before collapsing into "+N more". Default 3. */
   maxDisplayed?: number;
   disabled?: boolean;
+  /** Points the trigger at a hint or error message (an id), as on Input. */
+  "aria-describedby"?: string;
   class?: string;
   /** Show a "Clear all" button inside the popover when ≥ 1 selected. Default true. */
   showClearAll?: boolean;
@@ -181,6 +183,12 @@ export function MultiCombobox(props: MultiComboboxProps): ZenComponent<MultiComb
   });
   const triggerEl = triggerBtn.el as HTMLButtonElement;
   triggerEl.setAttribute("role", "combobox");
+  const paintDescribedBy = () => {
+    const d = current["aria-describedby"];
+    if (d) triggerEl.setAttribute("aria-describedby", d);
+    else triggerEl.removeAttribute("aria-describedby");
+  };
+  paintDescribedBy();
 
   const makeChip = (v: string): HTMLElement => {
     const label = labelFor(v);
@@ -548,6 +556,7 @@ export function MultiCombobox(props: MultiComboboxProps): ZenComponent<MultiComb
       current = { ...current, ...next };
       if (next.value !== undefined) state.sync(next.value);
       if (next.disabled !== undefined) triggerEl.disabled = Boolean(next.disabled);
+      if ("aria-describedby" in next) paintDescribedBy();
       paintTrigger();
       if (open) renderList();
     },

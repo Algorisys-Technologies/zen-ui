@@ -19,14 +19,20 @@ export const ARIA_LABEL_ATTRS = {
   "aria-labelledby": "string",
 } as const satisfies Record<string, AttrType>;
 
-export type AriaLabelProps = { ariaLabel?: string; ariaLabelledby?: string };
+/** For a field that points at its hint or error text, as Input does. */
+export const ARIA_DESCRIBED_ATTRS = {
+  "aria-describedby": "string",
+} as const satisfies Record<string, AttrType>;
+
+export type AriaLabelProps = { ariaLabel?: string; ariaLabelledby?: string; ariaDescribedby?: string };
 
 export const withAria = <P extends object>(p: P & AriaLabelProps): Omit<P, keyof AriaLabelProps> & Record<string, unknown> => {
-  const { ariaLabel, ariaLabelledby, ...rest } = p;
+  const { ariaLabel, ariaLabelledby, ariaDescribedby, ...rest } = p;
   const out: Record<string, unknown> = { ...rest };
   // `in`, not truthiness: removing the attribute sends `undefined`, which must
   // reach the factory so it clears the label rather than keeping a stale one.
   if ("ariaLabel" in p) out["aria-label"] = ariaLabel;
   if ("ariaLabelledby" in p) out["aria-labelledby"] = ariaLabelledby;
+  if ("ariaDescribedby" in p) out["aria-describedby"] = ariaDescribedby;
   return out as Omit<P, keyof AriaLabelProps> & Record<string, unknown>;
 };

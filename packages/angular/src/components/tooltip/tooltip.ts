@@ -388,7 +388,7 @@ export class TooltipContent {
   /** @internal */
   readonly classes = computed(() =>
     cn(
-      "zen-block zen-relative zen-z-50 zen-max-w-xs zen-px-2.5 zen-py-1.5",
+      "zen-block zen-relative zen-z-[var(--zen-z-overlay,50)] zen-max-w-xs zen-px-2.5 zen-py-1.5",
       "zen-rounded-zen-md zen-bg-zen-neutral zen-text-xs zen-text-zen-neutral-fg",
       "zen-shadow-md",
       "zen-transition-opacity zen-duration-100 data-[state=closed]:zen-opacity-0",

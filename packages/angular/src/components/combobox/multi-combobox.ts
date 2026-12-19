@@ -71,6 +71,7 @@ const CLEAR_ALL = [
     style: "display: contents",
     "[attr.class]": "null",
     "[attr.aria-label]": "null",
+    "[attr.aria-describedby]": "null",
   },
   template: `
     <zen-popover [open]="open()" (openChange)="setOpen(!!$event)">
@@ -81,6 +82,7 @@ const CLEAR_ALL = [
         variant="outline"
         color="neutral"
         [attr.aria-label]="ariaLabel() ?? null"
+        [attr.aria-describedby]="ariaDescribedby() ?? null"
         [disabled]="isDisabled()"
         [class]="triggerClass()"
         [style.min-width]="widthCss()"
@@ -161,6 +163,8 @@ export class MultiCombobox implements OnInit, ControlValueAccessor, FormValueCon
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly touched = model(false);
   readonly ariaLabel = input<string>(undefined, { alias: "aria-label" });
+  /** Points the trigger at a hint or error message (an id), as on Input. */
+  readonly ariaDescribedby = input<string>(undefined, { alias: "aria-describedby" });
   readonly userClass = input<string>("", { alias: "class" });
   /** A "Clear all" button inside the panel while anything is selected. Default true. */
   readonly showClearAll = input(true, { transform: booleanAttribute });

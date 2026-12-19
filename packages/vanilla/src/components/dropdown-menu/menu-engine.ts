@@ -114,7 +114,7 @@ export type DropdownMenuItemSpec =
  * as real focus, so both are kept — the same choice button-family.ts made. */
 
 export const CONTENT_CLASS =
-  "zen-z-50 zen-min-w-32 zen-overflow-hidden zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md zen-outline-none data-[state=open]:zen-anim-fade-in data-[state=closed]:zen-anim-fade-out";
+  "zen-z-[var(--zen-z-overlay,50)] zen-min-w-32 zen-overflow-hidden zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-p-1 zen-text-zen-foreground zen-shadow-md zen-outline-none data-[state=open]:zen-anim-fade-in data-[state=closed]:zen-anim-fade-out";
 
 const ITEM_CLASS =
   "zen-relative zen-flex zen-cursor-default zen-select-none zen-items-center zen-gap-2 zen-rounded-zen-sm zen-px-2 zen-py-zen-menu-y zen-text-sm zen-outline-none focus:zen-bg-zen-muted hover:zen-bg-zen-muted data-[highlighted]:zen-bg-zen-muted aria-disabled:zen-pointer-events-none aria-disabled:zen-opacity-50";

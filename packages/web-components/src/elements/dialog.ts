@@ -16,6 +16,8 @@ defineZenElement<DialogProps>({
     // wider, and scrolling the viewport rather than the panel. A plain string
     // attribute because it is authored declaratively and defaults to "default".
     variant: "string",
+    // The backdrop is a sibling of the panel, so `class` cannot reach it.
+    "overlay-class": "string",
   },
   props: ["footer", "dismissable", "showCloseButton"],
   events: { onOpenChange: "zen-open-change" },

@@ -62,7 +62,9 @@ export const AlertContent = styled({
 
 export const AlertTitle = styled({ tag: "p", className: "zen-font-semibold zen-leading-tight zen-text-sm" });
 
-export const AlertDescription = styled({ tag: "p", className: "zen-text-sm zen-opacity-90 zen-leading-snug" });
+// A <div>, not a <p>: a description often holds a list, and a <ul> inside a
+// <p> is invalid HTML (the parser closes the paragraph before the list).
+export const AlertDescription = styled({ tag: "div", className: "zen-text-sm zen-opacity-90 zen-leading-snug" });
 
 export const AlertActions = styled({
   tag: "div",

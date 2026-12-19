@@ -42,6 +42,42 @@ const basic = `
   </zen-dialog>`;
 
 
+/** Opened from state (no trigger), from a button that keeps focus: a row action. */
+@Component({
+  imports,
+  template: `
+    <button type="button" (click)="open.set(true)">Row action</button>
+    <zen-dialog [(open)]="open">
+      <ng-template zenDialogContent><h2 zenDialogTitle>T</h2><input aria-label="Qty" /></ng-template>
+    </zen-dialog>`,
+})
+class FromState {
+  open = signal(false);
+}
+
+@Component({
+  imports,
+  template: `
+    <button type="button" (click)="open.set(true)">Row action</button>
+    <zen-dialog [(open)]="open">
+      <ng-template zenDialogContent (openAutoFocus)="onOpen($event)" (closeAutoFocus)="onClose($event)">
+        <h2 zenDialogTitle>T</h2><input aria-label="Qty" />
+      </ng-template>
+    </zen-dialog>`,
+})
+class FromStatePrevented {
+  open = signal(false);
+  log: string[] = [];
+  onOpen(e: Event) {
+    this.log.push("open");
+    e.preventDefault();
+  }
+  onClose(e: Event) {
+    this.log.push("close");
+    e.preventDefault();
+  }
+}
+
 describe("Dialog", () => {
   it("is closed until the trigger is clicked; the trigger reports it", async () => {
     await render(basic, { imports });
@@ -169,5 +205,45 @@ describe("Dialog", () => {
       { imports: [...imports, LocaleProvider] },
     );
     expect(await screen.findByRole("button", { name: "Schließen" })).toBeInTheDocument();
+  });
+
+  it("showCloseButton=false hides the ✕; overlayClass reaches the backdrop", async () => {
+    await render(
+      `<zen-dialog defaultOpen><ng-template zenDialogContent [showCloseButton]="false" overlayClass="above-editor"><h2 zenDialogTitle>T</h2></ng-template></zen-dialog>`,
+      { imports },
+    );
+    await screen.findByRole("dialog");
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    const backdrop = document.querySelector(".cdk-overlay-backdrop");
+    expect(backdrop).toHaveClass("above-editor", "zen-bg-black/50");
+  });
+
+  it("returns focus to what had it when a dialog opened from state closes", async () => {
+    await render(FromState);
+    const opener = screen.getByRole("button", { name: "Row action" });
+    await userEvent.click(opener);
+    const dialog = await screen.findByRole("dialog");
+    await vi.waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    await realUser.keyboard("{Escape}");
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await vi.waitFor(() => expect(opener).toHaveFocus());
+  });
+
+  it("openAutoFocus and closeAutoFocus fire, and preventDefault keeps focus put", async () => {
+    const { fixture } = await render(FromStatePrevented);
+    const host = fixture.componentInstance;
+    const opener = screen.getByRole("button", { name: "Row action" });
+    await userEvent.click(opener);
+    await screen.findByRole("dialog");
+    await vi.waitFor(() => expect(host.log).toEqual(["open"]));
+    // Prevented: focus did not move in.
+    expect(opener).toHaveFocus();
+    const qty = screen.getByRole("textbox", { name: "Qty" });
+    qty.focus();
+    host.open.set(false);
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(host.log).toEqual(["open", "close"]);
+    // Prevented: CDK did not send focus back to the opener.
+    expect(opener).not.toHaveFocus();
   });
 });

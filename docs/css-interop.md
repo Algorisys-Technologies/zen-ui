@@ -47,7 +47,7 @@ import "@algorisys/zen-ui-react/styles";
 
 This is opt-in rather than automatic because it uses global element selectors (`*`, `button`, `input`, `:disabled`) — exactly the kind of reach a library shouldn't take without being asked. Don't import it if you already use Tailwind: you'd be applying the same reset twice.
 
-### Next to another CSS framework (React, Solid)
+### Next to another CSS framework
 
 If the page still runs Bootstrap or another framework, the plain preflight can restyle that framework's elements: its `[type="button"]` rule has the same specificity as `.btn`, so whichever loads later wins. Load the layered copy instead. It is the same reset inside `@layer zen-preflight`, so any unlayered rule on the page beats it, and it still beats the browser's defaults:
 
@@ -62,7 +62,9 @@ Overlays (Dialog, AlertDialog, Sheet, Popover, Tooltip, DropdownMenu, ContextMen
 :root { --zen-z-overlay: 1100; }
 ```
 
-Both are in React and Solid (use `@algorisys/zen-ui-solid/preflight-layered` there); vanilla, web-components and Angular still ship the plain preflight and a fixed 50.
+Every binding has both. Import the layered preflight from your binding: `@algorisys/zen-ui-solid/preflight-layered`, `@algorisys/zen-ui-vanilla/preflight-layered`, and so on.
+
+Angular is the one difference. Its overlays render inside the Angular CDK's single `.cdk-overlay-container`, which already sits at `z-index: 1000`. That container is what competes with your page, so in Angular `--zen-z-overlay` sets the container, and its default stays 1000. Setting the token to 1100 lifts it the same way as in the other bindings.
 
 ## Overriding component styles
 

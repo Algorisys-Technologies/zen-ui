@@ -104,6 +104,8 @@ export interface ComboboxProps {
    * does. The message itself is the form's to show.
    */
   invalid?: boolean;
+  /** Points the trigger at a hint or error message (an id), as on Input. */
+  "aria-describedby"?: string;
   class?: string;
   id?: string;
   [key: `data-${string}`]: unknown;
@@ -198,7 +200,7 @@ export function Combobox(props: ComboboxProps): ZenComponent<ComboboxProps> {
   // wrapper and list are block-level and already stack vertically, so nothing is
   // lost. This is the same reason select.ts keeps its listbox flex-free.
   panel.className = cn(
-    "zen-absolute zen-left-0 zen-top-full zen-mt-1 zen-z-50 zen-overflow-hidden",
+    "zen-absolute zen-left-0 zen-top-full zen-mt-1 zen-z-[var(--zen-z-overlay,50)] zen-overflow-hidden",
     "zen-rounded-zen-md zen-border zen-border-zen-border zen-bg-zen-background zen-text-zen-foreground zen-shadow-md",
     "data-[state=open]:zen-anim-fade-in data-[state=closed]:zen-anim-fade-out",
   );
@@ -531,6 +533,7 @@ export function Combobox(props: ComboboxProps): ZenComponent<ComboboxProps> {
     "width",
     "disabled",
     "invalid",
+    "aria-describedby",
     "class",
     "id",
   ]);
@@ -548,6 +551,9 @@ export function Combobox(props: ComboboxProps): ZenComponent<ComboboxProps> {
     // On the trigger: the control that takes focus here.
     if (current.invalid) triggerEl.setAttribute("aria-invalid", "true");
     else triggerEl.removeAttribute("aria-invalid");
+    const describedBy = current["aria-describedby"];
+    if (describedBy) triggerEl.setAttribute("aria-describedby", describedBy);
+    else triggerEl.removeAttribute("aria-describedby");
 
     paintTrigger();
     if (open) renderList();

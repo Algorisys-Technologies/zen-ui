@@ -76,7 +76,7 @@ export function AlertDialog(props: AlertDialogProps): AlertDialogHandle {
 
   const overlay = document.createElement("div");
   overlay.className = cn(
-    "zen-fixed zen-inset-0 zen-z-50 zen-bg-black/50",
+    "zen-fixed zen-inset-0 zen-z-[var(--zen-z-overlay,50)] zen-bg-black/50",
     "data-[state=open]:zen-anim-fade-in data-[state=closed]:zen-anim-fade-out",
   );
 
@@ -90,7 +90,7 @@ export function AlertDialog(props: AlertDialogProps): AlertDialogHandle {
     const { class: className, title, description, children, footer, ...rest } = current;
 
     content.className = cn(
-      "zen-fixed zen-left-1/2 zen-top-1/2 zen-z-50 -zen-translate-x-1/2 -zen-translate-y-1/2",
+      "zen-fixed zen-left-1/2 zen-top-1/2 zen-z-[var(--zen-z-overlay,50)] -zen-translate-x-1/2 -zen-translate-y-1/2",
       "zen-w-full zen-max-w-lg zen-max-h-[85vh] zen-overflow-y-auto",
       // A surface that paints its own background MUST paint its own foreground:
       // portalled to <body>, "inherit" would be the consumer's body colour, and a

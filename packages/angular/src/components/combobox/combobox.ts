@@ -77,6 +77,7 @@ export type { ComboboxOption } from "./combobox-list";
     "[attr.class]": "null",
     "[attr.id]": "null",
     "[attr.aria-label]": "null",
+    "[attr.aria-describedby]": "null",
   },
   template: `
     <zen-popover [open]="open()" (openChange)="setOpen(!!$event)">
@@ -88,6 +89,7 @@ export type { ComboboxOption } from "./combobox-list";
         color="neutral"
         [attr.id]="id() ?? null"
         [attr.aria-label]="ariaLabel() ?? null"
+        [attr.aria-describedby]="ariaDescribedby() ?? null"
         [attr.aria-invalid]="invalid() ? 'true' : null"
         [disabled]="isDisabled()"
         [class]="triggerClass()"
@@ -152,6 +154,8 @@ export class Combobox implements OnInit, ControlValueAccessor, FormValueControl<
   /** Lands on the trigger, so `<label for>` names it. */
   readonly id = input<string>();
   readonly ariaLabel = input<string>(undefined, { alias: "aria-label" });
+  /** Points the trigger at a hint or error message (an id), as on Input. */
+  readonly ariaDescribedby = input<string>(undefined, { alias: "aria-describedby" });
   readonly userClass = input<string>("", { alias: "class" });
   /** The selected option (null when cleared) — the second argument of React's `onValueChange`. */
   readonly optionChange = output<ComboboxOption | null>();

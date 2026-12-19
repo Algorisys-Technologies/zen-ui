@@ -180,7 +180,7 @@ export function LookupField<T>(props: LookupFieldProps<T>): ZenComponent<LookupF
   list.id = listId;
   list.setAttribute("role", "listbox");
   list.className =
-    "zen-z-50 zen-gap-x-3 zen-overflow-y-auto zen-rounded-zen-md zen-border zen-border-solid zen-border-zen-border zen-bg-zen-background zen-text-sm zen-shadow-md";
+    "zen-z-[var(--zen-z-overlay,50)] zen-gap-x-3 zen-overflow-y-auto zen-rounded-zen-md zen-border zen-border-solid zen-border-zen-border zen-bg-zen-background zen-text-sm zen-shadow-md";
   // One grid for the whole table: the header and every row are subgrids of it,
   // so a column is as wide as its widest cell and lines up on every row. Rows
   // as separate grids could only align fixed widths.

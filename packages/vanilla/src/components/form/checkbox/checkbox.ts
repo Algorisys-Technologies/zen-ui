@@ -55,7 +55,7 @@ const BOX_SIZES: Record<CheckboxSize, string> = {
 };
 
 const BOX_CLASS = [
-  "zen-peer zen-shrink-0 zen-rounded-zen-sm zen-border zen-border-zen-border zen-bg-zen-background",
+  "zen-peer zen-shrink-0 zen-p-0 zen-rounded-zen-sm zen-border zen-border-[color:var(--zen-color-control-border,var(--zen-color-border))] zen-bg-zen-background",
   "focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring focus-visible:zen-ring-offset-2",
   "disabled:zen-cursor-not-allowed disabled:zen-opacity-50",
   "data-[state=checked]:zen-bg-zen-primary data-[state=checked]:zen-border-zen-primary data-[state=checked]:zen-text-zen-primary-fg",
