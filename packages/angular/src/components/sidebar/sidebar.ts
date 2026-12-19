@@ -25,7 +25,12 @@ import {
 } from "@angular/core";
 import { afterTransition, afterWidthTransition } from "@algorisys/zen-ui-core/sidebar";
 import { cn } from "@algorisys/zen-ui-core/cn";
+import { Directionality } from "@angular/cdk/bidi";
+import { Overlay, type OverlayRef } from "@angular/cdk/overlay";
+import { ComponentPortal } from "@angular/cdk/portal";
 import { Popover, PopoverAnchor, PopoverContent } from "../popover/popover";
+import { uniqueId } from "../../lib/id";
+import { positionsFor } from "../../lib/placement";
 import { injectLocale } from "../locale/locale";
 
 /**
@@ -453,19 +458,119 @@ export class SidebarMenuItem {
   protected readonly classes = computed(() => cn("zen-w-full", this.userClass()));
 }
 
+/** The rail tip's bubble: the same look as TooltipContent's. Internal. */
+@Component({
+  selector: "zen-sidebar-rail-tip",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { role: "tooltip", "[attr.id]": "id()", "[class]": "classes" },
+  template: `{{ text() }}`,
+})
+class SidebarRailTip {
+  readonly id = signal("");
+  readonly text = signal("");
+  protected readonly classes = cn(
+    "zen-block zen-relative zen-z-[var(--zen-z-overlay,50)] zen-max-w-xs zen-px-2.5 zen-py-1.5",
+    "zen-rounded-zen-md zen-bg-zen-neutral zen-text-xs zen-text-zen-neutral-fg zen-shadow-md zen-pointer-events-none",
+  );
+}
+
+/** Hover delay before a rail row names itself. Focus is instant. */
+const RAIL_TIP_DELAY = 300;
+
 /**
  * A menu row: `<button zenSidebarMenuButton>` or, for a link (React's
  * `asChild`), `<a zenSidebarMenuButton routerLink="…">`.
  */
 @Directive({
   selector: "button[zenSidebarMenuButton], a[zenSidebarMenuButton]",
-  host: { "[attr.data-active]": "active() ? 'true' : null", "[class]": "classes()" },
+  host: {
+    "[attr.data-active]": "active() ? 'true' : null",
+    "[class]": "classes()",
+    "[attr.aria-describedby]": "tipShown() ? tipId : null",
+    "(pointerenter)": "tipEnter()",
+    "(pointerleave)": "tipHide()",
+    "(focus)": "tipShow()",
+    "(blur)": "tipHide()",
+    "(click)": "tipHide()",
+    "(keydown.escape)": "tipHide()",
+  },
 })
 export class SidebarMenuButton {
   /** Render as the current / selected item. */
   readonly active = input(false, { transform: booleanAttribute });
+  /**
+   * The row's name, shown beside it on hover and focus while the sidebar is
+   * an icon rail. On the rail the label is faded out, so without it a sighted
+   * user has to guess what each icon is. Expanded, the label is visible and
+   * the tip does not open. React's `tooltip` prop.
+   */
+  readonly tooltip = input<string>();
   readonly userClass = input<string>("", { alias: "class" });
   private readonly ctx = useSidebar();
+  private readonly host: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
+  private readonly overlay = inject(Overlay);
+  private readonly dir = inject(Directionality, { optional: true });
+  private readonly injector = inject(Injector);
+  /** @internal */
+  readonly tipId = uniqueId("zen-sidebar-tip");
+  /** @internal */
+  readonly tipShown = signal(false);
+  private tipRef: OverlayRef | null = null;
+  private tipTimer: ReturnType<typeof setTimeout> | undefined;
+  // The tip follows its row through a scroll (the rail's list scrolls on a
+  // short screen), as vanilla's tooltip does: it never closes on the scroll
+  // that focusing the row caused, because it does not close on scroll at all.
+  private readonly onTipScroll = () => this.tipRef?.updatePosition();
+
+  constructor() {
+    // A rail change (expanding, collapsing) closes it.
+    effect(() => {
+      this.ctx.rail();
+      untracked(() => this.tipHide());
+    });
+    inject(DestroyRef).onDestroy(() => this.tipHide());
+  }
+
+  /** @internal Pointer entered: open after the delay. */
+  tipEnter(): void {
+    clearTimeout(this.tipTimer);
+    this.tipTimer = setTimeout(() => this.tipShow(), RAIL_TIP_DELAY);
+  }
+
+  /** @internal */
+  tipShow(): void {
+    clearTimeout(this.tipTimer);
+    const text = this.tooltip();
+    if (this.tipRef || text === undefined || !this.ctx.rail()) return;
+    const rtl = this.dir?.value === "rtl";
+    const ref = this.overlay.create({
+      positionStrategy: this.overlay
+        .position()
+        .flexibleConnectedTo(this.host)
+        .withPositions(positionsFor("right", "center", 6, 0, rtl, true))
+        .withFlexibleDimensions(false)
+        .withPush(true)
+        .withViewportMargin(8),
+      scrollStrategy: this.overlay.scrollStrategies.noop(),
+      direction: rtl ? "rtl" : "ltr",
+    });
+    const tip = ref.attach(new ComponentPortal(SidebarRailTip, null, this.injector)).instance;
+    tip.id.set(this.tipId);
+    tip.text.set(text);
+    this.tipRef = ref;
+    this.tipShown.set(true);
+    window.addEventListener("scroll", this.onTipScroll, true);
+  }
+
+  /** @internal */
+  tipHide(): void {
+    clearTimeout(this.tipTimer);
+    if (!this.tipRef) return;
+    window.removeEventListener("scroll", this.onTipScroll, true);
+    this.tipRef.dispose();
+    this.tipRef = null;
+    this.tipShown.set(false);
+  }
   protected readonly classes = computed(() =>
     cn(
       "zen-relative zen-flex zen-w-full zen-items-center zen-gap-2 zen-rounded-zen-md zen-py-2 zen-text-sm zen-font-medium zen-no-underline zen-transition-[color,background-color,padding]",
@@ -554,6 +659,7 @@ class SubListHost implements OnInit, OnDestroy {
         zenSidebarMenuButton
         zenPopoverAnchor
         [active]="active()"
+        [tooltip]="tooltip()"
         [class]="userClass()"
         [attr.aria-expanded]="rail() ? flyout() : isOpen()"
         [attr.aria-haspopup]="rail() ? 'dialog' : null"
@@ -618,6 +724,8 @@ export class SidebarMenuSub {
   readonly active = input(false, { transform: booleanAttribute });
   /** A count or status at the row's end ("29"), before the chevron. */
   readonly badge = input<string | number | undefined>(undefined);
+  /** The row's name on the icon rail, as on SidebarMenuButton. */
+  readonly tooltip = input<string>();
   readonly userClass = input<string>("", { alias: "class" });
 
   private readonly ctx = useSidebar();

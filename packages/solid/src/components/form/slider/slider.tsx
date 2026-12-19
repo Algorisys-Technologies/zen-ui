@@ -1,4 +1,4 @@
-import { type JSX, createMemo, For, Show, splitProps } from "solid-js";
+import { type JSX, createMemo, createSignal, For, Show, splitProps } from "solid-js";
 import { Slider as KSlider } from "@kobalte/core/slider";
 import { cn } from "../../../lib/cn";
 
@@ -48,6 +48,14 @@ export type SliderProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "class" | "on
    * than shipping a broken half.
    */
   marks?: SliderMark[];
+  /**
+   * What a screen reader says for a thumb's value. Without it the number is
+   * read as is; a slider over labelled steps reads "3" where it means
+   * "Sometimes". Becomes each thumb's `aria-valuetext`.
+   *
+   *   getAriaValueText={(v) => ["Never", "Rarely", "Sometimes", "Often", "Always"][v - 1]}
+   */
+  getAriaValueText?: (value: number, index: number) => string;
   class?: string;
 };
 
@@ -64,10 +72,20 @@ export const Slider = (props: SliderProps) => {
     "disabled",
     "name",
     "marks",
+    "getAriaValueText",
     "class",
     "aria-label",
     "aria-labelledby",
   ]);
+  // The values as they stand, for getAriaValueText: the caller's when
+  // controlled, else the last one Kobalte reported.
+  const [moved, setMoved] = createSignal<number[] | undefined>(undefined);
+  const values = () => local.value ?? moved() ?? local.defaultValue ?? [0];
+  const valueText = (i: number) => {
+    const get = local.getAriaValueText;
+    const v = values()[i];
+    return get && v !== undefined ? get(v, i) : undefined;
+  };
   const thumbs = createMemo(() => {
     const v = local.value ?? local.defaultValue ?? [0];
     return v.map((_, i) => i);
@@ -90,7 +108,10 @@ export const Slider = (props: SliderProps) => {
       {...rest}
       value={local.value}
       defaultValue={local.defaultValue}
-      onChange={local.onChange}
+      onChange={(v: number[]) => {
+        setMoved(v);
+        local.onChange?.(v);
+      }}
       minValue={local.minValue}
       maxValue={local.maxValue}
       step={local.step}
@@ -121,7 +142,7 @@ export const Slider = (props: SliderProps) => {
         />
       </KSlider.Track>
       <For each={thumbs()}>
-        {() => (
+        {(i) => (
           // aria-label / aria-labelledby name each THUMB — the element with
           // role="slider" — and its range input. On the root <div role="group">
           // they named the group and left every slider unnamed (measured, 0 of 2).
@@ -130,6 +151,9 @@ export const Slider = (props: SliderProps) => {
           <KSlider.Thumb
             aria-label={local["aria-label"]}
             aria-labelledby={local["aria-labelledby"]}
+            // Undefined leaves Kobalte's own text (the formatted number):
+            // mergeProps skips undefined, and Kobalte merges ours last.
+            aria-valuetext={valueText(i)}
             class={cn(
               "zen-block zen-h-5 zen-w-5 zen-rounded-zen-full zen-border-2 zen-border-zen-primary zen-bg-zen-background",
               "zen-transition-colors",
@@ -137,7 +161,11 @@ export const Slider = (props: SliderProps) => {
               "data-[disabled]:zen-pointer-events-none data-[disabled]:zen-opacity-50",
             )}
           >
-            <KSlider.Input aria-label={local["aria-label"]} aria-labelledby={local["aria-labelledby"]} />
+            <KSlider.Input
+              aria-label={local["aria-label"]}
+              aria-labelledby={local["aria-labelledby"]}
+              aria-valuetext={valueText(i)}
+            />
           </KSlider.Thumb>
         )}
       </For>

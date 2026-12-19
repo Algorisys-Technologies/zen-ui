@@ -2,6 +2,8 @@ import { createSignal } from "solid-js";
 import { Slider } from "../components/form/slider/slider";
 import { DemoPage, DemoSection } from "./demo-helpers";
 
+const FREQUENCY = ["Never", "Rarely", "Sometimes", "Often", "Always"];
+
 const NewSliderDemo = () => {
   const [single, setSingle] = createSignal([40]);
   const [range, setRange] = createSignal([20, 80]);
@@ -90,6 +92,33 @@ const NewSliderDemo = () => {
       >
         <div class="zen-w-80">
           <Slider defaultValue={[60]} disabled />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        title="Spoken values"
+        codeTitle="getAriaValueText: what a screen reader says for the value"
+        codeDescription="Without it a screen reader reads the number: 3. With it, the word the number stands for: Sometimes. It becomes each thumb's aria-valuetext, and gets the thumb's index too, for a range."
+        code={`const FREQUENCY = ["Never", "Rarely", "Sometimes", "Often", "Always"];
+
+<Slider
+  aria-label="How often"
+  defaultValue={[3]}
+  minValue={1}
+  maxValue={5}
+  marks={FREQUENCY.map((label, i) => ({ value: i + 1, label }))}
+  getAriaValueText={(v) => FREQUENCY[v - 1]}
+/>`}
+      >
+        <div style={{ width: "100%", "max-width": "460px", "padding-bottom": "8px" }}>
+          <Slider
+            aria-label="How often"
+            defaultValue={[3]}
+            minValue={1}
+            maxValue={5}
+            marks={FREQUENCY.map((label, i) => ({ value: i + 1, label }))}
+            getAriaValueText={(v) => FREQUENCY[v - 1]!}
+          />
         </div>
       </DemoSection>
     </DemoPage>

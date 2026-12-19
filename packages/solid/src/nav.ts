@@ -136,7 +136,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Avatar", path: "/avatar", description: "Image + initials fallback + stacked group, with status dot", source: "packages/solid/src/demos/avatar.tsx" },
       { label: "Progress", path: "/progress", description: "Determinate bar; sizes \u00d7 colours, accessible value", source: "packages/solid/src/demos/progress.tsx" },
-      { label: "Tooltip", path: "/tooltip", description: "Positioning, dismissal and a11y on Kobalte", source: "packages/solid/src/demos/tooltip.tsx", updated: "14.8.1" },
+      { label: "Tooltip", path: "/tooltip", description: "Positioning, dismissal and a11y on Kobalte", source: "packages/solid/src/demos/tooltip.tsx", updated: "14.11.0" },
     ],
   },
   {
@@ -145,7 +145,7 @@ export const NAV: NavGroup[] = [
       { label: "Switch", path: "/switch", description: "Toggle for immediate settings; sizes, controlled / uncontrolled", source: "packages/solid/src/demos/switch.tsx", updated: "14.10.0" },
       { label: "Checkbox", path: "/checkbox", description: "Binary + indeterminate tri-state; sizes, form submission", source: "packages/solid/src/demos/checkbox.tsx", updated: "14.10.0" },
       { label: "RadioGroup", path: "/radio-group", description: "Roving tabindex, arrow-key nav, form submission", source: "packages/solid/src/demos/radio-group.tsx", updated: "14.10.0" },
-      { label: "Slider", path: "/slider", description: "Single + range, vertical, full keyboard control", source: "packages/solid/src/demos/slider.tsx", updated: "13.8.1" },
+      { label: "Slider", path: "/slider", description: "Single + range, vertical, full keyboard control", source: "packages/solid/src/demos/slider.tsx", updated: "14.11.0" },
       { label: "Select", path: "/select", description: "Keyboard nav, option groups, form submission", source: "packages/solid/src/demos/select.tsx" , updated: "14.8.1" },
     ],
   },
@@ -180,7 +180,7 @@ export const NAV: NavGroup[] = [
       // counted 68 components against React's 70.
       { label: "Breadcrumb", path: "/breadcrumb", description: "Hierarchical navigation path; collapsible ellipsis for deep trees", source: "packages/solid/src/demos/breadcrumb.tsx" , updated: "12.2.0" },
       { label: "Pagination", path: "/pagination", description: "Page navigation with truncated ranges", source: "packages/solid/src/demos/pagination.tsx" },
-      { label: "Sidebar", path: "/sidebar", description: "Collapsible navigation shell; provider + trigger + grouped menu", source: "packages/solid/src/demos/sidebar.tsx" , updated: "12.9.0" },
+      { label: "Sidebar", path: "/sidebar", description: "Collapsible navigation shell; provider + trigger + grouped menu", source: "packages/solid/src/demos/sidebar.tsx" , updated: "14.11.0" },
     ],
   },
   {

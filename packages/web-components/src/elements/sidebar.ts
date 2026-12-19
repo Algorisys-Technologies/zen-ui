@@ -66,7 +66,8 @@ defineZenElement<SidebarGroupLabelProps>({
 });
 
 // `active`/`disabled` default false → boolean attrs; `onClick` mirrors the native
-// bubbling click → JS property.
+// bubbling click → JS property. `tooltip` is the row's name on the icon rail
+// (`tooltip="Dashboard"`), shown on hover and focus only while collapsed.
 defineZenElement<SidebarMenuButtonProps>({
   tag: "zen-sidebar-menu-button",
   factory: SidebarMenuButton,
@@ -78,13 +79,15 @@ defineZenElement<SidebarMenuButtonProps>({
     href: "string",
     target: "string",
     rel: "string",
+    tooltip: "string",
   },
   props: ["sidebar", "onClick"],
 });
 
 // `label` is `string | Node` and `icon` is a Child → JS properties. `open` is the
 // controlled boolean; `defaultOpen`/`active` default false → boolean attrs.
-// `badge` is a count or status ("29"): a string attribute.
+// `badge` is a count or status ("29"): a string attribute, and so is `tooltip`,
+// the row's name on the icon rail.
 defineZenElement<SidebarMenuSubProps>({
   tag: "zen-sidebar-menu-sub",
   factory: SidebarMenuSub,
@@ -92,6 +95,7 @@ defineZenElement<SidebarMenuSubProps>({
     "default-open": "boolean",
     active: "boolean",
     badge: "string",
+    tooltip: "string",
   },
   props: ["sidebar", "label", "icon", "open"],
   events: { onOpenChange: "zen-open-change" },

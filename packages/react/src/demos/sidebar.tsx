@@ -518,6 +518,63 @@ const NewSidebarDemo: React.FC = () => (
         <HeadedGroups />
       </CodeExample>
     </section>
+
+    <section className="demo-section">
+      <h2>7. Names on the rail</h2>
+      <CodeExample
+        title="tooltip on SidebarMenuButton and SidebarMenuSub"
+        description="On the icon rail a row's label is faded out, so a sighted user has to guess what each icon is. Give a row a tooltip and it names itself on hover and focus, only while the sidebar is a rail. Expanded, the label is there and the tooltip is not. This sidebar starts on the rail."
+        code={`<SidebarProvider defaultCollapsed>
+  …
+  <SidebarMenuButton tooltip="Dashboard">
+    <HomeIcon /><span>Dashboard</span>
+  </SidebarMenuButton>
+  <SidebarMenuSub label="Reports" icon={<ChartIcon />} tooltip="Reports">
+    …
+  </SidebarMenuSub>
+</SidebarProvider>`}
+      >
+        <SidebarProvider defaultCollapsed>
+          <div className="zen-flex zen-h-80 zen-w-full zen-overflow-hidden zen-rounded-zen-lg zen-border zen-border-zen-border">
+            <Sidebar>
+              <SidebarHeader>
+                <SidebarTrigger />
+                <strong>Acme</strong>
+              </SidebarHeader>
+              <SidebarContent>
+                <SidebarGroup>
+                  <SidebarGroupLabel>Main</SidebarGroupLabel>
+                  <SidebarMenu>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton active tooltip="Dashboard">
+                        <HomeIcon />
+                        <span>Dashboard</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuSub label="Reports" icon={<ChartIcon />} tooltip="Reports">
+                        <SidebarMenuSubItem>
+                          <SidebarMenuSubButton asChild>
+                            <a href="#sales">Sales</a>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      </SidebarMenuSub>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton tooltip="Team">
+                        <UsersIcon />
+                        <span>Team</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </SidebarMenu>
+                </SidebarGroup>
+              </SidebarContent>
+            </Sidebar>
+            <div className="zen-flex-1 zen-p-4">Page content…</div>
+          </div>
+        </SidebarProvider>
+      </CodeExample>
+    </section>
   </div>
 );
 

@@ -18,6 +18,8 @@ interface SliderSpec {
   disabled?: boolean;
   orientation?: "vertical";
   marks?: Mark[];
+  getAriaValueText?: (value: number, index: number) => string;
+  ariaLabel?: string;
   class?: string;
 }
 
@@ -29,6 +31,8 @@ function slider(spec: SliderSpec, onChange?: (v: number[]) => void): HTMLElement
   if (spec.disabled) s.setAttribute("disabled", "");
   if (spec.orientation) s.setAttribute("orientation", spec.orientation);
   if (spec.class) s.className = spec.class;
+  if (spec.ariaLabel) s.setAttribute("aria-label", spec.ariaLabel);
+  if (spec.getAriaValueText) Object.assign(s, { getAriaValueText: spec.getAriaValueText });
   Object.assign(s, { defaultValue: spec.defaultValue, ...(spec.marks ? { marks: spec.marks } : {}) });
   if (onChange) s.addEventListener("zen-value-change", (e) => onChange((e as CustomEvent).detail as number[]));
   return s;
@@ -52,6 +56,8 @@ const readout = (text: string) => {
   p.textContent = text;
   return p;
 };
+
+const FREQUENCY = ["Never", "Rarely", "Sometimes", "Often", "Always"];
 
 export default function SliderDemo(): HTMLElement {
   return DemoPage({
@@ -197,6 +203,31 @@ s.defaultValue = [33];`,
           box.append(s);
           return box;
         },
+      },
+      {
+        title: "8. Spoken values",
+        codeTitle: "getAriaValueText: what a screen reader says for the value",
+        codeDescription:
+          "Without it a screen reader reads the number: 3. With it, the word the number stands for: Sometimes. It becomes each thumb's aria-valuetext, and gets the thumb's index too, for a range. It is a function, so it is a JS property.",
+        code: `const FREQUENCY = ["Never", "Rarely", "Sometimes", "Often", "Always"];
+
+<zen-slider aria-label="How often" min="1" max="5"></zen-slider>
+
+s.defaultValue = [3];
+s.marks = FREQUENCY.map((label, i) => ({ value: i + 1, label }));
+s.getAriaValueText = (v) => FREQUENCY[v - 1];`,
+        render: () =>
+          wrap(
+            460,
+            slider({
+              ariaLabel: "How often",
+              defaultValue: [3],
+              min: 1,
+              max: 5,
+              marks: FREQUENCY.map((label, i) => ({ value: i + 1, label })),
+              getAriaValueText: (v) => FREQUENCY[v - 1]!,
+            }),
+          ),
       },
     ],
   });

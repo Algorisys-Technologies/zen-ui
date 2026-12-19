@@ -89,7 +89,7 @@ export const NAV: NavGroup[] = [
     title: "Components",
     items: [
       { to: "/button", label: "Button", description: "forwardRef, asChild, CVA variants \u00d7 colors \u00d7 sizes \u00d7 shapes", source: "packages/react/src/demos/button.tsx" },
-      { to: "/tooltip", label: "Tooltip", description: "Radix Tooltip: positioning, dismissal, a11y", source: "packages/react/src/demos/tooltip.tsx", updated: "14.9.0" },
+      { to: "/tooltip", label: "Tooltip", description: "Radix Tooltip: positioning, dismissal, a11y", source: "packages/react/src/demos/tooltip.tsx", updated: "14.11.0" },
       { to: "/popover", label: "Popover", description: "Anchored panel; asChild trigger, side/align, separate anchor", source: "packages/react/src/demos/popover.tsx" },
       { to: "/link", label: "Link", description: "Styled anchor; asChild for router links, external, disabled", source: "packages/react/src/demos/link.tsx" },
       { to: "/theme", label: "Theme", description: "Scopes a theme to a subtree: a dark panel inside a light page; nests, no JS", source: "packages/react/src/demos/theme.tsx", updated: "12.9.0" },
@@ -112,7 +112,7 @@ export const NAV: NavGroup[] = [
       { to: "/skeleton", label: "Skeleton", description: "Animated muted-box placeholder", source: "packages/react/src/demos/skeleton.tsx" },
       { to: "/loading", label: "Loading", description: "Animated spinner with sr-only label, color=current for buttons", source: "packages/react/src/demos/loading.tsx" },
       { to: "/select", label: "Select", description: "Radix Select: keyboard nav, groups, form submission", source: "packages/react/src/demos/select.tsx", updated: "13.7.0" },
-      { to: "/slider", label: "Slider", description: "Radix Slider: single + range, vertical, keyboard control", source: "packages/react/src/demos/slider.tsx", updated: "13.8.1" },
+      { to: "/slider", label: "Slider", description: "Radix Slider: single + range, vertical, keyboard control", source: "packages/react/src/demos/slider.tsx", updated: "14.11.0" },
       { to: "/scroll-area", label: "ScrollArea", description: "Radix ScrollArea: custom scrollbars, both axes", source: "packages/react/src/demos/scroll-area.tsx" },
       { to: "/input", label: "Input + Textarea", description: "Plain styled <input> / <textarea>, all native attrs", source: "packages/react/src/demos/input.tsx", updated: "12.3.0" },
       { to: "/textarea", label: "Textarea", description: "Plain styled <textarea> primitive, all native attrs", source: "packages/react/src/demos/textarea.tsx" },
@@ -207,7 +207,7 @@ export const NAV: NavGroup[] = [
       { to: "/notifications-inbox", label: "NotificationsInbox", description: "Bell icon + popover panel; day-grouped feed with unread badge + per-row actions", source: "packages/react/src/demos/notifications-inbox.tsx" },
       { to: "/breadcrumb", label: "Breadcrumb", description: "Hierarchical navigation path; collapsible ellipsis for deep trees", source: "packages/react/src/demos/breadcrumb.tsx", updated: "12.3.0" },
       { to: "/pagination", label: "Pagination", description: "Page navigation with truncated ranges; usePaginationRange hook", source: "packages/react/src/demos/pagination.tsx" },
-      { to: "/sidebar", label: "Sidebar", description: "Collapsible navigation shell; provider + trigger + grouped menu", source: "packages/react/src/demos/sidebar.tsx", updated: "14.9.0" },
+      { to: "/sidebar", label: "Sidebar", description: "Collapsible navigation shell; provider + trigger + grouped menu", source: "packages/react/src/demos/sidebar.tsx", updated: "14.11.0" },
     ],
   },
   {

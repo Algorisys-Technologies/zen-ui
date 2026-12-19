@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Slider } from "../components/form/slider/slider";
 import { CodeExample } from "./demo-helpers";
 
+const FREQUENCY = ["Never", "Rarely", "Sometimes", "Often", "Always"];
+
 const NewSliderDemo: React.FC = () => {
   const [volume, setVolume] = useState([50]);
   const [range, setRange] = useState([20, 80]);
@@ -162,6 +164,35 @@ const NewSliderDemo: React.FC = () => {
         >
           <div style={{ height: 180, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 0.75rem" }}>
             <Slider orientation="vertical" defaultValue={[40]} />
+          </div>
+        </CodeExample>
+      </section>
+
+      <section className="demo-section">
+        <h2>8. Spoken values</h2>
+        <CodeExample
+          title="getAriaValueText: what a screen reader says for the value"
+          description="Without it a screen reader reads the number: 3. With it, the word the number stands for: Sometimes. It becomes each thumb's aria-valuetext, and gets the thumb's index too, for a range."
+          code={`const FREQUENCY = ["Never", "Rarely", "Sometimes", "Often", "Always"];
+
+<Slider
+  aria-label="How often"
+  defaultValue={[3]}
+  min={1}
+  max={5}
+  marks={FREQUENCY.map((label, i) => ({ value: i + 1, label }))}
+  getAriaValueText={(v) => FREQUENCY[v - 1]}
+/>`}
+        >
+          <div style={{ width: "100%", maxWidth: 460, paddingBottom: 8 }}>
+            <Slider
+              aria-label="How often"
+              defaultValue={[3]}
+              min={1}
+              max={5}
+              marks={FREQUENCY.map((label, i) => ({ value: i + 1, label }))}
+              getAriaValueText={(v) => FREQUENCY[v - 1]!}
+            />
           </div>
         </CodeExample>
       </section>

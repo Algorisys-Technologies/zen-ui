@@ -6,7 +6,8 @@ import { defineZenElement } from "../lib/define";
 // `value` is ALWAYS an array (single-thumb is [n], range is [lo, hi]) — the
 // primary data collection, so a `json` attribute for inline authoring plus a
 // `value` property (like tabs). `defaultValue` is an array and `marks` is an
-// array of objects, so both are JS properties.
+// array of objects, so both are JS properties. `getAriaValueText` is a
+// function (value, index) => the words a screen reader says: a JS property.
 defineZenElement<SliderProps & AriaLabelProps>({
   tag: "zen-slider",
   factory: (props) => {
@@ -27,7 +28,7 @@ defineZenElement<SliderProps & AriaLabelProps>({
     orientation: "string",
     name: "string",
   },
-  props: ["value", "defaultValue", "marks"],
+  props: ["value", "defaultValue", "marks", "getAriaValueText"],
   events: { onValueChange: "zen-value-change", onValueCommit: "zen-value-commit" },
   childrenProp: false,
 });

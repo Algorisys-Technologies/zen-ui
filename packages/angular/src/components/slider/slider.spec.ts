@@ -299,4 +299,29 @@ describe("Slider", () => {
     expect(range.style.left).toBe("25%");
     expect(range.style.right).toBe("25%");
   });
+
+  it("getAriaValueText: each thumb's aria-valuetext is the word for its value, and follows it", async () => {
+    const words = ["Never", "Rarely", "Sometimes", "Often", "Always"];
+    @Component({
+      imports,
+      template: `<zen-slider aria-label="How often" [defaultValue]="[3]" [min]="1" [max]="5" [getAriaValueText]="text" />`,
+    })
+    class Host {
+      text = (v: number) => words[v - 1]!;
+    }
+    await render(Host);
+    const thumb = screen.getByRole("slider", { name: "How often" });
+    expect(thumb).toHaveAttribute("aria-valuenow", "3");
+    expect(thumb).toHaveAttribute("aria-valuetext", "Sometimes");
+    thumb.focus();
+    await realUser.keyboard("{ArrowRight}");
+    expect(thumb).toHaveAttribute("aria-valuetext", "Often");
+    await realUser.keyboard("{Home}");
+    expect(thumb).toHaveAttribute("aria-valuetext", "Never");
+  });
+
+  it("without getAriaValueText there is no aria-valuetext: the number is read", async () => {
+    await render(`<zen-slider aria-label="Plain" [defaultValue]="[30]" />`, { imports });
+    expect(screen.getByRole("slider", { name: "Plain" })).not.toHaveAttribute("aria-valuetext");
+  });
 });

@@ -362,6 +362,51 @@ const NewTooltipDemo: React.FC = () => {
           </CodeExample>
         </section>
 
+        <section className="demo-section">
+          <h2>11. Reached by keyboard, out of view</h2>
+          <CodeExample
+            title="Tab to a trigger that has to scroll into view: its tooltip stays open"
+            description="Focusing a trigger below the fold scrolls it into view, and the browser reports that scroll a frame after the tooltip opens. A tooltip closes when the page scrolls under it, so this one used to close at once. Tab from Warm up into the box: the trigger scrolls into view and keeps its tooltip. Scroll the box yourself and it closes, as before."
+            code={`<div role="region" aria-label="Scrolling list" tabIndex={0} style={{ height: 120, overflow: "auto" }}>
+  <div style={{ height: 300 }}>…</div>
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <Button variant="outline">Below the fold</Button>
+    </TooltipTrigger>
+    <TooltipContent>Still open after the scroll.</TooltipContent>
+  </Tooltip>
+</div>`}
+          >
+            <div className="zen-flex zen-flex-wrap zen-items-start zen-gap-4">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="outline">Warm up</Button>
+                </TooltipTrigger>
+                <TooltipContent>Opened first.</TooltipContent>
+              </Tooltip>
+              <div
+                role="region"
+                aria-label="Scrolling list"
+                tabIndex={0}
+                className="zen-w-60 zen-overflow-auto zen-rounded-zen-md zen-border zen-border-zen-border"
+                style={{ height: 120 }}
+              >
+                <p className="zen-m-0 zen-p-3 zen-text-sm zen-text-zen-muted-fg" style={{ height: 300 }}>
+                  Tab into this box. The button below scrolls into view, and its tooltip stays open.
+                </p>
+                <div className="zen-p-3">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button variant="outline">Below the fold</Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Still open after the scroll.</TooltipContent>
+                  </Tooltip>
+                </div>
+              </div>
+            </div>
+          </CodeExample>
+        </section>
+
       </div>
     </TooltipProvider>
   );

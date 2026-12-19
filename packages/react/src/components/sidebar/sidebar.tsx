@@ -3,6 +3,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { afterTransition, afterWidthTransition } from "@algorisys/zen-ui-core/sidebar";
 import { cn } from "../../lib/cn";
 import { Popover, PopoverAnchor, PopoverContent } from "../popover/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/tooltip";
 import { useLocale } from "../locale/locale";
 import { inertProps, useIsomorphicLayoutEffect } from "../../lib/ssr";
 
@@ -504,15 +505,29 @@ export interface SidebarMenuButtonProps
   asChild?: boolean;
   /** render as the current / selected item */
   active?: boolean;
+  /**
+   * The row's name on the icon rail, where its label is faded out: shown on
+   * hover and focus while the sidebar is a rail, never while it is expanded.
+   * Leave it out and the row has no tooltip, as before.
+   */
+  tooltip?: React.ReactNode;
 }
+
+/** A rail row names itself sooner than a tooltip's usual 700 ms: on a rail of icons, the name is the point. */
+const RAIL_TIP_DELAY = 300;
 
 export const SidebarMenuButton = React.forwardRef<
   HTMLButtonElement,
   SidebarMenuButtonProps
->(({ className, asChild = false, active = false, ...props }, ref) => {
+>(({ className, asChild = false, active = false, tooltip, ...props }, ref) => {
   const { rail: collapsed } = useSidebar();
+  // The rail tooltip's own state, shown only on the rail and reset when the
+  // rail comes or goes. The trigger stays mounted either way: a row that
+  // swapped elements on collapse would snap instead of easing with the rest.
+  const [tip, setTip] = React.useState(false);
+  React.useEffect(() => setTip(false), [collapsed]);
   const Comp = asChild ? Slot : "button";
-  return (
+  const row = (
     <Comp
       ref={ref}
       data-active={active || undefined}
@@ -540,6 +555,13 @@ export const SidebarMenuButton = React.forwardRef<
       )}
       {...props}
     />
+  );
+  if (tooltip === undefined) return row;
+  return (
+    <Tooltip open={collapsed && tip} onOpenChange={setTip} delayDuration={RAIL_TIP_DELAY}>
+      <TooltipTrigger asChild>{row}</TooltipTrigger>
+      <TooltipContent side="right">{tooltip}</TooltipContent>
+    </Tooltip>
   );
 });
 SidebarMenuButton.displayName = "SidebarMenuButton";
@@ -595,6 +617,11 @@ export interface SidebarMenuSubProps {
   active?: boolean;
   /** A count or status at the row's end ("29"), before the chevron. */
   badge?: React.ReactNode;
+  /**
+   * The row's name on the icon rail, as on SidebarMenuButton. Opening the
+   * flyout moves focus into it, which closes the tooltip.
+   */
+  tooltip?: React.ReactNode;
   children?: React.ReactNode;
   className?: string;
 }
@@ -625,6 +652,7 @@ export function SidebarMenuSub({
   onOpenChange,
   active = false,
   badge,
+  tooltip,
   children,
   className,
 }: SidebarMenuSubProps) {
@@ -704,6 +732,7 @@ export function SidebarMenuSub({
         <SidebarMenuButton
           ref={rowRef}
           active={active}
+          tooltip={tooltip}
           className={className}
           aria-expanded={collapsed ? flyout : open}
           aria-haspopup={collapsed ? "dialog" : undefined}

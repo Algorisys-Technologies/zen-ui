@@ -184,4 +184,48 @@ describe("Tooltip", () => {
     expect(Math.round(arrow.bottom)).toBe(Math.round(t.getBoundingClientRect().top));
     expect(Math.abs(arrow.left + arrow.width / 2 - (trigger.left + trigger.width / 2))).toBeLessThan(1.5);
   });
+
+  const scroller = (behavior: "auto" | "smooth") => `
+    <zen-tooltip-provider [delayDuration]="0">
+      <button>Before</button>
+      <div data-testid="box" tabindex="0" style="height: 80px; overflow: auto; scroll-behavior: ${behavior}">
+        <p style="height: 300px; margin: 0">filler</p>
+        <zen-tooltip>
+          <button zenTooltipTrigger>Below</button>
+          <ng-template zenTooltipContent>Still here</ng-template>
+        </zen-tooltip>
+      </div>
+    </zen-tooltip-provider>`;
+
+  for (const behavior of ["auto", "smooth"] as const) {
+    it(`a tip opened by Tab stays open through the scroll that focus caused (scroll-behavior: ${behavior})`, async () => {
+      await render(scroller(behavior), { imports });
+      const box = screen.getByTestId("box");
+      box.focus({ preventScroll: true });
+      await realUser.keyboard("{Tab}");
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Below" }));
+      await wait(900);
+      expect(box.scrollTop).toBeGreaterThan(0);
+      expect(tip()?.textContent).toContain("Still here");
+      // …and a real scroll afterwards closes it, as Radix's does.
+      box.scrollTo({ top: box.scrollTop - 40, behavior: "instant" });
+      await wait(200);
+      expect(tip()).toBeNull();
+    });
+  }
+
+  it("closes when a container around the trigger scrolls, not only the page", async () => {
+    await render(scroller("auto"), { imports });
+    const box = screen.getByTestId("box");
+    box.scrollTo({ top: 300, behavior: "instant" });
+    await wait(50);
+    screen.getByRole("button", { name: "Below" }).dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
+    await wait(60);
+    expect(tip()?.textContent).toContain("Still here");
+    const at = box.scrollTop;
+    box.scrollTo({ top: at - 40, behavior: "instant" });
+    await wait(100);
+    expect(box.scrollTop).toBe(at - 40);
+    expect(tip()).toBeNull();
+  });
 });

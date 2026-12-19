@@ -64,7 +64,7 @@ export const NAV: NavGroup[] = [
     title: "Components",
     items: [
       { to: "/button", label: "Button", description: "On the native <button>/<a>; CVA variants × colors × sizes × shapes, loading, icon slots", source: "packages/angular/src/demos/button.ts" },
-      { to: "/tooltip", label: "Tooltip", description: "Hover/focus hint on the CDK overlay — Radix's delays, skip window, hoverable content, arrow", source: "packages/angular/src/demos/tooltip.ts" },
+      { to: "/tooltip", label: "Tooltip", description: "Hover/focus hint on the CDK overlay — Radix's delays, skip window, hoverable content, arrow", source: "packages/angular/src/demos/tooltip.ts", updated: "14.9.0" },
       { to: "/popover", label: "Popover", description: "Anchored panel on the CDK overlay; the trigger is your own element, side/align with flip, separate anchor", source: "packages/angular/src/demos/popover.ts" },
       { to: "/link", label: "Link", description: "Styled anchor on the native <a>; routerLink works as-is, external, disabled", source: "packages/angular/src/demos/link.ts" },
       { to: "/theme", label: "Theme", description: "Scopes a theme to a subtree — a dark panel inside a light page; nests, no JS", source: "packages/angular/src/demos/theme.ts" },
@@ -87,7 +87,7 @@ export const NAV: NavGroup[] = [
       { to: "/skeleton", label: "Skeleton", description: "Animated muted-box placeholder", source: "packages/angular/src/demos/skeleton.ts" },
       { to: "/loading", label: "Loading", description: "Animated spinner with sr-only label, color=current for buttons", source: "packages/angular/src/demos/loading.ts" },
       { to: "/select", label: "Select", description: "Radix Select: keyboard nav, groups, form submission", source: "packages/angular/src/demos/select.ts" },
-      { to: "/slider", label: "Slider", description: "Radix Slider: single + range, vertical, keyboard control", source: "packages/angular/src/demos/slider.ts" },
+      { to: "/slider", label: "Slider", description: "Radix Slider: single + range, vertical, keyboard control", source: "packages/angular/src/demos/slider.ts", updated: "14.9.0" },
       { to: "/scroll-area", label: "ScrollArea", description: "Custom scrollbars over native scrolling, both axes; hover / scroll / auto / always", source: "packages/angular/src/demos/scroll-area.ts" },
       { to: "/input", label: "Input + Textarea", description: "Plain styled <input> / <textarea> directives on the native elements, all native attrs; Angular forms bind them as-is", source: "packages/angular/src/demos/input.ts" },
       { to: "/textarea", label: "Textarea", description: "Plain styled <textarea> directive, all native attrs; Angular forms bind it as-is", source: "packages/angular/src/demos/textarea.ts" },
@@ -182,7 +182,7 @@ export const NAV: NavGroup[] = [
       { to: "/notifications-inbox", label: "NotificationsInbox", description: "Bell icon + popover panel; day-grouped feed with unread badge + per-row action templates", source: "packages/angular/src/demos/notifications-inbox.ts" },
       { to: "/breadcrumb", label: "Breadcrumb", description: "Hierarchical navigation path on the native nav / ol / li / a; collapsible ellipsis for deep trees, routerLink on the crumb", source: "packages/angular/src/demos/breadcrumb.ts" },
       { to: "/pagination", label: "Pagination", description: "Page navigation with truncated ranges on your own <nav>; [(page)], and usePaginationRange for your own markup", source: "packages/angular/src/demos/pagination.ts" },
-      { to: "/sidebar", label: "Sidebar", description: "Collapsible navigation shell; provider + trigger + grouped menu, an icon rail or hidden when collapsed, and an overlay on narrow containers", source: "packages/angular/src/demos/sidebar.ts" },
+      { to: "/sidebar", label: "Sidebar", description: "Collapsible navigation shell; provider + trigger + grouped menu, an icon rail or hidden when collapsed, and an overlay on narrow containers", source: "packages/angular/src/demos/sidebar.ts", updated: "14.9.0" },
     ],
   },
   {

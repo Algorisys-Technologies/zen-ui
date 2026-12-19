@@ -27,6 +27,7 @@ import { hasModifierKey } from "@angular/cdk/keycodes";
 import { Overlay, type OverlayRef } from "@angular/cdk/overlay";
 import { ComponentPortal } from "@angular/cdk/portal";
 import { cn } from "@algorisys/zen-ui-core/cn";
+import { type FocusScrollWatch, watchFocusScroll } from "@algorisys/zen-ui-core/scroll-mark";
 import { uniqueId } from "../../lib/id";
 import { type Align, type Side, positionsFor, sideOf } from "../../lib/placement";
 
@@ -45,7 +46,8 @@ import { type Align, type Side, positionsFor, sideOf } from "../../lib/placement
  * `skipDelayDuration` (300 ms) of the last one closing opens instantly — the
  * trigger's `data-state` says which ("delayed-open" / "instant-open" /
  * "closed"), so styles can skip the fade for instant ones. Pointer-down on the
- * trigger, Escape, blur and scrolling close it. Moving the pointer from the
+ * trigger, Escape, blur and scrolling close it (but not the scroll that
+ * focusing the trigger caused). Moving the pointer from the
  * trigger onto the content keeps it open (`disableHoverableContent` turns that
  * off). While open, the trigger's `aria-describedby` names the content, which is
  * role="tooltip". Touch does not open a tooltip, as in Radix.
@@ -153,6 +155,22 @@ export class Tooltip {
   private readonly onDocKeydown = (e: KeyboardEvent) => {
     if (e.key === "Escape" && !hasModifierKey(e) && this.isOpen()) this.setOpen(false);
   };
+  /** The scroll focusing this tip's trigger caused, while it is still running or reporting. */
+  private watch: FocusScrollWatch | null = null;
+  /**
+   * Radix closes a tooltip when anything around its trigger scrolls: the page
+   * or any container that holds it, not only the CDK-registered scrollables
+   * the CDK's close strategy hears. Except for the scroll that focusing the
+   * trigger caused: tabbing to a trigger out of view scrolls it into view, and
+   * that scroll's events arrive after the tip opened (a frame later, or ~40 of
+   * them for smooth scrolling), which closed the tip the keyboard had just
+   * opened. core/scroll-mark tells that scroll from a real one.
+   */
+  private readonly onScroll = (e: Event) => {
+    if (this.watch?.echo || !this.isOpen()) return;
+    const target = e.target;
+    if (this.trigger && target instanceof Node && target.contains(this.trigger)) this.setOpen(false);
+  };
 
   constructor() {
     effect(() => {
@@ -234,8 +252,9 @@ export class Tooltip {
       .withViewportMargin(8);
     const ref = this.overlay.create({
       positionStrategy: strategy,
-      // Radix closes a tooltip when the page scrolls under it.
-      scrollStrategy: this.overlay.scrollStrategies.close(),
+      // Closing on scroll is this tooltip's own listener (onScroll), which
+      // knows the scroll a focus open caused; the CDK's would not.
+      scrollStrategy: this.overlay.scrollStrategies.noop(),
       // The direction positionsFor() swapped for, not CDK's root default (see Popover).
       direction: rtl ? "rtl" : "ltr",
     });
@@ -250,7 +269,7 @@ export class Tooltip {
       this.placeArrow(el);
     });
     ref.detachments().subscribe(() => {
-      // The scroll strategy detached it: reflect that in the state.
+      // Detached from outside this tooltip: reflect that in the state.
       if (this.ref === ref) {
         this.ref = null;
         ref.dispose();
@@ -258,6 +277,11 @@ export class Tooltip {
       }
     });
     document.addEventListener("keydown", this.onDocKeydown, true);
+    // The watch first: listeners on one target and phase run in the order they
+    // were added, so it has marked an event before onScroll reads it.
+    const trigger = this.trigger;
+    this.watch = trigger.contains(document.activeElement) ? watchFocusScroll(trigger) : null;
+    window.addEventListener("scroll", this.onScroll, true);
     afterNextRender(() => this.placeArrow(el), { injector: this.injector });
   }
 
@@ -274,6 +298,9 @@ export class Tooltip {
 
   private hide(): void {
     document.removeEventListener("keydown", this.onDocKeydown, true);
+    window.removeEventListener("scroll", this.onScroll, true);
+    this.watch?.stop();
+    this.watch = null;
     const ref = this.ref;
     this.ref = null;
     ref?.dispose();

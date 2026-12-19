@@ -117,11 +117,22 @@ describe("Carousel", () => {
   });
 
   it("follows a swipe: scrolling the strip by hand moves the dots", async () => {
+    const t0 = performance.now();
     const { fixture } = await renderFive();
-    scroller().scrollLeft = scroller().clientWidth * 2;
+    const el = scroller();
+    // Failed once in a loaded full run (2026-12-19, 1350 ms) and never again
+    // in 13 runs; the cause is unknown. A failure reports what it saw.
+    const before = { ms: Math.round(performance.now() - t0), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, slideWidth: slides()[0]?.getBoundingClientRect().width, dots: dots().length };
+    let scrollEventMs: number | null = null;
+    el.addEventListener("scroll", () => (scrollEventMs ??= Math.round(performance.now() - t0)), { once: true });
+    el.scrollLeft = el.clientWidth * 2;
+    const setMs = Math.round(performance.now() - t0);
+    const landed = el.scrollLeft;
     await scrolled();
     fixture.detectChanges();
-    expect(dots()[2]).toHaveAttribute("aria-current", "true");
+    const seen = () =>
+      JSON.stringify({ before, setMs, landed, scrollLeft: el.scrollLeft, scrollEventMs, endMs: Math.round(performance.now() - t0), current: dots().findIndex((d) => d.getAttribute("aria-current") === "true") });
+    expect(dots()[2], seen()).toHaveAttribute("aria-current", "true");
   });
 
   it("arrows, Home and End on the focused strip", async () => {

@@ -53,6 +53,14 @@ export interface SliderProps {
    * ignored when orientation="vertical".
    */
   marks?: SliderMark[];
+  /**
+   * What a screen reader says for a thumb's value. Without it the number is
+   * read as is; a slider over labelled steps reads "3" where it means
+   * "Sometimes". Becomes each thumb's `aria-valuetext`.
+   *
+   *   getAriaValueText: (v) => ["Never", "Rarely", "Sometimes", "Often", "Always"][v - 1]
+   */
+  getAriaValueText?: (value: number, index: number) => string;
   class?: string;
   id?: string;
   [key: `data-${string}`]: unknown;
@@ -152,6 +160,9 @@ export function Slider(props: SliderProps): ZenComponent<SliderProps> {
       thumb.setAttribute("aria-valuenow", String(values[i]));
       thumb.setAttribute("aria-valuemin", String(minOf()));
       thumb.setAttribute("aria-valuemax", String(maxOf()));
+      const text = current.getAriaValueText?.(values[i], i);
+      if (text === undefined) thumb.removeAttribute("aria-valuetext");
+      else thumb.setAttribute("aria-valuetext", text);
       thumb.tabIndex = disabled ? -1 : 0;
     });
 
@@ -271,6 +282,7 @@ export function Slider(props: SliderProps): ZenComponent<SliderProps> {
       orientation,
       name,
       marks,
+      getAriaValueText: _gavt,
       class: className,
       id: _id,
       "aria-label": ariaLabel,

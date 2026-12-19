@@ -32,14 +32,25 @@ export interface SliderProps
    * half, marks are ignored when orientation="vertical".
    */
   marks?: SliderMark[];
+  /**
+   * What a screen reader says for a thumb's value. Without it the number is
+   * read as is; a slider over labelled steps reads "3" where it means
+   * "Sometimes". Becomes each thumb's `aria-valuetext`.
+   *
+   *   getAriaValueText={(v) => ["Never", "Rarely", "Sometimes", "Often", "Always"][v - 1]}
+   */
+  getAriaValueText?: (value: number, index: number) => string;
 }
 
 const Slider = React.forwardRef<
   React.ElementRef<typeof SliderPrimitive.Root>,
   SliderProps
->(({ className, marks, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }, ref) => {
+>(({ className, marks, getAriaValueText, onValueChange, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }, ref) => {
+  // The values as they stand, for getAriaValueText: the caller's when
+  // controlled, else the last ones Radix reported.
+  const [moved, setMoved] = React.useState<number[] | undefined>(undefined);
   // Determine the number of thumbs from either value or defaultValue.
-  const thumbs = (props.value ?? props.defaultValue ?? [0]) as number[];
+  const thumbs = (props.value ?? moved ?? props.defaultValue ?? [0]) as number[];
 
   const min = props.min ?? 0;
   const max = props.max ?? 100;
@@ -62,6 +73,10 @@ const Slider = React.forwardRef<
         className,
       )}
       {...props}
+      onValueChange={(v) => {
+        setMoved(v);
+        onValueChange?.(v);
+      }}
     >
       <SliderPrimitive.Track
         className={cn(
@@ -76,7 +91,7 @@ const Slider = React.forwardRef<
           )}
         />
       </SliderPrimitive.Track>
-      {thumbs.map((_, i) => (
+      {thumbs.map((v, i) => (
         <SliderPrimitive.Thumb
           key={i}
           // The caller's aria-label / aria-labelledby name each THUMB — the
@@ -85,6 +100,7 @@ const Slider = React.forwardRef<
           // A range slider's thumbs share the name; aria-valuenow tells them apart.
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
+          aria-valuetext={getAriaValueText?.(v, i)}
           className={cn(
             "zen-block zen-h-5 zen-w-5 zen-rounded-zen-full zen-border-2 zen-border-zen-primary zen-bg-zen-background",
             "zen-transition-colors",
