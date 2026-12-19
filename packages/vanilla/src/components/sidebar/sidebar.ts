@@ -12,6 +12,7 @@ import { styled } from "../../lib/styled";
 import { afterTransition, afterWidthTransition } from "@algorisys/zen-ui-core/sidebar";
 import { useLocale } from "../locale/locale";
 import { Popover } from "../popover/popover";
+import { Tooltip, type TooltipHandle } from "../tooltip/tooltip";
 
 /**
  * Sidebar — the vanilla port of the React reference: a collapsible navigation
@@ -726,7 +727,17 @@ export interface SidebarMenuButtonProps extends BaseProps {
   href?: string;
   target?: string;
   rel?: string;
+  /**
+   * The row's name, shown beside it on hover and focus while the sidebar is an
+   * icon rail. On the rail the label is faded out, so without it a sighted user
+   * has to guess what each icon is. Expanded, the label is visible and the
+   * tooltip does not open.
+   */
+  tooltip?: Child;
 }
+
+/** Hover delay before a rail row names itself. Focus is instant. */
+const RAIL_TIP_DELAY = 300;
 
 const MENU_BUTTON_STATIC = cn(
   "hover:zen-bg-zen-muted focus-visible:zen-outline-none focus-visible:zen-ring-2 focus-visible:zen-ring-zen-ring focus-visible:zen-ring-offset-2 [&>svg]:zen-size-4 [&>svg]:zen-shrink-0",
@@ -769,17 +780,57 @@ export function SidebarMenuButton(props: SidebarMenuButtonProps): ZenComponent<S
     else el.removeAttribute("data-active");
   };
 
+  // The rail tooltip. It is held closed (controlled) and opened only while the
+  // sidebar is a rail and the row has asked to open; a rail change closes it,
+  // so expanding with a tip up does not leave it standing beside a full label.
+  let tip: TooltipHandle | null = null;
+  let wantTip = false;
+  let lastRail = ctx.rail;
+  const syncTip = () => tip?.update({ open: ctx.rail && wantTip });
+  const renderTip = () => {
+    if (current.tooltip === undefined) {
+      tip?.destroy();
+      tip = null;
+      return;
+    }
+    if (tip) {
+      tip.update({ content: current.tooltip });
+      return;
+    }
+    tip = Tooltip({
+      trigger: el,
+      content: current.tooltip,
+      side: "right",
+      delayDuration: RAIL_TIP_DELAY,
+      open: false,
+      onOpenChange: (open) => {
+        wantTip = open;
+        syncTip();
+      },
+    });
+  };
+
   const render = () => {
-    const { sidebar: _s, as: _as, active: _a, class: _c, children, ...rest } = current;
+    const { sidebar: _s, as: _as, active: _a, class: _c, tooltip: _t, children, ...rest } = current;
     applyClass();
     el.replaceChildren(...toNodes(children));
     removeProps?.();
     removeProps = applyProps(el, rest as Record<string, unknown>);
+    renderTip();
   };
 
   render();
-  disposer.add(ctx.subscribe(applyClass));
+  disposer.add(
+    ctx.subscribe(() => {
+      applyClass();
+      if (ctx.rail === lastRail) return;
+      lastRail = ctx.rail;
+      wantTip = false;
+      syncTip();
+    }),
+  );
   disposer.add(() => removeProps?.());
+  disposer.add(() => tip?.destroy());
 
   return {
     el,
@@ -914,6 +965,8 @@ export interface SidebarMenuSubProps {
   badge?: Child;
   /** The nested `SidebarMenuSubItem` rows. */
   children?: Child;
+  /** The row's name on the icon rail, as on SidebarMenuButton. */
+  tooltip?: Child;
   class?: string;
 }
 
@@ -981,6 +1034,7 @@ export function SidebarMenuSub(props: SidebarMenuSubProps): ZenComponent<Sidebar
       sidebar: ctx,
       active: current.active,
       class: current.class,
+      tooltip: current.tooltip,
       onClick: () => {
         if (!ctx.rail) openState.set(!openState.get());
       },

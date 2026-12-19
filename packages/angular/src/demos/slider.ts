@@ -37,7 +37,21 @@ const CODE = {
   vertical: `<div style="height: 200px">
   <zen-slider orientation="vertical" [defaultValue]="[40]" />
 </div>`,
+  spoken: `const FREQUENCY = ["Never", "Rarely", "Sometimes", "Often", "Always"];
+readonly frequencyText = (v: number) => FREQUENCY[v - 1];
+readonly frequencyMarks = FREQUENCY.map((label, i) => ({ value: i + 1, label }));
+
+<zen-slider
+  aria-label="How often"
+  [defaultValue]="[3]"
+  [min]="1"
+  [max]="5"
+  [marks]="frequencyMarks"
+  [getAriaValueText]="frequencyText"
+/>`,
 };
+
+const FREQUENCY = ["Never", "Rarely", "Sometimes", "Often", "Always"];
 
 /** Slider demo — the same sections and examples as React's demos/slider.tsx. */
 @Component({
@@ -142,6 +156,26 @@ const CODE = {
           </div>
         </zen-code-example>
       </section>
+
+      <section class="demo-section">
+        <h2>8. Spoken values</h2>
+        <zen-code-example
+          title="getAriaValueText: what a screen reader says for the value"
+          description="Without it a screen reader reads the number: 3. With it, the word the number stands for: Sometimes. It becomes each thumb's aria-valuetext, and gets the thumb's index too, for a range."
+          [code]="code.spoken"
+        >
+          <div class="box" style="padding-bottom: 8px">
+            <zen-slider
+              aria-label="How often"
+              [defaultValue]="[3]"
+              [min]="1"
+              [max]="5"
+              [marks]="frequencyMarks"
+              [getAriaValueText]="frequencyText"
+            />
+          </div>
+        </zen-code-example>
+      </section>
     </div>
   `,
 })
@@ -151,4 +185,6 @@ export default class SliderDemo {
   protected readonly volume = signal([50]);
   protected readonly range = signal([20, 80]);
   protected readonly freq = signal([3]);
+  protected readonly frequencyMarks: SliderMark[] = FREQUENCY.map((label, i) => ({ value: i + 1, label }));
+  protected readonly frequencyText = (v: number) => FREQUENCY[v - 1]!;
 }

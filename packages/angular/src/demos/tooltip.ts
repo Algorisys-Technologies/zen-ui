@@ -82,6 +82,13 @@ const CODE = {
   </a>
   <ng-template zenTooltipContent>Opens in a new tab</ng-template>
 </zen-tooltip>`,
+  outOfView: `<div role="region" aria-label="Scrolling list" tabindex="0" style="height: 120px; overflow: auto">
+  <p style="height: 300px">…</p>
+  <zen-tooltip>
+    <button zenButton variant="outline" zenTooltipTrigger>Below the fold</button>
+    <ng-template zenTooltipContent>Still open after the scroll.</ng-template>
+  </zen-tooltip>
+</div>`,
 };
 
 /** Tooltip demo — the same sections and examples as React's demos/tooltip.tsx. */
@@ -273,6 +280,39 @@ const CODE = {
               </a>
               <ng-template zenTooltipContent>Opens in a new tab</ng-template>
             </zen-tooltip>
+          </zen-code-example>
+        </section>
+
+        <section class="demo-section">
+          <h2>11. Reached by keyboard, out of view</h2>
+          <zen-code-example
+            title="Tab to a trigger that has to scroll into view: its tooltip stays open"
+            description="Focusing a trigger below the fold scrolls it into view, and the browser reports that scroll after the tooltip opens. A tooltip closes when the page scrolls under it, so this one used to close at once. Tab from Warm up into the box: the trigger scrolls into view and keeps its tooltip. Scroll the box yourself and it closes, as before."
+            [code]="code.outOfView"
+          >
+            <div class="zen-flex zen-flex-wrap zen-items-start zen-gap-4">
+              <zen-tooltip>
+                <button zenButton variant="outline" zenTooltipTrigger>Warm up</button>
+                <ng-template zenTooltipContent>Opened first.</ng-template>
+              </zen-tooltip>
+              <div
+                role="region"
+                aria-label="Scrolling list"
+                tabindex="0"
+                class="zen-w-60 zen-overflow-auto zen-rounded-zen-md zen-border zen-border-zen-border"
+                style="height: 120px"
+              >
+                <p class="zen-m-0 zen-p-3 zen-text-sm zen-text-zen-muted-fg" style="height: 300px">
+                  Tab into this box. The button below scrolls into view, and its tooltip stays open.
+                </p>
+                <div class="zen-p-3">
+                  <zen-tooltip>
+                    <button zenButton variant="outline" zenTooltipTrigger>Below the fold</button>
+                    <ng-template zenTooltipContent>Still open after the scroll.</ng-template>
+                  </zen-tooltip>
+                </div>
+              </div>
+            </div>
           </zen-code-example>
         </section>
       </div>

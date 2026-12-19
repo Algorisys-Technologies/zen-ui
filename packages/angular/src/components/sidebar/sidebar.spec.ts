@@ -358,4 +358,90 @@ describe("Sidebar", () => {
     expect(document.querySelector("zen-probe-sb")!.textContent).toBe("true/true");
     expect(() => TestBed.runInInjectionContext(() => useSidebar())).toThrow(/within a <SidebarProvider>/);
   });
+
+  const named = `
+    <zen-sidebar-provider defaultCollapsed>
+      <div style="display: flex; height: 320px; width: 400px">
+        <aside zenSidebar>
+          <zen-sidebar-header><button zenSidebarTrigger></button></zen-sidebar-header>
+          <zen-sidebar-content>
+            <ul zenSidebarMenu>
+              <li zenSidebarMenuItem>
+                <button zenSidebarMenuButton tooltip="Dashboard"><span>Dashboard</span></button>
+              </li>
+              <li zenSidebarMenuItem>
+                <zen-sidebar-menu-sub label="Reports" tooltip="Reports">
+                  <li zenSidebarMenuSubItem><a zenSidebarMenuSubButton href="#sales">Sales</a></li>
+                </zen-sidebar-menu-sub>
+              </li>
+              <li zenSidebarMenuItem>
+                <button zenSidebarMenuButton><span>Plain</span></button>
+              </li>
+            </ul>
+          </zen-sidebar-content>
+        </aside>
+      </div>
+    </zen-sidebar-provider>`;
+  const railTip = () => document.querySelector<HTMLElement>("zen-sidebar-rail-tip");
+
+  it("tooltip: on the rail a row names itself on focus and hover, and is described by it", async () => {
+    await render(named, { imports });
+    const row = screen.getByRole("button", { name: "Dashboard" });
+    row.focus();
+    await settle();
+    expect(railTip()?.textContent).toBe("Dashboard");
+    expect(railTip()).toHaveAttribute("role", "tooltip");
+    expect(row.getAttribute("aria-describedby")).toBe(railTip()!.id);
+    row.blur();
+    await settle();
+    expect(railTip()).toBeNull();
+    expect(row).not.toHaveAttribute("aria-describedby");
+
+    const sub = screen.getByRole("button", { name: "Reports" });
+    sub.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
+    await settle(450);
+    expect(railTip()?.textContent).toBe("Reports");
+    sub.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+    await settle();
+    expect(railTip()).toBeNull();
+
+    // A row without one shows nothing.
+    screen.getByRole("button", { name: "Plain" }).focus();
+    await settle();
+    expect(railTip()).toBeNull();
+  });
+
+  it("tooltip: opening the flyout, Escape, and expanding the sidebar all close it; expanded it never opens", async () => {
+    await render(named, { imports });
+    const sub = screen.getByRole("button", { name: "Reports" });
+    sub.focus();
+    await settle();
+    expect(railTip()).not.toBeNull();
+    await realUser.keyboard("{Enter}");
+    await settle(100);
+    expect(panel()).not.toBeNull();
+    expect(railTip()).toBeNull();
+    await realUser.keyboard("{Escape}");
+    await settle(100);
+
+    const row = screen.getByRole("button", { name: "Dashboard" });
+    row.focus();
+    await settle();
+    expect(railTip()).not.toBeNull();
+    await realUser.keyboard("{Escape}");
+    await settle();
+    expect(railTip()).toBeNull();
+
+    row.blur();
+    row.focus();
+    await settle();
+    expect(railTip()).not.toBeNull();
+    screen.getByRole("button", { name: /toggle sidebar/i }).click();
+    await afterMotion();
+    expect(railTip()).toBeNull();
+    row.blur();
+    row.focus();
+    await settle();
+    expect(railTip()).toBeNull();
+  });
 });

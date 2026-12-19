@@ -110,11 +110,14 @@ createRoot(document.body).render(<ProductionSchedule resources={[]} operations={
   /* Back to 90 after the catalogue split (2026-12-01): 91,884 B, down from
    * 92,854 B. It was raised to 92 for react 13.10.0 because every translated
    * component carried the calendar and picker strings; message-registry.ts now
-   * keeps those in a group only the calendar family loads. */
+   * keeps those in a group only the calendar family loads.
+   * Raised to 92 for react 14.11.0 (2026-12-19, the owner's call: features are
+   * still being added): 93,270 B. The schedules use Tooltip, which now carries
+   * core/scroll-mark (the focus-scroll fix) and a TooltipTrigger wrapper. */
   {
     binding: "react",
     name: "both schedules (shared renderer)",
-    budgetKB: 90,
+    budgetKB: 92,
     code: `import { Gantt, ProductionSchedule } from "@algorisys/zen-ui-react";
 import { createRoot } from "react-dom/client";
 createRoot(document.body).render(<><Gantt tasks={[]} /><ProductionSchedule resources={[]} operations={[]} /></>);`,

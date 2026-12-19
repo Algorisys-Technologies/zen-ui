@@ -20,6 +20,8 @@ const readout = (text: string) => {
   return p;
 };
 
+const FREQUENCY = ["Never", "Rarely", "Sometimes", "Often", "Always"];
+
 export default function SliderDemo(): HTMLElement {
   return DemoPage({
     title: "Slider",
@@ -185,6 +187,34 @@ box.append(Slider({ orientation: "vertical", defaultValue: [40] }).el);`,
           box.append(Slider({ orientation: "vertical", defaultValue: [40] }).el);
           return box;
         },
+      },
+      {
+        title: "8. Spoken values",
+        codeTitle: "getAriaValueText: what a screen reader says for the value",
+        codeDescription:
+          "Without it a screen reader reads the number: 3. With it, the word the number stands for: Sometimes. It becomes each thumb's aria-valuetext, and gets the thumb's index too, for a range.",
+        code: `const FREQUENCY = ["Never", "Rarely", "Sometimes", "Often", "Always"];
+
+Slider({
+  "aria-label": "How often",
+  defaultValue: [3],
+  min: 1,
+  max: 5,
+  marks: FREQUENCY.map((label, i) => ({ value: i + 1, label })),
+  getAriaValueText: (v) => FREQUENCY[v - 1],
+})`,
+        render: () =>
+          wrap(
+            460,
+            Slider({
+              "aria-label": "How often",
+              defaultValue: [3],
+              min: 1,
+              max: 5,
+              marks: FREQUENCY.map((label, i) => ({ value: i + 1, label })),
+              getAriaValueText: (v) => FREQUENCY[v - 1]!,
+            }).el,
+          ),
       },
     ],
   });

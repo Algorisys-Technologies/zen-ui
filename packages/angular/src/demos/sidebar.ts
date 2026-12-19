@@ -254,6 +254,16 @@ const CODE = {
   --zen-sidebar-guide: var(--zen-color-border);
   --zen-sidebar-guide-width: 1px;
 }`,
+  railNames: `<zen-sidebar-provider defaultCollapsed>
+  …
+  <button zenSidebarMenuButton tooltip="Dashboard">
+    <svg>…</svg><span>Dashboard</span>
+  </button>
+  <zen-sidebar-menu-sub label="Reports" tooltip="Reports">
+    <svg icon>…</svg>
+    …
+  </zen-sidebar-menu-sub>
+</zen-sidebar-provider>`,
 };
 
 const FRAME = "display: flex; height: 320px; width: 100%; border: 1px solid var(--zen-color-border); border-radius: 8px; overflow: hidden";
@@ -473,6 +483,56 @@ const FRAME = "display: flex; height: 320px; width: 100%; border: 1px solid var(
           [code]="code.headed"
         >
           <zen-demo-sidebar-headed-groups />
+        </zen-code-example>
+      </section>
+
+      <section class="demo-section">
+        <h2>7. Names on the rail</h2>
+        <zen-code-example
+          title="tooltip on SidebarMenuButton and SidebarMenuSub"
+          description="On the icon rail a row's label is faded out, so a sighted user has to guess what each icon is. Give a row a tooltip and it names itself on hover and focus, only while the sidebar is a rail. Expanded, the label is there and the tooltip is not. This sidebar starts on the rail."
+          [code]="code.railNames"
+        >
+          <zen-sidebar-provider defaultCollapsed>
+            <div [style]="frame">
+              <aside zenSidebar>
+                <zen-sidebar-header>
+                  <button zenSidebarTrigger></button>
+                  <strong>Acme</strong>
+                </zen-sidebar-header>
+                <zen-sidebar-content>
+                  <zen-sidebar-group>
+                    <zen-sidebar-group-label>Main</zen-sidebar-group-label>
+                    <ul zenSidebarMenu>
+                      <li zenSidebarMenuItem>
+                        <button zenSidebarMenuButton active tooltip="Dashboard">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>
+                          <span>Dashboard</span>
+                        </button>
+                      </li>
+                      <li zenSidebarMenuItem>
+                        <zen-sidebar-menu-sub label="Reports" tooltip="Reports">
+                          <svg icon width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" />
+                          </svg>
+                          <li zenSidebarMenuSubItem>
+                            <a zenSidebarMenuSubButton href="#sales">Sales</a>
+                          </li>
+                        </zen-sidebar-menu-sub>
+                      </li>
+                      <li zenSidebarMenuItem>
+                        <button zenSidebarMenuButton tooltip="Team">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /></svg>
+                          <span>Team</span>
+                        </button>
+                      </li>
+                    </ul>
+                  </zen-sidebar-group>
+                </zen-sidebar-content>
+              </aside>
+              <div style="flex: 1; padding: 16px">Page content…</div>
+            </div>
+          </zen-sidebar-provider>
         </zen-code-example>
       </section>
     </div>

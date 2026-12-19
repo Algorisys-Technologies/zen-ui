@@ -22,6 +22,7 @@ import { afterTransition, afterWidthTransition } from "@algorisys/zen-ui-core/si
 import { cn } from "../../lib/cn";
 import type { PolymorphicProps } from "../../lib/polymorphic";
 import { Popover, PopoverContent } from "../popover/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/tooltip";
 import { useLocale } from "../locale/locale";
 
 /**
@@ -457,6 +458,12 @@ export const SidebarMenuItem = (props: ComponentProps<"li">) => {
 type SidebarMenuButtonOwnProps = {
   /** render as the current / selected item */
   active?: boolean;
+  /**
+   * The row's name on the icon rail, where its label is faded out: shown on
+   * hover and focus while the sidebar is a rail, never while it is expanded.
+   * Leave it out and the row has no tooltip, as before.
+   */
+  tooltip?: JSX.Element;
   class?: string;
   children?: JSX.Element;
 };
@@ -466,6 +473,9 @@ export type SidebarMenuButtonProps<T extends ValidComponent = "button"> = Polymo
   SidebarMenuButtonOwnProps
 >;
 
+/** A rail row names itself sooner than a tooltip's usual 700 ms: on a rail of icons, the name is the point. */
+const RAIL_TIP_DELAY = 300;
+
 export const SidebarMenuButton = <T extends ValidComponent = "button">(
   rawProps: SidebarMenuButtonProps<T>,
 ) => {
@@ -473,14 +483,15 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
   const props = mergeProps({ as: "button" as ValidComponent, active: false }, rawProps);
   const [local, rest] = splitProps(
     props as SidebarMenuButtonProps<"button"> & { as: ValidComponent },
-    ["as", "class", "active"],
+    ["as", "class", "active", "tooltip"],
   );
-
-  return (
-    <Dynamic
-      component={local.as}
-      data-active={local.active || undefined}
-      class={cn(
+  // The rail tooltip's own state, shown only on the rail and reset when the
+  // rail comes or goes. The trigger stays mounted either way: a row that
+  // swapped elements on collapse would snap instead of easing with the rest.
+  const [tip, setTip] = createSignal(false);
+  createEffect(on(collapsed, () => setTip(false), { defer: true }));
+  const classes = () =>
+    cn(
         "zen-relative zen-flex zen-w-full zen-items-center zen-gap-2 zen-rounded-zen-md zen-py-2 zen-text-sm zen-font-medium zen-no-underline zen-transition-[color,background-color,padding]",
         MOTION,
         COMPACT,
@@ -501,9 +512,18 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
         // hidden, so the row keeps its accessible name.
         collapsed() ? "zen-px-4 [&>span]:zen-opacity-0" : "zen-px-3",
         local.class,
-      )}
-      {...rest}
-    />
+      );
+
+  return (
+    <Show
+      when={local.tooltip !== undefined}
+      fallback={<Dynamic component={local.as} data-active={local.active || undefined} class={classes()} {...rest} />}
+    >
+      <Tooltip open={collapsed() && tip()} onOpenChange={setTip} placement="right" openDelay={RAIL_TIP_DELAY}>
+        <TooltipTrigger as={local.as} data-active={local.active || undefined} class={classes()} {...rest} />
+        <TooltipContent>{local.tooltip}</TooltipContent>
+      </Tooltip>
+    </Show>
   );
 };
 
@@ -558,6 +578,11 @@ export type SidebarMenuSubProps = {
   active?: boolean;
   /** A count or status at the row's end ("29"), before the chevron. */
   badge?: JSX.Element;
+  /**
+   * The row's name on the icon rail, as on SidebarMenuButton. Opening the
+   * flyout moves focus into it, which closes the tooltip.
+   */
+  tooltip?: JSX.Element;
   children?: JSX.Element;
   class?: string;
 };
@@ -674,6 +699,7 @@ export const SidebarMenuSub = (rawProps: SidebarMenuSubProps) => {
       <SidebarMenuButton
         ref={(el: HTMLElement) => (row = el)}
         active={props.active}
+        tooltip={props.tooltip}
         class={props.class}
         aria-expanded={collapsed() ? flyout() : open()}
         aria-haspopup={collapsed() ? "dialog" : undefined}

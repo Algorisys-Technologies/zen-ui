@@ -1,5 +1,6 @@
 import * as React from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+import { type FocusScrollWatch, watchFocusScroll } from "@algorisys/zen-ui-core/scroll-mark";
 import { cn } from "../../lib/cn";
 
 /**
@@ -33,12 +34,65 @@ const TooltipProvider = (props: React.ComponentProps<typeof TooltipPrimitive.Pro
 );
 TooltipProvider.displayName = "TooltipProvider";
 
-const Tooltip = (props: React.ComponentProps<typeof TooltipPrimitive.Root>) => {
-  const root = <TooltipPrimitive.Root {...props} />;
+/**
+ * Radix's root, with one fix: a tooltip opened by focus stays open through
+ * the scroll that focus caused. Tabbing to a trigger out of view scrolls it
+ * into view, and Radix closes on any scroll around the trigger, so the first
+ * off-screen trigger reached by keyboard closed its own tip at once (instant
+ * scrolling: the event arrives a frame after the open; smooth: the scroll is
+ * still running). That scroll is told apart from a real one by position and
+ * scroll-end (core/scroll-mark); a real scroll still closes the tip. Only a
+ * tip opened while its own trigger has focus is watched: one opened by hover
+ * closes on the first scroll, as Radix's does.
+ */
+const TriggerRef = React.createContext<React.MutableRefObject<HTMLElement | null> | null>(null);
+
+const Tooltip = ({
+  open: openProp,
+  defaultOpen,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Root>) => {
+  const [inner, setInner] = React.useState(defaultOpen ?? false);
+  const watch = React.useRef<FocusScrollWatch | null>(null);
+  const trigger = React.useRef<HTMLElement | null>(null);
+  React.useEffect(() => () => watch.current?.stop(), []);
+  const handleOpenChange = (next: boolean) => {
+    if (!next && watch.current?.echo) return;
+    watch.current?.stop();
+    // Made as the tip opens, so its listener runs before Radix's, which is
+    // added by an effect of the open render.
+    const t = trigger.current;
+    watch.current = next && t?.contains(document.activeElement) ? watchFocusScroll(t) : null;
+    if (openProp === undefined) setInner(next);
+    onOpenChange?.(next);
+  };
+  const root = (
+    <TriggerRef.Provider value={trigger}>
+      <TooltipPrimitive.Root {...props} open={openProp ?? inner} onOpenChange={handleOpenChange} />
+    </TriggerRef.Provider>
+  );
   return React.useContext(InsideProvider) ? root : <TooltipProvider>{root}</TooltipProvider>;
 };
 Tooltip.displayName = "Tooltip";
-const TooltipTrigger = TooltipPrimitive.Trigger;
+
+/** Radix's trigger; also tells its `Tooltip` which element it is (see above). */
+const TooltipTrigger = React.forwardRef<
+  React.ElementRef<typeof TooltipPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Trigger>
+>((props, ref) => {
+  const own = React.useContext(TriggerRef);
+  const setRef = React.useCallback(
+    (el: HTMLButtonElement | null) => {
+      if (own) own.current = el;
+      if (typeof ref === "function") ref(el);
+      else if (ref) ref.current = el;
+    },
+    [own, ref],
+  );
+  return <TooltipPrimitive.Trigger {...props} ref={setRef} />;
+});
+TooltipTrigger.displayName = TooltipPrimitive.Trigger.displayName;
 const TooltipPortal = TooltipPrimitive.Portal;
 
 export interface TooltipContentProps

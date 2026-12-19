@@ -263,6 +263,38 @@ tip.trigger = wrap;`,
           return tooltip({ trigger, content: "Opens in a new tab" });
         },
       },
+      {
+        title: "11. Reached by keyboard, out of view",
+        codeTitle: "Tab to a trigger that has to scroll into view: its tooltip stays open",
+        codeDescription:
+          "Focusing a trigger below the fold scrolls it into view. This tooltip follows its trigger through any scroll rather than closing, so it stays open, beside the trigger. Tab from Warm up into the box to try it, then scroll the box: the tooltip moves with the button.",
+        code: `<div role="region" aria-label="Scrolling list" tabindex="0" style="height:120px;overflow:auto">
+  <p style="height:300px">…</p>
+  <zen-tooltip>Still open after the scroll.</zen-tooltip>   // tip.trigger = belowTheFoldButton
+</div>`,
+        render: () => {
+          const row = document.createElement("div");
+          row.className = "zen-flex zen-flex-wrap zen-items-start zen-gap-4";
+          const box = document.createElement("div");
+          box.setAttribute("role", "region");
+          box.setAttribute("aria-label", "Scrolling list");
+          box.tabIndex = 0;
+          box.className = "zen-w-60 zen-overflow-auto zen-rounded-zen-md zen-border zen-border-zen-border";
+          box.style.height = "120px";
+          const note = document.createElement("p");
+          note.className = "zen-m-0 zen-p-3 zen-text-sm zen-text-zen-muted-fg";
+          note.style.height = "300px";
+          note.textContent = "Tab into this box. The button below scrolls into view, and its tooltip stays open.";
+          const foot = document.createElement("div");
+          foot.className = "zen-p-3";
+          foot.append(
+            tooltip({ trigger: button({ variant: "outline" }, "Below the fold"), content: "Still open after the scroll." }),
+          );
+          box.append(note, foot);
+          row.append(tooltip({ trigger: button({ variant: "outline" }, "Warm up"), content: "Opened first." }), box);
+          return row;
+        },
+      },
     ],
   });
 }

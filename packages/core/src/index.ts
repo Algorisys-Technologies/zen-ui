@@ -47,6 +47,7 @@ export * from "./document";
 export * from "./sortable";
 export * from "./splitter";
 export * from "./scroll-settle";
+export * from "./scroll-mark";
 export * from "./countdown";
 export * from "./chunk-upload";
 export * from "./spreadsheet";

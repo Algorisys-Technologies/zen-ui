@@ -16,6 +16,67 @@ the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [solid 14.11.0] [react 14.11.0] [vanilla 14.10.0] [web-components 14.10.0] [angular 14.9.0] - 2026-12-19
+
+Notes: `release-notes/solid/14.11.0.md`, `release-notes/react/14.11.0.md`,
+`release-notes/vanilla/14.10.0.md`, `release-notes/web-components/14.10.0.md`,
+`release-notes/angular/14.9.0.md`. Released in one commit. SkillzEngine
+handoff items 2.1, 2.6 and 2.7. All five bindings carry the new core
+(`scroll-mark.ts`).
+
+### Added
+
+- Slider `getAriaValueText(value, index)`: each thumb's `aria-valuetext`
+  (all five bindings; web-components as a JS property, Angular as an input).
+  React and Solid track the uncontrolled value themselves so the text follows
+  the thumb; Kobalte keeps its own text when the prop is absent (Solid's
+  `mergeProps` skips `undefined`).
+- `tooltip` on SidebarMenuButton and SidebarMenuSub: the row's name on the icon
+  rail, hover after 300 ms and focus at once, never while expanded; a rail
+  change closes it. React/Solid wrap the row in the library Tooltip (open held
+  to `collapsed && wanted`). vanilla builds a controlled `Tooltip` on the row's
+  element; web-components exposes it as a `tooltip` attribute. Angular's row is
+  a directive on the `<button>`/`<a>`, which cannot wrap itself in
+  `<zen-tooltip>`, so it opens a small CDK-overlay tip of its own
+  (`zen-sidebar-rail-tip`, role=tooltip, aria-describedby) that follows the row
+  through a scroll.
+- core `scroll-mark.ts`: `markScroll`, `scrollIsStale`, `inView`,
+  `watchFocusScroll`. Contract: `check:scroll-mark` (25 checks, no DOM).
+- `scripts/check-a11y-dom.mjs` (`check:a11y-dom[:all]`), and a step in
+  `ship:check`: the three behaviours in a browser against each built demo.
+- Demo sections at the end of the slider, tooltip and sidebar pages in every
+  binding.
+
+### Fixed
+
+- Tooltip (React, Solid): a tip opened by keyboard focus closed on the scroll
+  that focus caused. Radix and Kobalte close on any capture-phase scroll whose
+  target contains the trigger. Instant scrolling happens inside `focus()` but
+  its event is dispatched a frame after the open; smooth scrolling has not
+  started at the open and sends ~40 events over ~500 ms. `watchFocusScroll`
+  vetoes the close for both: an event whose target sits exactly where it was
+  marked at the open is the echo; a trigger out of view at the open means
+  everything until `scrollend` (or 150 ms quiet) is the focus scroll. A real
+  scroll afterwards still closes. Watched only when the tip's OWN trigger has
+  focus (TooltipTrigger reports its element to the root through context): the
+  first cut watched `document.activeElement`, so a hover-open with focus held
+  out of view swallowed the user's first real scroll.
+- Tooltip (Angular): replaced the CDK `close()` scroll strategy, which hears
+  only the page and `cdkScrollable` containers, so a tip stayed open while a
+  plain scrolling panel moved. Now a capture listener closes on any scroll
+  around the trigger, with the same focus-scroll veto.
+- vanilla / web-components tooltips reposition on scroll rather than close, so
+  they had neither bug.
+
+### Tests
+
+- `check:a11y-dom all`: 157 assertions over 5 bindings. On the old code it
+  failed React 8, Solid 8, vanilla 6, web-components 3 (element slider
+  passthrough), Angular 5.
+- Angular specs: slider text (2), tooltip focus scroll auto/smooth and
+  container scroll (3), rail tooltip (2). The tooltip and sidebar ones fail on
+  the old components; the slider ones do not compile against the old slider.
+
 ## [angular 14.8.1] - 2026-12-19
 
 Notes: `release-notes/angular/14.8.1.md`. Core unchanged except `release-notes.ts`.

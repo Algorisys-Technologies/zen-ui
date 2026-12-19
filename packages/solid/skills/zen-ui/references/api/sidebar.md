@@ -66,6 +66,7 @@ SKILL.md.
 
 - `asChild?: boolean | undefined`
 - `active?: boolean | undefined`: render as the current / selected item
+- `tooltip?: React.ReactNode`: The row's name on the icon rail, where its label is faded out: shown on hover and focus while the sidebar is a rail, never while it is expanded. Leave it out and the row has no tooltip, as before.
 - …plus the underlying element's standard props (290 inherited).
 
 ### SidebarMenuSub
@@ -77,6 +78,7 @@ SKILL.md.
 - `onOpenChange?: ((open: boolean) => void) | undefined`
 - `active?: boolean | undefined`: mark the parent row as holding the current item
 - `badge?: React.ReactNode`: A count or status at the row's end ("29"), before the chevron.
+- `tooltip?: React.ReactNode`: The row's name on the icon rail, as on SidebarMenuButton. Opening the flyout moves focus into it, which closes the tooltip.
 - `children?: React.ReactNode`
 - `className?: string | undefined`
 

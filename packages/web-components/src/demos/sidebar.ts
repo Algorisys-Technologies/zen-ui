@@ -68,8 +68,12 @@ const brand = (text: string): HTMLElement => {
 };
 
 /** The bordered flex row the demo lays the rail and its page content into. */
-const frame = (build: (ctx: SidebarContextValue) => HTMLElement): HTMLElement => {
+const frame = (
+  build: (ctx: SidebarContextValue) => HTMLElement,
+  options: Pick<SidebarProviderProps, "defaultCollapsed"> = {},
+): HTMLElement => {
   const provider = SidebarProvider({
+    ...options,
     children: (ctx) => {
       const row = document.createElement("div");
       row.style.display = "flex";
@@ -535,6 +539,64 @@ SidebarProvider({
           wrap.append(shell);
           return wrap;
         },
+      },
+      {
+        title: "7. Names on the rail",
+        codeTitle: "tooltip on SidebarMenuButton and SidebarMenuSub",
+        codeDescription:
+          "On the icon rail a row's label is faded out, so a sighted user has to guess what each icon is. Give a row a tooltip and it names itself on hover and focus, only while the sidebar is a rail. Expanded, the label is there and the tooltip is not. This sidebar starts on the rail.",
+        code: `SidebarProvider({ defaultCollapsed: true, children: (ctx) => … });
+
+SidebarMenuButton({ sidebar: ctx, tooltip: "Dashboard",
+  children: [HomeIcon(), span("Dashboard")] });
+SidebarMenuSub({ sidebar: ctx, label: "Reports", icon: ChartIcon(), tooltip: "Reports",
+  children: [/* … */] });`,
+        render: () =>
+          frame(
+            (ctx) =>
+              Sidebar({
+                sidebar: ctx,
+                children: [
+                  SidebarHeader({ sidebar: ctx, children: [SidebarTrigger({ sidebar: ctx }), brand("Acme")] }),
+                  SidebarContent({
+                    children: SidebarGroup({
+                      children: [
+                        SidebarGroupLabel({ sidebar: ctx, children: "Main" }),
+                        SidebarMenu({
+                          children: [
+                            SidebarMenuItem({
+                              children: SidebarMenuButton({
+                                sidebar: ctx,
+                                active: true,
+                                tooltip: "Dashboard",
+                                children: [HomeIcon(), span("Dashboard")],
+                              }),
+                            }),
+                            SidebarMenuItem({
+                              children: SidebarMenuSub({
+                                sidebar: ctx,
+                                label: "Reports",
+                                icon: ChartIcon(),
+                                tooltip: "Reports",
+                                children: subLink("#sales", "Sales"),
+                              }),
+                            }),
+                            SidebarMenuItem({
+                              children: SidebarMenuButton({
+                                sidebar: ctx,
+                                tooltip: "Team",
+                                children: [UsersIcon(), span("Team")],
+                              }),
+                            }),
+                          ],
+                        }),
+                      ],
+                    }),
+                  }),
+                ],
+              }).el,
+            { defaultCollapsed: true },
+          ),
       },
     ],
   });

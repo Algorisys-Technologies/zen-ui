@@ -114,6 +114,7 @@ const percentOf = (v: number, min: number, max: number) => (max === min ? 0 : cl
           [attr.aria-labelledby]="ariaLabelledby() ?? null"
           [attr.aria-valuemin]="minValue()"
           [attr.aria-valuenow]="v"
+          [attr.aria-valuetext]="valueText(v, $index)"
           [attr.aria-valuemax]="maxValue()"
           [attr.aria-orientation]="orientation()"
           [attr.data-orientation]="orientation()"
@@ -171,12 +172,22 @@ export class Slider implements OnInit, ControlValueAccessor, FormValueControl<nu
    * Horizontal only — ignored when orientation="vertical", as in React.
    */
   readonly marks = input<SliderMark[]>();
+  /**
+   * What a screen reader says for a thumb's value. Without it the number is
+   * read as is; a slider over labelled steps reads "3" where it means
+   * "Sometimes". Becomes each thumb's `aria-valuetext`.
+   */
+  readonly getAriaValueText = input<(value: number, index: number) => string>();
   /** Names each THUMB (the role=slider element), not the container. */
   readonly ariaLabel = input<string>(undefined, { alias: "aria-label" });
   readonly ariaLabelledby = input<string>(undefined, { alias: "aria-labelledby" });
   readonly userClass = input<string>("", { alias: "class" });
   /** Once per drag or key press, with the final value. */
   readonly valueCommit = output<number[]>();
+
+  protected valueText(value: number, index: number): string | null {
+    return this.getAriaValueText()?.(value, index) ?? null;
+  }
 
   private readonly host = inject(ElementRef).nativeElement as HTMLElement;
   private readonly thumbs = viewChildren<ElementRef<HTMLElement>>("thumb");

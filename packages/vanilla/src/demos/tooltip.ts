@@ -309,6 +309,53 @@ Tooltip({ trigger: wrap, content: "You need permission to do this" });`,
             content: "Opens in a new tab",
           }).el,
       },
+      {
+        title: "11. Reached by keyboard, out of view",
+        codeTitle: "Tab to a trigger that has to scroll into view: its tooltip stays open",
+        codeDescription:
+          "Focusing a trigger below the fold scrolls it into view. This tooltip follows its trigger through any scroll rather than closing, so it stays open, beside the trigger. Tab from Warm up into the box to try it, then scroll the box: the tooltip moves with the button.",
+        code: `const box = document.createElement("div");
+box.setAttribute("role", "region");
+box.setAttribute("aria-label", "Scrolling list");
+box.tabIndex = 0;
+box.style.height = "120px";
+box.style.overflow = "auto";
+box.append(
+  spacer, // 300px of content above the trigger
+  Tooltip({
+    trigger: Button({ variant: "outline", children: "Below the fold" }),
+    content: "Still open after the scroll.",
+  }).el,
+);`,
+        render: () => {
+          const row = document.createElement("div");
+          row.className = "zen-flex zen-flex-wrap zen-items-start zen-gap-4";
+          const box = document.createElement("div");
+          box.setAttribute("role", "region");
+          box.setAttribute("aria-label", "Scrolling list");
+          box.tabIndex = 0;
+          box.className = "zen-w-60 zen-overflow-auto zen-rounded-zen-md zen-border zen-border-zen-border";
+          box.style.height = "120px";
+          const note = document.createElement("p");
+          note.className = "zen-m-0 zen-p-3 zen-text-sm zen-text-zen-muted-fg";
+          note.style.height = "300px";
+          note.textContent = "Tab into this box. The button below scrolls into view, and its tooltip stays open.";
+          const foot = document.createElement("div");
+          foot.className = "zen-p-3";
+          foot.append(
+            Tooltip({
+              trigger: Button({ variant: "outline", children: "Below the fold" }),
+              content: "Still open after the scroll.",
+            }).el,
+          );
+          box.append(note, foot);
+          row.append(
+            Tooltip({ trigger: Button({ variant: "outline", children: "Warm up" }), content: "Opened first." }).el,
+            box,
+          );
+          return row;
+        },
+      },
     ],
   });
 }
